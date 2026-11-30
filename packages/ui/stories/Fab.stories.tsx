@@ -10,7 +10,7 @@ type Story = StoryObj<typeof Fab>;
 // `static` places the buttons in the story; in an app the default `fixed` docks them bottom right.
 export const Variants: Story = {
   render: () => (
-    <div className="flex items-center gap-4">
+    <div className="flex max-w-full flex-wrap items-center gap-4">
       <Fab className="static" icon={MicrophoneIcon} label="Record a visit" />
       <Fab className="static" icon={PlusIcon} label="New task" extended />
       <Fab className="static" icon={PlusIcon} label="Appointment" extended disabled />

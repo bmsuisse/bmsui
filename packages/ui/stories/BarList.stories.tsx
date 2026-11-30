@@ -25,7 +25,7 @@ export const ProductGroups: Story = {
       { label: "Plasterboard", value: 44, valueLabel: "€44k", color: "var(--chart-1)" },
       { label: "Insulation", value: 32, valueLabel: "€32k", color: "var(--chart-1)" },
       { label: "Timber", value: 24, valueLabel: "€24k", color: "var(--chart-1)" },
-      { label: "Tiles", value: 15, valueLabel: "€15k", tone: "error" },
+      { label: "Tiles", value: 15, valueLabel: "€15k", color: "var(--chart-2)" },
       { label: "Fixings", value: 11, valueLabel: "€11k", color: "var(--chart-1)" },
     ],
   },
