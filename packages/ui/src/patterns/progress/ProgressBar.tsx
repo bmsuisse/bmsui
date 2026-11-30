@@ -10,7 +10,7 @@ export type ProgressTone = "default" | "success" | "warning" | "error";
  * The other tones use fixed palette shades (no success/warning tokens in the
  * theme), 500-level so they read on both surfaces.
  */
-const FILL: Record<ProgressTone, string> = {
+export const FILL: Record<ProgressTone, string> = {
   default: "bg-primary dark:bg-ring",
   success: "bg-emerald-500",
   warning: "bg-amber-500",

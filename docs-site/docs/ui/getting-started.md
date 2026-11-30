@@ -68,11 +68,14 @@ In dark mode point `--nav-primary` at a light accent such as `--ring`
 
 ### Using @bmsuisse/ui with multiple brands (OneSales example)
 
-OneSales is multi-brand: a `data-brand` attribute on `<html>` (`bms`, `proone`,
-`procasa`) swaps a handful of tokens per tenant on top of one shared component
+OneSales is multi-brand: a `data-brand` attribute on `<html>` (`bms`, `bme`,
+`proone`, `procasa`) swaps a handful of tokens per tenant on top of one shared component
 set, layered with the usual `.dark` class. Storybook reproduces this with the
 "Brand" toolbar control (`packages/ui/.storybook/brands.css`), which makes it
 easy to check a brand's tokens against the components in light and dark.
+`bme` is the BME group's theme: red `#98221F` / hover `#871C19` and the secondary
+palette from bme-group.com, surfaces from their OneSales mock-ups (`#f4f5f7`
+canvas); it meets every rule below in both modes.
 
 Rules a brand's tokens must follow:
 
