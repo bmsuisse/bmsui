@@ -7,7 +7,7 @@ Every public export with its kind and signature. Interfaces and object types
 list their own members one per line (inherited members come from the `extends`
 clause), so the diff of this file shows exactly what changed in the public API.
 
-## Components (242)
+## Components (246)
 
 ```text
 const Accordion: react.ForwardRefExoticComponent<AccordionProps & react.RefAttributes<HTMLDivElement>>
@@ -28,6 +28,7 @@ const AvatarGroup: (props: AvatarGroupProps) => ReactElement
 const Badge: (props: BadgeProps) => ReactElement
 const Banner: react.ForwardRefExoticComponent<BannerProps & react.RefAttributes<HTMLDivElement>>
 const BannerAction: react.ForwardRefExoticComponent<ButtonHTMLAttributes<HTMLButtonElement> & react.RefAttributes<HTMLButtonElement>>
+const BarList: (props: BarListProps) => ReactElement
 function BmsLocaleProvider(props: { locale: string; children: ReactNode }): ReactElement
 const BottomNavigation: react.ForwardRefExoticComponent<BottomNavigationProps & react.RefAttributes<HTMLElement>>
 const BottomNavigationAction: react.ForwardRefExoticComponent<BottomNavigationActionProps & react.RefAttributes<HTMLButtonElement>>
@@ -79,6 +80,7 @@ const CopyButton: react.ForwardRefExoticComponent<CopyButtonProps & react.RefAtt
 const DateInput: react.ForwardRefExoticComponent<DateInputProps & react.RefAttributes<HTMLInputElement>>
 function DateRangePicker(props: DateRangePickerProps): ReactElement
 function DateTimeInput(props: DateTimeInputProps): ReactElement
+const DayStrip: (props: DayStripProps) => ReactElement
 function Dialog(props: { open?: boolean; defaultOpen?: boolean; onOpenChange?: (open: boolean) => void; modal?: boolean; children?: ReactNode }): react.JSX.Element
 function DialogActions(props: DialogActionsProps): ReactElement
 const DialogBody: react.ForwardRefExoticComponent<HTMLAttributes<HTMLDivElement> & react.RefAttributes<HTMLDivElement>>
@@ -107,6 +109,7 @@ const DropdownMenuTrigger: react.ForwardRefExoticComponent<Omit<react.DetailedHT
 const EmailAddressInput: react.ForwardRefExoticComponent<EmailAddressInputProps & react.RefAttributes<HTMLInputElement>>
 const EmptyState: (props: EmptyStateProps) => ReactElement
 const ErrorState: (props: ErrorStateProps) => ReactElement | null
+const Fab: react.ForwardRefExoticComponent<FabProps & react.RefAttributes<HTMLButtonElement>>
 function FacetFilter(props: FacetFilterProps): ReactElement
 function FacetFilterSkeleton(props: FacetFilterSkeletonProps): ReactElement
 function FacetGroup(props: FacetGroupProps): ReactElement
@@ -248,6 +251,7 @@ function TooltipProvider(props: { delayDuration?: number; skipDelayDuration?: nu
 const TooltipTrigger: react.ForwardRefExoticComponent<Omit<react.DetailedHTMLProps<react.ButtonHTMLAttributes<HTMLButtonElement>, HTMLButtonElement>, "ref"> & { asChild?: boolean } & react.RefAttributes<HTMLButtonElement>>
 function TreeSelect(props: TreeSelectProps): ReactElement
 const TreeView: react.ForwardRefExoticComponent<TreeViewProps & react.RefAttributes<HTMLDivElement>>
+const TrendDelta: (props: TrendDeltaProps) => ReactElement
 const TypingIndicator: (props: TypingIndicatorProps) => ReactElement
 function UpdatePrompt(props: UpdatePromptProps): ReactElement
 const VoiceInputButton: react.ForwardRefExoticComponent<VoiceInputButtonProps & react.RefAttributes<HTMLButtonElement>>
@@ -401,7 +405,7 @@ const defaultTreeViewLabels: TreeViewLabels
 const defaultUpdatePromptLabels: UpdatePromptLabels
 ```
 
-## Interfaces (251)
+## Interfaces (257)
 
 ```text
 interface AccordionTriggerProps extends ComponentPropsWithoutRef<"button">
@@ -545,6 +549,16 @@ interface BannerProps extends Omit<HTMLAttributes<HTMLDivElement>, "role">
   role?: "status" | "alert"
   safeArea?: boolean
   tone?: BannerTone
+interface BarListItem
+  color?: string
+  label: ReactNode
+  tone?: ProgressTone
+  value: number
+  valueLabel?: ReactNode
+interface BarListProps extends Omit<HTMLAttributes<HTMLUListElement>, "children">
+  items: BarListItem[]
+  locale?: string
+  max?: number
 interface BottomNavigationActionProps extends HTMLAttributes<HTMLButtonElement>
   "data-testid"?: string
   disabled?: boolean
@@ -1018,6 +1032,16 @@ interface DateTimeInputProps extends PassThroughCalendarProps$1
   size?: "sm" | "default"
   step?: number
   value: string
+interface DayStripDay
+  date: string
+  disabled?: boolean
+  label?: string
+  markers?: number
+interface DayStripProps extends Omit<HTMLAttributes<HTMLDivElement>, "onChange" | "children">
+  days: DayStripDay[]
+  locale?: string
+  onChange?: (date: string) => void
+  value?: string
 interface DialogActionsProps
   actions: ReactNode[]
   cancel: ReactNode
@@ -1074,6 +1098,11 @@ interface ErrorStateProps extends Omit<HTMLAttributes<HTMLDivElement>, "title">
   onRetry?: () => void
   retryProps?: RetryButtonProps
   variant?: "block" | "compact"
+interface FabProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, "children">
+  aboveBottomNavigation?: boolean
+  extended?: boolean
+  icon: ComponentType<SVGProps<SVGSVGElement>>
+  label: string
 interface FacetDateRangeConfig
   locale?: string
   max?: string
@@ -2206,6 +2235,12 @@ interface TreeViewProps extends Omit<HTMLAttributes<HTMLDivElement>, "children" 
   renderNode?: (node: TreeViewNode, state: TreeViewNodeState) => ReactNode
   selectedIds?: string[]
   selectionMode?: "none" | "single" | "multiple"
+interface TrendDeltaProps extends Omit<HTMLAttributes<HTMLSpanElement>, "children">
+  format?: (abs: number) => string
+  invert?: boolean
+  locale?: string
+  suffix?: ReactNode
+  value: number
 interface TypingIndicatorProps extends Omit<HTMLAttributes<HTMLSpanElement>, "children">
   animated?: boolean
   label?: string
