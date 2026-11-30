@@ -287,5 +287,7 @@
   "pwa.install.iosConfirm": "Touchez « Ajouter » en haut à droite.",
   "pwa.install.close": "Fermer",
   "pwa.offline.message": "Vous êtes hors ligne. Ce qui est affiché fonctionne encore, mais rien ne se charge ni ne s’enregistre.",
-  "pwa.offline.backOnline": "De nouveau en ligne."
+  "pwa.offline.backOnline": "De nouveau en ligne.",
+  "trendDelta.better": "mieux",
+  "trendDelta.worse": "moins bien"
 }

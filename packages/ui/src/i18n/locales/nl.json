@@ -287,5 +287,7 @@
   "pwa.install.iosConfirm": "Tik rechtsboven op ‘Voeg toe’.",
   "pwa.install.close": "Sluiten",
   "pwa.offline.message": "Je bent offline. Wat op het scherm staat werkt nog, maar er wordt niets nieuws geladen of opgeslagen.",
-  "pwa.offline.backOnline": "Weer online."
+  "pwa.offline.backOnline": "Weer online.",
+  "trendDelta.better": "beter",
+  "trendDelta.worse": "slechter"
 }

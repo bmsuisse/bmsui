@@ -114,12 +114,15 @@ repo's `AGENTS.md`.
 | `Banner`, `BannerAction`, `defaultBannerLabels` | Slim full-width app-shell bar (offline, update available, impersonating, test env, session expired) with tone, actions, dismiss; live region stays mounted. Not `AlertBox` (inline in content). |
 | `LiveIndicator`, `defaultLiveIndicatorLabels` | Pulsing dot + "Updated 14:02:11" for a polled page; fetching/paused states. |
 | `ProgressBar`, `CircularProgress` | Determinate or indeterminate progress (`role=progressbar`) with label, value, tones. Ring for tight spots. |
+| `TrendDelta` | "▲ 4% vs PY": change vs. a previous period or target, green when good, red when bad (`invert` when lower is better). KPI tiles, table cells, list rows. |
 
 ## Data display
 
 | Export | Use for |
 | --- | --- |
 | `KpiCard`, `Sparkline`, `DonutChart` | KPI tile with trend sparkline or donut. |
+| `BarList` | Ranked horizontal bars with label and value per row (pipeline by status, purchases by product group); `tone` or `color` per bar. One task's progress: `ProgressBar`. |
+| `DayStrip` | Row of day buttons (weekday, date, dots for planned items) to switch a day view in a calendar or route plan. Any date: `Calendar`. |
 | `MetadataList`, `defaultMetadataListLabels` | Label/value pairs on detail pages (`<dl>`): stacked or label column, responsive columns, copy buttons, "—" for empty. |
 | `Timestamp` | `<time>` with relative text ("vor 5 Min.", live) and the full date in a tooltip; or `date`/`datetime`/`time`. |
 | `formatRelativeTime` | Relative time string outside a component (de-CH default via `Intl.RelativeTimeFormat`). |
@@ -145,6 +148,7 @@ repo's `AGENTS.md`.
 | --- | --- |
 | `Sidebar`, `SidebarNav`, `NavGroup`, `NavItem`, `useSidebarCollapsed` | App left navigation, resizable and rail-collapsible. |
 | `BottomNavigation`, `BottomNavigationAction`, `defaultBottomNavigationLabels` | Phone tab bar: 2–5 icon + label destinations with badges, optional centre action, safe-area padding, `aria-current="page"`, `renderLink` for routers, `hideFrom="md"`. The phone counterpart of `Sidebar`. |
+| `Fab` | Floating action button for a phone screen's one primary action ("Record a visit", "+ New task"): round icon or `extended` pill, `aboveBottomNavigation`. |
 | `PageHeader`, `defaultPageHeaderLabels` | Top of every page: breadcrumbs, back arrow, title + badge, description, actions (wrap on phones), tabs row. Same props as OneSales's `ui/PageHeader`. |
 | `Breadcrumbs`, `defaultBreadcrumbsLabels` | Where-am-I trail (`nav` > `ol`, current page last); collapses the middle into a "…" menu past `maxItems`. `renderLink` for router links. |
 | `TablePage` | Whole table/list page: `PageHeader` + `TableShell` filling the remaining height. Start here for any list page. |

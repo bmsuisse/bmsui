@@ -278,6 +278,14 @@ export { defaultMetadataListLabels, MetadataList } from "./patterns/metadata-lis
 
 export type { CircularProgressProps, ProgressBarProps, ProgressTone } from "./patterns/progress/ProgressBar";
 export { CircularProgress, ProgressBar } from "./patterns/progress/ProgressBar";
+export type { TrendDeltaProps } from "./patterns/trend-delta/TrendDelta";
+export { TrendDelta } from "./patterns/trend-delta/TrendDelta";
+export type { BarListItem, BarListProps } from "./patterns/bar-list/BarList";
+export { BarList } from "./patterns/bar-list/BarList";
+export type { DayStripDay, DayStripProps } from "./patterns/day-strip/DayStrip";
+export { DayStrip } from "./patterns/day-strip/DayStrip";
+export type { FabProps } from "./patterns/fab/Fab";
+export { Fab } from "./patterns/fab/Fab";
 
 export type { TimestampFormat, TimestampProps } from "./patterns/timestamp/Timestamp";
 export { Timestamp } from "./patterns/timestamp/Timestamp";

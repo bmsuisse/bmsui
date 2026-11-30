@@ -1,6 +1,7 @@
 /*
  * Brand themes for Storybook, ported from OneSales (frontend/src/index.css,
- * `html[data-brand="..."]`). Pick one with the "Brand" toolbar control; "Default"
+ * `html[data-brand="..."]`), plus `bme`, which is not in OneSales: its values come
+ * from bme-group.com and the BME OneSales mock-ups (see its block). Pick one with the "Brand" toolbar control; "Default"
  * is the reference theme from demo/src/globals.css with no brand attribute.
  *
  * OneSales is multi-brand: `data-brand` on <html> swaps a handful of tokens per
@@ -128,4 +129,54 @@ html[data-brand="procasa"].dark {
   --chart-3: oklch(0.6 0.03 70);
   --chart-4: oklch(0.65 0.06 130);
   --chart-5: oklch(0.62 0.04 200);
+}
+
+/* ── BME (BME group red) ─────────────────────────────────────────────────── */
+/* Brand colours from bme-group.com's theme CSS: red #98221F (fills, focus outline), red-dark
+   #871C19 (site hover; here --accent, i.e. menu highlights and checked fills), gradient #98221F -> #E6331B, secondary gradients teal #6E9EAD / sage #92A084
+   and mauve #9C6371 / clay #CF9072. Surfaces from the BME OneSales mock-ups: canvas #f4f5f7
+   (--muted; cards and inputs stay white on --background), navy #1c385c for scores and bars.
+   #E6331B itself is only 4.33:1 under white text, so dark mode uses a lighter step of it. */
+html[data-brand="bme"] {
+  --nav-primary: #98221f;
+  --primary: #98221f;
+  --primary-foreground: oklch(1 0 0);
+  --ring: #98221f;
+  --accent: #871c19;
+  --accent-foreground: oklch(1 0 0);
+  --background: oklch(1 0 0);
+  --muted: #f4f5f7;
+  --muted-foreground: oklch(0.5 0.02 265);
+  --border: oklch(0.92 0.004 265);
+  --input: oklch(0.9 0.005 265);
+  --sidebar: oklch(1 0 0);
+  --chart-1: #1c385c;
+  --chart-2: #98221f;
+  --chart-3: #6e9ead;
+  --chart-4: #92a084;
+  --chart-5: #cf9072;
+  --chart-6: #9c6371;
+}
+html[data-brand="bme"].dark {
+  --nav-primary: oklch(0.68 0.19 30);
+  /* crimson: white on it 6.1:1, and the fill itself 3.2:1 on --background, so filled buttons and the Fab
+     stay visible (WCAG 1.4.11); deeper reds sink into the dark surface */
+  --primary: oklch(0.52 0.19 29);
+  --primary-foreground: oklch(1 0 0);
+  /* #E6331B lightened: 6.15 / 5.72 / 5.19:1 on background / popover / muted (#E6331B: 4.46 / 4.15 / 3.77) */
+  --ring: oklch(0.68 0.19 30);
+  --accent: oklch(0.68 0.19 30);
+  --accent-foreground: oklch(0.165 0.022 265);
+  --background: oklch(0.165 0.022 265);
+  --muted: oklch(0.245 0.03 265);
+  --muted-foreground: oklch(0.64 0.028 265);
+  --border: oklch(0.33 0.038 265);
+  --input: oklch(0.33 0.038 265);
+  --sidebar: oklch(0.205 0.026 265);
+  --chart-1: oklch(0.65 0.1 256);
+  --chart-2: oklch(0.68 0.19 30);
+  --chart-3: #6e9ead;
+  --chart-4: #92a084;
+  --chart-5: #cf9072;
+  --chart-6: oklch(0.66 0.076 4);
 }
