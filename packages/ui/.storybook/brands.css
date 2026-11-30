@@ -132,7 +132,7 @@ html[data-brand="procasa"].dark {
 
 /* ── BME (BME group red) ─────────────────────────────────────────────────── */
 /* Brand colours from bme-group.com's theme CSS: red #98221F (fills, focus outline), red-dark
-   #871C19 (hover), gradient #98221F -> #E6331B, secondary gradients teal #6E9EAD / sage #92A084
+   #871C19 (site hover; here --accent, i.e. menu highlights and checked fills), gradient #98221F -> #E6331B, secondary gradients teal #6E9EAD / sage #92A084
    and mauve #9C6371 / clay #CF9072. Surfaces from the BME OneSales mock-ups: canvas #f4f5f7
    (--muted; cards and inputs stay white on --background), navy #1c385c for scores and bars.
    #E6331B itself is only 4.33:1 under white text, so dark mode uses a lighter step of it. */

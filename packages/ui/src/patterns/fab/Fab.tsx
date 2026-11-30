@@ -28,6 +28,7 @@ export const Fab = forwardRef<HTMLButtonElement, FabProps>(function Fab(
       className={cn(
         "fixed right-4 z-40 flex h-14 shrink-0 touch-manipulation items-center justify-center gap-2 rounded-[var(--radius-pill,9999px)] bg-primary text-primary-foreground shadow-lg outline-none transition-[background-color,scale] hover:bg-primary/90 active:scale-95 motion-reduce:transition-none",
         "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50",
+        // ponytail: fixed 72px = BottomNavigation's minimum height; large text or `hideFrom` breakpoints need a className override.
         aboveBottomNavigation
           ? "bottom-[calc(72px_+_env(safe-area-inset-bottom)_+_1rem)]"
           : "bottom-[calc(env(safe-area-inset-bottom)_+_1rem)]",
