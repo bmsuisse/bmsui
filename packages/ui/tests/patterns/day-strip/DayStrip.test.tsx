@@ -23,12 +23,26 @@ describe("DayStrip", () => {
 });
 
 describe("DayStrip input", () => {
-  it("accepts datetimes, shows a dash for invalid days, and keeps its layout when a style is passed", () => {
-    const { container } = render(<DayStrip locale="en-GB" style={{ marginTop: 8 }} days={[{ date: "2026-11-04T00:00" }, { date: "2026-11-05" }, { date: "nope" }]} />);
+  it("treats a datetime as its day for selection and onChange, and shows a dash for invalid days", () => {
+    const onChange = vi.fn();
+    render(<DayStrip locale="en-GB" value="2026-11-04" onChange={onChange} days={[{ date: "2026-11-04T08:30:00Z" }, { date: "nope" }]} />);
     expect(screen.getByRole("button", { name: "nope" })).toHaveTextContent("——");
-    expect(screen.getByRole("button", { name: /4 November 2026/ })).toBeInTheDocument();
-    const group = container.firstElementChild as HTMLElement;
-    expect(group.className).toContain("grid-flow-col");
-    expect(group.style.marginTop).toBe("8px");
+    const wednesday = screen.getByRole("button", { name: /4 November,? 2026/ });
+    expect(wednesday).toHaveAttribute("aria-pressed", "true");
+    fireEvent.click(wednesday);
+    expect(onChange).toHaveBeenCalledWith("2026-11-04");
+  });
+
+  it("scrolls only its own row to the selected day, never the page", () => {
+    const pageScroll = vi.spyOn(Element.prototype, "scrollIntoView");
+    const { container, rerender } = render(<DayStrip days={[{ date: "2026-11-02" }, { date: "2026-11-03" }]} />);
+    const box = container.firstElementChild as HTMLElement;
+    box.getBoundingClientRect = () => ({ left: 0, right: 100 }) as DOMRect;
+    const tuesday = box.lastElementChild as HTMLElement;
+    tuesday.getBoundingClientRect = () => ({ left: 150, right: 190 }) as DOMRect;
+    rerender(<DayStrip value="2026-11-03" days={[{ date: "2026-11-02" }, { date: "2026-11-03" }]} />);
+    expect(box.scrollLeft).toBe(94);
+    expect(pageScroll).not.toHaveBeenCalled();
+    pageScroll.mockRestore();
   });
 });

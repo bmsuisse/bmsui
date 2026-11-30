@@ -879,7 +879,8 @@ both `BmsLocaleProvider`s (or gives each grid a `locale`).
 `data-state` pick one (`group-data-[state=indeterminate]:hidden|block`), so an uncontrolled
 `defaultChecked="indeterminate"` shows the dash too, not just a controlled `checked`. The compact
 `FileInput` hint is `min-w-0 max-w-full` (not `shrink-0`), so a long hint wraps inside the zone.
-Storybook has a Brand toolbar control (`.storybook/brands.css`, OneSales' bms/proone/procasa tokens).
+Storybook has a Brand toolbar control (`.storybook/brands.css`: OneSales' bms/proone/procasa tokens, plus
+`bme` from bme-group.com, which is not in OneSales).
 
 ### Round 10 (ui 0.27.4 / datagrid 0.45.5)
 
@@ -927,6 +928,15 @@ where an implementation existed. Each has a story, tests and a `CATALOG.md` line
   instead of `truncate`; fixed-height bars use `min-h-*` so large root font sizes grow them.
 - Known follow-ups: `ChatConversation` scroll anchoring on iOS Safari is untested; `text-[11px]/[13px]` do not
   scale with root font size.
+
+### OneSales mock-up components and BME theme (ui 0.36.0)
+
+From the BME group's OneSales mock-ups: `TrendDelta` ("▲ 4% vs PY", sign/colour from the value at 1 decimal,
+better/worse for screen readers), `BarList` (rows are CSS subgrids so tracks align; NaN-safe via
+`clampPercent`), `DayStrip` (scrolls only its own `scrollLeft` to the selection, never `scrollIntoView`, which
+moves the page), `Fab` (plain `bg-primary` like `BottomNavigationAction`). Each has a story with an `EdgeCases`
+variant, tests and a `CATALOG.md` line. Storybook brand `bme`: dark `--primary` must stay >= 3:1 against the
+dark surface as a fill (Fab, buttons), not only 4.5:1 under white text.
 
 ### Base UI under a Radix-compatible API (ui 0.31.0, datagrid 0.47.0)
 

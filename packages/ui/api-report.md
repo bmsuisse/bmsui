@@ -1038,6 +1038,7 @@ interface DayStripDay
   label?: string
   markers?: number
 interface DayStripProps extends Omit<HTMLAttributes<HTMLDivElement>, "onChange" | "children">
+  "aria-label"?: string
   days: DayStripDay[]
   locale?: string
   onChange?: (date: string) => void

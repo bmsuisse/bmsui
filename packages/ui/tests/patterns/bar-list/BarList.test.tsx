@@ -14,5 +14,9 @@ describe("BarList", () => {
     expect(widths()).toEqual(["25%", "50%"]);
     rerender(<BarList items={[{ label: "none", value: 0 }]} />);
     expect(widths()).toEqual(["0%"]);
+    // A NaN (0/0 upstream) must not zero the other bars.
+    rerender(<BarList items={[{ label: "A", value: 50 }, { label: "B", value: Number.NaN }]} />);
+    expect(widths()).toEqual(["100%", "0%"]);
+    expect(screen.getByText("—")).toBeInTheDocument();
   });
 });

@@ -1,7 +1,8 @@
 import type { HTMLAttributes, ReactElement, ReactNode } from "react";
 import { useFormatLocale } from "../../i18n/locale";
+import { formatLocaleNumber } from "../../lib/numberField";
 import { cn } from "../../lib/utils";
-import { FILL, type ProgressTone } from "../progress/ProgressBar";
+import { clampPercent, FILL, type ProgressTone } from "../progress/ProgressBar";
 
 export interface BarListItem {
   label: ReactNode;
@@ -27,28 +28,27 @@ export interface BarListProps extends Omit<HTMLAttributes<HTMLUListElement>, "ch
  * "Purchases by product group"). For one task's progress use `ProgressBar`.
  */
 export const BarList = ({ items, max, locale, className, ...props }: BarListProps): ReactElement => {
-  const number = new Intl.NumberFormat(useFormatLocale(locale));
-  const top = max ?? Math.max(0, ...items.map((item) => item.value));
+  const tag = useFormatLocale(locale);
+  // NaN/Infinity (e.g. 0/0 upstream) must not turn every bar's width into NaN.
+  const top = max ?? Math.max(0, ...items.map((item) => item.value).filter(Number.isFinite));
   return (
     // One grid for all rows (rows are subgrids), so every bar track starts and ends at the same x.
-    <ul className={cn("m-0 grid list-none grid-cols-[minmax(0,7rem)_minmax(3rem,1fr)_auto] gap-x-3 gap-y-2 p-0 text-xs", className)} {...props}>
+    <ul role="list" className={cn("m-0 grid list-none grid-cols-[minmax(0,7rem)_minmax(3rem,1fr)_auto] gap-x-3 gap-y-2 p-0 text-xs", className)} {...props}>
       {items.map((item, index) => (
         <li key={index} className="col-span-3 grid grid-cols-subgrid items-center">
-          <span className="truncate text-foreground" title={typeof item.label === "string" ? item.label : undefined}>
-            {item.label}
-          </span>
+          <span className="break-words text-foreground">{item.label}</span>
           {/* The value text carries the number; the bar only repeats it visually. */}
           <span aria-hidden="true" className="h-1.5 overflow-hidden rounded-[var(--radius-pill,9999px)] bg-foreground/10">
             <span
               className={cn("block h-full rounded-[var(--radius-pill,9999px)]", !item.color && FILL[item.tone ?? "default"])}
-              style={{ width: `${top > 0 ? Math.min(100, Math.max(0, (item.value / top) * 100)) : 0}%`, background: item.color }}
+              style={{ width: `${clampPercent(item.value, top)}%`, background: item.color }}
             />
           </span>
           <span
             className="max-w-32 truncate text-right font-semibold text-foreground tabular-nums"
             title={typeof item.valueLabel === "string" ? item.valueLabel : undefined}
           >
-            {item.valueLabel ?? number.format(item.value)}
+            {item.valueLabel ?? (formatLocaleNumber(item.value, tag) || "—")}
           </span>
         </li>
       ))}

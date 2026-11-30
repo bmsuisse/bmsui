@@ -1,11 +1,12 @@
 import type { HTMLAttributes, ReactElement, ReactNode } from "react";
-import { useFormatLocale } from "../../i18n/locale";
+import { useFormatLocale, useIntegratedI18n } from "../../i18n/locale";
+import { formatLocaleNumber } from "../../lib/numberField";
 import { cn } from "../../lib/utils";
 
 export interface TrendDeltaProps extends Omit<HTMLAttributes<HTMLSpanElement>, "children"> {
   /** The change, e.g. `4` for +4%. Its sign picks the arrow and the colour; `NaN`/`Infinity` show "—". */
   value: number;
-  /** Text for the size of the change (gets `Math.abs(value)`). @default locale number + `%`, e.g. `"4%"`, `"1.5%"` */
+  /** Text for the size of the change (gets `Math.abs(value)`, unrounded). @default locale number with at most 1 decimal + `%`, e.g. `"4%"`, `"1.5%"` */
   format?: (abs: number) => string;
   /** Muted text after the change, e.g. `"vs PY"`. */
   suffix?: ReactNode;
@@ -21,10 +22,15 @@ export interface TrendDeltaProps extends Omit<HTMLAttributes<HTMLSpanElement>, "
  */
 export const TrendDelta = ({ value, format, suffix, invert = false, locale, className, ...props }: TrendDeltaProps): ReactElement => {
   const tag = useFormatLocale(locale);
-  // Sign and colour follow the shown (1-decimal) value, so 0.04 is a flat "0%", not a green "▲ 0%".
-  const shown = Number.isFinite(value) ? Math.round(value * 10) / 10 : 0;
-  const abs = Math.abs(shown);
-  const text = !Number.isFinite(value) ? "—" : format ? format(abs) : `${new Intl.NumberFormat(tag, { maximumFractionDigits: 1 }).format(abs)}%`;
+  const { t } = useIntegratedI18n();
+  // Sign and colour follow the value at 1 decimal (rounded on the magnitude, so ±0.05 behave alike):
+  // 0.04 is a flat "0%", not a green "▲ 0%".
+  const shown = Number.isFinite(value) ? (Math.sign(value) * Math.round(Math.abs(value) * 10)) / 10 : 0;
+  const text = !Number.isFinite(value)
+    ? "—"
+    : format
+      ? format(Math.abs(value))
+      : `${formatLocaleNumber(Math.abs(shown), tag, { formatOptions: { maximumFractionDigits: 1 } })}%`;
   const good = invert ? shown < 0 : shown > 0;
   return (
     <span
@@ -46,6 +52,8 @@ export const TrendDelta = ({ value, format, suffix, invert = false, locale, clas
           </>
         )}
         {text}
+        {/* Good/bad is otherwise colour only. */}
+        {shown !== 0 && <span className="sr-only"> ({t(good ? "trendDelta.better" : "trendDelta.worse")})</span>}
       </span>
       {/* Plain inline text, so a long suffix wraps like a sentence, not as a column. */}
       {suffix != null && <span className="ms-1 text-pretty text-muted-foreground">{suffix}</span>}

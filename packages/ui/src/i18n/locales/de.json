@@ -287,5 +287,7 @@
   "pwa.install.iosConfirm": "Tippe oben rechts auf «Hinzufügen».",
   "pwa.install.close": "Schliessen",
   "pwa.offline.message": "Du bist offline. Was angezeigt wird, funktioniert weiter, aber es wird nichts Neues geladen oder gespeichert.",
-  "pwa.offline.backOnline": "Wieder online."
+  "pwa.offline.backOnline": "Wieder online.",
+  "trendDelta.better": "besser",
+  "trendDelta.worse": "schlechter"
 }

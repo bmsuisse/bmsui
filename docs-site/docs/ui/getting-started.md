@@ -75,7 +75,8 @@ set, layered with the usual `.dark` class. Storybook reproduces this with the
 easy to check a brand's tokens against the components in light and dark.
 `bme` is the BME group's theme: red `#98221F` as `--primary`, red-dark `#871C19` as `--accent`, and the secondary
 palette from bme-group.com, surfaces from their OneSales mock-ups (`#f4f5f7`
-canvas); it meets every rule below in both modes.
+canvas); it meets every rule below in both modes, and its dark `--primary` is also
+kept at 3:1 against the dark surface so filled buttons and the `Fab` stay visible.
 
 Rules a brand's tokens must follow:
 

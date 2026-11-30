@@ -1,6 +1,7 @@
 /*
  * Brand themes for Storybook, ported from OneSales (frontend/src/index.css,
- * `html[data-brand="..."]`). Pick one with the "Brand" toolbar control; "Default"
+ * `html[data-brand="..."]`), plus `bme`, which is not in OneSales: its values come
+ * from bme-group.com and the BME OneSales mock-ups (see its block). Pick one with the "Brand" toolbar control; "Default"
  * is the reference theme from demo/src/globals.css with no brand attribute.
  *
  * OneSales is multi-brand: `data-brand` on <html> swaps a handful of tokens per
@@ -158,8 +159,9 @@ html[data-brand="bme"] {
 }
 html[data-brand="bme"].dark {
   --nav-primary: oklch(0.68 0.19 30);
-  /* deep crimson like light mode; white 7.1:1 */
-  --primary: oklch(0.48 0.17 27);
+  /* crimson: white on it 6.1:1, and the fill itself 3.2:1 on --background, so filled buttons and the Fab
+     stay visible (WCAG 1.4.11); deeper reds sink into the dark surface */
+  --primary: oklch(0.52 0.19 29);
   --primary-foreground: oklch(1 0 0);
   /* #E6331B lightened: 6.15 / 5.72 / 5.19:1 on background / popover / muted (#E6331B: 4.46 / 4.15 / 3.77) */
   --ring: oklch(0.68 0.19 30);
