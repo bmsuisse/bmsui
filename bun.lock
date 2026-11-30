@@ -31,7 +31,7 @@
     },
     "packages/datagrid": {
       "name": "@bmsuisse/datagrid",
-      "version": "0.48.2",
+      "version": "0.46.0",
       "dependencies": {
         "@base-ui/react": "1.9.0",
         "@heroicons/react": "^2.2.0",
