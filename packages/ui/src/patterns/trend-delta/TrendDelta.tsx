@@ -29,25 +29,26 @@ export const TrendDelta = ({ value, format, suffix, invert = false, locale, clas
   return (
     <span
       data-trend={shown > 0 ? "up" : shown < 0 ? "down" : "flat"}
-      className={cn("inline-flex items-baseline gap-1 text-xs tabular-nums", className)}
+      className={cn("text-xs tabular-nums", className)}
       {...props}
     >
       <span
         className={cn(
-          "inline-flex items-baseline gap-0.5 font-semibold",
+          "font-semibold whitespace-nowrap",
           shown === 0 ? "text-muted-foreground" : good ? "text-emerald-700 dark:text-emerald-400" : "text-red-700 dark:text-red-300",
         )}
       >
         {shown !== 0 && (
           <>
-            <span aria-hidden="true" className="text-[0.8em]">{shown > 0 ? "▲" : "▼"}</span>
+            <span aria-hidden="true" className="me-0.5 text-[0.8em]">{shown > 0 ? "▲" : "▼"}</span>
             {/* The arrow is decorative; screen readers get the sign instead. */}
             <span className="sr-only">{shown > 0 ? "+" : "−"}</span>
           </>
         )}
         {text}
       </span>
-      {suffix != null && <span className="text-muted-foreground">{suffix}</span>}
+      {/* Plain inline text, so a long suffix wraps like a sentence, not as a column. */}
+      {suffix != null && <span className="ms-1 text-pretty text-muted-foreground">{suffix}</span>}
     </span>
   );
 };

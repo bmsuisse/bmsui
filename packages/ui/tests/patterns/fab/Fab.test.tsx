@@ -12,5 +12,6 @@ describe("Fab", () => {
     expect(button).not.toHaveAttribute("aria-label");
     expect(button).toHaveTextContent("New task");
     expect(button.className).toContain("72px");
+    expect(button.className).toContain("max-w-[calc(100vw-2rem)]");
   });
 });

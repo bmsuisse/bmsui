@@ -23,11 +23,12 @@ describe("DayStrip", () => {
 });
 
 describe("DayStrip input", () => {
-  it("accepts datetimes and keeps one column per day when a style is passed", () => {
-    const { container } = render(<DayStrip locale="en-GB" style={{ marginTop: 8 }} days={[{ date: "2026-11-04T00:00" }, { date: "2026-11-05" }]} />);
+  it("accepts datetimes, shows a dash for invalid days, and keeps its layout when a style is passed", () => {
+    const { container } = render(<DayStrip locale="en-GB" style={{ marginTop: 8 }} days={[{ date: "2026-11-04T00:00" }, { date: "2026-11-05" }, { date: "nope" }]} />);
+    expect(screen.getByRole("button", { name: "nope" })).toHaveTextContent("——");
     expect(screen.getByRole("button", { name: /4 November 2026/ })).toBeInTheDocument();
     const group = container.firstElementChild as HTMLElement;
-    expect(group.style.gridTemplateColumns).toBe("repeat(2, minmax(0, 1fr))");
+    expect(group.className).toContain("grid-flow-col");
     expect(group.style.marginTop).toBe("8px");
   });
 });

@@ -30,10 +30,13 @@ export const BarList = ({ items, max, locale, className, ...props }: BarListProp
   const number = new Intl.NumberFormat(useFormatLocale(locale));
   const top = max ?? Math.max(0, ...items.map((item) => item.value));
   return (
-    <ul className={cn("m-0 flex list-none flex-col gap-2 p-0 text-xs", className)} {...props}>
+    // One grid for all rows (rows are subgrids), so every bar track starts and ends at the same x.
+    <ul className={cn("m-0 grid list-none grid-cols-[minmax(0,7rem)_minmax(3rem,1fr)_auto] gap-x-3 gap-y-2 p-0 text-xs", className)} {...props}>
       {items.map((item, index) => (
-        <li key={index} className="grid grid-cols-[minmax(0,7rem)_1fr_auto] items-center gap-3">
-          <span className="truncate text-foreground">{item.label}</span>
+        <li key={index} className="col-span-3 grid grid-cols-subgrid items-center">
+          <span className="truncate text-foreground" title={typeof item.label === "string" ? item.label : undefined}>
+            {item.label}
+          </span>
           {/* The value text carries the number; the bar only repeats it visually. */}
           <span aria-hidden="true" className="h-1.5 overflow-hidden rounded-[var(--radius-pill,9999px)] bg-foreground/10">
             <span
@@ -41,7 +44,12 @@ export const BarList = ({ items, max, locale, className, ...props }: BarListProp
               style={{ width: `${top > 0 ? Math.min(100, Math.max(0, (item.value / top) * 100)) : 0}%`, background: item.color }}
             />
           </span>
-          <span className="text-right font-semibold text-foreground tabular-nums">{item.valueLabel ?? number.format(item.value)}</span>
+          <span
+            className="max-w-32 truncate text-right font-semibold text-foreground tabular-nums"
+            title={typeof item.valueLabel === "string" ? item.valueLabel : undefined}
+          >
+            {item.valueLabel ?? number.format(item.value)}
+          </span>
         </li>
       ))}
     </ul>

@@ -31,3 +31,26 @@ export const ProductGroups: Story = {
   },
   render: (args) => <div className="w-80 max-w-full"><BarList {...args} /></div>,
 };
+
+const many = Array.from({ length: 14 }, (_, i) => ({ label: `Product group ${i + 1}`, value: Math.round(1000 / (i + 1)) }));
+
+/** Robustness: long labels and values, negative/zero values, one/no items, many rows, at phone width. */
+export const EdgeCases: Story = {
+  render: () => (
+    <div className="flex w-80 max-w-full flex-col gap-6">
+      <BarList
+        locale="de-CH"
+        items={[
+          { label: "Gipskartonplatten und Zubehör für den Trockenbau", value: 1234567.89 },
+          { label: "Dämmung", value: 987654, valueLabel: "CHF 987’654.00 (inkl. MwSt.)" },
+          { label: "Retouren", value: -5000 },
+          { label: "Neu", value: 0 },
+        ]}
+      />
+      <BarList items={[{ label: "All zero", value: 0 }, { label: "Also zero", value: 0 }]} />
+      <BarList items={[{ label: "Only one", value: 3 }]} />
+      <BarList items={[]} aria-label="Empty" />
+      <BarList items={many} />
+    </div>
+  ),
+};

@@ -32,13 +32,13 @@ export const Fab = forwardRef<HTMLButtonElement, FabProps>(function Fab(
         aboveBottomNavigation
           ? "bottom-[calc(72px_+_env(safe-area-inset-bottom)_+_1rem)]"
           : "bottom-[calc(env(safe-area-inset-bottom)_+_1rem)]",
-        extended ? "px-5 text-sm font-semibold" : "w-14",
+        extended ? "max-w-[calc(100vw-2rem)] px-5 text-sm font-semibold" : "w-14",
         className,
       )}
       {...props}
     >
       <Icon aria-hidden="true" strokeWidth={2} className="size-6" />
-      {extended && label}
+      {extended && <span className="min-w-0 truncate">{label}</span>}
     </button>
   );
 });

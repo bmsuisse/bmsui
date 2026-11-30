@@ -18,3 +18,18 @@ export const Variants: Story = {
     </div>
   ),
 };
+
+/** Robustness: extreme and invalid values, long suffixes in a narrow table-cell-sized box. */
+export const EdgeCases: Story = {
+  render: () => (
+    <div className="flex w-40 max-w-full flex-col gap-2 border border-dashed border-foreground/20 p-2">
+      <TrendDelta value={123456.789} suffix="vs PY" />
+      <TrendDelta value={0.04} suffix="rounds to flat" />
+      <TrendDelta value={-0.04} suffix="rounds to flat" />
+      <TrendDelta value={Number.NaN} suffix="previous period was 0" />
+      <TrendDelta value={Number.POSITIVE_INFINITY} suffix="vs PY" />
+      <TrendDelta value={12.5} locale="de-CH" suffix="gegenüber Vorjahr und Budgetplanung des laufenden Geschäftsjahres" />
+      <TrendDelta value={-3} invert format={(abs) => `${abs} Tage überfällig`} />
+    </div>
+  ),
+};
