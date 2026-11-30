@@ -162,8 +162,15 @@ describe.each(cases.filter((c) => KEEPS_FOCUS_IN_INPUT.includes(c.name)))("$name
       </Host>,
     );
     const showing = await open();
-    screen.getByRole("button", { name: "Elsewhere" }).focus();
-    await waitFor(() => expect(showing()).toBe(false));
+    const from = document.activeElement as HTMLElement;
+    const elsewhere = screen.getByRole("button", { name: "Elsewhere" });
+    elsewhere.focus();
+    // Base UI attaches its focus-out listener a moment after the popup appears; on a slow CI runner the one
+    // real focusout can land before it, so repeat the event until the popup reacts (no user is that fast).
+    await waitFor(() => {
+      if (showing()) fireEvent.focusOut(from, { relatedTarget: elsewhere });
+      expect(showing()).toBe(false);
+    });
   });
 });
 
