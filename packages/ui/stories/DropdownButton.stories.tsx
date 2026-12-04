@@ -1,6 +1,7 @@
 import { PencilIcon, ClockIcon, TrashIcon } from "@heroicons/react/16/solid";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { DropdownButton } from "@bmsuisse/ui";
+import { userEvent, waitFor, within } from "storybook/test";
 
 const items = [
   { id: "details", label: "Details bearbeiten", onSelect: () => {} },
@@ -17,10 +18,13 @@ const meta: Meta<typeof DropdownButton> = {
 export default meta;
 type Story = StoryObj<typeof DropdownButton>;
 
-/** Opens the menu so the story shows it without interaction (the menu opens on pointerdown). */
+/** Opens the menu so the story shows it without interaction. */
 const openMenu = async ({ canvasElement }: { canvasElement: HTMLElement }) => {
-  const trigger = canvasElement.querySelector<HTMLElement>('button[aria-haspopup="menu"]');
-  trigger?.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, button: 0, pointerType: "mouse" }));
+  const trigger = within(canvasElement).getByRole("button");
+  await userEvent.click(trigger);
+  await waitFor(() => {
+    if (!document.querySelector('[role="menu"]')) throw new Error("menu not open yet");
+  });
 };
 
 export const Default: Story = {};

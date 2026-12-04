@@ -120,4 +120,33 @@ describe("DropdownButton", () => {
     await new Promise((r) => setTimeout(r, 50));
     expect(screen.queryByRole("menu")).toBeNull();
   });
+  it("does not open once loading is over when it was activated while loading", async () => {
+    const user = userEvent.setup();
+    const items = [{ id: "details", label: "Edit details", onSelect: () => {} }];
+    const { rerender } = render(
+      <DropdownButton loading items={items}>
+        Edit
+      </DropdownButton>,
+    );
+    const trigger = screen.getByRole("button", { name: "Edit" });
+    trigger.focus();
+    await user.keyboard("{Enter}");
+    rerender(<DropdownButton items={items}>Edit</DropdownButton>);
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(screen.queryByRole("menu")).toBeNull();
+  });
+
+  it("closes the open menu when the button becomes disabled", async () => {
+    const user = userEvent.setup();
+    const items = [{ id: "details", label: "Edit details", onSelect: () => {} }];
+    const { rerender } = render(<DropdownButton items={items}>Edit</DropdownButton>);
+    await user.click(screen.getByRole("button", { name: "Edit" }));
+    expect(await screen.findByRole("menu")).toBeTruthy();
+    rerender(
+      <DropdownButton disabled items={items}>
+        Edit
+      </DropdownButton>,
+    );
+    await vi.waitFor(() => expect(screen.queryByRole("menu")).toBeNull());
+  });
 });

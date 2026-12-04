@@ -57,9 +57,11 @@ export const DropdownButton = forwardRef<HTMLButtonElement, DropdownButtonProps>
     ref,
   ) => {
     const [open, setOpen] = useState(false);
+    // A loading or disabled button cannot open the menu, and one that gets blocked while open closes it.
+    const blocked = loading || disabled;
     if (items.length === 0) return null;
     return (
-      <DropdownMenu open={open && !loading} onOpenChange={setOpen}>
+      <DropdownMenu open={open && !blocked} onOpenChange={(next) => setOpen(next && !blocked)}>
         <DropdownMenuTrigger asChild>
           <Button
             ref={ref}
@@ -75,7 +77,7 @@ export const DropdownButton = forwardRef<HTMLButtonElement, DropdownButtonProps>
           >
             {loading ? <LoadingSpinner className="[&_svg]:text-current" /> : null}
             {Icon && !loading ? <Icon aria-hidden="true" /> : null}
-            {children}
+            <span className="min-w-0 truncate">{children}</span>
             <ChevronDownIcon aria-hidden="true" />
           </Button>
         </DropdownMenuTrigger>
