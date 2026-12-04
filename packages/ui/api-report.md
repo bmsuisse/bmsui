@@ -7,7 +7,7 @@ Every public export with its kind and signature. Interfaces and object types
 list their own members one per line (inherited members come from the `extends`
 clause), so the diff of this file shows exactly what changed in the public API.
 
-## Components (246)
+## Components (247)
 
 ```text
 const Accordion: react.ForwardRefExoticComponent<AccordionProps & react.RefAttributes<HTMLDivElement>>
@@ -91,6 +91,7 @@ const DialogHeader: (props: HTMLAttributes<HTMLDivElement>) => ReactElement
 const DialogTitle: react.ForwardRefExoticComponent<Omit<react.DetailedHTMLProps<HTMLAttributes<HTMLHeadingElement>, HTMLHeadingElement>, "ref"> & { asChild?: boolean } & react.RefAttributes<HTMLHeadingElement>>
 const DialogTrigger: react.ForwardRefExoticComponent<Omit<react.DetailedHTMLProps<react.ButtonHTMLAttributes<HTMLButtonElement>, HTMLButtonElement>, "ref"> & { asChild?: boolean } & react.RefAttributes<HTMLButtonElement>>
 function DonutChart(props: { data: DonutSegment[]; size?: number; thickness?: number; centerValue?: string; centerLabel?: string }): ReactElement | null
+const DropdownButton: react.ForwardRefExoticComponent<DropdownButtonProps & react.RefAttributes<HTMLButtonElement>>
 function DropdownMenu(props: { open?: boolean; defaultOpen?: boolean; onOpenChange?: (open: boolean) => void; modal?: boolean; dir?: "ltr" | "rtl"; children?: ReactNode }): react.JSX.Element
 const DropdownMenuCheckboxItem: react.ForwardRefExoticComponent<Omit<Omit<react.DetailedHTMLProps<HTMLAttributes<HTMLDivElement>, HTMLDivElement>, "ref">, "onSelect"> & { disabled?: boolean; onSelect?: (event: Event) => void; textValue?: string } & { checked?: boolean | "indeterminate"; onCheckedChange?: (checked: boolean) => void } & react.RefAttributes<HTMLDivElement>>
 const DropdownMenuContent: react.ForwardRefExoticComponent<Omit<react.DetailedHTMLProps<HTMLAttributes<HTMLDivElement>, HTMLDivElement>, "ref"> & RadixPositionProps & RadixDismissProps & Pick<RadixFocusProps, "onCloseAutoFocus"> & { loop?: boolean; forceMount?: true } & react.RefAttributes<HTMLDivElement>>
@@ -405,7 +406,7 @@ const defaultTreeViewLabels: TreeViewLabels
 const defaultUpdatePromptLabels: UpdatePromptLabels
 ```
 
-## Interfaces (257)
+## Interfaces (259)
 
 ```text
 interface AccordionTriggerProps extends ComponentPropsWithoutRef<"button">
@@ -1050,6 +1051,25 @@ interface DonutSegment
   color?: string
   label: string
   value: number
+interface DropdownButtonItem
+  danger?: boolean
+  disabled?: boolean
+  icon?: ElementType
+  id: string
+  label: ReactNode
+  onSelect: () => void
+interface DropdownButtonProps
+  "data-testid"?: string
+  align?: "start" | "center" | "end"
+  children: ReactNode
+  className?: string
+  disabled?: boolean
+  icon?: ElementType
+  items: DropdownButtonItem[]
+  loading?: boolean
+  side?: "top" | "right" | "bottom" | "left"
+  size?: "xs" | "sm" | "default" | "lg"
+  variant?: "default" | "outline" | "secondary"
 interface EmailAddressInputLabels
   invalidAddress: string
   maxReached: (max: number) => string
