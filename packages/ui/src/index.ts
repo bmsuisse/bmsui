@@ -582,6 +582,8 @@ export {
 } from "./patterns/email-address-input/EmailAddressInput";
 export type { SplitButtonItem, SplitButtonProps } from "./patterns/split-button/SplitButton";
 export { SplitButton } from "./patterns/split-button/SplitButton";
+export type { DropdownButtonItem, DropdownButtonProps } from "./patterns/dropdown-button/DropdownButton";
+export { DropdownButton } from "./patterns/dropdown-button/DropdownButton";
 export type {
   ConversationListProps,
   ConversationPerson,
