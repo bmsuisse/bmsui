@@ -689,6 +689,8 @@ export function TreeDataGrid<TRow>({
             filterActive={filtersByColumn.has(column.id)}
             filterTriggerTestId={filterTriggerTestId?.(column.id)}
           />
+        ) : column.renderHeader ? (
+          column.renderHeader(column)
         ) : (
           column.header
         )}

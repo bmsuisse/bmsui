@@ -39,6 +39,27 @@ function dataRows(): HTMLElement[] {
 }
 
 describe("TreeDataGrid", () => {
+  it("renders a column's renderHeader content even without a grid view state", () => {
+    const richColumns: ColumnDef<Node>[] = [
+      {
+        id: "name",
+        type: "string",
+        header: "Name",
+        accessorKey: "name",
+        renderHeader: (column) => <span data-testid="rich-name-header">Rich {column.header}</span>,
+      },
+    ];
+    render(
+      <TreeDataGrid
+        columns={richColumns}
+        data={eagerTree}
+        getRowId={(row) => row.id}
+        getChildren={(row) => row.children}
+      />,
+    );
+    expect(screen.getByTestId("rich-name-header")).toHaveTextContent("Rich Name");
+  });
+
   it("renders only root rows, collapsed, on first render", () => {
     render(
       <TreeDataGrid
