@@ -1,4 +1,4 @@
-import { memo, type ComponentType, type ReactElement } from "react";
+import { memo, type ComponentType, type KeyboardEvent, type ReactElement } from "react";
 import { ExclamationTriangleIcon } from "@heroicons/react/24/outline";
 import { type ErrorInput, toErrorInfo } from "../../lib/errorState";
 import { cn } from "../../lib/utils";
@@ -23,6 +23,10 @@ export interface KpiCardProps {
   subTone?: "default" | "warn" | "danger";
   /** Makes the icon (mini variant) or the whole card clickable. */
   href?: string;
+  /** Mini, default and donut variants: makes the whole card a button (focusable, Enter/Space) that calls this, e.g. to filter by the metric. */
+  onClick?: () => void;
+  /** With `onClick`: the card is the active choice (`aria-pressed`, highlighted ring), e.g. a filter that is on. */
+  selected?: boolean;
   sparkline?: number[];
   /** Any CSS color. @default currentColor, i.e. `text-primary` in light mode and `text-ring` in dark (the dark `--primary` is too dark for a thin line) */
   sparklineColor?: string;
@@ -167,6 +171,26 @@ const rowBetween = "flex items-center justify-between gap-2";
  * Optionally shows a badge, a trend sparkline, and (hero only) a
  * progress-vs-target bar.
  */
+function pressProps(onClick: (() => void) | undefined, selected: boolean | undefined) {
+  if (!onClick) return {};
+  return {
+    role: "button" as const,
+    tabIndex: 0,
+    "aria-pressed": selected ?? false,
+    onClick,
+    onKeyDown: (event: KeyboardEvent<HTMLElement>) => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        onClick();
+      }
+    },
+  };
+}
+
+const PRESS_CLASS =
+  "cursor-pointer hover:border-primary/40 hover:shadow-md focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none";
+const SELECTED_CLASS = "border-primary ring-2 ring-primary/40";
+
 export const KpiCard = memo(function KpiCard({
   label,
   value,
@@ -180,6 +204,8 @@ export const KpiCard = memo(function KpiCard({
   sub,
   subTone = "default",
   href,
+  onClick,
+  selected,
   sparkline,
   sparklineColor,
   progress,
@@ -310,9 +336,12 @@ export const KpiCard = memo(function KpiCard({
       <div
         data-testid={testId}
         style={bgStyle}
+        {...pressProps(onClick, selected)}
         className={cn(
           "flex h-full min-w-0 flex-1 flex-col gap-1.5 overflow-hidden rounded-2xl border border-border bg-card p-3 transition-shadow md:p-2.5 [overflow-wrap:anywhere]",
           href && "hover:border-primary/20 hover:shadow-md",
+          onClick && PRESS_CLASS,
+          onClick && selected && SELECTED_CLASS,
         )}
       >
         <div className={rowBetween}>
@@ -371,7 +400,16 @@ export const KpiCard = memo(function KpiCard({
     const total = segments?.reduce((sum, s) => sum + s.value, 0) ?? 0;
 
     return (
-      <div data-testid={testId} style={bgStyle} className="min-w-0 rounded-xl border border-border bg-card p-5 [overflow-wrap:anywhere]">
+      <div
+      data-testid={testId}
+      style={bgStyle}
+      {...pressProps(onClick, selected)}
+      className={cn(
+        "min-w-0 rounded-xl border border-border bg-card p-5 [overflow-wrap:anywhere]",
+        onClick && PRESS_CLASS,
+        onClick && selected && SELECTED_CLASS,
+      )}
+    >
         <div className={rowBetween}>
           <p className="min-w-0 text-[11px] font-bold tracking-[0.12em] text-muted-foreground uppercase">{label}</p>
           {Icon && (
@@ -429,7 +467,16 @@ export const KpiCard = memo(function KpiCard({
   const suffix = isSuffix ? parts![1] : null;
 
   return (
-    <div data-testid={testId} style={bgStyle} className="min-w-0 rounded-xl border border-border bg-card p-5 [overflow-wrap:anywhere]">
+    <div
+      data-testid={testId}
+      style={bgStyle}
+      {...pressProps(onClick, selected)}
+      className={cn(
+        "min-w-0 rounded-xl border border-border bg-card p-5 [overflow-wrap:anywhere]",
+        onClick && PRESS_CLASS,
+        onClick && selected && SELECTED_CLASS,
+      )}
+    >
       <div className={rowBetween}>
         <p className="min-w-0 text-[11px] font-bold tracking-[0.12em] text-muted-foreground uppercase">{label}</p>
         {Icon && (
