@@ -1389,10 +1389,12 @@ interface KpiCardProps
   icon?: ComponentType<{ className?: string }>
   label: string
   loading?: boolean
+  onClick?: () => void
   onRetry?: () => void
   progress?: number
   progressLabel?: string
   segments?: DonutSegment[]
+  selected?: boolean
   sparkline?: number[]
   sparklineColor?: string
   sub?: string
