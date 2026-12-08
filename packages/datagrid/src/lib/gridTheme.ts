@@ -9,6 +9,8 @@
  * - `--grid-header-font-size` (default: inherited size)
  * - `--grid-header-border` (default `--border`): the line under the header (above the totals row)
  * - `--grid-border` (default `--border`): the lines between body rows
+ * - `--grid-column-border` (default `--border`): the vertical lines between columns (`transparent` hides them
+ *   for every grid, `columnDividers={false}` drops them for one)
  *
  * Tailwind needs each class as a literal string in the source, so they are spelled out here in full.
  */
@@ -18,4 +20,5 @@ export const GRID_HEADER_TEXT =
 export const GRID_HEADER_WEIGHT = "font-[weight:var(--grid-header-font-weight,500)]";
 export const GRID_HEADER_BORDER_B = "border-b border-[color:var(--grid-header-border,var(--border))]";
 export const GRID_HEADER_BORDER_T = "border-t border-[color:var(--grid-header-border,var(--border))]";
+export const GRID_COLUMN_DIVIDERS = "divide-x divide-[color:var(--grid-column-border,var(--border))]";
 export const GRID_ROW_BORDER_B = "border-b border-[color:var(--grid-border,var(--border))]";

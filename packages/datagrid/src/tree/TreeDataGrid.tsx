@@ -1,5 +1,5 @@
 import { GridErrorState, GridInlineError, LoadingRows, resolveStatusLabels, toErrorInfo, type GridStatusLabels } from "../components/status";
-import { GRID_HEADER_BG, GRID_HEADER_BORDER_T, GRID_HEADER_TEXT, GRID_HEADER_WEIGHT } from "../lib/gridTheme";
+import { GRID_COLUMN_DIVIDERS, GRID_HEADER_BG, GRID_HEADER_BORDER_T, GRID_HEADER_TEXT, GRID_HEADER_WEIGHT } from "../lib/gridTheme";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import {
   ArrowPathIcon,
@@ -209,7 +209,7 @@ export function TreeDataGrid<TRow>({
   filterLabels,
   locale,
 }: TreeDataGridProps<TRow>): ReactElement {
-  const dividerX = columnDividers ? "divide-x divide-border" : undefined;
+  const dividerX = columnDividers ? GRID_COLUMN_DIVIDERS : undefined;
   // Built once per render, so the common row (no `getRowProps` class, not active) stays a plain string.
   const bodyRowClass = cn("border-b border-[color:var(--grid-border,var(--border))]", dividerX);
   const oddBodyRowClass = `${bodyRowClass} bg-foreground/5`;
@@ -734,7 +734,7 @@ export function TreeDataGrid<TRow>({
             style={{ ...columnWidthStyle(column), ...pinStyle }}
             className={cn(
               pinClass,
-              "font-medium",
+              GRID_HEADER_WEIGHT,
               cellPad,
               enableColumnResizing && "overflow-hidden",
               alignClassName(column),

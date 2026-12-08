@@ -52,7 +52,7 @@ import { ACTIVE_ROW_CLASS, activeRowProps } from "../lib/activeRow";
 import { HeaderCellContent } from "./HeaderCellContent";
 import { ActionsMenu } from "../menu/ActionsMenu";
 import { groupRows } from "./groupRows";
-import { GRID_HEADER_BG, GRID_HEADER_BORDER_B, GRID_HEADER_BORDER_T, GRID_HEADER_TEXT, GRID_HEADER_WEIGHT, GRID_ROW_BORDER_B } from "../lib/gridTheme";
+import { GRID_COLUMN_DIVIDERS, GRID_HEADER_BG, GRID_HEADER_BORDER_B, GRID_HEADER_BORDER_T, GRID_HEADER_TEXT, GRID_HEADER_WEIGHT, GRID_ROW_BORDER_B } from "../lib/gridTheme";
 import { computeHeaderRuns } from "./headerRuns";
 import { processClientData } from "./processClientData";
 import type { DataGridProps } from "./types";
@@ -286,7 +286,7 @@ export function DataGrid<TRow extends RowData>({
   filterLabels,
   locale,
 }: DataGridProps<TRow>): ReactElement {
-  const dividerX = columnDividers ? "divide-x divide-border" : undefined;
+  const dividerX = columnDividers ? GRID_COLUMN_DIVIDERS : undefined;
   // Built once per render, so the common row (no `getRowProps` class, not active) stays a plain string.
   const oddRowClass = dividerX ? `${dividerX} bg-foreground/5` : "bg-foreground/5";
   // Not supported together with `groupBy` yet — `cellEditingRowIds` below is

@@ -952,6 +952,7 @@ What the theme exposed as missing: `TopNav`/`TopNavItem` (horizontal shell navig
 so the plain-string fast path stays) and the `--grid-*` tokens (`lib/gridTheme.ts`: header bg / foreground / weight /
 size / border and the body row border, each a `[...var(--grid-x, <old default>)]` class so apps that set none see no
 change; the Tailwind classes are literal strings there, keep them that way). BMN sets them for a quiet white header.
+`--grid-column-border` themes the vertical lines (BMN: `transparent`). `cn` in datagrid is `extendTailwindMerge`d so `font-[weight:..]` merges as a weight.
 Brand toolbar stays switchable on every story: do not put `globals: { brand }` on a story, it greys the control out. Not added: uppercase page titles and flat count tiles; `KpiCard` `mini` with
 `onClick`/`selected` covers the tile role and the title casing is left to the app.
 

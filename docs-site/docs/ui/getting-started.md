@@ -79,6 +79,7 @@ registering in `@theme`; set them on `:root` (or per brand) and leave them out t
 | `--grid-header-font-size` | inherited size | header text |
 | `--grid-header-border` | `var(--border)` | line under the header, above the totals row |
 | `--grid-border` | `var(--border)` | lines between body rows |
+| `--grid-column-border` | `var(--border)` | vertical lines between columns (`transparent` hides them) |
 
 ```css
 [data-brand="acme"] {
@@ -87,14 +88,16 @@ registering in `@theme`; set them on `:root` (or per brand) and leave them out t
   --grid-header-font-weight: 600;
   --grid-header-font-size: 0.75rem;
   --grid-header-border: #c7c7c7; /* redefine in `.dark` too */
+  --grid-column-border: transparent; /* no vertical lines */
 }
 ```
 
-A column's own `headerClassName` still wins over these.
+A column's own `headerClassName` still wins over these. `columnDividers={false}` removes the vertical lines on one grid;
+`--grid-column-border: transparent` hides them for every grid under a theme, and `--grid-border: transparent` the row lines.
 
 ### Using @bmsuisse/ui with multiple brands (OneSales example)
 
-OneSales is multi-brand: a `data-brand` attribute on `<html>` (`bms`, `bme`, `bmn`,
+OneSales is multi-brand: a `data-brand` attribute on `<html>` (`bms`, `bme`,
 `proone`, `procasa`) swaps a handful of tokens per tenant on top of one shared component
 set, layered with the usual `.dark` class. Storybook reproduces this with the
 "Brand" toolbar control (`packages/ui/.storybook/brands.css`), which makes it
@@ -103,7 +106,7 @@ easy to check a brand's tokens against the components in light and dark.
 palette from bme-group.com, surfaces from their OneSales mock-ups (`#f4f5f7`
 canvas); it meets every rule below in both modes, and its dark `--primary` is also
 kept at 3:1 against the dark surface so filled buttons and the `Fab` stay visible.
-`bmn` is BMN's theme: orange on warm grey. The brand orange `#ff5800` is only 3.16:1 on white, so it is
+Storybook also ships `bmn`, a theme that is not a OneSales tenant: orange on warm grey. The brand orange `#ff5800` is only 3.16:1 on white, so it is
 kept for non-text accents (`--ring`, the charts, the dark accent) and the deeper `#cc4600` (4.73:1 under
 white) is `--primary` and `--nav-primary`. The page canvas `#f7f6f5` is `--muted`, cards and inputs stay
 white on `--background` (in dark mode `--background` is the lighter card surface and `--muted` the darker

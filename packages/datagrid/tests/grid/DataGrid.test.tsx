@@ -1654,7 +1654,7 @@ describe("DataGrid (groupBy)", () => {
     expect(within(juniorSummary!).getByText("25")).toBeInTheDocument();
     // Same vertical divider between cells every other row (header, filter,
     // data, totals) already has.
-    expect(seniorSummary).toHaveClass("divide-x", "divide-border");
+    expect(seniorSummary).toHaveClass("divide-x", "divide-[color:var(--grid-column-border,var(--border))]");
   });
 
   it("shows the summary row even for a collapsed group", async () => {
@@ -1746,7 +1746,7 @@ describe("DataGrid (showTotals)", () => {
     render(
       <DataGrid columns={columnsWithSummary} dataSource={{ mode: "client", data: rows }} getRowId={(row) => row.id} showTotals />,
     );
-    expect(screen.getByTestId("totals-row")).toHaveClass("divide-x", "divide-border");
+    expect(screen.getByTestId("totals-row")).toHaveClass("divide-x", "divide-[color:var(--grid-column-border,var(--border))]");
   });
 });
 

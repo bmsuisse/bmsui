@@ -36,6 +36,17 @@ describe("grid theme tokens", () => {
     expect(screen.getByText("10", { selector: "tfoot td" })).toHaveClass(HEADER_BG, HEADER_WEIGHT);
   });
 
+  it("a column's headerClassName beats the themed weight and size", () => {
+    const styled: ColumnDef<Row>[] = [
+      { id: "name", type: "string", header: "Name", accessorKey: "name", headerClassName: "font-bold text-lg" },
+      columns[1] as ColumnDef<Row>,
+    ];
+    render(<DataGrid columns={styled} dataSource={{ mode: "client", data: rows }} getRowId={(r) => r.id} />);
+    const header = screen.getByRole("columnheader", { name: /Name/ });
+    expect(header).toHaveClass("font-bold", "text-lg");
+    expect(header).not.toHaveClass(HEADER_WEIGHT);
+  });
+
   it("TreeDataGrid header and body read the same tokens", () => {
     render(<TreeDataGrid columns={columns} data={rows} getRowId={(r) => r.id} getChildren={() => undefined} />);
     expect(screen.getByRole("columnheader", { name: /Name/ })).toHaveClass(HEADER_BG, HEADER_WEIGHT);

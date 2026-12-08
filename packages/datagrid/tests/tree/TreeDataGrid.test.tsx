@@ -851,7 +851,7 @@ describe("TreeDataGrid (groupBy)", () => {
     expect(within(seniorSummary!).getByText("2")).toBeInTheDocument();
     expect(within(juniorSummary!).getByText("1")).toBeInTheDocument();
     // Same border/divider styling every ordinary tree row already has.
-    expect(seniorSummary).toHaveClass("border-b", "border-[color:var(--grid-border,var(--border))]", "divide-x", "divide-border");
+    expect(seniorSummary).toHaveClass("border-b", "border-[color:var(--grid-border,var(--border))]", "divide-x", "divide-[color:var(--grid-column-border,var(--border))]");
   });
 
   it("shows the summary row even for a collapsed group", async () => {

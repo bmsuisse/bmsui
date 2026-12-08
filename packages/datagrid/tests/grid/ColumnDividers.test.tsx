@@ -47,7 +47,7 @@ describe("columnDividers", () => {
     expect(allRows().length).toBeGreaterThan(3);
     for (const row of allRows()) {
       expect(row).not.toHaveClass("divide-x");
-      expect(row).not.toHaveClass("divide-border");
+      expect(row).not.toHaveClass("divide-[color:var(--grid-column-border,var(--border))]");
     }
     for (const row of screen.getAllByTestId(/^row-/)) {
       for (const cell of within(row).getAllByRole("cell")) expect(cell).toHaveClass("border-b");
