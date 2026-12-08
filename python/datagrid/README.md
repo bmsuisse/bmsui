@@ -13,7 +13,7 @@ Use one engine per query, never both. Requires Python 3.11+, `sqlglot>=27.1`, `p
 from bmsdna.datagrid.filters import GridState
 from bmsdna.datagrid.sql import build_count, build_select
 
-state = GridState.model_validate(request_json)  # page >= 0, 1 <= pageSize <= 10_000
+state = GridState.model_validate(request_json)  # 0 <= page <= 100_000, 1 <= pageSize <= 10_000
 sql, params = build_select(
     "orders", state.filter, state.sort,
     offset=state.page * state.page_size, limit=state.page_size,
@@ -39,20 +39,25 @@ Meilisearch: `build_search_params(state.filter, state.sort, offset, limit)` retu
 - LIKE patterns are escaped with `ESCAPE '\'` (`%`, `_`, `\`, and `[` on T-SQL).
 - SQLite's `LIKE` is case-insensitive for ASCII unless `PRAGMA case_sensitive_like = ON`.
 - T-SQL needs an `ORDER BY` for paging; sqlglot adds `ORDER BY (SELECT NULL)` when you pass no sort.
-- Tested by executing the generated SQL against DuckDB; other dialects are covered by rendering tests only.
+- SQLite rejects expression trees deeper than 1000, i.e. a flat AND/OR of more than ~1000 terms (a SQLite limit, not ours).
+- Tested by executing the generated SQL against DuckDB and SQLite; other dialects are covered by rendering tests only.
 
 ## Security model
 
 - Filter/sort **values** are always bound parameters. Column **names** are quoted identifiers by sqlglot, so a hostile
   field name cannot break out of the statement, but it can still address any column of the table.
-- Pass `allowed_columns` (dotted keys, e.g. `"c.name"` for `["c", "name"]`) to reject filters/sorts on anything else.
-  Without it a client can probe hidden columns through filter results (an oracle). Same parameter on the Meilisearch builders.
+- Pass `allowed_columns` (dotted keys, e.g. `"c.name"` for the path `["c", "name"]`) to reject filters/sorts on anything
+  else. Without it a client can probe hidden columns through filter results (an oracle). In SQL a plain string field
+  containing a dot is refused under an allowlist (it would be a single quoted identifier, not `c.name`). Same
+  parameter on the Meilisearch builders, where `"a.b"` and `["a", "b"]` are the same nested attribute.
 - `table` is **trusted, developer-supplied** input: it is parsed, not bound. Never pass client input; if you pick it
   from a request path, pass `allowed_tables`. More than three parts, a trailing alias or a SQL comment in the name are rejected.
-- Limits (all raise `ValueError` subclasses): `offset >= 0`, `1 <= limit <= max_limit` (default `MAX_PAGE_SIZE`
-  = 10 000, configurable per call; `GridState` validates the same bounds), filter size `max_filter_nodes` (5 000,
-  each composite/leaf/`in` element counts) and `max_filter_depth` (32 nested composites): `FilterTooComplexError`.
-  Fields/tables off the allowlist raise `FieldNotAllowedError`.
+- Limits (all raise `ValueError` subclasses; keyword arguments of the builders): `0 <= offset <= max_offset`,
+  `1 <= limit <= max_limit` (default 10 000), `max_filter_nodes` (5 000; each composite, leaf and `in` element counts),
+  `max_filter_depth` (32 nested composites) and `max_sort_fields` (16), the last three raising `FilterTooComplexError`.
+  Fields/tables off the allowlist raise `FieldNotAllowedError`. `GridState` enforces `0 <= page <= 100 000` and
+  `1 <= pageSize <= 10 000` at parse time (a 422 in FastAPI); only the frontend's "unbounded" `pageSize`
+  (`Number.MAX_SAFE_INTEGER`, sent when `showPagination={false}`) is clamped to 10 000 instead of rejected.
 - Meilisearch: non-finite numbers are rejected, and sort fields that are empty or start with `_geo` are refused.
 
 ## Index caveat

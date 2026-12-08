@@ -16,6 +16,7 @@ import re
 from collections.abc import Collection
 
 from bmsdna.datagrid.filters import (
+    MAX_OFFSET,
     MAX_PAGE_SIZE,
     CompositeFilterDescriptor,
     FilterDescriptor,
@@ -26,6 +27,7 @@ from bmsdna.datagrid.filters import (
 from bmsdna.datagrid.guards import (
     DEFAULT_MAX_FILTER_DEPTH,
     DEFAULT_MAX_FILTER_NODES,
+    DEFAULT_MAX_SORT_FIELDS,
     validate_filter,
     validate_page,
     validate_sort,
@@ -246,13 +248,18 @@ def build_filter_expr(
     return _render(filter)
 
 
-def build_sort(sort: list[SortDescriptor], allowed_columns: Collection[str] | None = None) -> list[str]:
+def build_sort(
+    sort: list[SortDescriptor],
+    allowed_columns: Collection[str] | None = None,
+    *,
+    max_sort_fields: int = DEFAULT_MAX_SORT_FIELDS,
+) -> list[str]:
     """Renders a sort list as Meilisearch's `"attribute:asc"` / `"attribute:desc"` strings.
 
     A sort entry is one string, so a field name cannot break out of it, but Meilisearch
     gives special meaning to `_geoPoint(...)`; such names and empty names are rejected.
     """
-    validate_sort(sort, allowed_columns)
+    validate_sort(sort, allowed_columns, max_fields=max_sort_fields)
     for descriptor in sort:
         name = field_key(descriptor.field)
         if not name.strip() or name.lstrip().startswith("_geo"):
@@ -267,15 +274,17 @@ def build_search_params(
     limit: int,
     *,
     max_limit: int = MAX_PAGE_SIZE,
+    max_offset: int = MAX_OFFSET,
+    max_sort_fields: int = DEFAULT_MAX_SORT_FIELDS,
     max_filter_nodes: int = DEFAULT_MAX_FILTER_NODES,
     max_filter_depth: int = DEFAULT_MAX_FILTER_DEPTH,
     allowed_columns: Collection[str] | None = None,
 ) -> dict:
     """Builds the kwargs dict for `index.search(q, **params)`: filter/sort/offset/limit.
 
-    `offset` must be >= 0 and `limit` in `1..max_limit`; see `build_filter_expr` for the other guards.
+    `offset` must be in `0..max_offset` and `limit` in `1..max_limit`; see `build_filter_expr` for the other guards.
     """
-    validate_page(offset, limit, max_limit)
+    validate_page(offset, limit, max_limit, max_offset)
     params: dict[str, object] = {"offset": offset, "limit": limit}
     expr = build_filter_expr(
         filter,
@@ -285,7 +294,7 @@ def build_search_params(
     )
     if expr is not None:
         params["filter"] = expr
-    rendered_sort = build_sort(sort, allowed_columns)
+    rendered_sort = build_sort(sort, allowed_columns, max_sort_fields=max_sort_fields)
     if rendered_sort:
         params["sort"] = rendered_sort
     return params

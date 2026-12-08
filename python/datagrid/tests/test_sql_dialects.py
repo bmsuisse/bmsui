@@ -1,4 +1,6 @@
-"""Dialect-specific rendering, plus real execution of the generated SQL against DuckDB."""
+"""Dialect-specific rendering, plus real execution of the generated SQL against DuckDB and SQLite."""
+
+import sqlite3
 
 import duckdb
 import pytest
@@ -63,7 +65,7 @@ def test_unknown_dialect_is_still_an_error_from_sqlglot():
         build_select("t", _contains_ci(), [], 0, 10, dialect="nope")
 
 
-# --- execution against DuckDB -------------------------------------------------------------
+# --- execution against DuckDB and SQLite -------------------------------------------------------------
 
 ROWS = [
     (1, "Corp", 10),
@@ -81,18 +83,36 @@ ROWS = [
 ]
 
 
-@pytest.fixture
-def con():
-    connection = duckdb.connect(":memory:")
-    connection.execute("CREATE TABLE t (id INTEGER, name VARCHAR, n INTEGER)")
-    connection.executemany("INSERT INTO t VALUES (?, ?, ?)", ROWS)
-    yield connection
-    connection.close()
+class _Engine:
+    """A real database to execute the generated SQL on: DuckDB (`$p0`) or SQLite (`:p0`)."""
+
+    def __init__(self, dialect: str) -> None:
+        self.dialect = dialect
+        if dialect == "duckdb":
+            self._con = duckdb.connect(":memory:")
+        else:
+            self._con = sqlite3.connect(":memory:")
+            # SQLite's LIKE is case-insensitive by default; the builder's `ignoreCase=False` needs this.
+            self._con.execute("PRAGMA case_sensitive_like = ON")
+        self._con.execute("CREATE TABLE t (id INTEGER, name VARCHAR, n INTEGER)")
+        self._con.executemany("INSERT INTO t VALUES (?, ?, ?)", ROWS)
+
+    def fetch(self, sql: str, params: dict[str, object]) -> list[tuple]:
+        return self._con.execute(sql, params).fetchall()
 
 
-def _ids(con, filter_, sort=None, dialect="duckdb"):
-    sql, params = build_select("t", filter_, sort or [SortDescriptor(field="id", dir="asc")], 0, 100, dialect=dialect)
-    return [r[0] for r in con.execute(sql, params).fetchall()]
+@pytest.fixture(params=["duckdb", "sqlite"])
+def con(request):
+    engine = _Engine(request.param)
+    yield engine
+    engine._con.close()
+
+
+def _ids(con, filter_, sort=None, dialect=None):
+    sql, params = build_select(
+        "t", filter_, sort or [SortDescriptor(field="id", dir="asc")], 0, 100, dialect=dialect or con.dialect
+    )
+    return [r[0] for r in con.fetch(sql, params)]
 
 
 def _leaf(operator, value=None, ignore_case=False, field="name"):
@@ -129,22 +149,20 @@ def _leaf(operator, value=None, ignore_case=False, field="name"):
         (_leaf("in", [], field="n"), []),
     ],
 )
-def test_duckdb_returns_the_expected_rows(con, leaf, expected):
+def test_expected_rows_on_a_real_engine(con, leaf, expected):
     assert _ids(con, leaf) == expected
 
 
-def test_duckdb_case_insensitive_matches_the_lower_like_form_too(con):
-    """The portable LOWER(..) LIKE LOWER(..) form (what T-SQL gets) selects the same rows as native ILIKE."""
-    for value in ("corp", "A_B", "50%", "[X]"):
+def test_lower_like_form_selects_the_same_rows_as_native_ilike():
+    """The portable LOWER(..) LIKE LOWER(..) form (what T-SQL gets) agrees with native ILIKE:
+    run the SQLite rendering (LOWER/LIKE) and the DuckDB rendering (ILIKE) on the same data."""
+    duck, lite = _Engine("duckdb"), _Engine("sqlite")
+    for value in ("corp", "A_B", "50%", "[X]", "\\"):
         leaf = _leaf("contains", value, True)
-        native = _ids(con, leaf, dialect="duckdb")
-        sql, params = build_select("t", leaf, [SortDescriptor(field="id", dir="asc")], 0, 100, dialect="mysql")
-        # mysql renders `ESCAPE '\\\\'`; re-render the same AST shape for duckdb by swapping the escape literal
-        sql = sql.replace("ESCAPE '\\\\'", "ESCAPE '\\'").replace(":p0", "$p0")
-        assert [r[0] for r in con.execute(sql, params).fetchall()] == native
+        assert _ids(duck, leaf) == _ids(lite, leaf)
 
 
-def test_duckdb_nested_composite_count_and_paging(con):
+def test_nested_composite_count_and_paging(con):
     filter_ = CompositeFilterDescriptor(
         logic="or",
         filters=[
@@ -156,12 +174,13 @@ def test_duckdb_nested_composite_count_and_paging(con):
         ],
     )
     assert _ids(con, filter_) == [2, 3, 4]
-    count_sql, count_params = build_count("t", filter_, dialect="duckdb")
-    assert con.execute(count_sql, count_params).fetchone() == (3,)
-    sql, params = build_select("t", filter_, [SortDescriptor(field="n", dir="desc")], 1, 1, dialect="duckdb")
-    assert [r[0] for r in con.execute(sql, params).fetchall()] == [3]
+    count_sql, count_params = build_count("t", filter_, dialect=con.dialect)
+    assert con.fetch(count_sql, count_params) == [(3,)]
+    sql, params = build_select("t", filter_, [SortDescriptor(field="n", dir="desc")], 1, 1, dialect=con.dialect)
+    assert [r[0] for r in con.fetch(sql, params)] == [3]
 
 
-def test_duckdb_runs_two_thousand_term_or(con):
-    filters = [_leaf("eq", f"nope{i}") for i in range(1999)] + [_leaf("eq", "a_b")]
+def test_wide_or_executes(con):
+    # SQLite refuses expression trees deeper than 1000 (SQLITE_MAX_EXPR_DEPTH), hence not 2000 here.
+    filters = [_leaf("eq", f"nope{i}") for i in range(499)] + [_leaf("eq", "a_b")]
     assert _ids(con, CompositeFilterDescriptor(logic="or", filters=filters)) == [4]

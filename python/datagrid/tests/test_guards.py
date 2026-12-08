@@ -4,6 +4,8 @@ import pytest
 from pydantic import ValidationError
 
 from bmsdna.datagrid.filters import (
+    MAX_OFFSET,
+    MAX_PAGE,
     MAX_PAGE_SIZE,
     CompositeFilterDescriptor,
     FilterDescriptor,
@@ -31,10 +33,18 @@ def _nested(depth: int) -> CompositeFilterDescriptor:
 
 
 class TestPaginationModel:
-    @pytest.mark.parametrize("payload", [{"page": -5}, {"pageSize": 0}, {"pageSize": -1}, {"pageSize": 10**9}])
+    @pytest.mark.parametrize(
+        "payload",
+        [{"page": -5}, {"page": MAX_PAGE + 1}, {"pageSize": 0}, {"pageSize": -1}, {"pageSize": 10**9}, {"pageSize": 2**53}],
+    )
     def test_out_of_range_is_rejected(self, payload):
         with pytest.raises(ValidationError):
             GridState.model_validate(payload)
+
+    def test_unbounded_page_size_sent_by_a_grid_without_pagination_is_clamped(self):
+        # <DataGrid showPagination={false}> sends pageSize = Number.MAX_SAFE_INTEGER.
+        assert GridState.model_validate({"pageSize": 2**53 - 1}).page_size == MAX_PAGE_SIZE
+        assert GridState.model_validate({"pageSize": 9007199254740991.0}).page_size == MAX_PAGE_SIZE
 
     def test_snake_case_names_are_validated_too(self):
         with pytest.raises(ValidationError):
@@ -56,6 +66,16 @@ class TestPaginationBuilders:
     def test_meili_rejects_bad_offset_or_limit(self, offset, limit):
         with pytest.raises(ValueError, match="offset|limit"):
             build_search_params(None, [], offset, limit)
+
+    def test_offset_has_an_upper_bound_too(self):
+        build_select("t", None, [], MAX_OFFSET, 10)
+        with pytest.raises(ValueError, match="offset"):
+            build_select("t", None, [], MAX_OFFSET + 1, 10)
+        with pytest.raises(ValueError, match="offset"):
+            build_search_params(None, [], 10**12, 10)
+        build_select("t", None, [], 500, 10, max_offset=500)
+        with pytest.raises(ValueError, match="offset"):
+            build_select("t", None, [], 501, 10, max_offset=500)
 
     def test_bool_is_not_a_valid_limit(self):
         with pytest.raises(ValueError, match="limit"):
@@ -106,6 +126,18 @@ class TestFilterSize:
             build_filter_expr(_nested(40))
         build_select("t", _nested(32), [], 0, 10)
 
+    def test_wide_composite_is_rejected_before_its_children_are_queued(self):
+        with pytest.raises(FilterTooComplexError):
+            build_select("t", _flat("or", 50), [], 0, 10, max_filter_nodes=10)
+
+    def test_sort_field_count_is_capped(self):
+        sort = [SortDescriptor(field="x", dir="asc")] * 17
+        with pytest.raises(FilterTooComplexError, match="more than 16 sort fields"):
+            build_select("t", None, sort, 0, 10)
+        with pytest.raises(FilterTooComplexError):
+            build_sort(sort)
+        build_select("t", None, sort, 0, 10, max_sort_fields=17)
+
     def test_limits_are_a_valueerror_subclass(self):
         assert issubclass(FilterTooComplexError, ValueError)
 
@@ -128,6 +160,20 @@ class TestAllowlists:
     def test_dotted_key_matches_prequalified_path(self):
         sql, _ = build_select("t", self.FILTER, [], 0, 10, allowed_columns={"name", "c.secret"})
         assert "c.secret IS NULL" in sql
+
+    def test_a_dotted_string_cannot_pose_as_a_qualified_path_in_sql(self):
+        # "c.secret" as a string is ONE quoted identifier, ["c", "secret"] is c.secret: the
+        # allowlist entry "c.secret" must only admit the latter.
+        sneaky = FilterDescriptor(field="c.secret", operator="isNull")
+        with pytest.raises(FieldNotAllowedError, match="pre-qualified"):
+            build_select("t", sneaky, [], 0, 10, allowed_columns={"c.secret"})
+        with pytest.raises(FieldNotAllowedError, match="pre-qualified"):
+            build_select("t", None, [SortDescriptor(field="c.secret", dir="asc")], 0, 10, allowed_columns={"c.secret"})
+        build_select("t", sneaky, [], 0, 10)  # no allowlist: unchanged behavior
+
+    def test_meili_dotted_string_is_the_nested_attribute_path(self):
+        f = FilterDescriptor(field="a.b", operator="isNull")
+        assert build_filter_expr(f, allowed_columns={"a.b"}) == "a.b IS NULL"
 
     def test_sql_rejects_sort_on_unlisted_column(self):
         with pytest.raises(FieldNotAllowedError, match="hidden"):

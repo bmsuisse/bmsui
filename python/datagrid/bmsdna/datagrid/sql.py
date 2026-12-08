@@ -31,6 +31,7 @@ from sqlglot import exp
 from sqlglot.dialects.dialect import Dialect
 
 from bmsdna.datagrid.filters import (
+    MAX_OFFSET,
     MAX_PAGE_SIZE,
     CompositeFilterDescriptor,
     FilterDescriptor,
@@ -40,6 +41,7 @@ from bmsdna.datagrid.filters import (
 from bmsdna.datagrid.guards import (
     DEFAULT_MAX_FILTER_DEPTH,
     DEFAULT_MAX_FILTER_NODES,
+    DEFAULT_MAX_SORT_FIELDS,
     FieldNotAllowedError,
     validate_filter,
     validate_page,
@@ -384,6 +386,8 @@ def build_select(
     dialect: str = "postgres",
     *,
     max_limit: int = MAX_PAGE_SIZE,
+    max_offset: int = MAX_OFFSET,
+    max_sort_fields: int = DEFAULT_MAX_SORT_FIELDS,
     max_filter_nodes: int = DEFAULT_MAX_FILTER_NODES,
     max_filter_depth: int = DEFAULT_MAX_FILTER_DEPTH,
     allowed_columns: Collection[str] | None = None,
@@ -395,14 +399,20 @@ def build_select(
     driver's own parameter-binding (e.g. `cursor.execute(sql, params)`).
 
     `table` must be trusted: it is parsed, not bound, so never pass client input
-    (use `allowed_tables` if it is chosen from a request path). `offset` must be >= 0
-    and `limit` in `1..max_limit`. `allowed_columns` (dotted field keys, e.g. `"c.name"`)
+    (use `allowed_tables` if it is chosen from a request path). `offset` must be in `0..max_offset`
+    and `limit` in `1..max_limit`, with at most `max_sort_fields` sort fields. `allowed_columns` (dotted keys, e.g. `"c.name"` for the path `["c", "name"]`; a plain string field containing a dot is refused)
     restricts which columns a client may filter and sort on. The filter is rejected with
     `FilterTooComplexError` beyond `max_filter_nodes` nodes / `max_filter_depth` levels.
     """
-    validate_page(offset, limit, max_limit)
-    validate_filter(filter, max_nodes=max_filter_nodes, max_depth=max_filter_depth, allowed_columns=allowed_columns)
-    validate_sort(sort, allowed_columns)
+    validate_page(offset, limit, max_limit, max_offset)
+    validate_filter(
+        filter,
+        max_nodes=max_filter_nodes,
+        max_depth=max_filter_depth,
+        allowed_columns=allowed_columns,
+        dotted_strings_are_paths=False,
+    )
+    validate_sort(sort, allowed_columns, max_fields=max_sort_fields, dotted_strings_are_paths=False)
     ctx = _Ctx(dialect)
     query = exp.select("*").from_(_table_expr(table, allowed_tables))
     if filter is not None:
@@ -426,7 +436,13 @@ def build_count(
 
     Same trust model and guards as `build_select`.
     """
-    validate_filter(filter, max_nodes=max_filter_nodes, max_depth=max_filter_depth, allowed_columns=allowed_columns)
+    validate_filter(
+        filter,
+        max_nodes=max_filter_nodes,
+        max_depth=max_filter_depth,
+        allowed_columns=allowed_columns,
+        dotted_strings_are_paths=False,
+    )
     ctx = _Ctx(dialect)
     query = exp.select(exp.Count(this=exp.Star()).as_("cnt")).from_(_table_expr(table, allowed_tables))
     if filter is not None:

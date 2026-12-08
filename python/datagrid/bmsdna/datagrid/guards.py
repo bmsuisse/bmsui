@@ -12,6 +12,7 @@ from __future__ import annotations
 from collections.abc import Collection
 
 from bmsdna.datagrid.filters import (
+    MAX_OFFSET,
     MAX_PAGE_SIZE,
     CompositeFilterDescriptor,
     FilterNode,
@@ -21,6 +22,7 @@ from bmsdna.datagrid.filters import (
 
 DEFAULT_MAX_FILTER_NODES = 5_000
 DEFAULT_MAX_FILTER_DEPTH = 32
+DEFAULT_MAX_SORT_FIELDS = 16
 
 
 class FilterTooComplexError(ValueError):
@@ -37,6 +39,7 @@ def validate_filter(
     max_nodes: int = DEFAULT_MAX_FILTER_NODES,
     max_depth: int = DEFAULT_MAX_FILTER_DEPTH,
     allowed_columns: Collection[str] | None = None,
+    dotted_strings_are_paths: bool = True,
 ) -> None:
     """Walks the tree iteratively (so a deep tree can't blow the stack here) and raises
     `FilterTooComplexError` / `FieldNotAllowedError`.
@@ -54,29 +57,53 @@ def validate_filter(
         if isinstance(current, CompositeFilterDescriptor):
             if depth > max_depth:
                 raise FilterTooComplexError(f"filter nesting deeper than {max_depth} levels")
+            if count + len(current.filters) > max_nodes:
+                raise FilterTooComplexError(f"filter has more than {max_nodes} nodes")
             stack.extend((child, depth + 1) for child in current.filters)
         else:
-            check_field_allowed(current.field, allowed_columns)
+            check_field_allowed(current.field, allowed_columns, dotted_strings_are_paths)
             if isinstance(current.value, list):
                 count += len(current.value)
         if count > max_nodes:
             raise FilterTooComplexError(f"filter has more than {max_nodes} nodes")
 
 
-def check_field_allowed(field: str | list[str], allowed: Collection[str] | None) -> None:
-    """Raises `FieldNotAllowedError` unless `allowed` is None or contains the dotted field key."""
-    if allowed is not None and field_key(field) not in allowed:
+def check_field_allowed(
+    field: str | list[str],
+    allowed: Collection[str] | None,
+    dotted_strings_are_paths: bool = True,
+) -> None:
+    """Raises `FieldNotAllowedError` unless `allowed` is None or contains the dotted field key.
+
+    `dotted_strings_are_paths=False` is for SQL, where the string `"t.secret"` is a single
+    quoted identifier but `["t", "secret"]` is the qualified column `t.secret`: a plain string
+    containing a dot is then refused outright, so an allowlist entry `"t.secret"` can only
+    ever admit the qualified path.
+    """
+    if allowed is None:
+        return
+    if isinstance(field, str) and "." in field and not dotted_strings_are_paths:
+        raise FieldNotAllowedError(f"field {field!r} is not allowed (pass a pre-qualified path as a list)")
+    if field_key(field) not in allowed:
         raise FieldNotAllowedError(f"field {field_key(field)!r} is not allowed")
 
 
-def validate_sort(sort: list[SortDescriptor], allowed_columns: Collection[str] | None = None) -> None:
+def validate_sort(
+    sort: list[SortDescriptor],
+    allowed_columns: Collection[str] | None = None,
+    *,
+    max_fields: int = DEFAULT_MAX_SORT_FIELDS,
+    dotted_strings_are_paths: bool = True,
+) -> None:
+    if len(sort) > max_fields:
+        raise FilterTooComplexError(f"more than {max_fields} sort fields")
     for descriptor in sort:
-        check_field_allowed(descriptor.field, allowed_columns)
+        check_field_allowed(descriptor.field, allowed_columns, dotted_strings_are_paths)
 
 
-def validate_page(offset: int, limit: int, max_limit: int = MAX_PAGE_SIZE) -> None:
-    """Rejects a negative offset and a limit outside `1..max_limit` (booleans are not ints here)."""
-    if isinstance(offset, bool) or not isinstance(offset, int) or offset < 0:
-        raise ValueError(f"offset must be an int >= 0, got {offset!r}")
+def validate_page(offset: int, limit: int, max_limit: int = MAX_PAGE_SIZE, max_offset: int = MAX_OFFSET) -> None:
+    """Rejects an offset outside `0..max_offset` and a limit outside `1..max_limit` (booleans are not ints here)."""
+    if isinstance(offset, bool) or not isinstance(offset, int) or not 0 <= offset <= max_offset:
+        raise ValueError(f"offset must be an int in 0..{max_offset}, got {offset!r}")
     if isinstance(limit, bool) or not isinstance(limit, int) or not 1 <= limit <= max_limit:
         raise ValueError(f"limit must be an int in 1..{max_limit}, got {limit!r}")
