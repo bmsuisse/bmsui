@@ -63,9 +63,6 @@ export const OptionButton = memo(function OptionButton({
       className={cn(
         "flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-left text-sm outline-none disabled:pointer-events-none disabled:opacity-50",
         underStickyHeader && "scroll-mt-9",
-        // Rows far outside the viewport skip layout and paint, which dominates in a list of thousands. Not with
-        // `wrap`: there the popup is as wide as its widest row, and a skipped row would stop counting.
-        !wrap && "[contain-intrinsic-size:auto_2rem] [content-visibility:auto]",
         hoverHighlight
           ? "hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground"
           : "data-[active]:bg-accent data-[active]:text-accent-foreground",
@@ -80,7 +77,8 @@ export const OptionButton = memo(function OptionButton({
           className="pointer-events-none h-3.5 w-3.5 shrink-0 accent-primary"
         />
       ) : (
-        <CheckIcon className={cn("h-4 w-4 shrink-0", selected ? "opacity-100" : "opacity-0")} />
+        // `invisible`, not `opacity-0`: thousands of faded SVGs each become their own paint effect and slow every repaint.
+        <CheckIcon className={cn("h-4 w-4 shrink-0", !selected && "invisible")} />
       )}
       <span className={wrap ? "break-words" : "truncate"}>{label}</span>
     </button>

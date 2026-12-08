@@ -77,8 +77,7 @@ const GridOptionRow = memo(function GridOptionRow({
         if (!option.disabled) onSelect(index);
       }}
       className={cn(
-        // Keeps a scrolled-to row clear of the sticky header row.
-        "scroll-mt-10 cursor-pointer outline-none",
+        "cursor-pointer outline-none",
         // `hover:bg-accent` repeats the active row's own background under
         // `:hover` -- otherwise TableRow's default `hover:bg-muted/50`
         // would win over the plain `bg-accent` below (later in the
