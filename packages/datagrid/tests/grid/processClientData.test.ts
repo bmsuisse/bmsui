@@ -132,6 +132,13 @@ describe("processClientData sorting", () => {
     expect(ids(processClientData(data, s).rows)).toEqual([2, 1]);
   });
 
+  it("handles values that cannot be stringified like the old comparator (null or Date on the other side)", () => {
+    const opaque = () => Object.create(null) as unknown;
+    const data: Row[] = [{ id: 1, v: opaque() }, { id: 2, v: null }, { id: 3, v: new Date(2024, 0, 1) }, { id: 4, v: opaque() }];
+    const s = state([{ field: "v", dir: "asc" }]);
+    expect(ids(processClientData(data, s).rows)).toEqual(ids(referenceProcess(data, s).rows));
+  });
+
   it("does not mutate the input array", () => {
     const data: Row[] = [{ id: 1, v: 2 }, { id: 2, v: 1 }];
     const copy = [...data];

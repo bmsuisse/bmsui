@@ -10,8 +10,8 @@ import { fieldKey } from "../filter/types";
  */
 function sortRows<TRow>(rows: readonly TRow[], sort: readonly SortDescriptor[]): TRow[] {
   const segmentsByField = sort.map(({ field }) => fieldKey(field).split("."));
-  // Built on first comparison of a row (not up front), so a value is only ever
-  // normalized when the comparator would have looked at it.
+  // Built on first comparison of a row (not up front); `compareSortKeys` in turn
+  // normalizes a value only when a comparison needs it.
   const keysByField: (SortKey | null | undefined)[][] = sort.map(() => new Array(rows.length));
   const keyOf = (f: number, i: number): SortKey | null => {
     const cached = keysByField[f]![i];
