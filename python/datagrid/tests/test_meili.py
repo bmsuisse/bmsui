@@ -329,3 +329,30 @@ class TestBuildSearchParams:
             return q, kwargs
 
         assert fake_search("hello", **params) == ("hello", {"offset": 0, "limit": 10})
+
+
+class TestNonFiniteNumbers:
+    @pytest.mark.parametrize("value", [float("nan"), float("inf"), float("-inf")])
+    def test_quote_rejects_non_finite_floats(self, value):
+        with pytest.raises(ValueError, match="non-finite"):
+            _quote(value)
+
+    def test_filter_with_nan_raises_instead_of_rendering_a_bare_token(self):
+        f = FilterDescriptor(field="price", operator="gt", value=float("nan"))
+        with pytest.raises(ValueError, match="non-finite"):
+            build_filter_expr(f)
+
+    def test_finite_floats_still_render(self):
+        assert _quote(1.5) == "1.5"
+        assert _quote(-0.0) == "-0.0"
+
+
+class TestSortFieldNames:
+    @pytest.mark.parametrize("field", ["", "  ", "_geoPoint(1,2)", " _geoPoint(48.8,2.3)"])
+    def test_rejects_empty_and_geo_expression_names(self, field):
+        with pytest.raises(ValueError, match="invalid sort field"):
+            build_sort([SortDescriptor(field=field, dir="asc")])
+
+    def test_ordinary_and_nested_names_still_pass(self):
+        sort = [SortDescriptor(field="a.b", dir="asc"), SortDescriptor(field="größe", dir="desc")]
+        assert build_sort(sort) == ["a.b:asc", "größe:desc"]
