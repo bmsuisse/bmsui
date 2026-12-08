@@ -1,6 +1,13 @@
 import type { SyntheticEvent } from "react";
 import { type ClassValue, clsx } from "clsx";
-import { twMerge } from "tailwind-merge";
+import { extendTailwindMerge } from "tailwind-merge";
+
+/** `font-[weight:var(--x)]` (the grid theme's header weight) is a weight, not a font family, to the merge. */
+const isArbitraryWeight = (value: string): boolean => value.startsWith("[weight:");
+
+const twMerge = extendTailwindMerge({
+  extend: { classGroups: { "font-weight": [{ font: [isArbitraryWeight] }] } },
+});
 
 /** Merges conditional class names, then dedupes conflicting Tailwind utility classes. */
 export function cn(...inputs: ClassValue[]): string {

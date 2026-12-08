@@ -21,6 +21,8 @@ export interface KpiCardProps {
   sub?: string;
   /** Colors `sub` on the mini variant — "warn"/"danger" flag something worth acting on (overdue, at-risk), "default" stays muted. */
   subTone?: "default" | "warn" | "danger";
+  /** Mini variant: `"inline"` puts the value before the label on one row (a compact filter chip), `"stacked"` the label above the value. @default "stacked" */
+  layout?: "stacked" | "inline";
   /** Makes the icon (mini variant) or the whole card clickable. */
   href?: string;
   /** Mini, default and donut variants: makes the whole card a button (focusable, Enter/Space) that calls this, e.g. to filter by the metric. */
@@ -107,7 +109,7 @@ export function DonutChart({
       </svg>
       {(centerValue || centerLabel) && (
         <div className="absolute inset-0 flex flex-col items-center justify-center">
-          {centerValue && <span className="text-base font-black tracking-tight text-foreground tabular-nums">{centerValue}</span>}
+          {centerValue && <span className="text-base font-[weight:var(--kpi-value-weight,900)] tracking-tight text-foreground tabular-nums">{centerValue}</span>}
           {centerLabel && <span className="text-[9px] font-medium text-muted-foreground uppercase">{centerLabel}</span>}
         </div>
       )}
@@ -198,6 +200,7 @@ export const KpiCard = memo(function KpiCard({
   badge,
   badgeLabel,
   variant = "default",
+  layout = "stacked",
   loading = false,
   error,
   onRetry,
@@ -338,23 +341,24 @@ export const KpiCard = memo(function KpiCard({
         style={bgStyle}
         {...pressProps(onClick, selected)}
         className={cn(
-          "flex h-full min-w-0 flex-1 flex-col gap-1.5 overflow-hidden rounded-2xl border border-border bg-card p-3 transition-shadow md:p-2.5 [overflow-wrap:anywhere]",
+          "flex h-full min-w-0 flex-1 overflow-hidden rounded-2xl border border-border bg-card p-3 transition-shadow md:p-2.5 [overflow-wrap:anywhere]",
+          layout === "inline" ? "flex-row items-center gap-2" : "flex-col gap-1.5",
           href && "hover:border-primary/20 hover:shadow-md",
           onClick && PRESS_CLASS,
           onClick && selected && SELECTED_CLASS,
         )}
       >
-        <div className={rowBetween}>
-          <p className="min-w-0 text-[11px] font-bold tracking-[0.12em] text-muted-foreground uppercase">{label}</p>
+        <div className={cn(rowBetween, layout === "inline" && "order-2 min-w-0 flex-1")}>
+          <p className="min-w-0 text-[11px] font-[weight:var(--kpi-label-weight,700)] tracking-[var(--kpi-label-tracking,0.12em)] text-muted-foreground [text-transform:var(--kpi-label-transform,uppercase)]">{label}</p>
           {iconSlot}
         </div>
 
-        <div className="flex min-w-0 flex-1 items-center gap-2">
+        <div className={cn("flex min-w-0 items-center gap-2", layout === "inline" ? "order-1 flex-none" : "flex-1")}>
           {loading ? (
             <Skeleton className="h-6 w-16" />
           ) : (
             <>
-              <p className="min-w-0 animate-in truncate text-[20px] leading-none font-black tracking-tight text-foreground duration-200 fade-in-0 tabular-nums motion-reduce:animate-none md:text-[16px]">
+              <p className="min-w-0 animate-in truncate text-[20px] leading-none font-[weight:var(--kpi-value-weight,900)] tracking-tight text-foreground duration-200 fade-in-0 tabular-nums motion-reduce:animate-none md:[font-size:var(--kpi-value-size,16px)]">
                 {value ?? "—"}
               </p>
               {badge && (
@@ -374,7 +378,7 @@ export const KpiCard = memo(function KpiCard({
         </div>
 
         {(sub || sparkline) && !loading && (
-          <div className="flex items-end justify-between gap-2">
+          <div className={cn("flex items-end justify-between gap-2", layout === "inline" && "order-3")}>
             {sub && (
               <p
                 className={cn(
@@ -411,7 +415,7 @@ export const KpiCard = memo(function KpiCard({
       )}
     >
         <div className={rowBetween}>
-          <p className="min-w-0 text-[11px] font-bold tracking-[0.12em] text-muted-foreground uppercase">{label}</p>
+          <p className="min-w-0 text-[11px] font-[weight:var(--kpi-label-weight,700)] tracking-[var(--kpi-label-tracking,0.12em)] text-muted-foreground [text-transform:var(--kpi-label-transform,uppercase)]">{label}</p>
           {Icon && (
             <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-xl bg-primary/8 dark:bg-ring/15 text-primary dark:text-ring">
               <Icon className="h-3.5 w-3.5" aria-hidden="true" />
@@ -478,7 +482,7 @@ export const KpiCard = memo(function KpiCard({
       )}
     >
       <div className={rowBetween}>
-        <p className="min-w-0 text-[11px] font-bold tracking-[0.12em] text-muted-foreground uppercase">{label}</p>
+        <p className="min-w-0 text-[11px] font-[weight:var(--kpi-label-weight,700)] tracking-[var(--kpi-label-tracking,0.12em)] text-muted-foreground [text-transform:var(--kpi-label-transform,uppercase)]">{label}</p>
         {Icon && (
           <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-xl bg-primary/8 dark:bg-ring/15 text-primary dark:text-ring">
             <Icon className="h-3.5 w-3.5" aria-hidden="true" />
@@ -492,11 +496,11 @@ export const KpiCard = memo(function KpiCard({
         ) : value == null ? (
           <span className="text-2xl font-black text-muted-foreground/40">—</span>
         ) : plain ? (
-          <span className="animate-in text-2xl font-black tracking-tight text-foreground duration-200 fade-in-0 tabular-nums motion-reduce:animate-none">
+          <span className="animate-in text-2xl font-[weight:var(--kpi-value-weight,900)] tracking-tight text-foreground duration-200 fade-in-0 tabular-nums motion-reduce:animate-none">
             {strValue}
           </span>
         ) : (
-          <span className="animate-in font-black tracking-tight text-foreground duration-200 fade-in-0 tabular-nums motion-reduce:animate-none">
+          <span className="animate-in font-[weight:var(--kpi-value-weight,900)] tracking-tight text-foreground duration-200 fade-in-0 tabular-nums motion-reduce:animate-none">
             {prefix && <span className="text-sm text-muted-foreground">{prefix} </span>}
             <span className="text-2xl">{number}</span>
             {suffix && <span className="text-sm text-muted-foreground"> {suffix}</span>}

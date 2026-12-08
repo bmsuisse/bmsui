@@ -601,6 +601,23 @@ touching the rest of its palette. See
 [Getting started](/ui/getting-started#sidebar-tokens) for how to register
 them.
 
+### `TopNav` / `TopNavItem`
+
+Horizontal app navigation for apps whose shell is a top bar instead of a `Sidebar`. Each `TopNavItem` is an
+icon + label; the current page is `active` (`aria-current="page"`, the nav accent color and an underline, so
+it is not color alone). `start` and `end` hold a logo and a user menu outside the `<nav>` landmark. Items that
+don't fit scroll sideways instead of wrapping; on phones use `BottomNavigation`.
+
+```tsx
+<TopNav aria-label="Main" start={<Logo />} end={<UserMenu />}>
+  <TopNavItem as={Link} to="/customers" icon={UserIcon} label="Customers" active={pathname.startsWith("/customers")} />
+  <TopNavItem as={Link} to="/tasks" icon={CheckCircleIcon} label="Tasks" badge={<Badge variant="secondary">3</Badge>} />
+</TopNav>
+```
+
+`TopNavItem` is polymorphic via `as`, like `NavItem`, and `active` is computed by the caller. The bar uses
+`--sidebar` and the current item `--nav-primary`, so a brand themes both like the sidebar.
+
 See the [interactive demo](https://bmsuisse.github.io/bmsui/demo/ui/) for all of these rendered
 together.
 

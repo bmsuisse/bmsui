@@ -66,6 +66,65 @@ In dark mode point `--nav-primary` at a light accent such as `--ring`
 (`html.dark { --nav-primary: var(--ring); }`), because `--primary` stays navy
 (~2:1 on dark surfaces) and the active-row tint and label would vanish.
 
+### Theme tokens per brand or per instance
+
+Everything below is plain config: set the tokens in a brand block (`html[data-brand="acme"] { ... }`) to theme
+every grid, nav and card at once, or on any ancestor of one component to change just that one:
+
+```tsx
+<div style={{ "--grid-header-bg": "var(--background)", "--grid-column-border": "transparent" } as CSSProperties}>
+  <DataGrid ... />
+</div>
+```
+
+Where a behavior is not a style, it is a prop instead: `columnDividers` and `zebra` on the grids, `layout="inline"`
+on `KpiCard` mini, `active` on `TopNavItem`.
+
+### Typography tokens
+
+Optional tokens for the places where a brand's type differs from the default. None needs registering; leave them
+out to keep the default. A brand block can also set Tailwind's own theme variables (`--text-sm`,
+`--text-sm--line-height`, `--font-weight-medium`, ...) when they are emitted as CSS variables, i.e. not inlined by
+`@theme inline`.
+
+| Token | Default | Affects |
+| --- | --- | --- |
+| `--page-title-size` / `-weight` / `-tracking` / `-transform` | `1.25rem` / `600` / `-0.025em` / `none` | `PageHeader` title |
+| `--nav-item-font-size` / `-font-weight` / `-active-font-weight` | `0.875rem` / `500` / `600` | `TopNavItem` |
+| `--kpi-label-weight` / `-tracking` / `-transform` | `700` / `0.12em` / `uppercase` | `KpiCard` labels (not the hero variant) |
+| `--kpi-value-weight` / `-size` | `900` / `16px` (from `md`) | `KpiCard` mini values; the other variants take only the weight |
+
+### Data grid tokens
+
+`DataGrid` and `TreeDataGrid` read a few optional tokens for the header, totals row and row lines. None needs
+registering in `@theme`; set them on `:root` (or per brand) and leave them out to keep the default look:
+
+| Token | Default | Affects |
+| --- | --- | --- |
+| `--grid-font-size` | `0.875rem` | text size of the whole table (header size is set separately) |
+| `--grid-pager-font-size` | `0.875rem` | the paging / status line under the table |
+| `--grid-header-bg` | `var(--muted)` | header cells and totals row |
+| `--grid-header-foreground` | inherited text color | header text |
+| `--grid-header-font-weight` | `500` | header text and totals row |
+| `--grid-header-font-size` | inherited size | header text |
+| `--grid-header-border` | `var(--border)` | line under the header, above the totals row |
+| `--grid-border` | `var(--border)` | lines between body rows |
+| `--grid-column-border` | `var(--border)` | vertical lines between columns (`transparent` hides them) |
+
+```css
+[data-brand="acme"] {
+  --grid-header-bg: var(--background);
+  --grid-header-foreground: var(--muted-foreground);
+  --grid-header-font-weight: 600;
+  --grid-header-font-size: 0.75rem;
+  --grid-header-border: #c7c7c7; /* redefine in `.dark` too */
+  --grid-column-border: transparent; /* no vertical lines */
+}
+```
+
+A column's own `headerClassName` still wins over these. `columnDividers={false}` removes the vertical lines on one grid;
+`--grid-column-border: transparent` hides them for every grid under a theme, and `--grid-border: transparent` the row lines.
+
 ### Using @bmsuisse/ui with multiple brands (OneSales example)
 
 OneSales is multi-brand: a `data-brand` attribute on `<html>` (`bms`, `bme`,
@@ -77,6 +136,14 @@ easy to check a brand's tokens against the components in light and dark.
 palette from bme-group.com, surfaces from their OneSales mock-ups (`#f4f5f7`
 canvas); it meets every rule below in both modes, and its dark `--primary` is also
 kept at 3:1 against the dark surface so filled buttons and the `Fab` stay visible.
+Storybook also ships `bmn`, a theme that is not a OneSales tenant: orange on warm grey. The brand orange `#ff5800` is only 3.16:1 on white, so it is
+kept for non-text accents (`--ring`, the charts, the dark accent) and the deeper `#cc4600` (4.73:1 under
+white) is `--primary` and `--nav-primary`. The page canvas `#f7f6f5` is `--muted`, cards and inputs stay
+white on `--background` (in dark mode `--background` is the lighter card surface and `--muted` the darker
+canvas), corners are small (`--radius: 0.375rem`, `--radius-pill: 0.25rem`) and the font is Public Sans.
+It meets every rule below in both modes. It pairs with `TopNav` for the top-bar shell and a `DataGrid`
+with `columnDividers={false}` and `zebra={false}`, and sets the data grid tokens above for a quiet white header; see
+Storybook, "Themes / BMN" (pick Brand -> BMN).
 
 Rules a brand's tokens must follow:
 

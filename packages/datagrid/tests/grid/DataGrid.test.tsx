@@ -948,7 +948,7 @@ describe("DataGrid (sticky header)", () => {
   it("sticks every leaf header cell to the top of the scroll container", () => {
     render(<DataGrid columns={columns} dataSource={{ mode: "client", data: rows }} getRowId={(row) => row.id} />);
     const header = screen.getByRole("columnheader", { name: /Name/ });
-    expect(header).toHaveClass("sticky", "top-0", "z-20", "bg-muted");
+    expect(header).toHaveClass("sticky", "top-0", "z-20", "bg-[color:var(--grid-header-bg,var(--muted))]");
   });
 
   it("sticks the structural selection header cell to the top of the scroll container too", () => {
@@ -1654,7 +1654,7 @@ describe("DataGrid (groupBy)", () => {
     expect(within(juniorSummary!).getByText("25")).toBeInTheDocument();
     // Same vertical divider between cells every other row (header, filter,
     // data, totals) already has.
-    expect(seniorSummary).toHaveClass("divide-x", "divide-border");
+    expect(seniorSummary).toHaveClass("divide-x", "divide-[color:var(--grid-column-border,var(--border))]");
   });
 
   it("shows the summary row even for a collapsed group", async () => {
@@ -1746,7 +1746,7 @@ describe("DataGrid (showTotals)", () => {
     render(
       <DataGrid columns={columnsWithSummary} dataSource={{ mode: "client", data: rows }} getRowId={(row) => row.id} showTotals />,
     );
-    expect(screen.getByTestId("totals-row")).toHaveClass("divide-x", "divide-border");
+    expect(screen.getByTestId("totals-row")).toHaveClass("divide-x", "divide-[color:var(--grid-column-border,var(--border))]");
   });
 });
 

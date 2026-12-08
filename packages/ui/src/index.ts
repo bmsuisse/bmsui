@@ -200,6 +200,8 @@ export { NavGroup } from "./patterns/sidebar/NavGroup";
 export type { SidebarNavProps, SidebarProps } from "./patterns/sidebar/Sidebar";
 export { Sidebar, SidebarNav } from "./patterns/sidebar/Sidebar";
 export { useSidebarCollapsed } from "./patterns/sidebar/context";
+export type { TopNavItemProps, TopNavProps } from "./patterns/top-nav/TopNav";
+export { TopNav, TopNavItem } from "./patterns/top-nav/TopNav";
 
 export type { AiButtonProps, AiButtonVariant } from "./patterns/ai/AiButton";
 export { AiButton } from "./patterns/ai/AiButton";

@@ -1,7 +1,7 @@
 /*
  * Brand themes for Storybook, ported from OneSales (frontend/src/index.css,
- * `html[data-brand="..."]`), plus `bme`, which is not in OneSales: its values come
- * from bme-group.com and the BME OneSales mock-ups (see its block). Pick one with the "Brand" toolbar control; "Default"
+ * `html[data-brand="..."]`), plus `bme` and `bmn`, which are not in OneSales: their values come
+ * from the BME group's site and mock-ups and from BMN's brand palette (see their blocks). Pick one with the "Brand" toolbar control; "Default"
  * is the reference theme from demo/src/globals.css with no brand attribute.
  *
  * OneSales is multi-brand: `data-brand` on <html> swaps a handful of tokens per
@@ -179,4 +179,95 @@ html[data-brand="bme"].dark {
   --chart-4: #92a084;
   --chart-5: #cf9072;
   --chart-6: oklch(0.66 0.076 4);
+}
+
+/* ── BMN (orange on warm grey) ───────────────────────────────────────────── */
+/* Brand orange #ff5800 is only 3.16:1 on white, too weak for text or for a fill that carries white
+   text, so it is kept for non-text accents (focus ring, charts, the dark-mode accent) and the
+   deeper #cc4600 (4.73:1 under white) is --primary and --nav-primary. Neutrals are a warm grey
+   scale (#333939 ink, #6e6764 secondary text, #dedede / #cfcdcb borders); the page canvas #f7f6f5
+   is --muted while cards, inputs and menus stay white on --background, like BME. Corners are
+   small (6px cards and controls, 4px chips) and the font is Public Sans. The chart palette is the
+   brand orange, warm grey, amber, green, blue and light grey. */
+html[data-brand="bmn"] {
+  --font-sans: "Public Sans Variable", "Public Sans", -apple-system, "Segoe UI", sans-serif;
+  --radius: 0.375rem;
+  --radius-pill: 0.25rem;
+  --nav-primary: #cc4600;
+  --primary: #cc4600;
+  --primary-foreground: oklch(1 0 0);
+  --ring: #ff5800;
+  --accent: #ece9e5;
+  --accent-foreground: #333939;
+  --background: oklch(1 0 0);
+  --foreground: #333939;
+  --popover: oklch(1 0 0);
+  --popover-foreground: #333939;
+  --muted: #f7f6f5;
+  --muted-foreground: #6e6764;
+  --border: #e2e0de;
+  --input: #cfcdcb;
+  --destructive: #e02b20;
+  --destructive-foreground: oklch(1 0 0);
+  --sidebar: oklch(1 0 0);
+  --chart-1: #ff5800;
+  --chart-2: #6e6764;
+  --chart-3: #ffc000;
+  --chart-4: #00b050;
+  --chart-5: #0070c0;
+  --chart-6: #c7c7c7;
+  /* Data grid: a quiet header (no fill, small grey semibold text) over a firmer rule */
+  /* Type scale: 13px base (Tailwind's own `text-sm` variables), quiet weights, uppercase page title */
+  --text-sm: 0.8125rem;
+  --text-sm--line-height: calc(1.25 / 0.8125);
+  --page-title-size: 1.375rem;
+  --page-title-tracking: 0.02em;
+  --page-title-transform: uppercase;
+  --nav-item-font-size: 0.9375rem;
+  --nav-item-font-weight: 400;
+  --nav-item-active-font-weight: 600;
+  --kpi-label-weight: 400;
+  --kpi-label-tracking: 0;
+  --kpi-label-transform: none;
+  --kpi-value-weight: 600;
+  --kpi-value-size: 1.125rem;
+  --grid-font-size: 0.8125rem;
+  --grid-pager-font-size: 0.75rem;
+  --grid-header-bg: var(--background);
+  --grid-header-foreground: var(--muted-foreground);
+  --grid-header-font-weight: 600;
+  --grid-header-font-size: 0.75rem;
+  --grid-header-border: #c7c7c7;
+  --grid-border: #e5e5e5;
+  --grid-column-border: transparent;
+}
+html[data-brand="bmn"].dark {
+  /* #cc4600 stays the fill: white on it 4.73:1, and the fill itself 3.2:1 on --background. Cards are the lighter
+     surface (--background) on a darker canvas (--muted), as in light mode. */
+  --nav-primary: #ff7a3d;
+  --primary: #cc4600;
+  --primary-foreground: oklch(1 0 0);
+  /* lighter step of the brand orange: 5.9:1 on --background */
+  --ring: #ff7a3d;
+  --accent: #ff7a3d;
+  --accent-foreground: #1c1b1a;
+  --background: #262524;
+  --foreground: #f4f3f2;
+  --popover: #2e2d2b;
+  --popover-foreground: #f4f3f2;
+  --muted: #1c1b1a;
+  --muted-foreground: #aaa5a2;
+  --border: #3a3836;
+  --input: #4a4744;
+  --destructive: #e8574d;
+  --destructive-foreground: #1c1b1a;
+  --sidebar: #262524;
+  --chart-1: #ff7a3d;
+  --chart-2: #aaa5a2;
+  --chart-3: #ffc000;
+  --chart-4: #2ec46e;
+  --chart-5: #4da3e0;
+  --chart-6: #77746f;
+  --grid-header-border: #4a4744;
+  --grid-border: #3a3836;
 }

@@ -1,6 +1,6 @@
 {
   "name": "@bmsuisse/ui",
-  "version": "0.38.0",
+  "version": "0.39.0",
   "description": "Shared shadcn/ui-based React primitives, composed UI patterns (dialogs, forms, inputs, date picking, feedback, page layout, command palette) and hooks.",
   "type": "module",
   "license": "MIT",
@@ -53,6 +53,7 @@
     "tailwind-merge": "^2.6.0"
   },
   "devDependencies": {
+    "@fontsource-variable/public-sans": "^5.3.1",
     "@playwright/test": "^1.49.1",
     "@storybook/addon-a11y": "^10.6.7",
     "@storybook/addon-docs": "^10.6.7",

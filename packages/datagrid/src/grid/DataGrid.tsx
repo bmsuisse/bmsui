@@ -52,6 +52,7 @@ import { ACTIVE_ROW_CLASS, activeRowProps } from "../lib/activeRow";
 import { HeaderCellContent } from "./HeaderCellContent";
 import { ActionsMenu } from "../menu/ActionsMenu";
 import { groupRows } from "./groupRows";
+import { GRID_PAGER_FONT_SIZE, GRID_FONT_SIZE, GRID_COLUMN_DIVIDERS, GRID_HEADER_BG, GRID_HEADER_BORDER_B, GRID_HEADER_BORDER_T, GRID_HEADER_TEXT, GRID_HEADER_WEIGHT, GRID_ROW_BORDER_B } from "../lib/gridTheme";
 import { computeHeaderRuns } from "./headerRuns";
 import { processClientData } from "./processClientData";
 import type { DataGridProps } from "./types";
@@ -276,6 +277,7 @@ export function DataGrid<TRow extends RowData>({
   expandedGroups: controlledExpandedGroups,
   onExpandedGroupsChange,
   zebra = true,
+  columnDividers = true,
   activeRowId,
   onActiveRowChange,
   showTotals = false,
@@ -284,6 +286,9 @@ export function DataGrid<TRow extends RowData>({
   filterLabels,
   locale,
 }: DataGridProps<TRow>): ReactElement {
+  const dividerX = columnDividers ? GRID_COLUMN_DIVIDERS : undefined;
+  // Built once per render, so the common row (no `getRowProps` class, not active) stays a plain string.
+  const oddRowClass = dividerX ? `${dividerX} bg-foreground/5` : "bg-foreground/5";
   // Not supported together with `groupBy` yet — `cellEditingRowIds` below is
   // built from the flat `tableRows` list, but rendering only shows expanded-
   // group rows via `groupedBuckets`'s own bucketed order, so a keyboard-
@@ -579,8 +584,8 @@ export function DataGrid<TRow extends RowData>({
     // structural columns (`structuralCellProps` below) — a plain
     // `bg-background` there would read as a lighter block against the
     // row's `bg-foreground/5` tint.
-    const bg = area === "header" ? "bg-muted" : "bg-background";
-    const bgOdd = area === "header" ? "bg-muted" : STRUCTURAL_ZEBRA_BG_CLASS;
+    const bg = area === "header" ? GRID_HEADER_BG : "bg-background";
+    const bgOdd = area === "header" ? GRID_HEADER_BG : STRUCTURAL_ZEBRA_BG_CLASS;
     // Auto-layout must not shrink columns below the space reserved by sticky offsets.
     if (column.pinned === "left") {
       return { className: `sticky z-10 ${bg}`, classNameOdd: `sticky z-10 ${bgOdd}`, style: { left: leftPinnedOffsets.get(column.id), width: columnSize(column.id), minWidth: columnSize(column.id) } };
@@ -615,9 +620,9 @@ export function DataGrid<TRow extends RowData>({
     // one (same DOM-order tie `headerCellClassAndStyle` fixes for pinned data
     // columns -- these structural columns are side-pinned by construction,
     // with no `pinned` prop of their own to opt out of it).
-    const base = area === "header" ? "border-b border-border p-1 sticky top-0 z-30" : "border-b border-border p-1 sticky z-10";
-    const bg = area === "header" ? "bg-muted" : "bg-background";
-    const bgOdd = area === "header" ? "bg-muted" : STRUCTURAL_ZEBRA_BG_CLASS;
+    const base = area === "header" ? `${GRID_HEADER_BORDER_B} p-1 sticky top-0 z-30` : `${GRID_ROW_BORDER_B} p-1 sticky z-10`;
+    const bg = area === "header" ? GRID_HEADER_BG : "bg-background";
+    const bgOdd = area === "header" ? GRID_HEADER_BG : STRUCTURAL_ZEBRA_BG_CLASS;
     return {
       className: `${base} ${bg}`,
       classNameOdd: `${base} ${bgOdd}`,
@@ -652,7 +657,7 @@ export function DataGrid<TRow extends RowData>({
   // per render (and once per scroll-triggered re-render) instead of 10. Only
   // a pinned-or-resizing column needs a props object at all in the body;
   // every other column's `<td>` falls back to the plain base class below.
-  const BODY_TD_BASE_CLASS = "border-b border-border p-2";
+  const BODY_TD_BASE_CLASS = `${GRID_ROW_BORDER_B} p-2`;
   function bodyCellClassAndStyle(column: ColumnDef<TRow>): { className: string; classNameOdd: string; style?: CSSProperties } {
     const pinnedProps = column.pinned || enableColumnResizing ? pinnedCellProps(column) : undefined;
     // Fixed layout lets a narrowed column's text paint over its neighbours unless clipped.
@@ -698,7 +703,7 @@ export function DataGrid<TRow extends RowData>({
       base,
       align,
       pinnedProps.className,
-      options.sticky && (column.pinned ? "sticky top-0 z-30 bg-muted" : "sticky top-0 z-20 bg-muted"),
+      options.sticky && (column.pinned ? `sticky top-0 z-30 ${GRID_HEADER_BG}` : `sticky top-0 z-20 ${GRID_HEADER_BG}`),
       column.headerClassName,
     );
     return { className, style: pinnedProps.style };
@@ -709,7 +714,7 @@ export function DataGrid<TRow extends RowData>({
     for (const column of visibleColumns) {
       map.set(
         column.id,
-        headerCellClassAndStyle(column, "relative border-b border-border p-2 font-medium", { sticky: true }),
+        headerCellClassAndStyle(column, `relative ${GRID_HEADER_BORDER_B} p-2 ${GRID_HEADER_WEIGHT} ${GRID_HEADER_TEXT}`, { sticky: true }),
       );
     }
     return map;
@@ -718,7 +723,7 @@ export function DataGrid<TRow extends RowData>({
   const filterHeaderCellPropsByColumn = useMemo(() => {
     const map = new Map<string, { className: string; style?: CSSProperties }>();
     for (const column of visibleColumns) {
-      map.set(column.id, headerCellClassAndStyle(column, "border-b border-border p-2 align-top font-normal"));
+      map.set(column.id, headerCellClassAndStyle(column, `${GRID_HEADER_BORDER_B} p-2 align-top font-normal`));
     }
     return map;
   }, [visibleColumns, enableColumnResizing, leftPinnedOffsets, rightPinnedOffsets, columnSizing]);
@@ -1406,12 +1411,14 @@ export function DataGrid<TRow extends RowData>({
           className={
             rowProps?.className || isActive
               ? cn(
-                  "divide-x divide-border",
+                  dividerX,
                   isOddRow && "bg-foreground/5",
                   rowProps?.className as string | undefined,
                   isActive && ACTIVE_ROW_CLASS,
                 )
-              : `divide-x divide-border${isOddRow ? " bg-foreground/5" : ""}`
+              : isOddRow
+                ? oddRowClass
+                : dividerX
           }
         >
           {showDetailColumn && (
@@ -1487,7 +1494,7 @@ export function DataGrid<TRow extends RowData>({
         </tr>
         {showDetailColumn && isExpanded && renderDetail && (
           <tr data-testid={`${rowTestId}-detail`}>
-            <td colSpan={totalColumnCount} className="border-b border-border p-2">
+            <td colSpan={totalColumnCount} className={`${GRID_ROW_BORDER_B} p-2`}>
               {renderDetail(row.original)}
             </td>
           </tr>
@@ -1538,9 +1545,9 @@ export function DataGrid<TRow extends RowData>({
   function renderGroupSummaryRow(rows: TRow[]): ReactNode {
     const leadingSpan = summaryLeadingCellSpan();
     const bgClassName = zebra ? "bg-muted" : "bg-background";
-    const fillerClass = cn("border-b border-border p-2", bgClassName);
+    const fillerClass = cn(`${GRID_ROW_BORDER_B} p-2`, bgClassName);
     return (
-      <tr data-testid="group-summary-row" className="divide-x divide-border">
+      <tr data-testid="group-summary-row" className={dividerX}>
         {leadingSpan > 0 && <td colSpan={leadingSpan} className={fillerClass} />}
         {renderGroupSummaryCells(rows, bgClassName)}
         {showRowActionsColumn && <td className={fillerClass} aria-hidden />}
@@ -1559,10 +1566,10 @@ export function DataGrid<TRow extends RowData>({
     if (!showTotals || !hasColumnSummary) return null;
     const summaryRows = tableRows.map((row) => row.original);
     const leadingSpan = summaryLeadingCellSpan();
-    const fillerClass = "sticky bottom-0 z-20 border-t border-border bg-muted p-2";
+    const fillerClass = `sticky bottom-0 z-20 ${GRID_HEADER_BORDER_T} ${GRID_HEADER_BG} p-2`;
     return (
       <tfoot>
-        <tr data-testid="totals-row" className="divide-x divide-border">
+        <tr data-testid="totals-row" className={dividerX}>
           {leadingSpan > 0 && <td colSpan={leadingSpan} className={fillerClass} />}
           {visibleColumns.map((column) => {
             const pinnedProps = pinnedCellProps(column, "header");
@@ -1570,10 +1577,10 @@ export function DataGrid<TRow extends RowData>({
               <td
                 key={column.id}
                 className={cn(
-                  "border-t border-border p-2 font-medium",
+                  `${GRID_HEADER_BORDER_T} p-2 ${GRID_HEADER_WEIGHT}`,
                   alignClassName(column),
                   pinnedProps.className,
-                  "sticky bottom-0 z-20 bg-muted",
+                  `sticky bottom-0 z-20 ${GRID_HEADER_BG}`,
                   column.cellClassName,
                 )}
                 style={pinnedProps.style}
@@ -1609,7 +1616,7 @@ export function DataGrid<TRow extends RowData>({
             // 1px overlap under the column header, z-[19] so the header paints over it: a fractional
             // header height (52.5px) plus per-layer pixel snapping otherwise leaves a sliver where
             // the rows below show through (same fix as `<TreeDataGrid>`'s group header).
-            className={cn("sticky z-[19] border-b p-2 font-medium", zebra ? "bg-muted" : "bg-background")}
+            className={cn(`sticky z-[19] ${GRID_ROW_BORDER_B} p-2 font-medium`, zebra ? "bg-muted" : "bg-background")}
             style={{ top: Math.max(0, groupHeaderTop - 1) }}
           >
             <button
@@ -1690,7 +1697,7 @@ export function DataGrid<TRow extends RowData>({
         />
       )}
       {showSelectionColumn && headerActions && (
-        <div className="flex shrink-0 items-center justify-between gap-3 text-sm">
+        <div className={`flex shrink-0 items-center justify-between gap-3 text-sm ${GRID_PAGER_FONT_SIZE}`}>
           <span>{t("grid.selectedCount", { count: selectedRows.length })}</span>
           <ActionsMenu items={headerActions} ctx={{ selectedRows }} triggerLabel={t("grid.bulkActions")} />
         </div>
@@ -1743,13 +1750,13 @@ export function DataGrid<TRow extends RowData>({
         <table
           data-fixed-layout={enableColumnResizing ? "" : undefined}
           className={cn(
-            "border-collapse text-sm",
+            `border-collapse text-sm ${GRID_FONT_SIZE}`,
             fixedTableWidth === undefined && "w-full",
             enableColumnResizing && "table-fixed",
           )}
           style={fixedTableWidth === undefined ? undefined : { width: fixedTableWidth }}
         >
-        <thead ref={theadRef} className="bg-muted">
+        <thead ref={theadRef} className={GRID_HEADER_BG}>
           {table.getHeaderGroups().map((headerGroup) => {
             // `headerById` backs both the optional spanning-label row below
             // and this leaf row — `table.getHeaderGroups()` always yields
@@ -1827,7 +1834,7 @@ export function DataGrid<TRow extends RowData>({
             return (
               <Fragment key={headerGroup.id}>
                 {hasHeaderGroups && (
-                  <tr key={`${headerGroup.id}-groups`} data-testid="header-group-row" className="divide-x divide-border">
+                  <tr key={`${headerGroup.id}-groups`} data-testid="header-group-row" className={dividerX}>
                     {showDetailColumn && (
                       <th
                         rowSpan={2}
@@ -1863,7 +1870,7 @@ export function DataGrid<TRow extends RowData>({
                         <th
                           key={`group-${run.label}-${run.columns[0]!.id}`}
                           colSpan={run.columns.length}
-                          className="border-b border-border p-2 text-center font-medium"
+                          className={`${GRID_HEADER_BORDER_B} p-2 text-center ${GRID_HEADER_WEIGHT} ${GRID_HEADER_TEXT}`}
                         >
                           {run.label}
                         </th>
@@ -1879,7 +1886,7 @@ export function DataGrid<TRow extends RowData>({
                     )}
                   </tr>
                 )}
-                <tr key={headerGroup.id} className="divide-x divide-border">
+                <tr key={headerGroup.id} className={dividerX}>
                   {!hasHeaderGroups && showDetailColumn && (
                     <th
                       className={detailHeaderCellProps.className}
@@ -1927,7 +1934,7 @@ export function DataGrid<TRow extends RowData>({
             );
           })}
           {hasFilterRow && (
-            <tr data-testid="filter-row" className="divide-x divide-border">
+            <tr data-testid="filter-row" className={dividerX}>
               {showDetailColumn && (
                 <th className={detailHeaderCellProps.className} style={detailHeaderCellProps.style} />
               )}
@@ -2031,7 +2038,7 @@ export function DataGrid<TRow extends RowData>({
         </div>
       </div>
       {showPagination && (
-        <div className="flex shrink-0 items-center justify-between text-sm">
+        <div className={`flex shrink-0 items-center justify-between text-sm ${GRID_PAGER_FONT_SIZE}`}>
           <span>
             {t("grid.pageSummary", { page: state.page + 1, pageCount, count: rowCount })}
           </span>

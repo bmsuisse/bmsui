@@ -150,3 +150,18 @@ export const CustomCells: Story = {
     return <DataGrid columns={columns} dataSource={{ mode: "client", data: orders }} getRowId={getOrderId} zebra initialState={{ pageSize: 10 }} />;
   },
 };
+
+/** `columnDividers={false}` drops the vertical lines between columns; combined with `zebra={false}` the rows are separated by thin horizontal lines only. */
+export const FlatRows: Story = {
+  name: "Flat rows (no column dividers, no zebra)",
+  render: () => (
+    <DataGrid
+      columns={orderColumns}
+      dataSource={{ mode: "client", data: orders }}
+      getRowId={getOrderId}
+      columnDividers={false}
+      zebra={false}
+      initialState={{ pageSize: 10 }}
+    />
+  ),
+};

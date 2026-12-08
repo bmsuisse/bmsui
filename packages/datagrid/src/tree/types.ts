@@ -284,6 +284,11 @@ export interface TreeDataGridProps<TRow> extends TreeAccessors<TRow> {
   /** Alternates body row backgrounds for readability on wide/dense tables. Defaults to true. */
   zebra?: boolean;
   /**
+   * Vertical lines between columns (header, body, summary and totals rows). Defaults to true; `false`
+   * leaves only the horizontal row separators, for a lighter look. Pinned columns keep their edge line.
+   */
+  columnDividers?: boolean;
+  /**
    * Renders a `<tfoot>` totals row below the tree, with one cell per visible
    * column computed via that column's own `ColumnDef.summary(data)` — the
    * root-level rows in `data`, NOT the flattened tree (a child's value is
