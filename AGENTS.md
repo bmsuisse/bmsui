@@ -25,3 +25,5 @@ e2e/server/          FastAPI harness for packages/datagrid/e2e
   to patch: Meilisearch has no such filter. For substring/prefix matching use its full-text `q`;
   case-insensitive exact matches have no filter equivalent.
 - `ColumnDef.sortable` / `filterable` default to `false`; set them for the column to show a sort or filter control.
+
+Before opening or publishing a PR, run an automated code review on your diff and fix what it finds.
