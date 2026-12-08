@@ -21,6 +21,13 @@ updates:
       npm:
         patterns: ["*"]
     ignore:
+      # 19.3 makes the DateInput-in-Dialog Escape test fail (one Escape closes popup and dialog); look into it first.
+      - dependency-name: "react"
+        update-types: ["version-update:semver-minor"]
+      - dependency-name: "react-dom"
+        update-types: ["version-update:semver-minor"]
+      - dependency-name: "@types/react"
+        update-types: ["version-update:semver-minor"]
       # Needs Vite 8 and a vitest 2 -> 4/5 migration first.
       - dependency-name: "@vitejs/plugin-react"
         update-types: ["version-update:semver-major"]
