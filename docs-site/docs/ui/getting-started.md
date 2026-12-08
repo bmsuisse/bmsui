@@ -68,7 +68,7 @@ In dark mode point `--nav-primary` at a light accent such as `--ring`
 
 ### Using @bmsuisse/ui with multiple brands (OneSales example)
 
-OneSales is multi-brand: a `data-brand` attribute on `<html>` (`bms`, `bme`,
+OneSales is multi-brand: a `data-brand` attribute on `<html>` (`bms`, `bme`, `bmn`,
 `proone`, `procasa`) swaps a handful of tokens per tenant on top of one shared component
 set, layered with the usual `.dark` class. Storybook reproduces this with the
 "Brand" toolbar control (`packages/ui/.storybook/brands.css`), which makes it
@@ -77,6 +77,13 @@ easy to check a brand's tokens against the components in light and dark.
 palette from bme-group.com, surfaces from their OneSales mock-ups (`#f4f5f7`
 canvas); it meets every rule below in both modes, and its dark `--primary` is also
 kept at 3:1 against the dark surface so filled buttons and the `Fab` stay visible.
+`bmn` is BMN's theme: orange on warm grey. The brand orange `#ff5800` is only 3.16:1 on white, so it is
+kept for non-text accents (`--ring`, the charts, the dark accent) and the deeper `#cc4600` (4.73:1 under
+white) is `--primary` and `--nav-primary`. The page canvas `#f7f6f5` is `--muted`, cards and inputs stay
+white on `--background` (in dark mode `--background` is the lighter card surface and `--muted` the darker
+canvas), corners are small (`--radius: 0.375rem`, `--radius-pill: 0.25rem`) and the font is Public Sans.
+It meets every rule below in both modes. It pairs with `TopNav` for the top-bar shell and a `DataGrid`
+with `columnDividers={false}` and `zebra={false}`; see Storybook, "Themes / BMN".
 
 Rules a brand's tokens must follow:
 

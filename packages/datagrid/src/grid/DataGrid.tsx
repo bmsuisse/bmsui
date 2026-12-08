@@ -276,6 +276,7 @@ export function DataGrid<TRow extends RowData>({
   expandedGroups: controlledExpandedGroups,
   onExpandedGroupsChange,
   zebra = true,
+  columnDividers = true,
   activeRowId,
   onActiveRowChange,
   showTotals = false,
@@ -284,6 +285,9 @@ export function DataGrid<TRow extends RowData>({
   filterLabels,
   locale,
 }: DataGridProps<TRow>): ReactElement {
+  const dividerX = columnDividers ? "divide-x divide-border" : undefined;
+  // Built once per render, so the common row (no `getRowProps` class, not active) stays a plain string.
+  const oddRowClass = dividerX ? `${dividerX} bg-foreground/5` : "bg-foreground/5";
   // Not supported together with `groupBy` yet — `cellEditingRowIds` below is
   // built from the flat `tableRows` list, but rendering only shows expanded-
   // group rows via `groupedBuckets`'s own bucketed order, so a keyboard-
@@ -1406,12 +1410,14 @@ export function DataGrid<TRow extends RowData>({
           className={
             rowProps?.className || isActive
               ? cn(
-                  "divide-x divide-border",
+                  dividerX,
                   isOddRow && "bg-foreground/5",
                   rowProps?.className as string | undefined,
                   isActive && ACTIVE_ROW_CLASS,
                 )
-              : `divide-x divide-border${isOddRow ? " bg-foreground/5" : ""}`
+              : isOddRow
+                ? oddRowClass
+                : dividerX
           }
         >
           {showDetailColumn && (
@@ -1540,7 +1546,7 @@ export function DataGrid<TRow extends RowData>({
     const bgClassName = zebra ? "bg-muted" : "bg-background";
     const fillerClass = cn("border-b border-border p-2", bgClassName);
     return (
-      <tr data-testid="group-summary-row" className="divide-x divide-border">
+      <tr data-testid="group-summary-row" className={dividerX}>
         {leadingSpan > 0 && <td colSpan={leadingSpan} className={fillerClass} />}
         {renderGroupSummaryCells(rows, bgClassName)}
         {showRowActionsColumn && <td className={fillerClass} aria-hidden />}
@@ -1562,7 +1568,7 @@ export function DataGrid<TRow extends RowData>({
     const fillerClass = "sticky bottom-0 z-20 border-t border-border bg-muted p-2";
     return (
       <tfoot>
-        <tr data-testid="totals-row" className="divide-x divide-border">
+        <tr data-testid="totals-row" className={dividerX}>
           {leadingSpan > 0 && <td colSpan={leadingSpan} className={fillerClass} />}
           {visibleColumns.map((column) => {
             const pinnedProps = pinnedCellProps(column, "header");
@@ -1827,7 +1833,7 @@ export function DataGrid<TRow extends RowData>({
             return (
               <Fragment key={headerGroup.id}>
                 {hasHeaderGroups && (
-                  <tr key={`${headerGroup.id}-groups`} data-testid="header-group-row" className="divide-x divide-border">
+                  <tr key={`${headerGroup.id}-groups`} data-testid="header-group-row" className={dividerX}>
                     {showDetailColumn && (
                       <th
                         rowSpan={2}
@@ -1879,7 +1885,7 @@ export function DataGrid<TRow extends RowData>({
                     )}
                   </tr>
                 )}
-                <tr key={headerGroup.id} className="divide-x divide-border">
+                <tr key={headerGroup.id} className={dividerX}>
                   {!hasHeaderGroups && showDetailColumn && (
                     <th
                       className={detailHeaderCellProps.className}
@@ -1927,7 +1933,7 @@ export function DataGrid<TRow extends RowData>({
             );
           })}
           {hasFilterRow && (
-            <tr data-testid="filter-row" className="divide-x divide-border">
+            <tr data-testid="filter-row" className={dividerX}>
               {showDetailColumn && (
                 <th className={detailHeaderCellProps.className} style={detailHeaderCellProps.style} />
               )}

@@ -187,6 +187,7 @@ export function TreeDataGrid<TRow>({
   expandedGroups: controlledExpandedGroups,
   onExpandedGroupsChange,
   zebra = true,
+  columnDividers = true,
   showTotals = false,
   totals,
   totalsPosition = "bottom",
@@ -207,6 +208,10 @@ export function TreeDataGrid<TRow>({
   filterLabels,
   locale,
 }: TreeDataGridProps<TRow>): ReactElement {
+  const dividerX = columnDividers ? "divide-x divide-border" : undefined;
+  // Built once per render, so the common row (no `getRowProps` class, not active) stays a plain string.
+  const bodyRowClass = cn("border-b border-border", dividerX);
+  const oddBodyRowClass = `${bodyRowClass} bg-foreground/5`;
   const i18n = useIntegratedI18n(locale);
   const { t } = i18n;
   const labels = resolveStatusLabels(statusLabels, i18n);
@@ -565,12 +570,14 @@ export function TreeDataGrid<TRow>({
         className={
           rowProps?.className || isActive
             ? cn(
-                "border-b border-border divide-x divide-border",
+                bodyRowClass,
                 isOddRow && "bg-foreground/5",
                 rowProps?.className as string | undefined,
                 isActive && ACTIVE_ROW_CLASS,
               )
-            : `border-b border-border divide-x divide-border${isOddRow ? " bg-foreground/5" : ""}`
+            : isOddRow
+              ? oddBodyRowClass
+              : bodyRowClass
         }
       >
         {showSelectionColumn && (
@@ -715,7 +722,7 @@ export function TreeDataGrid<TRow>({
         ref={top ? topTotalsRow.ref : undefined}
         data-testid="totals-row"
         {...restRowProps}
-        className={cn("divide-x divide-border", extraClassName as string | undefined)}
+        className={cn(dividerX, extraClassName as string | undefined)}
       >
         {showSelectionColumn && (
           <td className={cn(pinClass, cellPad)} style={{ width: SELECTION_COLUMN_WIDTH, ...pinStyle }} />
@@ -796,7 +803,7 @@ export function TreeDataGrid<TRow>({
         >
           <thead ref={theadRef}>
             {hasHeaderGroups && (
-              <tr ref={groupRow.ref} data-testid="header-group-row" className="divide-x divide-border">
+              <tr ref={groupRow.ref} data-testid="header-group-row" className={dividerX}>
                 {showSelectionColumn && renderSelectionHeaderCell(2)}
                 {headerRuns.map((run) =>
                   run.kind === "single" ? (
@@ -814,7 +821,7 @@ export function TreeDataGrid<TRow>({
                 {showRowActionsColumn && renderRowActionsHeaderCell(2)}
               </tr>
             )}
-            <tr ref={leafHeaderRow.ref} className="divide-x divide-border">
+            <tr ref={leafHeaderRow.ref} className={dividerX}>
               {!hasHeaderGroups && showSelectionColumn && renderSelectionHeaderCell(undefined)}
               {visibleColumns.map((column) => (hasHeaderGroups && !column.headerGroup ? null : renderHeaderCell(column, undefined)))}
               {!hasHeaderGroups && showRowActionsColumn && renderRowActionsHeaderCell(undefined)}
@@ -862,7 +869,7 @@ export function TreeDataGrid<TRow>({
                   {hasColumnSummary && (
                     <tr
                       data-testid={`group-summary-${bucket.key}`}
-                      className="border-b border-border divide-x divide-border"
+                      className={cn("border-b border-border", dividerX)}
                     >
                       {showSelectionColumn && (
                         <td
@@ -935,7 +942,7 @@ export function TreeDataGrid<TRow>({
             // reason (a child's value is usually already folded into its
             // parent's).
             <tfoot>
-              <tr data-testid="totals-row" className="divide-x divide-border">
+              <tr data-testid="totals-row" className={dividerX}>
                 {showSelectionColumn && (
                   <td
                     className="sticky bottom-0 z-20 border-t border-border bg-muted p-2"

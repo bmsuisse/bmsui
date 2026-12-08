@@ -7,7 +7,7 @@ Every public export with its kind and signature. Interfaces and object types
 list their own members one per line (inherited members come from the `extends`
 clause), so the diff of this file shows exactly what changed in the public API.
 
-## Components (247)
+## Components (249)
 
 ```text
 const Accordion: react.ForwardRefExoticComponent<AccordionProps & react.RefAttributes<HTMLDivElement>>
@@ -250,6 +250,8 @@ function Tooltip(props: { open?: boolean; defaultOpen?: boolean; onOpenChange?: 
 const TooltipContent: react.ForwardRefExoticComponent<Omit<react.DetailedHTMLProps<react.HTMLAttributes<HTMLDivElement>, HTMLDivElement>, "ref"> & RadixPositionProps & { forceMount?: boolean } & react.RefAttributes<HTMLDivElement>>
 function TooltipProvider(props: { delayDuration?: number; skipDelayDuration?: number; disableHoverableContent?: boolean; children?: ReactNode }): react.JSX.Element
 const TooltipTrigger: react.ForwardRefExoticComponent<Omit<react.DetailedHTMLProps<react.ButtonHTMLAttributes<HTMLButtonElement>, HTMLButtonElement>, "ref"> & { asChild?: boolean } & react.RefAttributes<HTMLButtonElement>>
+function TopNav(props: TopNavProps): ReactElement
+function TopNavItem<T extends ElementType = "a">(props: TopNavItemProps<T>): ReactElement
 function TreeSelect(props: TreeSelectProps): ReactElement
 const TreeView: react.ForwardRefExoticComponent<TreeViewProps & react.RefAttributes<HTMLDivElement>>
 const TrendDelta: (props: TrendDeltaProps) => ReactElement
@@ -406,7 +408,7 @@ const defaultTreeViewLabels: TreeViewLabels
 const defaultUpdatePromptLabels: UpdatePromptLabels
 ```
 
-## Interfaces (259)
+## Interfaces (260)
 
 ```text
 interface AccordionTriggerProps extends ComponentPropsWithoutRef<"button">
@@ -2201,6 +2203,12 @@ interface ToolbarProps extends HTMLAttributes<HTMLDivElement>
   orientation?: "horizontal" | "vertical"
   overflow?: boolean
   variant?: "outline" | "ghost"
+interface TopNavProps
+  "aria-label"?: string
+  children: ReactNode
+  className?: string
+  end?: ReactNode
+  start?: ReactNode
 interface TreeSelectNode
   children: TreeSelectNode[]
   label: string
@@ -2374,7 +2382,7 @@ interface VoiceTranscriptProps extends Omit<HTMLAttributes<HTMLDivElement>, "onC
   value: string
 ```
 
-## Types (58)
+## Types (59)
 
 ```text
 type AccordionContentProps = ComponentPropsWithoutRef<"div"> & {…}
@@ -2450,5 +2458,12 @@ type TimestampFormat = "relative" | "date" | "datetime" | "time"
 type ToastTone = "info" | "success" | "warning" | "error"
 type ToasterPosition = "bottom-center" | "bottom-left" | "bottom-right" | "top-center" | "top-left" | "top-right"
 type ToolCallStatus = "pending" | "running" | "done" | "error"
+type TopNavItemProps<T extends ElementType = "a"> = Omit<ComponentPropsWithoutRef<T>, "as" | "className"> & {…}
+  active?: boolean
+  as?: T
+  badge?: ReactNode
+  className?: string
+  icon?: ElementType<NavIconProps>
+  label: ReactNode
 type Translate = (key: MessageKey, params?: MessageParams) => string
 ```

@@ -255,6 +255,7 @@ interface CompositeFilterDescriptor
 interface DataGridProps<TRow>
   activeRowId?: string | null
   cellEditing?: CellEditingOptions<TRow>
+  columnDividers?: boolean
   columnOrder?: string[]
   columnResizeMode?: "onChange" | "onEnd"
   columnSizing?: ColumnSizingState
@@ -514,6 +515,7 @@ interface TreeDataGridProps<TRow> extends TreeAccessors<TRow>
   apiRef?: Ref<TreeDataGridApi>
   cellPadding?: "compact" | "default"
   childrenMap?: ReadonlyMap<string, TRow[]>
+  columnDividers?: boolean
   columnOrder?: string[]
   columnSizing?: ColumnSizingState
   columnVisibility?: ColumnVisibility

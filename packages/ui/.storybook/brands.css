@@ -1,7 +1,7 @@
 /*
  * Brand themes for Storybook, ported from OneSales (frontend/src/index.css,
  * `html[data-brand="..."]`), plus `bme` and `bmn`, which are not in OneSales: their values come
- * from the BME group's site and mock-ups, and from the BMN CRM app (see their blocks). Pick one with the "Brand" toolbar control; "Default"
+ * from the BME group's site and mock-ups and from BMN's brand palette (see their blocks). Pick one with the "Brand" toolbar control; "Default"
  * is the reference theme from demo/src/globals.css with no brand attribute.
  *
  * OneSales is multi-brand: `data-brand` on <html> swaps a handful of tokens per
@@ -218,24 +218,25 @@ html[data-brand="bmn"] {
   --chart-6: #c7c7c7;
 }
 html[data-brand="bmn"].dark {
-  /* #cc4600 stays the fill: white on it 4.73:1, and the fill itself 3.5:1 on --background */
+  /* #cc4600 stays the fill: white on it 4.73:1, and the fill itself 3.2:1 on --background. Cards are the lighter
+     surface (--background) on a darker canvas (--muted), as in light mode. */
   --nav-primary: #ff7a3d;
   --primary: #cc4600;
   --primary-foreground: oklch(1 0 0);
-  /* lighter step of the brand orange: 6.4:1 on --background */
+  /* lighter step of the brand orange: 5.9:1 on --background */
   --ring: #ff7a3d;
   --accent: #ff7a3d;
-  --accent-foreground: #1f1e1d;
-  --background: #1f1e1d;
+  --accent-foreground: #1c1b1a;
+  --background: #262524;
   --foreground: #f4f3f2;
-  --popover: #262524;
+  --popover: #2e2d2b;
   --popover-foreground: #f4f3f2;
-  --muted: #292827;
+  --muted: #1c1b1a;
   --muted-foreground: #aaa5a2;
   --border: #3a3836;
   --input: #4a4744;
   --destructive: #e8574d;
-  --destructive-foreground: #1f1e1d;
+  --destructive-foreground: #1c1b1a;
   --sidebar: #262524;
   --chart-1: #ff7a3d;
   --chart-2: #aaa5a2;

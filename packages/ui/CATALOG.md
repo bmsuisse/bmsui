@@ -148,6 +148,7 @@ repo's `AGENTS.md`.
 | Export | Use for |
 | --- | --- |
 | `Sidebar`, `SidebarNav`, `NavGroup`, `NavItem`, `useSidebarCollapsed` | App left navigation, resizable and rail-collapsible. |
+| `TopNav`, `TopNavItem` | Horizontal app navigation for apps with a top bar instead of a `Sidebar`: icon + label items, current page via `active` (`aria-current`, accent color, underline), `start`/`end` slots for logo and user menu, scrolls sideways when it doesn't fit. Polymorphic `as` for router links. Phones: `BottomNavigation`. |
 | `BottomNavigation`, `BottomNavigationAction`, `defaultBottomNavigationLabels` | Phone tab bar: 2–5 icon + label destinations with badges, optional centre action, safe-area padding, `aria-current="page"`, `renderLink` for routers, `hideFrom="md"`. The phone counterpart of `Sidebar`. |
 | `Fab` | Floating action button for a phone screen's one primary action ("Record a visit", "+ New task"): round icon or `extended` pill, `aboveBottomNavigation`. |
 | `PageHeader`, `defaultPageHeaderLabels` | Top of every page: breadcrumbs, back arrow, title + badge, description, actions (wrap on phones), tabs row. Same props as OneSales's `ui/PageHeader`. |

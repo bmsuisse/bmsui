@@ -315,6 +315,11 @@ export interface DataGridProps<TRow> {
   /** Alternates body row backgrounds for readability on wide/dense tables. Defaults to true. */
   zebra?: boolean;
   /**
+   * Vertical lines between columns (header, body, summary and totals rows). Defaults to true; `false`
+   * leaves only the horizontal row separators, for a lighter look. Pinned columns keep their edge line.
+   */
+  columnDividers?: boolean;
+  /**
    * The highlighted ("active") row, by id — e.g. the row whose details a side
    * panel shows. Independent of checkbox selection. The row gets
    * `aria-selected`, `data-active` and a wash. With `onActiveRowChange` the
