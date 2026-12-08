@@ -52,7 +52,7 @@ import { ACTIVE_ROW_CLASS, activeRowProps } from "../lib/activeRow";
 import { HeaderCellContent } from "./HeaderCellContent";
 import { ActionsMenu } from "../menu/ActionsMenu";
 import { groupRows } from "./groupRows";
-import { GRID_COLUMN_DIVIDERS, GRID_HEADER_BG, GRID_HEADER_BORDER_B, GRID_HEADER_BORDER_T, GRID_HEADER_TEXT, GRID_HEADER_WEIGHT, GRID_ROW_BORDER_B } from "../lib/gridTheme";
+import { GRID_FONT_SIZE, GRID_COLUMN_DIVIDERS, GRID_HEADER_BG, GRID_HEADER_BORDER_B, GRID_HEADER_BORDER_T, GRID_HEADER_TEXT, GRID_HEADER_WEIGHT, GRID_ROW_BORDER_B } from "../lib/gridTheme";
 import { computeHeaderRuns } from "./headerRuns";
 import { processClientData } from "./processClientData";
 import type { DataGridProps } from "./types";
@@ -1750,7 +1750,7 @@ export function DataGrid<TRow extends RowData>({
         <table
           data-fixed-layout={enableColumnResizing ? "" : undefined}
           className={cn(
-            "border-collapse text-sm",
+            `border-collapse text-sm ${GRID_FONT_SIZE}`,
             fixedTableWidth === undefined && "w-full",
             enableColumnResizing && "table-fixed",
           )}

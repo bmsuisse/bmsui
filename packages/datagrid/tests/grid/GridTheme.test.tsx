@@ -36,6 +36,11 @@ describe("grid theme tokens", () => {
     expect(screen.getByText("10", { selector: "tfoot td" })).toHaveClass(HEADER_BG, HEADER_WEIGHT);
   });
 
+  it("the table text size is themed, keeping text-sm's line height", () => {
+    render(<DataGrid columns={columns} dataSource={{ mode: "client", data: rows }} getRowId={(r) => r.id} />);
+    expect(screen.getByRole("table")).toHaveClass("text-sm", "[font-size:var(--grid-font-size,0.875rem)]");
+  });
+
   it("a column's headerClassName beats the themed weight and size", () => {
     const styled: ColumnDef<Row>[] = [
       { id: "name", type: "string", header: "Name", accessorKey: "name", headerClassName: "font-bold text-lg" },

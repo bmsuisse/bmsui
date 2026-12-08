@@ -217,6 +217,7 @@ html[data-brand="bmn"] {
   --chart-5: #0070c0;
   --chart-6: #c7c7c7;
   /* Data grid: a quiet header (no fill, small grey semibold text) over a firmer rule */
+  --grid-font-size: 0.8125rem;
   --grid-header-bg: var(--background);
   --grid-header-foreground: var(--muted-foreground);
   --grid-header-font-weight: 600;

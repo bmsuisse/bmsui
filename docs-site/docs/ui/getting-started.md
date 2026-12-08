@@ -73,6 +73,7 @@ registering in `@theme`; set them on `:root` (or per brand) and leave them out t
 
 | Token | Default | Affects |
 | --- | --- | --- |
+| `--grid-font-size` | `0.875rem` | text size of the whole table (header size is set separately) |
 | `--grid-header-bg` | `var(--muted)` | header cells and totals row |
 | `--grid-header-foreground` | inherited text color | header text |
 | `--grid-header-font-weight` | `500` | header text and totals row |

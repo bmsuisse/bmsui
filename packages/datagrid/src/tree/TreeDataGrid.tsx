@@ -1,5 +1,5 @@
 import { GridErrorState, GridInlineError, LoadingRows, resolveStatusLabels, toErrorInfo, type GridStatusLabels } from "../components/status";
-import { GRID_ROW_BORDER_B, GRID_COLUMN_DIVIDERS, GRID_HEADER_BG, GRID_HEADER_BORDER_T, GRID_HEADER_TEXT, GRID_HEADER_WEIGHT } from "../lib/gridTheme";
+import { GRID_FONT_SIZE, GRID_ROW_BORDER_B, GRID_COLUMN_DIVIDERS, GRID_HEADER_BG, GRID_HEADER_BORDER_T, GRID_HEADER_TEXT, GRID_HEADER_WEIGHT } from "../lib/gridTheme";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import {
   ArrowPathIcon,
@@ -795,7 +795,7 @@ export function TreeDataGrid<TRow>({
           {...tableProps}
           data-fixed-layout={enableColumnResizing ? "" : undefined}
           className={cn(
-            "border-collapse text-sm",
+            `border-collapse text-sm ${GRID_FONT_SIZE}`,
             fixedTableWidth === undefined && "w-full",
             enableColumnResizing && "table-fixed",
             tableProps?.className as string | undefined,
