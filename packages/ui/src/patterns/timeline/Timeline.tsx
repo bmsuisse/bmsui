@@ -35,7 +35,7 @@ export const timelineLabelsFor = ({ t }: IntegratedI18n): TimelineLabels => ({
   pending: t("timeline.pending"),
 });
 
-export const defaultTimelineLabels: TimelineLabels = timelineLabelsFor(getI18n("en", false));
+export const defaultTimelineLabels: TimelineLabels = /* @__PURE__ */ timelineLabelsFor(/* @__PURE__ */ getI18n("en", false));
 
 interface TimelineContextValue {
   size: TimelineSize;
@@ -44,7 +44,7 @@ interface TimelineContextValue {
   animated: boolean;
 }
 
-const TimelineContext = createContext<TimelineContextValue>({
+const TimelineContext = /* @__PURE__ */ createContext<TimelineContextValue>({
   size: "md",
   timeFormat: "relative",
   locale: "de-CH",

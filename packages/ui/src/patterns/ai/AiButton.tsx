@@ -23,22 +23,23 @@ export interface AiButtonProps extends Omit<ButtonProps, "variant"> {
  * so it works as a Radix `asChild` trigger — `AiExplainButton` mounts one
  * inside `PopoverTrigger`, which needs the DOM node to anchor the popover.
  */
-export const AiButton = forwardRef<HTMLButtonElement, AiButtonProps>(
-  ({ variant = "ai-subtle", loading = false, icon: Icon = SparklesIcon, disabled, children, ...props }, ref) => (
-    <Button
-      ref={ref}
-      variant={variant}
-      disabled={disabled || loading}
-      aria-busy={loading || undefined}
-      {...props}
-    >
-      {loading ? (
-        <LoadingSpinner size="sm" className="[&_svg]:text-current" />
-      ) : (
-        <Icon className="h-4 w-4" aria-hidden="true" />
-      )}
-      {children}
-    </Button>
-  ),
+export const AiButton = /* @__PURE__ */ forwardRef<HTMLButtonElement, AiButtonProps>(
+  function AiButton({ variant = "ai-subtle", loading = false, icon: Icon = SparklesIcon, disabled, children, ...props }, ref) {
+    return (
+      <Button
+        ref={ref}
+        variant={variant}
+        disabled={disabled || loading}
+        aria-busy={loading || undefined}
+        {...props}
+      >
+        {loading ? (
+          <LoadingSpinner size="sm" className="[&_svg]:text-current" />
+        ) : (
+          <Icon className="h-4 w-4" aria-hidden="true" />
+        )}
+        {children}
+      </Button>
+    );
+  },
 );
-AiButton.displayName = "AiButton";

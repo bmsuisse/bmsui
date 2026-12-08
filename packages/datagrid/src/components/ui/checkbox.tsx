@@ -10,7 +10,7 @@ type CheckboxProps = Omit<CheckboxPrimitive.Root.Props, "checked" | "defaultChec
 };
 
 /** Tri-state checkbox; keeps Radix's `data-state` (checked / unchecked / indeterminate) for styles and apps' tests. */
-export const Checkbox = forwardRef<HTMLButtonElement, CheckboxProps>(({ className, checked = false, ...props }, ref) => {
+export const Checkbox = /* @__PURE__ */ forwardRef<HTMLButtonElement, CheckboxProps>(function Checkbox({ className, checked = false, ...props }, ref) {
   const indeterminate = checked === "indeterminate";
   return (
     <CheckboxPrimitive.Root
@@ -37,4 +37,3 @@ export const Checkbox = forwardRef<HTMLButtonElement, CheckboxProps>(({ classNam
     </CheckboxPrimitive.Root>
   );
 });
-Checkbox.displayName = "Checkbox";

@@ -10,8 +10,8 @@ interface RegistryActions {
 // Split so components that only register (`useRegisterCommands`) never re-render
 // when the command list changes — otherwise registering an inline array would
 // update the context the caller reads and loop.
-const RegistryActionsContext = createContext<RegistryActions | null>(null);
-const RegistryCommandsContext = createContext<CommandItem[] | null>(null);
+const RegistryActionsContext = /* @__PURE__ */ createContext<RegistryActions | null>(null);
+const RegistryCommandsContext = /* @__PURE__ */ createContext<CommandItem[] | null>(null);
 
 /**
  * Holds the commands that mounted components registered with

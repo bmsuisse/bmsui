@@ -19,7 +19,7 @@ export const chipLabelsFor = ({ t }: IntegratedI18n): ChipLabels => ({
   remove: t("chip.remove"),
 });
 
-export const defaultChipLabels: ChipLabels = chipLabelsFor(getI18n("en", false));
+export const defaultChipLabels: ChipLabels = /* @__PURE__ */ chipLabelsFor(/* @__PURE__ */ getI18n("en", false));
 
 export interface ChipClassOptions {
   selected?: boolean;
@@ -91,8 +91,8 @@ export interface ChipProps extends Omit<HTMLAttributes<HTMLElement>, "onClick" |
  * Unlike `Badge`/`StatusBadge` it can be pressed and removed, and its text is
  * data the user picked, not a status.
  */
-export const Chip = forwardRef<HTMLElement, ChipProps>(
-  (
+export const Chip = /* @__PURE__ */ forwardRef<HTMLElement, ChipProps>(
+  function Chip(
     {
       children,
       selected = false,
@@ -110,7 +110,7 @@ export const Chip = forwardRef<HTMLElement, ChipProps>(
       ...props
     },
     ref,
-  ) => {
+  ) {
     const l = useLabels(chipLabelsFor, labels);
     const { t } = useIntegratedI18n();
     // Not part of the built-in labels: a caller who spreads `defaultChipLabels` and rewords only `remove` keeps "<remove> <text>".
@@ -201,4 +201,3 @@ export const Chip = forwardRef<HTMLElement, ChipProps>(
     );
   },
 );
-Chip.displayName = "Chip";

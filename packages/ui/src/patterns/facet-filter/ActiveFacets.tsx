@@ -21,7 +21,7 @@ export const activeFacetsLabelsFor = ({ t }: IntegratedI18n): ActiveFacetsLabels
   listLabel: t("activeFacets.listLabel"),
 });
 
-export const defaultActiveFacetsLabels: ActiveFacetsLabels = activeFacetsLabelsFor(getI18n("en", false));
+export const defaultActiveFacetsLabels: ActiveFacetsLabels = /* @__PURE__ */ activeFacetsLabelsFor(/* @__PURE__ */ getI18n("en", false));
 
 export interface ActiveFacetsProps {
   facets: FacetDefinition[];

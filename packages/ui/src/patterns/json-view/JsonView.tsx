@@ -36,7 +36,7 @@ export const jsonViewLabelsFor = (i18n: IntegratedI18n): JsonViewLabels => {
   };
 };
 
-export const defaultJsonViewLabels: JsonViewLabels = jsonViewLabelsFor(getI18n("en", false));
+export const defaultJsonViewLabels: JsonViewLabels = /* @__PURE__ */ jsonViewLabelsFor(/* @__PURE__ */ getI18n("en", false));
 
 export interface JsonViewProps extends Omit<HTMLAttributes<HTMLDivElement>, "children" | "defaultValue"> {
   /** Any JSON-serialisable value; circular or unserialisable values fall back to `String(value)`. */

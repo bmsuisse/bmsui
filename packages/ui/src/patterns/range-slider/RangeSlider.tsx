@@ -16,7 +16,7 @@ export const rangeSliderLabelsFor = ({ t }: IntegratedI18n): RangeSliderLabels =
   max: t("rangeSlider.max"),
 });
 
-export const defaultRangeSliderLabels: RangeSliderLabels = rangeSliderLabelsFor(getI18n("en", false));
+export const defaultRangeSliderLabels: RangeSliderLabels = /* @__PURE__ */ rangeSliderLabelsFor(/* @__PURE__ */ getI18n("en", false));
 
 export interface RangeSliderProps {
   /** `[low, high]`, both within `min`…`max`. */

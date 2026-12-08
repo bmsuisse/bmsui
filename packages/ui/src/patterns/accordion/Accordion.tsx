@@ -29,14 +29,14 @@ interface AccordionContextValue {
   disabled?: boolean;
 }
 
-const AccordionContext = createContext<AccordionContextValue>({
+const AccordionContext = /* @__PURE__ */ createContext<AccordionContextValue>({
   variant: "plain",
   animated: true,
   open: [],
   locked: false,
   orientation: "vertical",
 });
-const ItemContext = createContext<{ open: boolean; disabled?: boolean }>({ open: false });
+const ItemContext = /* @__PURE__ */ createContext<{ open: boolean; disabled?: boolean }>({ open: false });
 
 type AccordionValueProps =
   | {
@@ -77,8 +77,8 @@ const asList = (value: string | string[] | undefined) =>
  * Height animates with a grid-rows transition; closed panels stay mounted but
  * inert, so form state survives.
  */
-export const Accordion = forwardRef<HTMLDivElement, AccordionProps>(
-  (
+export const Accordion = /* @__PURE__ */ forwardRef<HTMLDivElement, AccordionProps>(
+  function Accordion(
     {
       variant = "plain",
       animated = true,
@@ -94,7 +94,7 @@ export const Accordion = forwardRef<HTMLDivElement, AccordionProps>(
       ...rest
     },
     ref,
-  ) => {
+  ) {
     const { collapsible, ...props } = rest as typeof rest & { collapsible?: boolean };
     const single = type === "single";
     const [open, setOpen] = useControllable(asList(valueProp), asList(defaultValue) ?? [], (next: string[]) =>
@@ -129,7 +129,6 @@ export const Accordion = forwardRef<HTMLDivElement, AccordionProps>(
     );
   },
 );
-Accordion.displayName = "Accordion";
 
 // Base UI dropped the accordion's roving arrow keys (APG update); Radix had them and users expect them.
 function moveTriggerFocus(event: KeyboardEvent<HTMLDivElement>, orientation: Orientation, dir?: "ltr" | "rtl") {
@@ -165,10 +164,10 @@ const stateAttrs = ({ open, disabled }: { open: boolean; disabled?: boolean }, o
   "data-orientation": orientation,
 });
 
-export const AccordionItem = forwardRef<
+export const AccordionItem = /* @__PURE__ */ forwardRef<
   HTMLDivElement,
   ComponentPropsWithoutRef<"div"> & { value: string; disabled?: boolean; asChild?: boolean }
->(({ className, value, disabled, asChild, children, ...props }, ref) => {
+>(function AccordionItem({ className, value, disabled, asChild, children, ...props }, ref) {
   const ctx = useContext(AccordionContext);
   const item = { open: ctx.open.includes(value), disabled: ctx.disabled || disabled };
   return (
@@ -185,7 +184,6 @@ export const AccordionItem = forwardRef<
     </ItemContext.Provider>
   );
 });
-AccordionItem.displayName = "AccordionItem";
 
 export interface AccordionTriggerProps extends ComponentPropsWithoutRef<"button"> {
   /** Leading icon or node before the title. */
@@ -196,8 +194,8 @@ export interface AccordionTriggerProps extends ComponentPropsWithoutRef<"button"
   meta?: ReactNode;
 }
 
-export const AccordionTrigger = forwardRef<HTMLButtonElement, AccordionTriggerProps>(
-  ({ className, children, icon, description, meta, ...props }, ref) => {
+export const AccordionTrigger = /* @__PURE__ */ forwardRef<HTMLButtonElement, AccordionTriggerProps>(
+  function AccordionTrigger({ className, children, icon, description, meta, ...props }, ref) {
     const { variant, animated, locked, orientation } = useContext(AccordionContext);
     const item = useContext(ItemContext);
     const attrs = stateAttrs(item, orientation);
@@ -235,7 +233,6 @@ export const AccordionTrigger = forwardRef<HTMLButtonElement, AccordionTriggerPr
     );
   },
 );
-AccordionTrigger.displayName = "AccordionTrigger";
 
 /** `forceMount` is accepted for Radix compatibility; panels are always mounted. */
 export type AccordionContentProps = ComponentPropsWithoutRef<"div"> & { forceMount?: boolean };
@@ -262,8 +259,8 @@ function useInertWhenClosed(): [(node: HTMLDivElement | null) => void] {
   return [attach];
 }
 
-export const AccordionContent = forwardRef<HTMLDivElement, AccordionContentProps>(
-  ({ className, children, style, forceMount: _forceMount, ...props }, ref) => {
+export const AccordionContent = /* @__PURE__ */ forwardRef<HTMLDivElement, AccordionContentProps>(
+  function AccordionContent({ className, children, style, forceMount: _forceMount, ...props }, ref) {
     const { variant, animated, orientation } = useContext(AccordionContext);
     const item = useContext(ItemContext);
     const [attach] = useInertWhenClosed();
@@ -295,4 +292,3 @@ export const AccordionContent = forwardRef<HTMLDivElement, AccordionContentProps
     );
   },
 );
-AccordionContent.displayName = "AccordionContent";

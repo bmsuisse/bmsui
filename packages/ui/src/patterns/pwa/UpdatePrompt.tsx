@@ -23,7 +23,7 @@ export const updatePromptLabelsFor = ({ t }: IntegratedI18n): UpdatePromptLabels
   offlineReady: t("pwa.update.offlineReady"),
 });
 
-export const defaultUpdatePromptLabels: UpdatePromptLabels = updatePromptLabelsFor(getI18n("en", false));
+export const defaultUpdatePromptLabels: UpdatePromptLabels = /* @__PURE__ */ updatePromptLabelsFor(/* @__PURE__ */ getI18n("en", false));
 
 export interface UpdatePromptProps {
   /** A new service worker is waiting (vite-plugin-pwa's `needRefresh`). */

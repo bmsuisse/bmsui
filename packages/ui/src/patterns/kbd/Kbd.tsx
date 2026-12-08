@@ -91,7 +91,7 @@ export const keyComboLabelsFor = ({ t }: IntegratedI18n): KeyComboLabels => ({
   or: t("keyCombo.or"),
 });
 
-export const defaultKeyComboLabels: KeyComboLabels = keyComboLabelsFor(getI18n("en", false));
+export const defaultKeyComboLabels: KeyComboLabels = /* @__PURE__ */ keyComboLabelsFor(/* @__PURE__ */ getI18n("en", false));
 
 export interface KeyComboProps extends Omit<HTMLAttributes<HTMLSpanElement>, "children"> {
   /**

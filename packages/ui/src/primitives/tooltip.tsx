@@ -35,8 +35,8 @@ export function TooltipProvider({
   );
 }
 
-const DelayContext = createContext<number | undefined>(undefined);
-const OpenContext = createContext<{ open: boolean; delay?: number; id?: string }>({ open: false });
+const DelayContext = /* @__PURE__ */ createContext<number | undefined>(undefined);
+const OpenContext = /* @__PURE__ */ createContext<{ open: boolean; delay?: number; id?: string }>({ open: false });
 
 export function Tooltip({
   open: openProp,
@@ -64,10 +64,10 @@ export function Tooltip({
   );
 }
 
-export const TooltipTrigger = forwardRef<
+export const TooltipTrigger = /* @__PURE__ */ forwardRef<
   HTMLButtonElement,
   ComponentPropsWithoutRef<"button"> & { asChild?: boolean }
->(({ asChild, children, ...props }, ref) => {
+>(function TooltipTrigger({ asChild, children, ...props }, ref) {
   const { open, delay, id } = useContext(OpenContext);
   return (
     <TooltipPrimitive.Trigger
@@ -81,12 +81,11 @@ export const TooltipTrigger = forwardRef<
     />
   );
 });
-TooltipTrigger.displayName = "TooltipTrigger";
 
-export const TooltipContent = forwardRef<
+export const TooltipContent = /* @__PURE__ */ forwardRef<
   HTMLDivElement,
   ComponentPropsWithoutRef<"div"> & RadixPositionProps & { forceMount?: boolean }
->(({ className, sideOffset = 4, forceMount, ...props }, ref) => {
+>(function TooltipContent({ className, sideOffset = 4, forceMount, ...props }, ref) {
   const { open, id } = useContext(OpenContext);
   const { position, rest } = splitPosition({ sideOffset, ...props });
   return (
@@ -107,4 +106,3 @@ export const TooltipContent = forwardRef<
     </TooltipPrimitive.Portal>
   );
 });
-TooltipContent.displayName = "TooltipContent";

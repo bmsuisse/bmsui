@@ -66,7 +66,7 @@ export interface RadixFocusProps {
 }
 
 type DismissRef = MutableRefObject<RadixDismissProps>;
-const DismissContext = createContext<DismissRef | null>(null);
+const DismissContext = /* @__PURE__ */ createContext<DismissRef | null>(null);
 export const DismissProvider = DismissContext.Provider;
 
 interface ChangeDetails {

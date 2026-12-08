@@ -39,7 +39,7 @@ export const emailAddressInputLabelsFor = ({ t }: IntegratedI18n): EmailAddressI
   suggestions: t("emailAddressInput.suggestions"),
 });
 
-export const defaultEmailAddressInputLabels: EmailAddressInputLabels = emailAddressInputLabelsFor(getI18n("en", false));
+export const defaultEmailAddressInputLabels: EmailAddressInputLabels = /* @__PURE__ */ emailAddressInputLabelsFor(/* @__PURE__ */ getI18n("en", false));
 
 const EMAIL_RE = /^[^\s@<>,;]+@[^\s@<>,;.]+(?:\.[^\s@<>,;.]+)+$/;
 
@@ -115,8 +115,8 @@ export interface EmailAddressInputProps {
  * blur), paste splits a whole list. Invalid addresses stay in `value` as red chips so nothing
  * typed is lost; the caller decides whether to block sending. Pair with `FormField` for the label.
  */
-export const EmailAddressInput = forwardRef<HTMLInputElement, EmailAddressInputProps>(
-  (
+export const EmailAddressInput = /* @__PURE__ */ forwardRef<HTMLInputElement, EmailAddressInputProps>(
+  function EmailAddressInput(
     {
       value: valueProp,
       defaultValue,
@@ -137,7 +137,7 @@ export const EmailAddressInput = forwardRef<HTMLInputElement, EmailAddressInputP
       "data-testid": testId,
     },
     ref,
-  ) => {
+  ) {
     const l = useLabels(emailAddressInputLabelsFor, labels);
     const uid = useId();
     const inputRef = useRef<HTMLInputElement>(null);
@@ -375,4 +375,3 @@ export const EmailAddressInput = forwardRef<HTMLInputElement, EmailAddressInputP
     );
   },
 );
-EmailAddressInput.displayName = "EmailAddressInput";

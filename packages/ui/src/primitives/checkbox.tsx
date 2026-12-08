@@ -19,11 +19,11 @@ export interface CheckboxProps
   value?: string;
 }
 
-const rootRender = withCheckedState("button");
-const indicatorRender = withCheckedState("span");
+const rootRender = /* @__PURE__ */ withCheckedState("button");
+const indicatorRender = /* @__PURE__ */ withCheckedState("span");
 
-export const Checkbox = forwardRef<HTMLButtonElement, CheckboxProps>(
-  ({ className, checked: checkedProp, defaultChecked = false, onCheckedChange, ...props }, ref) => {
+export const Checkbox = /* @__PURE__ */ forwardRef<HTMLButtonElement, CheckboxProps>(
+  function Checkbox({ className, checked: checkedProp, defaultChecked = false, onCheckedChange, ...props }, ref) {
     const [checked, setChecked] = useControllable(checkedProp, defaultChecked, onCheckedChange);
     return (
       <CheckboxPrimitive.Root
@@ -51,4 +51,3 @@ export const Checkbox = forwardRef<HTMLButtonElement, CheckboxProps>(
     );
   },
 );
-Checkbox.displayName = "Checkbox";

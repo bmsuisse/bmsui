@@ -38,17 +38,18 @@ export interface StatStripProps extends HTMLAttributes<HTMLUListElement> {
  * admin metrics at the top of a page (queue depth, errors, last run) where a
  * grid of full KPI tiles would be too heavy.
  */
-export const StatStrip = forwardRef<HTMLUListElement, StatStripProps>(({ className, ...props }, ref) => (
-  <ul
-    ref={ref}
-    className={cn(
-      "grid shrink-0 list-none grid-cols-2 gap-px overflow-hidden rounded-lg border border-foreground/10 bg-foreground/10 p-0 sm:flex sm:flex-wrap dark:border-border dark:bg-border max-sm:[&>:last-child:nth-child(odd)]:col-span-2",
-      className,
-    )}
-    {...props}
-  />
-));
-StatStrip.displayName = "StatStrip";
+export const StatStrip = /* @__PURE__ */ forwardRef<HTMLUListElement, StatStripProps>(function StatStrip({ className, ...props }, ref) {
+                                                                        return (
+                                                                          <ul
+      ref={ref}
+      className={cn(
+        "grid shrink-0 list-none grid-cols-2 gap-px overflow-hidden rounded-lg border border-foreground/10 bg-foreground/10 p-0 sm:flex sm:flex-wrap dark:border-border dark:bg-border max-sm:[&>:last-child:nth-child(odd)]:col-span-2",
+        className,
+      )}
+      {...props}
+    />
+                                                                        );
+                                                                      });
 
 export interface StatStripItemProps extends Omit<HTMLAttributes<HTMLLIElement>, "onClick" | "children"> {
   label: ReactNode;
@@ -79,13 +80,13 @@ export const statStripLabelsFor = ({ t }: IntegratedI18n): StatStripLabels => ({
   loading: t("statStrip.loading"),
 });
 
-export const defaultStatStripLabels: StatStripLabels = statStripLabelsFor(getI18n("en", false));
+export const defaultStatStripLabels: StatStripLabels = /* @__PURE__ */ statStripLabelsFor(/* @__PURE__ */ getI18n("en", false));
 
-export const StatStripItem = forwardRef<HTMLLIElement, StatStripItemProps>(
-  (
+export const StatStripItem = /* @__PURE__ */ forwardRef<HTMLLIElement, StatStripItemProps>(
+  function StatStripItem(
     { label, value, sub, tone = "default", href, onClick, loading = false, loadingLabel, labels, animated = true, linkAs, className, ...props },
     ref,
-  ) => {
+  ) {
     const flashing = useFlashing(typeof value === "object" ? null : value, animated);
     const text = useLabels(statStripLabelsFor, labels);
     const inner = (
@@ -126,4 +127,3 @@ export const StatStripItem = forwardRef<HTMLLIElement, StatStripItemProps>(
     );
   },
 );
-StatStripItem.displayName = "StatStripItem";

@@ -178,7 +178,7 @@ export const tableResultCountLabelsFor = ({ t }: IntegratedI18n): TableResultCou
   more: (count) => t("tableResultCount.more", { count }),
 });
 
-export const defaultTableResultCountLabels: TableResultCountLabels = tableResultCountLabelsFor(getI18n("en", false));
+export const defaultTableResultCountLabels: TableResultCountLabels = /* @__PURE__ */ tableResultCountLabelsFor(/* @__PURE__ */ getI18n("en", false));
 
 export interface TableResultCountProps extends HTMLAttributes<HTMLSpanElement> {
   /** Rows currently shown (after filters). */

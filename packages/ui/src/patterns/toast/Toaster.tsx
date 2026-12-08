@@ -30,7 +30,7 @@ export const toasterLabelsFor = ({ t }: IntegratedI18n): ToasterLabels => ({
   dismiss: t("toaster.dismiss"),
 });
 
-export const defaultToasterLabels: ToasterLabels = toasterLabelsFor(getI18n("en", false));
+export const defaultToasterLabels: ToasterLabels = /* @__PURE__ */ toasterLabelsFor(/* @__PURE__ */ getI18n("en", false));
 
 export interface ToasterProps {
   /** Where the stack sits. Defaults to `bottom-center`. */

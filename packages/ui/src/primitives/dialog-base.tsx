@@ -17,7 +17,7 @@ import { useMergedRefs } from "../hooks/useMergedRefs";
 import { cn } from "../lib/utils";
 import { I18nText } from "../i18n/locale";
 
-const DialogContext = createContext<{ open: boolean; modal: boolean } | null>(null);
+const DialogContext = /* @__PURE__ */ createContext<{ open: boolean; modal: boolean } | null>(null);
 export const useDialog = () => {
   const ctx = useContext(DialogContext);
   if (!ctx) throw new Error("Dialog parts must be inside <Dialog>");
@@ -33,7 +33,7 @@ export const useDialog = () => {
 const STUCK_CLOSE_MS = 1200;
 
 /** Lets popups tell their `Dialog` they are mounted. */
-const PopupRegistry = createContext<((el: HTMLElement | null) => () => void) | null>(null);
+const PopupRegistry = /* @__PURE__ */ createContext<((el: HTMLElement | null) => () => void) | null>(null);
 
 export function Dialog({
   open: openProp,
@@ -83,7 +83,7 @@ export function Dialog({
 
 type ButtonPartProps = ComponentPropsWithoutRef<"button"> & { asChild?: boolean };
 
-export const DialogTrigger = forwardRef<HTMLButtonElement, ButtonPartProps>(({ asChild, children, ...props }, ref) => {
+export const DialogTrigger = /* @__PURE__ */ forwardRef<HTMLButtonElement, ButtonPartProps>(function DialogTrigger({ asChild, children, ...props }, ref) {
   const { open } = useDialog();
   return (
     <DialogPrimitive.Trigger
@@ -94,12 +94,12 @@ export const DialogTrigger = forwardRef<HTMLButtonElement, ButtonPartProps>(({ a
     />
   );
 });
-DialogTrigger.displayName = "DialogTrigger";
 
-export const DialogClose = forwardRef<HTMLButtonElement, ButtonPartProps>(({ asChild, children, ...props }, ref) => (
-  <DialogPrimitive.Close ref={ref} {...props} {...slot(asChild, children, { button: true })} />
-));
-DialogClose.displayName = "DialogClose";
+export const DialogClose = /* @__PURE__ */ forwardRef<HTMLButtonElement, ButtonPartProps>(function DialogClose({ asChild, children, ...props }, ref) {
+                                                                            return (
+                                                                              <DialogPrimitive.Close ref={ref} {...props} {...slot(asChild, children, { button: true })} />
+                                                                            );
+                                                                          });
 
 /** Radix `Portal`: `forceMount` keeps the content mounted while closed. */
 export const DialogPortal = ({
@@ -109,8 +109,8 @@ export const DialogPortal = ({
   <DialogPrimitive.Portal keepMounted={forceMount} {...props} />
 );
 
-export const DialogOverlay = forwardRef<HTMLDivElement, ComponentPropsWithoutRef<"div">>(
-  ({ className, ...props }, ref) => {
+export const DialogOverlay = /* @__PURE__ */ forwardRef<HTMLDivElement, ComponentPropsWithoutRef<"div">>(
+  function DialogOverlay({ className, ...props }, ref) {
     const { open, modal } = useDialog();
     // Radix draws no overlay for a non-modal dialog, and one per dialog when nested.
     if (!modal) return null;
@@ -125,7 +125,6 @@ export const DialogOverlay = forwardRef<HTMLDivElement, ComponentPropsWithoutRef
     );
   },
 );
-DialogOverlay.displayName = "DialogOverlay";
 
 /** The content part's props as Radix had them: dismiss and focus callbacks, `forceMount`. */
 export type DialogPopupProps = ComponentPropsWithoutRef<"div"> &
@@ -133,11 +132,11 @@ export type DialogPopupProps = ComponentPropsWithoutRef<"div"> &
   RadixFocusProps & { forceMount?: boolean };
 
 /** Base UI's popup with Radix's content behaviour; DialogContent and SheetContent wrap it in a portal. */
-export const DialogPopup = forwardRef<HTMLDivElement, Omit<DialogPopupProps, "forceMount">>(
-  (
+export const DialogPopup = /* @__PURE__ */ forwardRef<HTMLDivElement, Omit<DialogPopupProps, "forceMount">>(
+  function DialogPopup(
     { onOpenAutoFocus, onCloseAutoFocus, onEscapeKeyDown, onPointerDownOutside, onFocusOutside, onInteractOutside, ...props },
     ref,
-  ) => {
+  ) {
     const { open } = useDialog();
     const registerPopup = useContext(PopupRegistry);
     const ownRef = useRef<HTMLDivElement | null>(null);
@@ -153,7 +152,6 @@ export const DialogPopup = forwardRef<HTMLDivElement, Omit<DialogPopupProps, "fo
     );
   },
 );
-DialogPopup.displayName = "DialogPopup";
 
 // A `flex flex-col` column, not a single `overflow-y-auto` box (v0.16.1's
 // first attempt at this) -- DialogHeader/DialogFooter are `shrink-0` and
@@ -166,38 +164,39 @@ DialogPopup.displayName = "DialogPopup";
 // with no extra work, unlike the sticky/zero-height wrapper v0.16.1 needed
 // (and got wrong -- see that version's own history) when this element itself
 // was the one scrolling.
-export const DialogCenteredContent = forwardRef<
+export const DialogCenteredContent = /* @__PURE__ */ forwardRef<
   HTMLDivElement,
   DialogPopupProps & {
     showCloseButton?: boolean;
     /** data-testid for the built-in header close button, since it renders no DOM a caller controls directly. */
     closeButtonTestId?: string;
   }
->(({ className, children, showCloseButton = true, closeButtonTestId, forceMount, ...props }, ref) => (
-  <DialogPortal forceMount={forceMount}>
-    <DialogOverlay />
-    <DialogPopup
-      ref={ref}
-      className={cn(
-        "fixed left-1/2 top-1/2 z-50 flex max-h-[85dvh] [--dialog-divider:color-mix(in_oklab,var(--color-foreground)_12%,transparent)] dark:[--dialog-divider:var(--color-border)] w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-lg border bg-background shadow-lg",
-        className,
-      )}
-      {...props}
-    >
-      {children}
-      {showCloseButton ? (
-        <DialogClose
-          data-testid={closeButtonTestId}
-          className="absolute right-4 top-4 z-20 -m-2 rounded-md p-2 opacity-70 hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring max-md:-m-2.5 max-md:p-2.5"
-        >
-          <XMarkIcon className="h-4 w-4 max-md:h-6 max-md:w-6" />
-          <span className="sr-only"><I18nText k="common.close" /></span>
-        </DialogClose>
-      ) : null}
-    </DialogPopup>
-  </DialogPortal>
-));
-DialogCenteredContent.displayName = "DialogCenteredContent";
+>(function DialogCenteredContent({ className, children, showCloseButton = true, closeButtonTestId, forceMount, ...props }, ref) {
+    return (
+      <DialogPortal forceMount={forceMount}>
+      <DialogOverlay />
+      <DialogPopup
+        ref={ref}
+        className={cn(
+          "fixed left-1/2 top-1/2 z-50 flex max-h-[85dvh] [--dialog-divider:color-mix(in_oklab,var(--color-foreground)_12%,transparent)] dark:[--dialog-divider:var(--color-border)] w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-lg border bg-background shadow-lg",
+          className,
+        )}
+        {...props}
+      >
+        {children}
+        {showCloseButton ? (
+          <DialogClose
+            data-testid={closeButtonTestId}
+            className="absolute right-4 top-4 z-20 -m-2 rounded-md p-2 opacity-70 hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring max-md:-m-2.5 max-md:p-2.5"
+          >
+            <XMarkIcon className="h-4 w-4 max-md:h-6 max-md:w-6" />
+            <span className="sr-only"><I18nText k="common.close" /></span>
+          </DialogClose>
+        ) : null}
+      </DialogPopup>
+    </DialogPortal>
+    );
+  });
 
 // `shrink-0` -- never gives up space to DialogBody's `flex-1`. Opaque
 // `bg-background` (DialogContent's own surface) plus an inset hairline
@@ -222,30 +221,32 @@ export const DialogHeader = ({
   />
 );
 
-export const DialogTitle = forwardRef<HTMLHeadingElement, ComponentPropsWithoutRef<"h2"> & { asChild?: boolean }>(
-  ({ className, asChild, children, ...props }, ref) => (
-    <DialogPrimitive.Title
+export const DialogTitle = /* @__PURE__ */ forwardRef<HTMLHeadingElement, ComponentPropsWithoutRef<"h2"> & { asChild?: boolean }>(
+  function DialogTitle({ className, asChild, children, ...props }, ref) {
+    return (
+      <DialogPrimitive.Title
+        ref={ref}
+        className={cn("text-lg font-semibold", className)}
+        {...props}
+        {...slot(asChild, children)}
+      />
+    );
+  },
+);
+
+export const DialogDescription = /* @__PURE__ */ forwardRef<
+  HTMLParagraphElement,
+  ComponentPropsWithoutRef<"p"> & { asChild?: boolean }
+>(function DialogDescription({ className, asChild, children, ...props }, ref) {
+    return (
+      <DialogPrimitive.Description
       ref={ref}
-      className={cn("text-lg font-semibold", className)}
+      className={cn("text-sm text-muted-foreground", className)}
       {...props}
       {...slot(asChild, children)}
     />
-  ),
-);
-DialogTitle.displayName = "DialogTitle";
-
-export const DialogDescription = forwardRef<
-  HTMLParagraphElement,
-  ComponentPropsWithoutRef<"p"> & { asChild?: boolean }
->(({ className, asChild, children, ...props }, ref) => (
-  <DialogPrimitive.Description
-    ref={ref}
-    className={cn("text-sm text-muted-foreground", className)}
-    {...props}
-    {...slot(asChild, children)}
-  />
-));
-DialogDescription.displayName = "DialogDescription";
+    );
+  });
 
 // Toggles `data-overflow-top`/`data-overflow-bottom` on a scroll container
 // while content is hidden above/below, so DialogHeader/DialogFooter can show a
@@ -301,8 +302,8 @@ function useScrollEdges(ref: RefObject<HTMLElement | null>): void {
 // `hidden` before a footer (ConfirmDialog/QuestionDialog keep their 16px
 // description-to-buttons gap) and otherwise just tops the header's `pb-3` up
 // to the dialog's 24px bottom inset.
-export const DialogBody = forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivElement>>(
-  ({ className, ...props }, forwardedRef) => {
+export const DialogBody = /* @__PURE__ */ forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivElement>>(
+  function DialogBody({ className, ...props }, forwardedRef) {
     const ref = useRef<HTMLDivElement | null>(null);
     useScrollEdges(ref);
     const setRefs = useCallback(
@@ -326,7 +327,6 @@ export const DialogBody = forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivEleme
     );
   },
 );
-DialogBody.displayName = "DialogBody";
 
 // `shrink-0`, like DialogHeader, with the same opaque `bg-background` and a
 // hairline divider only while DialogBody has content hidden below it (#70).

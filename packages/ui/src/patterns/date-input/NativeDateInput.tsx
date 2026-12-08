@@ -18,8 +18,8 @@ import { useLabels } from "../../i18n/locale";
  * invalid and is reported through `onInvalidChange`. The browser's own validity (bad
  * input, min/max) already blocks form submit.
  */
-export const NativeDateInput = forwardRef<HTMLInputElement, DateInputProps>(
-  (
+export const NativeDateInput = /* @__PURE__ */ forwardRef<HTMLInputElement, DateInputProps>(
+  function NativeDateInput(
     {
       value,
       onValueChange,
@@ -43,7 +43,7 @@ export const NativeDateInput = forwardRef<HTMLInputElement, DateInputProps>(
       ...props
     },
     ref,
-  ) => {
+  ) {
     const l = useLabels(dateInputLabelsFor, labels);
     const minDay = toDay(min);
     const maxDay = toDay(max);
@@ -120,4 +120,3 @@ export const NativeDateInput = forwardRef<HTMLInputElement, DateInputProps>(
     );
   },
 );
-NativeDateInput.displayName = "NativeDateInput";

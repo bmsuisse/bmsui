@@ -56,7 +56,7 @@ export const dateTimeInputLabelsFor = (i18n: IntegratedI18n): DateTimeInputLabel
   };
 };
 
-export const defaultDateTimeInputLabels: DateTimeInputLabels = dateTimeInputLabelsFor(getI18n("en", false));
+export const defaultDateTimeInputLabels: DateTimeInputLabels = /* @__PURE__ */ dateTimeInputLabelsFor(/* @__PURE__ */ getI18n("en", false));
 
 export interface DateTimeInputProps extends PassThroughCalendarProps {
   /** Local ISO datetime `yyyy-mm-ddTHH:mm` (no zone, no seconds), or `""` for none. */

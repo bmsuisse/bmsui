@@ -193,7 +193,7 @@ const PRESS_CLASS =
   "cursor-pointer hover:border-primary/40 hover:shadow-md focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none";
 const SELECTED_CLASS = "border-primary ring-2 ring-primary/40";
 
-export const KpiCard = memo(function KpiCard({
+export const KpiCard = /* @__PURE__ */ memo(function KpiCard({
   label,
   value,
   icon: Icon,

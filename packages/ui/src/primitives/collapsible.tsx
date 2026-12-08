@@ -3,7 +3,7 @@ import { type ComponentPropsWithoutRef, type CSSProperties, createContext, forwa
 import { openState, slot, useControllable } from "../lib/radixCompat";
 import { cn } from "../lib/utils";
 
-const CollapsibleContext = createContext<{ open: boolean; disabled?: boolean }>({ open: false });
+const CollapsibleContext = /* @__PURE__ */ createContext<{ open: boolean; disabled?: boolean }>({ open: false });
 const stateAttrs = ({ open, disabled }: { open: boolean; disabled?: boolean }) => ({
   "data-state": openState(open),
   "data-disabled": disabled ? "" : undefined,
@@ -21,8 +21,8 @@ export interface CollapsibleProps extends ComponentPropsWithoutRef<"div"> {
  * One trigger shows/hides one region. Use it for a bare "show more" toggle;
  * for a titled section with chevron and count use `CollapsibleSection`.
  */
-export const Collapsible = forwardRef<HTMLDivElement, CollapsibleProps>(
-  ({ open: openProp, defaultOpen = false, onOpenChange, disabled, asChild, children, ...props }, ref) => {
+export const Collapsible = /* @__PURE__ */ forwardRef<HTMLDivElement, CollapsibleProps>(
+  function Collapsible({ open: openProp, defaultOpen = false, onOpenChange, disabled, asChild, children, ...props }, ref) {
     const [open, setOpen] = useControllable(openProp, defaultOpen, onOpenChange);
     const context = useMemo(() => ({ open, disabled }), [open, disabled]);
     return (
@@ -40,39 +40,40 @@ export const Collapsible = forwardRef<HTMLDivElement, CollapsibleProps>(
     );
   },
 );
-Collapsible.displayName = "Collapsible";
 
-export const CollapsibleTrigger = forwardRef<
+export const CollapsibleTrigger = /* @__PURE__ */ forwardRef<
   HTMLButtonElement,
   ComponentPropsWithoutRef<"button"> & { asChild?: boolean }
->(({ asChild, children, ...props }, ref) => (
-  <CollapsiblePrimitive.Trigger
-    ref={ref}
-    {...stateAttrs(useContext(CollapsibleContext))}
-    {...props}
-    {...slot(asChild, children, { button: true })}
-  />
-));
-CollapsibleTrigger.displayName = "CollapsibleTrigger";
+>(function CollapsibleTrigger({ asChild, children, ...props }, ref) {
+    return (
+      <CollapsiblePrimitive.Trigger
+      ref={ref}
+      {...stateAttrs(useContext(CollapsibleContext))}
+      {...props}
+      {...slot(asChild, children, { button: true })}
+    />
+    );
+  });
 
 /** The region shown/hidden. Unstyled apart from `overflow-hidden`; no animation plugin assumed. */
-export const CollapsibleContent = forwardRef<
+export const CollapsibleContent = /* @__PURE__ */ forwardRef<
   HTMLDivElement,
   ComponentPropsWithoutRef<"div"> & { forceMount?: boolean; asChild?: boolean }
->(({ className, style, forceMount, asChild, children, ...props }, ref) => (
-  <CollapsiblePrimitive.Panel
-    ref={ref}
-    keepMounted={forceMount}
-    // Radix never hid a force-mounted region (callers animate and `inert` it); Base UI would.
-    {...(forceMount && { hidden: false })}
-    {...stateAttrs(useContext(CollapsibleContext))}
-    className={cn("overflow-hidden", className)}
-    style={{ ...panelVars("collapsible"), ...style }}
-    {...props}
-    {...slot(asChild, children)}
-  />
-));
-CollapsibleContent.displayName = "CollapsibleContent";
+>(function CollapsibleContent({ className, style, forceMount, asChild, children, ...props }, ref) {
+    return (
+      <CollapsiblePrimitive.Panel
+      ref={ref}
+      keepMounted={forceMount}
+      // Radix never hid a force-mounted region (callers animate and `inert` it); Base UI would.
+      {...(forceMount && { hidden: false })}
+      {...stateAttrs(useContext(CollapsibleContext))}
+      className={cn("overflow-hidden", className)}
+      style={{ ...panelVars("collapsible"), ...style }}
+      {...props}
+      {...slot(asChild, children)}
+    />
+    );
+  });
 
 /** Radix's content size variables, pointing at Base UI's, for height animations written against Radix. */
 export const panelVars = (name: "collapsible" | "accordion") =>

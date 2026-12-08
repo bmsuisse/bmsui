@@ -39,8 +39,8 @@ export interface DropdownButtonProps {
  * `DropdownMenu`: Enter/Space/ArrowDown on the button opens it, Escape closes it and focus returns
  * to the button. The ref goes to the trigger `<button>`.
  */
-export const DropdownButton = forwardRef<HTMLButtonElement, DropdownButtonProps>(
-  (
+export const DropdownButton = /* @__PURE__ */ forwardRef<HTMLButtonElement, DropdownButtonProps>(
+  function DropdownButton(
     {
       children,
       items,
@@ -55,7 +55,7 @@ export const DropdownButton = forwardRef<HTMLButtonElement, DropdownButtonProps>
       "data-testid": testId,
     },
     ref,
-  ) => {
+  ) {
     const [open, setOpen] = useState(false);
     // A loading or disabled button cannot open the menu, and one that gets blocked while open closes it.
     const blocked = loading || disabled;
@@ -99,4 +99,3 @@ export const DropdownButton = forwardRef<HTMLButtonElement, DropdownButtonProps>
     );
   },
 );
-DropdownButton.displayName = "DropdownButton";

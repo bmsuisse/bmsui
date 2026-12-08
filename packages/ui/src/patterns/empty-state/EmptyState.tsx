@@ -88,7 +88,7 @@ export const filteredEmptyStateLabelsFor = ({ t }: IntegratedI18n): FilteredEmpt
   reset: t("filteredEmptyState.reset"),
 });
 
-export const defaultFilteredEmptyStateLabels: FilteredEmptyStateLabels = filteredEmptyStateLabelsFor(getI18n("en", false));
+export const defaultFilteredEmptyStateLabels: FilteredEmptyStateLabels = /* @__PURE__ */ filteredEmptyStateLabelsFor(/* @__PURE__ */ getI18n("en", false));
 
 export interface FilteredEmptyStateProps extends Omit<EmptyStateProps, "title" | "description" | "action"> {
   /** Clears search and filters. */

@@ -37,7 +37,7 @@ export const dateInputLabelsFor = ({ t }: IntegratedI18n): DateInputLabels => ({
   retry: t("dateInput.retry"),
 });
 
-export const defaultDateInputLabels: DateInputLabels = dateInputLabelsFor(getI18n("en", false));
+export const defaultDateInputLabels: DateInputLabels = /* @__PURE__ */ dateInputLabelsFor(/* @__PURE__ */ getI18n("en", false));
 
 export interface DateInputProps
   extends Omit<InputProps, "value" | "defaultValue" | "onChange" | "type" | "min" | "max"> {
