@@ -3,10 +3,12 @@ import { useCallback, useRef } from "react";
 
 /** Row height assumed for rows not measured yet, until the first real row has been measured. */
 const FALLBACK_ROW_HEIGHT = 40;
+/** Rows measured before the estimate is taken from them. */
+const SEED_SAMPLES = 5;
 
 /**
- * The virtualizer's row-height estimate: an explicit `estimatedRowHeight` wins, otherwise the height
- * of the first plain row that was measured (so a newly mounted row is already the right size and
+ * The virtualizer's row-height estimate: an explicit `estimatedRowHeight` wins, otherwise the median
+ * height of the first few plain rows that were measured (so a newly mounted row is already the right size and
  * doesn't trigger a second commit), otherwise `FALLBACK_ROW_HEIGHT`.
  */
 export function useRowHeightEstimate(fixedHeight: number | undefined): {
@@ -15,13 +17,18 @@ export function useRowHeightEstimate(fixedHeight: number | undefined): {
   seedFromRow: (el: Element) => void;
 } {
   const seedRef = useRef<number | undefined>(undefined);
+  const samplesRef = useRef<number[]>([]);
   const estimateSize = useCallback(() => fixedHeight ?? seedRef.current ?? FALLBACK_ROW_HEIGHT, [fixedHeight]);
   const seedFromRow = useCallback(
     (el: Element): void => {
       // The first row of a border-collapsed table is measured half a border shorter than the rest.
       if (fixedHeight !== undefined || seedRef.current !== undefined || el.getAttribute("data-index") === "0") return;
       const height = el.getBoundingClientRect().height;
-      if (height > 0) seedRef.current = height;
+      if (height <= 0) return;
+      // The median of a few rows, so one unusually tall row (an error, a wrapped cell) doesn't set the estimate.
+      const samples = samplesRef.current;
+      samples.push(height);
+      if (samples.length >= SEED_SAMPLES) seedRef.current = [...samples].sort((a, b) => a - b)[samples.length >> 1];
     },
     [fixedHeight],
   );
