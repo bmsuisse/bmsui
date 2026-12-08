@@ -3,6 +3,7 @@ import { cn } from "../../lib/utils";
 import { SearchBar, type SearchBarProps } from "../search-bar/SearchBar";
 import { PageHeader, type PageHeaderProps } from "../page-header/PageHeader";
 import { getI18n, useLabels, useFormatLocale } from "../../i18n/locale";
+import { getNumberFormat } from "../../lib/intlCache";
 import type { IntegratedI18n } from "../../i18n/locale";
 
 export interface TableShellProps extends Omit<HTMLAttributes<HTMLElement>, "children"> {
@@ -209,7 +210,7 @@ export function TableResultCount({
 }: TableResultCountProps): ReactElement {
   const locale = useFormatLocale(localeProp);
   const l = useLabels(tableResultCountLabelsFor, labels);
-  const fmt = new Intl.NumberFormat(locale);
+  const fmt = getNumberFormat(locale);
   const filtered = total != null && total !== shown;
   return (
     <span

@@ -8,6 +8,7 @@ import {
   type Ref,
   useCallback,
   useContext,
+  useInsertionEffect,
   useLayoutEffect,
   useRef,
   useState,
@@ -35,13 +36,16 @@ export function useControllable<T, Rest extends unknown[] = []>(
 ) {
   const [inner, setInner] = useState(defaultValue);
   const controlled = value !== undefined;
-  const set = useCallback(
-    (next: T, ...rest: Rest) => {
-      if (!controlled) setInner(next);
-      onChange?.(next, ...rest);
-    },
-    [controlled, onChange],
-  );
+  // `set` keeps one identity (consumers put it in context values); it reads the committed props when called.
+  const latest = useRef({ controlled, onChange });
+  useInsertionEffect(() => {
+    latest.current = { controlled, onChange };
+  });
+  const set = useCallback((next: T, ...rest: Rest) => {
+    const { controlled: isControlled, onChange: notify } = latest.current;
+    if (!isControlled) setInner(next);
+    notify?.(next, ...rest);
+  }, []);
   return [controlled ? value : inner, set] as const;
 }
 

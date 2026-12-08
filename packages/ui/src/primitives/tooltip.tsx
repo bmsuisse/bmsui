@@ -6,6 +6,7 @@ import {
   type ReactNode,
   useContext,
   useId,
+  useMemo,
 } from "react";
 import { cn } from "../lib/utils";
 import {
@@ -54,9 +55,11 @@ export function Tooltip({
   const [open, setOpen] = useControllable(openProp, defaultOpen, onOpenChange);
   const inherited = useContext(DelayContext);
   const id = useId();
+  const delay = delayDuration ?? inherited;
+  const context = useMemo(() => ({ open, delay, id }), [open, delay, id]);
   return (
     <TooltipPrimitive.Root open={open} onOpenChange={(next) => setOpen(next)}>
-      <OpenContext.Provider value={{ open, delay: delayDuration ?? inherited, id }}>{children}</OpenContext.Provider>
+      <OpenContext.Provider value={context}>{children}</OpenContext.Provider>
     </TooltipPrimitive.Root>
   );
 }

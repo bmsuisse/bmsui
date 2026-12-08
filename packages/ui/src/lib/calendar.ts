@@ -3,7 +3,9 @@
 // midnight and only read back with local getters).
 
 import { toLocalIsoDay } from "./dateField";
+import { getDateTimeFormat } from "./intlCache";
 
+const LONG_DAY: Intl.DateTimeFormatOptions = { weekday: "long", day: "numeric", month: "long", year: "numeric" };
 const ISO_DAY = /^(\d{4})-(\d{2})-(\d{2})/;
 
 /** ISO day (or datetime) -> local Date at midnight; null for anything else. */
@@ -70,20 +72,20 @@ export function monthGrid(monthIso: string, weekStart: number): string[][] {
 
 /** Short weekday names in week order (`Mo`…`So` for de-CH starting Monday). */
 export function weekdayNames(locale: string, weekStart: number, width: "short" | "narrow" | "long" = "short"): string[] {
-  const fmt = new Intl.DateTimeFormat(locale, { weekday: width });
+  const fmt = getDateTimeFormat(locale, { weekday: width });
   // 2023-01-01 was a Sunday.
   return Array.from({ length: 7 }, (_, i) => fmt.format(new Date(2023, 0, 1 + ((weekStart + i) % 7))).replace(/\.$/, ""));
 }
 
 export function monthTitle(monthIso: string, locale: string): string {
   const d = isoToDate(monthIso) ?? new Date();
-  return new Intl.DateTimeFormat(locale, { month: "long", year: "numeric" }).format(d);
+  return getDateTimeFormat(locale, { month: "long", year: "numeric" }).format(d);
 }
 
 /** Full spoken date for a day button's aria-label (`Dienstag, 10. November 2026`). */
 export function longDayLabel(iso: string, locale: string): string {
   const d = isoToDate(iso);
-  return d ? new Intl.DateTimeFormat(locale, { weekday: "long", day: "numeric", month: "long", year: "numeric" }).format(d) : iso;
+  return d ? getDateTimeFormat(locale, LONG_DAY).format(d) : iso;
 }
 
 /** Day of week of an ISO day, 0 = Sunday. */

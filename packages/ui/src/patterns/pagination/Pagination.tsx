@@ -5,6 +5,7 @@ import { slidingIndicatorClass, useSlidingIndicator } from "../../lib/useSliding
 import { cn } from "../../lib/utils";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../../primitives/select";
 import { getI18n, useLabels, useFormatLocale } from "../../i18n/locale";
+import { getNumberFormat } from "../../lib/intlCache";
 import type { IntegratedI18n } from "../../i18n/locale";
 
 export type PageRangeItem = number | "ellipsis";
@@ -138,7 +139,7 @@ export function Pagination({
     pageCountProp ?? (totalItems != null && pageSize ? Math.ceil(totalItems / pageSize) : 1),
   );
   const current = Math.min(Math.max(1, page), pageCount);
-  const fmt = new Intl.NumberFormat(locale);
+  const fmt = getNumberFormat(locale);
   const go = (to: number): void => {
     const next = Math.min(Math.max(1, to), pageCount);
     if (next !== current) onPageChange(next);

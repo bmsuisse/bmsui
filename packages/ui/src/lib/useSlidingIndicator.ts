@@ -100,6 +100,9 @@ function offsetWithin(el: HTMLElement, container: HTMLElement): { x: number; y: 
   };
 }
 
-/** Shared motion classes for a `useSlidingIndicator` element: 150ms ease-out, none under reduced motion. */
+/**
+ * Shared classes for a `useSlidingIndicator` element: 150ms ease-out, none under reduced motion, and an outline in
+ * forced-colors mode (which drops the fill that otherwise marks the active item).
+ */
 export const slidingIndicatorClass =
-  "pointer-events-none absolute left-0 top-0 opacity-0 transition-[transform,width,height,opacity] duration-150 ease-out motion-reduce:transition-none";
+  "pointer-events-none absolute left-0 top-0 opacity-0 transition-[transform,width,height,opacity] duration-150 ease-out motion-reduce:transition-none forced-colors:outline";

@@ -2,6 +2,7 @@ import { type HTMLAttributes, type ReactElement, useEffect, useMemo, useRef, use
 import { useFormatLocale } from "../../i18n/locale";
 import { useHydrated } from "../../lib/useHydrated";
 import { cn } from "../../lib/utils";
+import { getDateTimeFormat } from "../../lib/intlCache";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "../../primitives/tooltip";
 import { formatRelativeTime, type RelativeTimeStyle, relativeRefreshInterval } from "./formatRelativeTime";
 
@@ -116,12 +117,12 @@ export const Timestamp = ({
   }
 
   // Before hydration: no clock and no local time zone, only the stable UTC text.
-  const full = hydrated ? new Intl.DateTimeFormat(locale, FULL).format(date) : null;
+  const full = hydrated ? getDateTimeFormat(locale, FULL).format(date) : null;
   const text = !hydrated
     ? stableText(date, format)
     : relative
       ? (tickText ?? formatRelativeTime(date, now ?? new Date(), locale, relativeStyle))
-      : new Intl.DateTimeFormat(locale, ABSOLUTE[format]).format(date);
+      : getDateTimeFormat(locale, ABSOLUTE[format]).format(date);
   const withTooltip = tooltip ?? relative;
 
   const time = (

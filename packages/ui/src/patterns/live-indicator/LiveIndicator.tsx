@@ -1,6 +1,7 @@
 import type { HTMLAttributes, ReactElement } from "react";
 import { cn } from "../../lib/utils";
 import { StatusDot } from "../status-dot/StatusDot";
+import { getDateTimeFormat } from "../../lib/intlCache";
 import { getI18n, useLabels, useFormatLocale } from "../../i18n/locale";
 import type { IntegratedI18n } from "../../i18n/locale";
 
@@ -57,7 +58,7 @@ export const LiveIndicator = ({
   const locale = useFormatLocale(localeProp);
   const l = useLabels(liveIndicatorLabelsFor, labels);
   const ms = updatedAt instanceof Date || typeof updatedAt === "string" ? new Date(updatedAt).getTime() : updatedAt;
-  const time = ms && !Number.isNaN(ms) ? new Intl.DateTimeFormat(locale, { timeStyle: "medium" }).format(ms) : "";
+  const time = ms && !Number.isNaN(ms) ? getDateTimeFormat(locale, { timeStyle: "medium" }).format(ms) : "";
   const text = paused ? l.paused : fetching ? l.updating : time ? l.updated(time) : "";
   return (
     <span

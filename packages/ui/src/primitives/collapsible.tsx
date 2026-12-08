@@ -1,5 +1,5 @@
 import { Collapsible as CollapsiblePrimitive } from "@base-ui/react/collapsible";
-import { type ComponentPropsWithoutRef, type CSSProperties, createContext, forwardRef, useContext } from "react";
+import { type ComponentPropsWithoutRef, type CSSProperties, createContext, forwardRef, useContext, useMemo } from "react";
 import { openState, slot, useControllable } from "../lib/radixCompat";
 import { cn } from "../lib/utils";
 
@@ -24,8 +24,9 @@ export interface CollapsibleProps extends ComponentPropsWithoutRef<"div"> {
 export const Collapsible = /* @__PURE__ */ forwardRef<HTMLDivElement, CollapsibleProps>(
   function Collapsible({ open: openProp, defaultOpen = false, onOpenChange, disabled, asChild, children, ...props }, ref) {
     const [open, setOpen] = useControllable(openProp, defaultOpen, onOpenChange);
+    const context = useMemo(() => ({ open, disabled }), [open, disabled]);
     return (
-      <CollapsibleContext.Provider value={{ open, disabled }}>
+      <CollapsibleContext.Provider value={context}>
         <CollapsiblePrimitive.Root
           ref={ref}
           open={open}
