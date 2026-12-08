@@ -297,8 +297,7 @@ export interface DataGridProps<TRow> {
    * will eventually unmount that bucket's header and let it scroll away
    * rather than staying pinned, since `position: sticky` needs the element
    * mounted to stick at all. Both are harmless for the common case (buckets
-   * no bigger than a couple dozen rows); see AGENTS.md's "Known limitations"
-   * for the full writeup.
+   * no bigger than a couple dozen rows).
    */
   groupBy?: (row: TRow) => string;
   /** Customizes a group-header row's content. Defaults to `` `${key} (${rows.length})` ``. */

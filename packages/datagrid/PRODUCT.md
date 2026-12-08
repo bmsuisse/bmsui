@@ -33,7 +33,6 @@ Consumed as an npm dependency (peer deps: React 18/19) by React apps displaying/
 
 - `packages/datagrid/README.md` — install/usage docs.
 - `packages/datagrid/demo` — runnable example against SQL and Meilisearch backends.
-- `AGENTS.md` (repo root) — design rationale referenced from the README.
 - `python/datagrid` — the mirrored server-side filter/sort contract.
 
 ## Product Principles
