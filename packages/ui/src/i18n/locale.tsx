@@ -30,9 +30,9 @@ export function getI18n(locale: string, explicit = true): IntegratedI18n {
 }
 
 /** No provider: English texts, exactly as before locales existed. */
-const DEFAULT_I18N: IntegratedI18n = getI18n("en", false);
+const DEFAULT_I18N: IntegratedI18n = /* @__PURE__ */ getI18n("en", false);
 
-const BmsLocaleContext = createContext<IntegratedI18n>(DEFAULT_I18N);
+const BmsLocaleContext = /* @__PURE__ */ createContext<IntegratedI18n>(DEFAULT_I18N);
 
 /**
  * Sets the language of every text of `@bmsuisse/ui` components below it, from

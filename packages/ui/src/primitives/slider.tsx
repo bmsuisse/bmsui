@@ -34,8 +34,8 @@ export interface SliderProps extends Omit<ComponentPropsWithoutRef<"div">, "defa
  * For a range with typed min/max fields use `RangeSlider`. Thumbs grow
  * slightly on hover and while dragged; keyboard steps glide (`animated`).
  */
-export const Slider = forwardRef<HTMLDivElement, SliderProps>(
-  (
+export const Slider = /* @__PURE__ */ forwardRef<HTMLDivElement, SliderProps>(
+  function Slider(
     {
       className,
       thumbLabels,
@@ -51,7 +51,7 @@ export const Slider = forwardRef<HTMLDivElement, SliderProps>(
       ...props
     },
     ref,
-  ) => {
+  ) {
     const count = (value ?? defaultValue ?? [0]).length;
     return (
       <SliderPrimitive.Root
@@ -109,6 +109,5 @@ export const Slider = forwardRef<HTMLDivElement, SliderProps>(
     );
   },
 );
-Slider.displayName = "Slider";
 
 const toArray = (value: number | readonly number[]) => (Array.isArray(value) ? [...value] : [value as number]);

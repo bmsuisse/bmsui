@@ -18,7 +18,7 @@ export const errorStateLabelsFor = ({ t }: IntegratedI18n): ErrorStateLabels => 
   showDetails: t("errorState.showDetails"),
 });
 
-export const defaultErrorStateLabels: ErrorStateLabels = errorStateLabelsFor(getI18n("en", false));
+export const defaultErrorStateLabels: ErrorStateLabels = /* @__PURE__ */ errorStateLabelsFor(/* @__PURE__ */ getI18n("en", false));
 
 /** Extra attributes for the Retry button (`data-testid`, `className` for a larger tap target, ...). `onClick` and `type` stay under `onRetry`'s control. */
 export type RetryButtonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "onClick" | "type" | "children"> & {

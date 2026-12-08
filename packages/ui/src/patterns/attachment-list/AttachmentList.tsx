@@ -46,7 +46,7 @@ export const attachmentListLabelsFor = ({ t }: IntegratedI18n): AttachmentListLa
   sizeUnits: ["B", "KB", "MB", "GB"],
 });
 
-export const defaultAttachmentListLabels: AttachmentListLabels = attachmentListLabelsFor(getI18n("en", false));
+export const defaultAttachmentListLabels: AttachmentListLabels = /* @__PURE__ */ attachmentListLabelsFor(/* @__PURE__ */ getI18n("en", false));
 
 function iconFor(mime = "", name = ""): ElementType {
   const m = mime.toLowerCase();
@@ -74,8 +74,8 @@ export interface AttachmentListProps extends Omit<HTMLAttributes<HTMLElement>, "
  * Files attached to a message: paperclip header with count, type icon (or thumbnail),
  * name, size, download link and, in compose mode, a remove button. Long names wrap.
  */
-export const AttachmentList = forwardRef<HTMLElement, AttachmentListProps>(
-  ({ attachments, onRemove, layout = "list", locale: localeProp, labels, className, ...props }, ref) => {
+export const AttachmentList = /* @__PURE__ */ forwardRef<HTMLElement, AttachmentListProps>(
+  function AttachmentList({ attachments, onRemove, layout = "list", locale: localeProp, labels, className, ...props }, ref) {
     const l = useLabels(attachmentListLabelsFor, labels);
     const { t } = useIntegratedI18n();
     // Not part of the built-in labels, so a caller who spreads `defaultAttachmentListLabels` and rewords only `download` keeps "<download>: <file>".
@@ -147,4 +147,3 @@ export const AttachmentList = forwardRef<HTMLElement, AttachmentListProps>(
     );
   },
 );
-AttachmentList.displayName = "AttachmentList";

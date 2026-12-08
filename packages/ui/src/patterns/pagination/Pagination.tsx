@@ -66,7 +66,7 @@ export const paginationLabelsFor = ({ t }: IntegratedI18n): PaginationLabels => 
   compact: (page, pageCount) => t("pagination.compact", { page, pageCount }),
 });
 
-export const defaultPaginationLabels: PaginationLabels = paginationLabelsFor(getI18n("en", false));
+export const defaultPaginationLabels: PaginationLabels = /* @__PURE__ */ paginationLabelsFor(/* @__PURE__ */ getI18n("en", false));
 
 export interface PaginationProps extends Omit<HTMLAttributes<HTMLElement>, "onChange"> {
   /** Current page, 1-based. */

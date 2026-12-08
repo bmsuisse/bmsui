@@ -32,7 +32,7 @@ export const promptInputLabelsFor = ({ t }: IntegratedI18n): PromptInputLabels =
   stop: t("promptInput.stop"),
 });
 
-export const defaultPromptInputLabels: PromptInputLabels = promptInputLabelsFor(getI18n("en", false));
+export const defaultPromptInputLabels: PromptInputLabels = /* @__PURE__ */ promptInputLabelsFor(/* @__PURE__ */ getI18n("en", false));
 
 export interface PromptInputProps extends Omit<FormHTMLAttributes<HTMLFormElement>, "onSubmit" | "onChange" | "children"> {
   value?: string;
@@ -71,8 +71,8 @@ export interface PromptInputProps extends Omit<FormHTMLAttributes<HTMLFormElemen
  * Korean) never sends. Controlled (`value`) or uncontrolled. The surface focuses its field
  * when clicked and respects the phone safe area through the page it sits in.
  */
-export const PromptInput = forwardRef<HTMLFormElement, PromptInputProps>(
-  (
+export const PromptInput = /* @__PURE__ */ forwardRef<HTMLFormElement, PromptInputProps>(
+  function PromptInput(
     {
       value: valueProp,
       defaultValue = "",
@@ -94,7 +94,7 @@ export const PromptInput = forwardRef<HTMLFormElement, PromptInputProps>(
       ...props
     },
     ref,
-  ) => {
+  ) {
     const l = useLabels(promptInputLabelsFor, labels);
     const controlled = valueProp !== undefined;
     const [inner, setInner] = useState(defaultValue);
@@ -206,4 +206,3 @@ export const PromptInput = forwardRef<HTMLFormElement, PromptInputProps>(
     );
   },
 );
-PromptInput.displayName = "PromptInput";

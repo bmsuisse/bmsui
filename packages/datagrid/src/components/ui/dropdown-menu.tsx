@@ -3,12 +3,14 @@ import { forwardRef, type ComponentPropsWithoutRef, type ReactNode } from "react
 import { cn } from "../../lib/utils";
 import { openTrigger } from "./trigger";
 
-export const DropdownMenu = MenuPrimitive.Root;
+// The pure IIFE lets esbuild-based consumers drop an unused re-export (a bare `Namespace.Member` read is kept as a side effect).
+export const DropdownMenu = /* @__PURE__ */ (() => MenuPrimitive.Root)();
 
-export const DropdownMenuTrigger = forwardRef<HTMLButtonElement, { asChild?: boolean; children?: ReactNode }>(
-  ({ asChild, children }, ref) => <MenuPrimitive.Trigger ref={ref} {...openTrigger(asChild, children)} />,
+export const DropdownMenuTrigger = /* @__PURE__ */ forwardRef<HTMLButtonElement, { asChild?: boolean; children?: ReactNode }>(
+  function DropdownMenuTrigger({ asChild, children }, ref) {
+    return <MenuPrimitive.Trigger ref={ref} {...openTrigger(asChild, children)} />;
+  },
 );
-DropdownMenuTrigger.displayName = "DropdownMenuTrigger";
 
 export function DropdownMenuContent({
   className,
@@ -34,19 +36,20 @@ export function DropdownMenuContent({
   );
 }
 
-export const DropdownMenuItem = forwardRef<
+export const DropdownMenuItem = /* @__PURE__ */ forwardRef<
   HTMLDivElement,
   Omit<MenuPrimitive.Item.Props, "className"> & { className?: string; danger?: boolean }
->(({ className, danger, ...props }, ref) => (
-  <MenuPrimitive.Item
-    ref={ref}
-    className={cn(
-      "relative flex cursor-default select-none items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-none focus:bg-accent focus:text-accent-foreground data-[highlighted]:bg-accent data-[highlighted]:text-accent-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
-      danger &&
-        "text-red-700 dark:text-red-300 focus:bg-destructive/10 focus:text-red-700 dark:focus:text-red-300 data-[highlighted]:bg-destructive/10 data-[highlighted]:text-red-700 dark:data-[highlighted]:text-red-300",
-      className,
-    )}
-    {...props}
-  />
-));
-DropdownMenuItem.displayName = "DropdownMenuItem";
+>(function DropdownMenuItem({ className, danger, ...props }, ref) {
+    return (
+      <MenuPrimitive.Item
+      ref={ref}
+      className={cn(
+        "relative flex cursor-default select-none items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-none focus:bg-accent focus:text-accent-foreground data-[highlighted]:bg-accent data-[highlighted]:text-accent-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
+        danger &&
+          "text-red-700 dark:text-red-300 focus:bg-destructive/10 focus:text-red-700 dark:focus:text-red-300 data-[highlighted]:bg-destructive/10 data-[highlighted]:text-red-700 dark:data-[highlighted]:text-red-300",
+        className,
+      )}
+      {...props}
+    />
+    );
+  });

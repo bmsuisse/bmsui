@@ -34,7 +34,7 @@ export const chatMessageLabelsFor = ({ t }: IntegratedI18n): ChatMessageLabels =
   roleSystem: t("chatMessage.roleSystem"),
 });
 
-export const defaultChatMessageLabels: ChatMessageLabels = chatMessageLabelsFor(getI18n("en", false));
+export const defaultChatMessageLabels: ChatMessageLabels = /* @__PURE__ */ chatMessageLabelsFor(/* @__PURE__ */ getI18n("en", false));
 
 export interface ChatMessageProps extends Omit<HTMLAttributes<HTMLElement>, "title"> {
   role: ChatRole;
@@ -71,11 +71,11 @@ function isTime(value: unknown): value is Date | string | number {
  * state: streaming text and retry are the caller's. Long words and URLs wrap; wide content
  * (tables, code) scrolls inside the message.
  */
-export const ChatMessage = forwardRef<HTMLElement, ChatMessageProps>(
-  (
+export const ChatMessage = /* @__PURE__ */ forwardRef<HTMLElement, ChatMessageProps>(
+  function ChatMessage(
     { role, name, avatar, time, status = "done", error, onRetry, actions, labels, className, children, ...props },
     ref,
-  ) => {
+  ) {
     const l = useLabels(chatMessageLabelsFor, labels);
     const roleLabel = role === "user" ? l.roleUser : role === "assistant" ? l.roleAssistant : l.roleSystem;
     const sender = name ?? roleLabel;
@@ -163,4 +163,3 @@ export const ChatMessage = forwardRef<HTMLElement, ChatMessageProps>(
     );
   },
 );
-ChatMessage.displayName = "ChatMessage";

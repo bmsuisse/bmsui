@@ -21,7 +21,7 @@ export function cellEditingLabelsFor({ t }: IntegratedI18n): CellEditingLabels {
   };
 }
 
-export const defaultCellEditingLabels: CellEditingLabels = cellEditingLabelsFor(getI18n("en"));
+export const defaultCellEditingLabels: CellEditingLabels = /* @__PURE__ */ cellEditingLabelsFor(/* @__PURE__ */ getI18n("en"));
 
 /** Excel's "Auto Fill Options" button: shown under a just-finished fill, lets the user switch how it filled. */
 export function FillOptionsMenu({

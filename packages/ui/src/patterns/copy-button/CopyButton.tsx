@@ -19,7 +19,7 @@ export const copyButtonLabelsFor = ({ t }: IntegratedI18n): CopyButtonLabels => 
   failed: t("copyButton.failed"),
 });
 
-export const defaultCopyButtonLabels: CopyButtonLabels = copyButtonLabelsFor(getI18n("en", false));
+export const defaultCopyButtonLabels: CopyButtonLabels = /* @__PURE__ */ copyButtonLabelsFor(/* @__PURE__ */ getI18n("en", false));
 
 export interface CopyButtonProps extends Omit<ButtonProps, "value" | "onClick" | "onCopy" | "asChild" | "children" | "size"> {
   /** The text to copy. */
@@ -49,8 +49,8 @@ const show = (on: boolean) => (on ? "scale-100 opacity-100" : "scale-75 opacity-
  * is announced to screen readers. Falls back to `execCommand` without the async
  * Clipboard API (see `useClipboard`).
  */
-export const CopyButton = forwardRef<HTMLButtonElement, CopyButtonProps>(
-  (
+export const CopyButton = /* @__PURE__ */ forwardRef<HTMLButtonElement, CopyButtonProps>(
+  function CopyButton(
     {
       value,
       label,
@@ -66,7 +66,7 @@ export const CopyButton = forwardRef<HTMLButtonElement, CopyButtonProps>(
       ...props
     },
     ref,
-  ) => {
+  ) {
     const l = useLabels(copyButtonLabelsFor, labels);
     const idle = label ?? l.label;
     const done = copiedLabel ?? l.copied;
@@ -123,4 +123,3 @@ export const CopyButton = forwardRef<HTMLButtonElement, CopyButtonProps>(
     );
   },
 );
-CopyButton.displayName = "CopyButton";

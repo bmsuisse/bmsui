@@ -7,7 +7,7 @@ import { cn } from "../lib/utils";
 import { getI18n, useLabels } from "../i18n/locale";
 import type { IntegratedI18n } from "../i18n/locale";
 
-export const linkVariants = cva(
+export const linkVariants = /* @__PURE__ */ cva(
   "inline rounded-sm box-decoration-clone underline-offset-4 transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background aria-disabled:pointer-events-none aria-disabled:opacity-50",
   {
     variants: {
@@ -33,7 +33,7 @@ export const linkLabelsFor = ({ t }: IntegratedI18n): LinkLabels => ({
   newTab: t("link.newTab"),
 });
 
-export const defaultLinkLabels: LinkLabels = linkLabelsFor(getI18n("en", false));
+export const defaultLinkLabels: LinkLabels = /* @__PURE__ */ linkLabelsFor(/* @__PURE__ */ getI18n("en", false));
 
 export interface LinkProps extends AnchorHTMLAttributes<HTMLAnchorElement>, VariantProps<typeof linkVariants> {
   /** Render the child element (a router `Link`, `NextLink`…) instead of an `<a>`, keeping our styling and `external` behaviour. */
@@ -49,8 +49,8 @@ export interface LinkProps extends AnchorHTMLAttributes<HTMLAnchorElement>, Vari
  * With `asChild` the child element carries the link (`<Link asChild><RouterLink to="/x">Orders</RouterLink></Link>`),
  * so client-side routing keeps working. For a link that looks like a button use `Button asChild`.
  */
-export const Link = forwardRef<HTMLAnchorElement, LinkProps>(
-  ({ className, variant, asChild = false, external = false, labels, children, target, rel, ...props }, ref) => {
+export const Link = /* @__PURE__ */ forwardRef<HTMLAnchorElement, LinkProps>(
+  function Link({ className, variant, asChild = false, external = false, labels, children, target, rel, ...props }, ref) {
     const l = useLabels(linkLabelsFor, labels);
     const relTokens = new Set((rel ?? "").split(/\s+/).filter(Boolean));
     if (external) {
@@ -82,4 +82,3 @@ export const Link = forwardRef<HTMLAnchorElement, LinkProps>(
     });
   },
 );
-Link.displayName = "Link";

@@ -23,7 +23,7 @@ export const citationLabelsFor = ({ t }: IntegratedI18n): CitationLabels => ({
   sources: t("citation.sources"),
 });
 
-export const defaultCitationLabels: CitationLabels = citationLabelsFor(getI18n("en", false));
+export const defaultCitationLabels: CitationLabels = /* @__PURE__ */ citationLabelsFor(/* @__PURE__ */ getI18n("en", false));
 
 /** `example.com` for `https://www.example.com/a`; the raw string when it is not a URL. */
 export function getSourceDomain(source: Pick<CitationSource, "url" | "domain">): string {

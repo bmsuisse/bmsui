@@ -24,7 +24,7 @@ export const splitButtonLabelsFor = ({ t }: IntegratedI18n): SplitButtonLabels =
   menu: t("splitButton.menu"),
 });
 
-export const defaultSplitButtonLabels: SplitButtonLabels = splitButtonLabelsFor(getI18n("en", false));
+export const defaultSplitButtonLabels: SplitButtonLabels = /* @__PURE__ */ splitButtonLabelsFor(/* @__PURE__ */ getI18n("en", false));
 
 export interface SplitButtonProps {
   /** Label of the primary action. */
@@ -53,8 +53,8 @@ const CHEVRON_SIZE = { xs: "icon-xs", sm: "icon-sm", default: "icon", lg: "icon-
  * "Send later"). Same joined look as `ButtonGroup`; the menu is a `DropdownMenu`, so the chevron
  * opens it with Enter/Space/ArrowDown, Escape closes it and focus returns to the chevron.
  */
-export const SplitButton = forwardRef<HTMLButtonElement, SplitButtonProps>(
-  (
+export const SplitButton = /* @__PURE__ */ forwardRef<HTMLButtonElement, SplitButtonProps>(
+  function SplitButton(
     {
       children,
       onClick,
@@ -72,7 +72,7 @@ export const SplitButton = forwardRef<HTMLButtonElement, SplitButtonProps>(
       "data-testid": testId,
     },
     ref,
-  ) => {
+  ) {
     const text = useLabels(splitButtonLabelsFor, labels);
     // Loading blocks interaction without the dimmed `disabled` look, so the spinner stays readable.
     const off = disabled;
@@ -121,4 +121,3 @@ export const SplitButton = forwardRef<HTMLButtonElement, SplitButtonProps>(
     );
   },
 );
-SplitButton.displayName = "SplitButton";

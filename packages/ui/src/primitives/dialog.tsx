@@ -32,11 +32,11 @@ export type DialogContentProps = DialogPopupProps & {
  * desktop leftover on a phone. `DialogHeader`/`DialogBody`/`DialogFooter` lay out identically in both.
  * `className` styles the centred dialog (width, height); the sheet is always full width.
  */
-export const DialogContent = forwardRef<HTMLDivElement, DialogContentProps>(
-  (
+export const DialogContent = /* @__PURE__ */ forwardRef<HTMLDivElement, DialogContentProps>(
+  function DialogContent(
     { alwaysCentered = false, breakpoint = DIALOG_DESKTOP_QUERY, keyboardAware = true, className, ...props },
     ref,
-  ) => {
+  ) {
     const matchesDesktop = useMediaQuery(breakpoint);
     // The surface is chosen when the dialog opens and kept until it opens again, including through the exit
     // animation: crossing the breakpoint (an iPad rotating, a window resize) must not swap centred dialog
@@ -70,4 +70,3 @@ export const DialogContent = forwardRef<HTMLDivElement, DialogContentProps>(
     );
   },
 );
-DialogContent.displayName = "DialogContent";
