@@ -52,6 +52,7 @@ import { SELECTION_COLUMN_WIDTH } from "../lib/structuralColumns";
 import { ACTIVE_ROW_CLASS, activeRowProps } from "../lib/activeRow";
 import { HeaderCellContent } from "./HeaderCellContent";
 import { ActionsMenu } from "../menu/ActionsMenu";
+import { RowActionsMenuHost, RowActionsTrigger, useRowActionsHandle } from "../menu/RowActionsMenu";
 import { groupRows } from "./groupRows";
 import { GRID_PAGER_FONT_SIZE, GRID_FONT_SIZE, GRID_COLUMN_DIVIDERS, GRID_HEADER_BG, GRID_HEADER_BORDER_B, GRID_HEADER_BORDER_T, GRID_HEADER_TEXT, GRID_HEADER_WEIGHT, GRID_ROW_BORDER_B } from "../lib/gridTheme";
 import { computeHeaderRuns } from "./headerRuns";
@@ -484,6 +485,7 @@ export function DataGrid<TRow extends RowData>({
   const showSelectionColumn =
     Boolean(headerActions?.length) || controlledSelectedIds !== undefined || selectionMode === "single";
   const showRowActionsColumn = Boolean(rowActions?.length);
+  const rowActionsHandle = useRowActionsHandle<TRow>();
   const showDetailColumn = Boolean(renderDetail);
   const totalColumnCount =
     visibleColumns.length +
@@ -1499,7 +1501,7 @@ export function DataGrid<TRow extends RowData>({
               className={isOddRow ? rowActionsCellProps.classNameOdd : rowActionsCellProps.className}
               style={rowActionsCellProps.style}
             >
-              <ActionsMenu items={rowActions} ctx={{ row: row.original }} triggerLabel={t("grid.rowActionsFor", { id: row.id })} />
+              <RowActionsTrigger handle={rowActionsHandle} items={rowActions} row={row.original} triggerLabel={t("grid.rowActionsFor", { id: row.id })} />
             </td>
           )}
         </tr>
@@ -1694,6 +1696,7 @@ export function DataGrid<TRow extends RowData>({
     // `overflow-x-auto` div scrolling horizontally) fighting over which one
     // a sticky header/pinned column is actually stuck relative to.
     <div className="flex h-full min-h-0 flex-col gap-2" data-testid="datagrid">
+      {showRowActionsColumn && rowActions && <RowActionsMenuHost handle={rowActionsHandle} items={rowActions} />}
       {editing && pendingEdits.size > 0 && (
         <EditingBar
           editing={editing}

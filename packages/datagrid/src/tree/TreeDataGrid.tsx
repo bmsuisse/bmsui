@@ -35,7 +35,7 @@ import { useVisibleColumns } from "../hooks/useVisibleColumns";
 import { SELECTION_COLUMN_WIDTH } from "../lib/structuralColumns";
 import { ACTIVE_ROW_CLASS, activeRowProps } from "../lib/activeRow";
 import { cn, stopRowClick } from "../lib/utils";
-import { ActionsMenu } from "../menu/ActionsMenu";
+import { RowActionsMenuHost, RowActionsTrigger, useRowActionsHandle } from "../menu/RowActionsMenu";
 import { ColumnResizeHandle } from "./ColumnResizeHandle";
 import type { FlatTreeRow } from "./flattenTree";
 import { filterSortTree } from "./filterSortTree";
@@ -374,6 +374,7 @@ export function TreeDataGrid<TRow>({
 
   const treeColId = treeColumnId ?? columns[0]?.id;
   const showRowActionsColumn = Boolean(rowActions?.length);
+  const rowActionsHandle = useRowActionsHandle<TRow>();
   const showSelectionColumn = controlledSelectedIds !== undefined;
   const totalColumnCount =
     visibleColumns.length + (showRowActionsColumn ? 1 : 0) + (showSelectionColumn ? 1 : 0);
@@ -621,9 +622,10 @@ export function TreeDataGrid<TRow>({
         ))}
         {showRowActionsColumn && rowActions && (
           <td className={cellPad}>
-            <ActionsMenu
+            <RowActionsTrigger
+              handle={rowActionsHandle}
               items={rowActions}
-              ctx={{ row: flatRow.row }}
+              row={flatRow.row}
               triggerLabel={t("grid.rowActionsFor", { id: flatRow.id })}
             />
           </td>
@@ -763,6 +765,7 @@ export function TreeDataGrid<TRow>({
     {/* `h-full`/`min-h-0` only matter inside a bounded parent — that's what
         lets `maxBodyHeight="100%"` fill it, same as `<DataGrid>`'s wrappers. */}
     <div className="flex h-full min-h-0 flex-col gap-2" data-testid="tree-datagrid">
+      {showRowActionsColumn && rowActions && <RowActionsMenuHost handle={rowActionsHandle} items={rowActions} />}
       {hasError && data.length > 0 && (
         <div className="flex shrink-0 items-center rounded-md border border-destructive/40 bg-destructive/10 px-2 py-1">
           <GridInlineError error={error} onRetry={onRetry} labels={labels} wrap />
