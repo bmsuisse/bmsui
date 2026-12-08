@@ -26,22 +26,21 @@ export const SheetClose = DialogClose;
 export const SheetPortal = DialogPortal;
 
 /** The sheet's backdrop; fades in and out with the sheet (see `usePresenceMotion`). */
-export const SheetOverlay = forwardRef<HTMLDivElement, ComponentPropsWithoutRef<typeof DialogOverlay>>(
-  ({ className, ...props }, forwardedRef) => {
+export const SheetOverlay = /* @__PURE__ */ forwardRef<HTMLDivElement, ComponentPropsWithoutRef<typeof DialogOverlay>>(
+  function SheetOverlay({ className, ...props }, forwardedRef) {
     const { open } = useDialog();
     const ref = useRef<HTMLDivElement | null>(null);
     usePresenceMotion(ref, open, fadeMotion);
     return <DialogOverlay ref={useMergedRefs(ref, forwardedRef)} className={className} {...props} />;
   },
 );
-SheetOverlay.displayName = "SheetOverlay";
 
 // Motion is not CSS here: this package ships no keyframes and does not assume `tailwindcss-animate`.
 // `usePresenceMotion` plays the slide with the Web Animations API instead (see lib/sheetMotion.ts for
 // why that cannot leave a sheet stuck off-screen or an invisible overlay behind).
 // `flex flex-col overflow-hidden`: SheetHeader/SheetBody/SheetFooter are the layout; only SheetBody
 // scrolls, so a consumer's `overflow-y-auto` on this element would scroll title and footer away too.
-export const sheetVariants = cva(
+export const sheetVariants = /* @__PURE__ */ cva(
   "fixed z-50 flex flex-col gap-4 overflow-hidden bg-background p-6 shadow-lg transition-shadow duration-300",
   {
     variants: {
@@ -88,8 +87,8 @@ export interface SheetContentProps extends DialogPopupProps, VariantProps<typeof
 // Rendered inside the portal on purpose: Base UI creates the portal node over a couple of commits, so the
 // popup only exists (and `ref.current` is only set) once this component mounts. Hooks that need the element,
 // like the slide animation, therefore live here and not in SheetContent.
-const SheetPopup = forwardRef<HTMLDivElement, Omit<SheetContentProps, "forceMount">>(
-  (
+const SheetPopup = /* @__PURE__ */ forwardRef<HTMLDivElement, Omit<SheetContentProps, "forceMount">>(
+  function SheetPopup(
     {
       side = "right",
       className,
@@ -102,7 +101,7 @@ const SheetPopup = forwardRef<HTMLDivElement, Omit<SheetContentProps, "forceMoun
       ...props
     },
     forwardedRef,
-  ) => {
+  ) {
     const { open } = useDialog();
     const popupRef = useRef<HTMLDivElement | null>(null);
     usePresenceMotion(popupRef, open, sheetMotion(side ?? "right"));
@@ -190,15 +189,15 @@ const SheetPopup = forwardRef<HTMLDivElement, Omit<SheetContentProps, "forceMoun
     );
   },
 );
-SheetPopup.displayName = "SheetPopup";
 
-export const SheetContent = forwardRef<HTMLDivElement, SheetContentProps>(({ forceMount, ...props }, ref) => (
-  <SheetPortal forceMount={forceMount}>
-    <SheetOverlay />
-    <SheetPopup ref={ref} {...props} />
-  </SheetPortal>
-));
-SheetContent.displayName = "SheetContent";
+export const SheetContent = /* @__PURE__ */ forwardRef<HTMLDivElement, SheetContentProps>(function SheetContent({ forceMount, ...props }, ref) {
+                                                                            return (
+                                                                              <SheetPortal forceMount={forceMount}>
+      <SheetOverlay />
+      <SheetPopup ref={ref} {...props} />
+    </SheetPortal>
+                                                                            );
+                                                                          });
 
 // `shrink-0`: without it, flexbox's default `flex-shrink: 1` would let this
 // shrink (squishing/clipping the title) instead of SheetBody giving up its

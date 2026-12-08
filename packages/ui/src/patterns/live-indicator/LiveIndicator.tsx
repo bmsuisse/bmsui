@@ -20,7 +20,7 @@ export const liveIndicatorLabelsFor = ({ t }: IntegratedI18n): LiveIndicatorLabe
   refreshEvery: (seconds) => t("liveIndicator.refreshEvery", { seconds }),
 });
 
-export const defaultLiveIndicatorLabels: LiveIndicatorLabels = liveIndicatorLabelsFor(getI18n("en", false));
+export const defaultLiveIndicatorLabels: LiveIndicatorLabels = /* @__PURE__ */ liveIndicatorLabelsFor(/* @__PURE__ */ getI18n("en", false));
 
 export interface LiveIndicatorProps extends Omit<HTMLAttributes<HTMLSpanElement>, "children"> {
   /** When the data was last fetched: epoch ms (TanStack Query's `dataUpdatedAt`), a `Date`, or ISO. `0`/`undefined` before the first load. */

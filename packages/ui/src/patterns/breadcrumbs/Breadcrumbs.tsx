@@ -40,7 +40,7 @@ export const breadcrumbsLabelsFor = ({ t }: IntegratedI18n): BreadcrumbsLabels =
   more: t("breadcrumbs.more"),
 });
 
-export const defaultBreadcrumbsLabels: BreadcrumbsLabels = breadcrumbsLabelsFor(getI18n("en", false));
+export const defaultBreadcrumbsLabels: BreadcrumbsLabels = /* @__PURE__ */ breadcrumbsLabelsFor(/* @__PURE__ */ getI18n("en", false));
 
 export interface BreadcrumbsProps extends Omit<HTMLAttributes<HTMLElement>, "children"> {
   /** Root first, current page last. The last item is the current page (`aria-current="page"`, not a link). */

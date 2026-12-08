@@ -30,7 +30,7 @@ import { cn } from "../lib/utils";
 /** What Radix calls a `Measurable`: an element, or a virtual box like a table row's rectangle. */
 type Measurable = { getBoundingClientRect(): DOMRect };
 type Anchor = Measurable | RefObject<Measurable | null>;
-const PopoverContext = createContext<{
+const PopoverContext = /* @__PURE__ */ createContext<{
   open: boolean;
   anchor: Anchor | null;
   setAnchor: (anchor: Anchor | null) => void;
@@ -66,10 +66,10 @@ export function Popover({
   );
 }
 
-export const PopoverTrigger = forwardRef<
+export const PopoverTrigger = /* @__PURE__ */ forwardRef<
   HTMLButtonElement,
   ComponentPropsWithoutRef<"button"> & { asChild?: boolean }
->(({ asChild, children, ...props }, ref) => {
+>(function PopoverTrigger({ asChild, children, ...props }, ref) {
   const { open } = usePopover();
   return (
     <PopoverPrimitive.Trigger
@@ -80,7 +80,6 @@ export const PopoverTrigger = forwardRef<
     />
   );
 });
-PopoverTrigger.displayName = "PopoverTrigger";
 
 /** Positions the popover against this element (or `virtualRef`'s box) instead of the trigger. */
 export function PopoverAnchor({
@@ -117,7 +116,7 @@ export function PopoverAnchor({
   });
 }
 
-export const PopoverContent = forwardRef<
+export const PopoverContent = /* @__PURE__ */ forwardRef<
   HTMLDivElement,
   ComponentPropsWithoutRef<"div"> &
     RadixPositionProps &
@@ -129,7 +128,7 @@ export const PopoverContent = forwardRef<
       forceMount?: boolean;
     }
 >(
-  (
+  function PopoverContent(
     {
       className,
       align = "start",
@@ -146,7 +145,7 @@ export const PopoverContent = forwardRef<
       ...props
     },
     ref,
-  ) => {
+  ) {
     const { open, anchor } = usePopover();
     useDismissCallbacks({ onEscapeKeyDown, onPointerDownOutside, onFocusOutside, onInteractOutside });
     const autoFocus = useAutoFocus({ onOpenAutoFocus, onCloseAutoFocus }, ref);
@@ -172,4 +171,3 @@ export const PopoverContent = forwardRef<
     );
   },
 );
-PopoverContent.displayName = "PopoverContent";

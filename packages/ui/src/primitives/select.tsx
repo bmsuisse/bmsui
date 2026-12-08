@@ -17,10 +17,10 @@ import { cn } from "../lib/utils";
 type Labels = ReadonlyMap<string, ReactNode>;
 type SetLabel = (value: string, label: ReactNode | undefined) => void;
 
-const SelectContext = createContext<{ open: boolean; value: string | undefined; labels: Labels } | null>(null);
-const RegisterContext = createContext<SetLabel>(() => {});
+const SelectContext = /* @__PURE__ */ createContext<{ open: boolean; value: string | undefined; labels: Labels } | null>(null);
+const RegisterContext = /* @__PURE__ */ createContext<SetLabel>(() => {});
 // True inside the hidden copy of the items that collects their labels while the popup is closed.
-const CollectContext = createContext(false);
+const CollectContext = /* @__PURE__ */ createContext(false);
 
 const useSelect = () => {
   const ctx = useContext(SelectContext);
@@ -78,16 +78,16 @@ export function Select({
   );
 }
 
-export const SelectGroup = forwardRef<HTMLDivElement, ComponentPropsWithoutRef<"div">>((props, ref) =>
-  useContext(CollectContext) ? <>{props.children}</> : <SelectPrimitive.Group ref={ref} {...props} />,
+export const SelectGroup = /* @__PURE__ */ forwardRef<HTMLDivElement, ComponentPropsWithoutRef<"div">>(function SelectGroup(props, ref) {
+                                                                                         return useContext(CollectContext) ? <>{props.children}</> : <SelectPrimitive.Group ref={ref} {...props} />;
+                                                                                       },
 );
-SelectGroup.displayName = "SelectGroup";
 
 /** Shows the selected item's text (Radix semantics), or `placeholder` when nothing is selected. */
-export const SelectValue = forwardRef<
+export const SelectValue = /* @__PURE__ */ forwardRef<
   HTMLSpanElement,
   Omit<ComponentPropsWithoutRef<"span">, "children"> & { placeholder?: ReactNode; children?: ReactNode }
->(({ placeholder, children, ...props }, ref) => {
+>(function SelectValue({ placeholder, children, ...props }, ref) {
   const { labels } = useSelect();
   return (
     <SelectPrimitive.Value ref={ref} {...props}>
@@ -95,15 +95,14 @@ export const SelectValue = forwardRef<
     </SelectPrimitive.Value>
   );
 });
-SelectValue.displayName = "SelectValue";
 
 export interface SelectTriggerProps extends ComponentPropsWithoutRef<"button"> {
   size?: "sm" | "default";
   asChild?: boolean;
 }
 
-export const SelectTrigger = forwardRef<HTMLButtonElement, SelectTriggerProps>(
-  ({ className, children, size = "default", asChild, ...props }, ref) => {
+export const SelectTrigger = /* @__PURE__ */ forwardRef<HTMLButtonElement, SelectTriggerProps>(
+  function SelectTrigger({ className, children, size = "default", asChild, ...props }, ref) {
     const { open } = useSelect();
     return (
       <SelectPrimitive.Trigger
@@ -129,16 +128,15 @@ export const SelectTrigger = forwardRef<HTMLButtonElement, SelectTriggerProps>(
     );
   },
 );
-SelectTrigger.displayName = "SelectTrigger";
 
-export const SelectContent = forwardRef<
+export const SelectContent = /* @__PURE__ */ forwardRef<
   HTMLDivElement,
   ComponentPropsWithoutRef<"div"> &
     RadixPositionProps & {
       position?: "popper" | "item-aligned";
       container?: HTMLElement | null;
     }
->(({ className, children, position = "popper", container, ...props }, ref) => {
+>(function SelectContent({ className, children, position = "popper", container, ...props }, ref) {
   const { open } = useSelect();
   const { position: placement, rest } = splitPosition(props);
   return (
@@ -174,7 +172,6 @@ export const SelectContent = forwardRef<
     </>
   );
 });
-SelectContent.displayName = "SelectContent";
 
 /**
  * Base UI mounts the items only while the popup is open, so <SelectValue> would show the raw value.
@@ -194,14 +191,16 @@ type SelectItemProps = Omit<ComponentPropsWithoutRef<"div">, "children"> & {
   children?: ReactNode;
 };
 
-export const SelectItem = forwardRef<HTMLDivElement, SelectItemProps>((props, ref) =>
-  useContext(CollectContext) ? (
-    <CollectedItem value={props.value} label={props.children} />
-  ) : (
-    <SelectItemView ref={ref} {...props} />
-  ),
+export const SelectItem = /* @__PURE__ */ forwardRef<HTMLDivElement, SelectItemProps>(function SelectItem(props, ref) {
+                                                                        return (
+                                                                          useContext(CollectContext) ? (
+      <CollectedItem value={props.value} label={props.children} />
+    ) : (
+      <SelectItemView ref={ref} {...props} />
+    )
+                                                                        );
+                                                                      },
 );
-SelectItem.displayName = "SelectItem";
 
 function CollectedItem({ value, label }: { value: string; label: ReactNode }) {
   const setLabel = useContext(RegisterContext);
@@ -212,7 +211,7 @@ function CollectedItem({ value, label }: { value: string; label: ReactNode }) {
   return null;
 }
 
-const SelectItemView = forwardRef<HTMLDivElement, SelectItemProps>(({ className, children, textValue, ...props }, ref) => {
+const SelectItemView = /* @__PURE__ */ forwardRef<HTMLDivElement, SelectItemProps>(function SelectItemView({ className, children, textValue, ...props }, ref) {
   const { value } = useSelect();
   return (
     <SelectPrimitive.Item
@@ -234,4 +233,3 @@ const SelectItemView = forwardRef<HTMLDivElement, SelectItemProps>(({ className,
     </SelectPrimitive.Item>
   );
 });
-SelectItemView.displayName = "SelectItemView";

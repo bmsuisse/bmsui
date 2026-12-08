@@ -35,7 +35,7 @@ export const fileInputLabelsFor = ({ t }: IntegratedI18n): FileInputLabels => ({
   tooMany: (max) => t("fileInput.tooMany", { count: max }),
 });
 
-export const defaultFileInputLabels: FileInputLabels = fileInputLabelsFor(getI18n("en", false));
+export const defaultFileInputLabels: FileInputLabels = /* @__PURE__ */ fileInputLabelsFor(/* @__PURE__ */ getI18n("en", false));
 
 /** Why a file was not added. */
 export interface FileRejection {
@@ -127,8 +127,8 @@ const sameFile = (a: File, b: File) => a.name === b.name && a.size === b.size &&
  * removed row fades and collapses (140 ms ease-in) as an inert ghost —
  * `onFilesChange` itself always fires immediately. With `prefers-reduced-motion` nothing moves and removal is instant.
  */
-export const FileInput = forwardRef<HTMLInputElement, FileInputProps>(
-  (
+export const FileInput = /* @__PURE__ */ forwardRef<HTMLInputElement, FileInputProps>(
+  function FileInput(
     {
       files,
       onFilesChange,
@@ -149,7 +149,7 @@ export const FileInput = forwardRef<HTMLInputElement, FileInputProps>(
       ...props
     },
     ref,
-  ) => {
+  ) {
     const locale = useFormatLocale(localeProp);
     const l = useLabels(fileInputLabelsFor, labels);
     const { t } = useIntegratedI18n();
@@ -383,7 +383,6 @@ export const FileInput = forwardRef<HTMLInputElement, FileInputProps>(
     );
   },
 );
-FileInput.displayName = "FileInput";
 
 type ListRow =
   | { file: File; fileIndex: number; ghost?: undefined }

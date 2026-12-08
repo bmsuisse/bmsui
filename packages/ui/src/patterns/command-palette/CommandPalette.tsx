@@ -41,7 +41,7 @@ export const commandPaletteLabelsFor = ({ t }: IntegratedI18n): CommandPaletteLa
   loading: t("commandPalette.loading"),
 });
 
-export const defaultCommandPaletteLabels: CommandPaletteLabels = commandPaletteLabelsFor(getI18n("en", false));
+export const defaultCommandPaletteLabels: CommandPaletteLabels = /* @__PURE__ */ commandPaletteLabelsFor(/* @__PURE__ */ getI18n("en", false));
 
 export interface CommandPaletteProps {
   open: boolean;
@@ -495,8 +495,8 @@ export interface CommandPaletteTriggerProps extends ButtonHTMLAttributes<HTMLBut
  * Search-pill button for the top bar that opens the `CommandPalette` and shows
  * its shortcut. Collapses to an icon button below `sm`.
  */
-export const CommandPaletteTrigger = forwardRef<HTMLButtonElement, CommandPaletteTriggerProps>(
-  ({ label, shortcut, className, ...props }, ref) => {
+export const CommandPaletteTrigger = /* @__PURE__ */ forwardRef<HTMLButtonElement, CommandPaletteTriggerProps>(
+  function CommandPaletteTrigger({ label, shortcut, className, ...props }, ref) {
     const { t } = useIntegratedI18n();
     const text = label ?? t("commandPalette.trigger");
     const [hint, setHint] = useState<string | null>(shortcut === undefined ? null : shortcut);
@@ -525,7 +525,6 @@ export const CommandPaletteTrigger = forwardRef<HTMLButtonElement, CommandPalett
     );
   },
 );
-CommandPaletteTrigger.displayName = "CommandPaletteTrigger";
 
 const RECENT_PREFIX = "bmsui:recent-commands:";
 

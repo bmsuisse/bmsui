@@ -15,7 +15,7 @@ export const offlineIndicatorLabelsFor = ({ t }: IntegratedI18n): OfflineIndicat
   backOnline: t("pwa.offline.backOnline"),
 });
 
-export const defaultOfflineIndicatorLabels: OfflineIndicatorLabels = offlineIndicatorLabelsFor(getI18n("en", false));
+export const defaultOfflineIndicatorLabels: OfflineIndicatorLabels = /* @__PURE__ */ offlineIndicatorLabelsFor(/* @__PURE__ */ getI18n("en", false));
 
 export interface OfflineIndicatorProps {
   /** Whether the app is online. Defaults to `useOnlineStatus()`; pass your own flag (e.g. "API reachable") for a stricter check. */

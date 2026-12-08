@@ -43,8 +43,8 @@ export interface VoiceInputButtonProps
  * the button renders disabled with a crossed-out mic rather than vanishing,
  * so the layout doesn't shift between browsers.
  */
-export const VoiceInputButton = forwardRef<HTMLButtonElement, VoiceInputButtonProps>(
-  (
+export const VoiceInputButton = /* @__PURE__ */ forwardRef<HTMLButtonElement, VoiceInputButtonProps>(
+  function VoiceInputButton(
     {
       onTranscript,
       onError,
@@ -60,7 +60,7 @@ export const VoiceInputButton = forwardRef<HTMLButtonElement, VoiceInputButtonPr
       ...props
     },
     ref,
-  ) => {
+  ) {
     const { t } = useIntegratedI18n();
     const startLabel = startLabelProp ?? t("ai.startDictation");
     const stopLabel = stopLabelProp ?? t("ai.stopDictation");
@@ -116,4 +116,3 @@ export const VoiceInputButton = forwardRef<HTMLButtonElement, VoiceInputButtonPr
     );
   },
 );
-VoiceInputButton.displayName = "VoiceInputButton";

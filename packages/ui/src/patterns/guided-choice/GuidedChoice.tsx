@@ -35,7 +35,7 @@ export const guidedChoiceLabelsFor = ({ t }: IntegratedI18n): GuidedChoiceLabels
   working: t("guidedChoice.working"),
 });
 
-export const defaultGuidedChoiceLabels: GuidedChoiceLabels = guidedChoiceLabelsFor(getI18n("en", false));
+export const defaultGuidedChoiceLabels: GuidedChoiceLabels = /* @__PURE__ */ guidedChoiceLabelsFor(/* @__PURE__ */ getI18n("en", false));
 
 export interface GuidedChoiceProps extends Omit<FormHTMLAttributes<HTMLFormElement>, "title" | "onSubmit"> {
   title: ReactNode;

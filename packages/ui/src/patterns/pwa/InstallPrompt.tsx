@@ -31,7 +31,7 @@ export const installPromptLabelsFor = ({ t }: IntegratedI18n): InstallPromptLabe
   close: t("pwa.install.close"),
 });
 
-export const defaultInstallPromptLabels: InstallPromptLabels = installPromptLabelsFor(getI18n("en", false));
+export const defaultInstallPromptLabels: InstallPromptLabels = /* @__PURE__ */ installPromptLabelsFor(/* @__PURE__ */ getI18n("en", false));
 
 export interface InstallPromptProps {
   /** Shown in the title ("Install OneSales"). */

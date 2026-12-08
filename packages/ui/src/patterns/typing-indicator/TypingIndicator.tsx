@@ -12,7 +12,7 @@ export const typingIndicatorLabelsFor = ({ t }: IntegratedI18n): TypingIndicator
   typing: t("typingIndicator.typing"),
 });
 
-export const defaultTypingIndicatorLabels: TypingIndicatorLabels = typingIndicatorLabelsFor(getI18n("en", false));
+export const defaultTypingIndicatorLabels: TypingIndicatorLabels = /* @__PURE__ */ typingIndicatorLabelsFor(/* @__PURE__ */ getI18n("en", false));
 
 export interface TypingIndicatorProps extends Omit<HTMLAttributes<HTMLSpanElement>, "children"> {
   /** Spoken (and, with `showLabel`, shown) text; overrides `labels.typing`. @default "Assistant is typing" */

@@ -45,10 +45,10 @@ export function ContextMenu({
   return <ContextMenuPrimitive.Root {...rootProps}>{provide(children)}</ContextMenuPrimitive.Root>;
 }
 
-export const ContextMenuTrigger = forwardRef<
+export const ContextMenuTrigger = /* @__PURE__ */ forwardRef<
   HTMLSpanElement,
   ComponentPropsWithoutRef<"span"> & { asChild?: boolean; disabled?: boolean }
->(({ asChild, disabled = false, children, ...props }, ref) => {
+>(function ContextMenuTrigger({ asChild, disabled = false, children, ...props }, ref) {
   useLevelOption("disabled", disabled);
   return (
     <ContextMenuPrimitive.Trigger
@@ -60,7 +60,6 @@ export const ContextMenuTrigger = forwardRef<
     />
   );
 });
-ContextMenuTrigger.displayName = "ContextMenuTrigger";
 
 export const ContextMenuGroup = MenuGroup;
 export const ContextMenuPortal = MenuPortal;
@@ -72,102 +71,110 @@ const SURFACE =
 const ROW =
   "relative flex cursor-default select-none items-center gap-2 rounded-sm text-sm outline-none focus:bg-accent focus:text-accent-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50";
 
-export const ContextMenuContent = forwardRef<
+export const ContextMenuContent = /* @__PURE__ */ forwardRef<
   HTMLDivElement,
   Omit<MenuContentProps, "side" | "sideOffset" | "align">
->(({ className, collisionPadding = 8, ...props }, ref) => (
-  <MenuContent
-    ref={ref}
-    cssPrefix="context-menu"
-    collisionPadding={collisionPadding}
-    className={cn(SURFACE, className)}
-    {...props}
-  />
-));
-ContextMenuContent.displayName = "ContextMenuContent";
-
-export const ContextMenuItem = forwardRef<HTMLDivElement, MenuItemProps & { danger?: boolean }>(
-  ({ className, danger, ...props }, ref) => (
-    <MenuItem
-      ref={ref}
-      className={cn(
-        ROW,
-        "px-2 py-1.5",
-        danger && "text-red-700 dark:text-red-300 focus:bg-destructive/10 focus:text-red-700 dark:focus:text-red-300",
-        className,
-      )}
-      {...props}
-    />
-  ),
-);
-ContextMenuItem.displayName = "ContextMenuItem";
-
-export const ContextMenuCheckboxItem = forwardRef<HTMLDivElement, MenuCheckboxItemProps>(
-  ({ className, ...props }, ref) => (
-    <MenuCheckboxItem
-      ref={ref}
-      indicator={<CheckIcon className="h-4 w-4" />}
-      className={cn(ROW, "py-1.5 pl-8 pr-2", className)}
-      {...props}
-    />
-  ),
-);
-ContextMenuCheckboxItem.displayName = "ContextMenuCheckboxItem";
-
-export const ContextMenuRadioItem = forwardRef<
-  HTMLDivElement,
-  Omit<ComponentPropsWithoutRef<typeof MenuRadioItem>, "indicator">
->(({ className, ...props }, ref) => (
-  <MenuRadioItem
-    ref={ref}
-    indicator={<span className="h-2 w-2 rounded-full bg-current" />}
-    className={cn(ROW, "py-1.5 pl-8 pr-2", className)}
-    {...props}
-  />
-));
-ContextMenuRadioItem.displayName = "ContextMenuRadioItem";
-
-export const ContextMenuSeparator = forwardRef<HTMLDivElement, ComponentPropsWithoutRef<typeof MenuSeparator>>(
-  ({ className, ...props }, ref) => (
-    <MenuSeparator ref={ref} className={cn("-mx-1 my-1 h-px bg-foreground/10 dark:bg-border", className)} {...props} />
-  ),
-);
-ContextMenuSeparator.displayName = "ContextMenuSeparator";
-
-export const ContextMenuLabel = forwardRef<HTMLDivElement, ComponentPropsWithoutRef<typeof MenuLabel>>(
-  ({ className, ...props }, ref) => (
-    <MenuLabel ref={ref} className={cn("px-2 py-1.5 text-xs font-medium text-muted-foreground", className)} {...props} />
-  ),
-);
-ContextMenuLabel.displayName = "ContextMenuLabel";
-
-export const ContextMenuShortcut = ({ className, ...props }: HTMLAttributes<HTMLSpanElement>) => (
-  <span className={cn("ml-auto pl-4 text-xs tracking-widest text-muted-foreground", className)} {...props} />
-);
-
-export const ContextMenuSubTrigger = forwardRef<HTMLDivElement, ComponentPropsWithoutRef<typeof MenuSubTrigger>>(
-  ({ className, children, ...props }, ref) => (
-    <MenuSubTrigger
-      ref={ref}
-      className={cn(ROW, "px-2 py-1.5 data-[state=open]:bg-accent data-[state=open]:text-accent-foreground", className)}
-      {...props}
-    >
-      {children}
-      <ChevronRightIcon aria-hidden="true" className="ml-auto h-4 w-4" />
-    </MenuSubTrigger>
-  ),
-);
-ContextMenuSubTrigger.displayName = "ContextMenuSubTrigger";
-
-export const ContextMenuSubContent = forwardRef<HTMLDivElement, Omit<MenuContentProps, "side" | "align">>(
-  ({ className, collisionPadding = 8, ...props }, ref) => (
-    <MenuContent
+>(function ContextMenuContent({ className, collisionPadding = 8, ...props }, ref) {
+    return (
+      <MenuContent
       ref={ref}
       cssPrefix="context-menu"
       collisionPadding={collisionPadding}
       className={cn(SURFACE, className)}
       {...props}
     />
-  ),
+    );
+  });
+
+export const ContextMenuItem = /* @__PURE__ */ forwardRef<HTMLDivElement, MenuItemProps & { danger?: boolean }>(
+  function ContextMenuItem({ className, danger, ...props }, ref) {
+    return (
+      <MenuItem
+        ref={ref}
+        className={cn(
+          ROW,
+          "px-2 py-1.5",
+          danger && "text-red-700 dark:text-red-300 focus:bg-destructive/10 focus:text-red-700 dark:focus:text-red-300",
+          className,
+        )}
+        {...props}
+      />
+    );
+  },
 );
-ContextMenuSubContent.displayName = "ContextMenuSubContent";
+
+export const ContextMenuCheckboxItem = /* @__PURE__ */ forwardRef<HTMLDivElement, MenuCheckboxItemProps>(
+  function ContextMenuCheckboxItem({ className, ...props }, ref) {
+    return (
+      <MenuCheckboxItem
+        ref={ref}
+        indicator={<CheckIcon className="h-4 w-4" />}
+        className={cn(ROW, "py-1.5 pl-8 pr-2", className)}
+        {...props}
+      />
+    );
+  },
+);
+
+export const ContextMenuRadioItem = /* @__PURE__ */ forwardRef<
+  HTMLDivElement,
+  Omit<ComponentPropsWithoutRef<typeof MenuRadioItem>, "indicator">
+>(function ContextMenuRadioItem({ className, ...props }, ref) {
+    return (
+      <MenuRadioItem
+      ref={ref}
+      indicator={<span className="h-2 w-2 rounded-full bg-current" />}
+      className={cn(ROW, "py-1.5 pl-8 pr-2", className)}
+      {...props}
+    />
+    );
+  });
+
+export const ContextMenuSeparator = /* @__PURE__ */ forwardRef<HTMLDivElement, ComponentPropsWithoutRef<typeof MenuSeparator>>(
+  function ContextMenuSeparator({ className, ...props }, ref) {
+    return (
+      <MenuSeparator ref={ref} className={cn("-mx-1 my-1 h-px bg-foreground/10 dark:bg-border", className)} {...props} />
+    );
+  },
+);
+
+export const ContextMenuLabel = /* @__PURE__ */ forwardRef<HTMLDivElement, ComponentPropsWithoutRef<typeof MenuLabel>>(
+  function ContextMenuLabel({ className, ...props }, ref) {
+    return (
+      <MenuLabel ref={ref} className={cn("px-2 py-1.5 text-xs font-medium text-muted-foreground", className)} {...props} />
+    );
+  },
+);
+
+export const ContextMenuShortcut = ({ className, ...props }: HTMLAttributes<HTMLSpanElement>) => (
+  <span className={cn("ml-auto pl-4 text-xs tracking-widest text-muted-foreground", className)} {...props} />
+);
+
+export const ContextMenuSubTrigger = /* @__PURE__ */ forwardRef<HTMLDivElement, ComponentPropsWithoutRef<typeof MenuSubTrigger>>(
+  function ContextMenuSubTrigger({ className, children, ...props }, ref) {
+    return (
+      <MenuSubTrigger
+        ref={ref}
+        className={cn(ROW, "px-2 py-1.5 data-[state=open]:bg-accent data-[state=open]:text-accent-foreground", className)}
+        {...props}
+      >
+        {children}
+        <ChevronRightIcon aria-hidden="true" className="ml-auto h-4 w-4" />
+      </MenuSubTrigger>
+    );
+  },
+);
+
+export const ContextMenuSubContent = /* @__PURE__ */ forwardRef<HTMLDivElement, Omit<MenuContentProps, "side" | "align">>(
+  function ContextMenuSubContent({ className, collisionPadding = 8, ...props }, ref) {
+    return (
+      <MenuContent
+        ref={ref}
+        cssPrefix="context-menu"
+        collisionPadding={collisionPadding}
+        className={cn(SURFACE, className)}
+        {...props}
+      />
+    );
+  },
+);

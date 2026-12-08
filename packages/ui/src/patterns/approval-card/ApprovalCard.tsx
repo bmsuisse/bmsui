@@ -38,7 +38,7 @@ export const approvalCardLabelsFor = ({ t }: IntegratedI18n): ApprovalCardLabels
   working: t("approvalCard.working"),
 });
 
-export const defaultApprovalCardLabels: ApprovalCardLabels = approvalCardLabelsFor(getI18n("en", false));
+export const defaultApprovalCardLabels: ApprovalCardLabels = /* @__PURE__ */ approvalCardLabelsFor(/* @__PURE__ */ getI18n("en", false));
 
 const STATUS_TONE: Record<ApprovalStatus, StatusTone> = { pending: "warning", approved: "success", rejected: "error" };
 
@@ -69,8 +69,8 @@ export interface ApprovalCardProps extends Omit<HTMLAttributes<HTMLElement>, "ti
  * exact details and Approve / Decline (or a list of options). Decided: the actions go away,
  * the outcome stays in a live region so it is announced.
  */
-export const ApprovalCard = forwardRef<HTMLElement, ApprovalCardProps>(
-  (
+export const ApprovalCard = /* @__PURE__ */ forwardRef<HTMLElement, ApprovalCardProps>(
+  function ApprovalCard(
     {
       title,
       description,
@@ -88,7 +88,7 @@ export const ApprovalCard = forwardRef<HTMLElement, ApprovalCardProps>(
       ...props
     },
     ref,
-  ) => {
+  ) {
     const l = useLabels(approvalCardLabelsFor, labels);
     const titleId = useId();
     const busy = pending !== false;
@@ -200,4 +200,3 @@ export const ApprovalCard = forwardRef<HTMLElement, ApprovalCardProps>(
     );
   },
 );
-ApprovalCard.displayName = "ApprovalCard";

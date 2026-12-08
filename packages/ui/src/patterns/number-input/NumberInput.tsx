@@ -16,7 +16,7 @@ export const numberInputLabelsFor = ({ t }: IntegratedI18n): NumberInputLabels =
   decrement: t("numberInput.decrement"),
 });
 
-export const defaultNumberInputLabels: NumberInputLabels = numberInputLabelsFor(getI18n("en", false));
+export const defaultNumberInputLabels: NumberInputLabels = /* @__PURE__ */ numberInputLabelsFor(/* @__PURE__ */ getI18n("en", false));
 
 export interface NumberInputProps
   extends Omit<InputProps, "value" | "defaultValue" | "onChange" | "type" | "min" | "max" | "step" | "size"> {
@@ -56,8 +56,8 @@ export interface NumberInputProps
  * hidden input submits the plain number. The focus ring fades in (150 ms);
  * stepper buttons darken and nudge their chevron 1px while pressed.
  */
-export const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(
-  (
+export const NumberInput = /* @__PURE__ */ forwardRef<HTMLInputElement, NumberInputProps>(
+  function NumberInput(
     {
       value,
       onValueChange,
@@ -82,7 +82,7 @@ export const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(
       ...props
     },
     ref,
-  ) => {
+  ) {
     const locale = useFormatLocale(localeProp);
     const l = useLabels(numberInputLabelsFor, labels);
     const testId = (props as { "data-testid"?: string })["data-testid"];
@@ -239,4 +239,3 @@ export const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(
     );
   },
 );
-NumberInput.displayName = "NumberInput";

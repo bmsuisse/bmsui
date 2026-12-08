@@ -17,7 +17,7 @@ export const codeBlockLabelsFor = (i18n: IntegratedI18n): CodeBlockLabels => {
   };
 };
 
-export const defaultCodeBlockLabels: CodeBlockLabels = codeBlockLabelsFor(getI18n("en", false));
+export const defaultCodeBlockLabels: CodeBlockLabels = /* @__PURE__ */ codeBlockLabelsFor(/* @__PURE__ */ getI18n("en", false));
 
 export interface CodeBlockProps extends Omit<HTMLAttributes<HTMLDivElement>, "children" | "title"> {
   /** The source text, shown and copied verbatim. */
@@ -47,11 +47,11 @@ export interface CodeBlockProps extends Omit<HTMLAttributes<HTMLDivElement>, "ch
  * scrolls (or wraps) inside `maxHeight`. Bring your own highlighter through `highlight`.
  * For JSON values use `JsonView`; for a one-liner inside text use plain `<code>`.
  */
-export const CodeBlock = forwardRef<HTMLDivElement, CodeBlockProps>(
-  (
+export const CodeBlock = /* @__PURE__ */ forwardRef<HTMLDivElement, CodeBlockProps>(
+  function CodeBlock(
     { code, language, title, wrap = false, maxHeight, lineNumbers = false, copyable = true, highlight, labels, className, ...props },
     ref,
-  ) => {
+  ) {
     const l = useLabels(codeBlockLabelsFor, labels);
     const lineCount = useMemo(() => code.split("\n").length, [code]);
     const gutter = lineNumbers && !wrap;
@@ -102,4 +102,3 @@ export const CodeBlock = forwardRef<HTMLDivElement, CodeBlockProps>(
     );
   },
 );
-CodeBlock.displayName = "CodeBlock";

@@ -192,7 +192,7 @@ export const avatarGroupLabelsFor = ({ t }: IntegratedI18n): AvatarGroupLabels =
   more: (count) => t("avatarGroup.more", { count }),
 });
 
-export const defaultAvatarGroupLabels: AvatarGroupLabels = avatarGroupLabelsFor(getI18n("en", false));
+export const defaultAvatarGroupLabels: AvatarGroupLabels = /* @__PURE__ */ avatarGroupLabelsFor(/* @__PURE__ */ getI18n("en", false));
 
 export interface AvatarGroupProps extends Omit<HTMLAttributes<HTMLDivElement>, "children"> {
   items: AvatarGroupItem[];

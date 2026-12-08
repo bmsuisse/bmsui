@@ -42,7 +42,7 @@ export const treeViewLabelsFor = ({ t }: IntegratedI18n): TreeViewLabels => ({
   empty: t("treeView.empty"),
 });
 
-export const defaultTreeViewLabels: TreeViewLabels = treeViewLabelsFor(getI18n("en", false));
+export const defaultTreeViewLabels: TreeViewLabels = /* @__PURE__ */ treeViewLabelsFor(/* @__PURE__ */ getI18n("en", false));
 
 export interface TreeViewProps extends Omit<HTMLAttributes<HTMLDivElement>, "children" | "onSelect" | "defaultValue"> {
   nodes: TreeViewNode[];
@@ -103,7 +103,7 @@ function useControllable<T>(value: T | undefined, defaultValue: T, onChange?: (v
  * Enter/Space, `*` (expand siblings) and typeahead. Optional single/multiple selection or tri-state
  * checkboxes, and lazy children with a loading and an error + retry row.
  */
-export const TreeView = forwardRef<HTMLDivElement, TreeViewProps>(function TreeView(
+export const TreeView = /* @__PURE__ */ forwardRef<HTMLDivElement, TreeViewProps>(function TreeView(
   {
     nodes,
     expandedIds,
@@ -521,4 +521,3 @@ export const TreeView = forwardRef<HTMLDivElement, TreeViewProps>(function TreeV
     </div>
   );
 });
-TreeView.displayName = "TreeView";

@@ -4,7 +4,7 @@ import { cn } from "../lib/utils";
 
 export type InputProps = InputHTMLAttributes<HTMLInputElement>;
 
-export const Input = forwardRef<HTMLInputElement, InputProps>(({ className, type, ...props }, ref) => {
+export const Input = /* @__PURE__ */ forwardRef<HTMLInputElement, InputProps>(function Input({ className, type, ...props }, ref) {
   return (
     <input
       type={type}
@@ -17,4 +17,3 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(({ className, type
     />
   );
 });
-Input.displayName = "Input";

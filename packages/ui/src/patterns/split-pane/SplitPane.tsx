@@ -23,7 +23,7 @@ export const splitPaneLabelsFor = ({ t }: IntegratedI18n): SplitPaneLabels => ({
   separator: () => t("splitPane.separator", {  }),
 });
 
-export const defaultSplitPaneLabels: SplitPaneLabels = splitPaneLabelsFor(getI18n("en", false));
+export const defaultSplitPaneLabels: SplitPaneLabels = /* @__PURE__ */ splitPaneLabelsFor(/* @__PURE__ */ getI18n("en", false));
 
 export interface SplitPaneProps extends Omit<HTMLAttributes<HTMLDivElement>, "children"> {
   /** One child per pane (two or more). `SplitPanePanel` lets you set `minSize`/`maxSize` per pane. */
