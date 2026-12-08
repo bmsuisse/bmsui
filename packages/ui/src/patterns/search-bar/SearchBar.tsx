@@ -4,6 +4,7 @@ import { type ErrorInput, toErrorInfo } from "../../lib/errorState";
 import { cn } from "../../lib/utils";
 import { InlineError } from "../error-state/ErrorState";
 import { LoadingSpinner } from "../loading-spinner/LoadingSpinner";
+import { useIntegratedI18n } from "../../i18n/locale";
 
 export interface SearchBarProps
   extends Omit<InputHTMLAttributes<HTMLInputElement>, "type" | "value" | "onChange" | "size"> {
@@ -43,12 +44,14 @@ export function SearchBar({
   error,
   onRetry,
   onClear,
-  clearLabel = "Clear search",
+  clearLabel: clearLabelProp,
   actions,
   inputRef,
   className,
   ...props
 }: SearchBarProps): ReactElement {
+  const { t } = useIntegratedI18n();
+  const clearLabel = clearLabelProp ?? t("searchBar.clear");
   const busy = loading ?? isLoading;
   const hasError = toErrorInfo(error) !== undefined;
   const showClear = onClear !== false && value.length > 0;
@@ -56,7 +59,7 @@ export function SearchBar({
     <div className={className}>
       <div
         className={cn(
-          "relative flex h-11 w-full items-center gap-1 rounded-full border bg-background pr-2 has-[input:focus-visible]:ring-1 has-[input:focus-visible]:ring-ring",
+          "relative flex h-11 w-full items-center gap-1 rounded-[var(--radius-pill,9999px)] border bg-background pr-2 has-[input:focus-visible]:ring-1 has-[input:focus-visible]:ring-ring",
           hasError ? "border-destructive" : "border-input",
         )}
       >
@@ -76,7 +79,7 @@ export function SearchBar({
           value={value}
           onChange={(event) => onChange(event.target.value)}
           className={cn(
-            "h-full min-w-0 flex-1 rounded-full bg-transparent pr-2 pl-11 text-[15px] text-foreground placeholder:text-muted-foreground focus-visible:outline-none",
+            "h-full min-w-0 flex-1 rounded-[var(--radius-pill,9999px)] bg-transparent pr-2 pl-11 text-[15px] text-foreground placeholder:text-muted-foreground focus-visible:outline-none",
             // Chromium/Safari render their own native clear (×) control on
             // type="search" inputs -- left alone, it stacks on top of our own
             // custom clear button below instead of replacing it.
@@ -89,7 +92,7 @@ export function SearchBar({
             type="button"
             onClick={() => (onClear ? onClear() : onChange(""))}
             aria-label={clearLabel}
-            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:bg-accent hover:text-foreground"
+            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[var(--radius-pill,9999px)] text-muted-foreground hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <XMarkIcon className="h-4 w-4" aria-hidden="true" />
           </button>

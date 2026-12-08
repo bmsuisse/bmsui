@@ -21,6 +21,8 @@ export {
   parseFacetRange,
 } from "./rangeFacets";
 import { Switch } from "../../primitives/switch";
+import { getI18n, useLabels } from "../../i18n/locale";
+import type { IntegratedI18n } from "../../i18n/locale";
 
 export interface FacetOption {
   value: string;
@@ -114,22 +116,24 @@ export interface FacetFilterLabels {
   optionCount: (count: string) => string;
 }
 
-export const defaultFacetFilterLabels: FacetFilterLabels = {
-  showMore: (hidden) => `Show ${hidden} more`,
-  showLess: "Show less",
-  reset: "Reset filters",
-  loadMore: "Load more",
-  loadingMore: "Loading…",
-  dropdownPlaceholder: (facetLabel) => `Select ${facetLabel.toLowerCase()}`,
-  rangeMin: "Minimum",
-  rangeMax: "Maximum",
-  clear: "Clear",
-  clearFacet: (facetLabel) => `Clear ${facetLabel.toLowerCase()}`,
-  selectedCount: (count) => `${count} selected`,
-  searchPlaceholder: (facetLabel) => `Search ${facetLabel.toLowerCase()}`,
-  noMatches: "No matches",
-  optionCount: (count) => `${count} results`,
-};
+export const facetFilterLabelsFor = ({ t }: IntegratedI18n): FacetFilterLabels => ({
+  showMore: (hidden) => t("facetFilter.showMore", { hidden }),
+  showLess: t("facetFilter.showLess"),
+  reset: t("facetFilter.reset"),
+  loadMore: t("facetFilter.loadMore"),
+  loadingMore: t("facetFilter.loadingMore"),
+  dropdownPlaceholder: (facetLabel) => t("facetFilter.dropdownPlaceholder", { facetLabel }),
+  rangeMin: t("facetFilter.rangeMin"),
+  rangeMax: t("facetFilter.rangeMax"),
+  clear: t("facetFilter.clear"),
+  clearFacet: (facetLabel) => t("facetFilter.clearFacet", { facetLabel }),
+  selectedCount: (n) => t("facetFilter.selectedCount", { count: n }),
+  searchPlaceholder: (facetLabel) => t("facetFilter.searchPlaceholder", { facetLabel }),
+  noMatches: t("facetFilter.noMatches"),
+  optionCount: (count) => t("facetFilter.optionCount", { count }),
+});
+
+export const defaultFacetFilterLabels: FacetFilterLabels = facetFilterLabelsFor(getI18n("en", false));
 
 /** Whether a facet has anything to show: options, a custom body, or a range/date control. */
 const hasBody = (facet: FacetDefinition): boolean =>
@@ -177,7 +181,7 @@ export function FacetGroup({
   labels: labelOverrides,
   className,
 }: FacetGroupProps): ReactElement {
-  const labels = { ...defaultFacetFilterLabels, ...labelOverrides };
+  const labels = useLabels(facetFilterLabelsFor, labelOverrides);
   const headingId = useId();
   const listId = useId();
   const [expanded, setExpanded] = useState(false);
@@ -302,7 +306,6 @@ export function FacetGroup({
                   ) : (
                     <Checkbox
                       id={rowId}
-                      className="border-foreground/40 dark:border-input"
                       checked={checked}
                       disabled={option.disabled}
                       onCheckedChange={(next) => onSelectedChange(toggle(selected, option.value, next === true))}
@@ -332,7 +335,7 @@ export function FacetGroup({
           aria-expanded={expanded}
           aria-controls={listId}
           onClick={() => setExpanded((value) => !value)}
-          className="rounded px-1.5 py-0.5 font-medium text-foreground/80 text-xs underline-offset-2 hover:text-foreground hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="rounded-[min(4px,var(--radius,0.625rem))] px-1.5 py-0.5 font-medium text-foreground/80 text-xs underline-offset-2 hover:text-foreground hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           {expanded ? labels.showLess : labels.showMore(hidden)}
         </button>
@@ -366,7 +369,7 @@ export function FacetGroup({
             onClick={() => setFolded((value) => !value)}
             className={cn(
               headingClass,
-              "flex min-w-0 flex-1 items-center gap-1 rounded text-left hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+              "flex min-w-0 flex-1 items-center gap-1 rounded-[min(4px,var(--radius,0.625rem))] text-left hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
             )}
           >
             <ChevronDownIcon
@@ -376,7 +379,7 @@ export function FacetGroup({
             <span className="truncate">{facet.label}</span>
             {folded && selected.length > 0 && (
               <>
-                <span aria-hidden="true" className="rounded-full bg-foreground px-1.5 text-[10px] text-background tabular-nums">
+                <span aria-hidden="true" className="rounded-[var(--radius-pill,9999px)] bg-foreground px-1.5 text-[10px] text-background tabular-nums">
                   {selected.length}
                 </span>
                 <span className="sr-only">{labels.selectedCount(selected.length)}</span>
@@ -393,7 +396,7 @@ export function FacetGroup({
             type="button"
             aria-label={labels.clearFacet(facet.label)}
             onClick={() => onSelectedChange([])}
-            className="shrink-0 rounded px-1 font-medium text-[11px] text-foreground/70 underline underline-offset-2 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="shrink-0 rounded-[min(4px,var(--radius,0.625rem))] px-1 font-medium text-[11px] text-foreground/70 underline underline-offset-2 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             {labels.clear}
           </button>
@@ -444,7 +447,7 @@ export function FacetFilter({
   labels: labelOverrides,
   ...shared
 }: FacetFilterProps): ReactElement {
-  const labels = { ...defaultFacetFilterLabels, ...labelOverrides };
+  const labels = useLabels(facetFilterLabelsFor, labelOverrides);
   const active = countActiveFacets(value);
 
   const setSelected = (key: string, next: string[]): void => {

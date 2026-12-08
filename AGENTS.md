@@ -6,6 +6,7 @@ packages/datagrid/   @bmsuisse/datagrid  React datagrid (TanStack Table v9)
 python/datagrid/     bmsdna-datagrid     filter/sort contract -> SQL / Meilisearch
 plugins/bmsui/       Claude Code plugin for apps that consume the packages
 e2e/server/          FastAPI harness for packages/datagrid/e2e
+php/bmsui-blade/     the BMS design as Blade components for PHP/Laravel
 ```
 
 ## Where to look

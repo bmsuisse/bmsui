@@ -7,11 +7,12 @@ Every public export with its kind and signature. Interfaces and object types
 list their own members one per line (inherited members come from the `extends`
 clause), so the diff of this file shows exactly what changed in the public API.
 
-## Components (22)
+## Components (23)
 
 ```text
 function ActionsMenu<TRow>(props: ActionsMenuProps<TRow>): ReactElement | null
 function ActiveFilterBar<TRow>(props: ActiveFilterBarProps<TRow>): ReactElement
+function BmsLocaleProvider(props: { locale: string; children: ReactNode }): ReactElement
 function BooleanEditor<TRow>(props: EditWidgetProps<BooleanColumn<TRow>>): ReactElement
 function BooleanFilter<TRow>(props: FilterWidgetProps<BooleanColumn<TRow>> & { bare?: boolean }): ReactElement
 function ColumnSelector<TRow>(props: ColumnSelectorProps<TRow>): ReactElement
@@ -28,13 +29,13 @@ function NumberComparisonFilter<TRow>(props: FilterWidgetProps<NumberColumn<TRow
 function NumberEditor<TRow>(props: EditWidgetProps<NumberColumn<TRow>>): ReactElement
 function NumberHistogramFilter<TRow>(props: NumberHistogramFilterProps<TRow>): ReactElement
 function NumberRangeFilter<TRow>(props: FilterWidgetProps<NumberColumn<TRow>> & { bare?: boolean }): ReactElement
-function SelectionOverlay(props: { containerRef: { current: HTMLDivElement | null }; range: CellRange | undefined; fillPreviewRange?: CellRange | undefined; onFillHandleMouseDown?: (event: MouseEvent<HTMLDivElement>) => void }): ReactElement | null
+function SelectionOverlay(props: { containerRef: { current: HTMLDivElement | null }; range: CellRange | undefined; fillPreviewRange?: CellRange | undefined; onFillHandleMouseDown?: (event: MouseEvent<HTMLDivElement>) => void; fillTooltip?: string | undefined; fillOptions?: { range: CellRange; content: ReactNode } | undefined }): ReactElement | null
 function StringEditor<TRow>(props: EditWidgetProps<StringColumn<TRow>>): ReactElement
 function StringFilter<TRow>(props: FilterWidgetProps<StringColumn<TRow>> & { bare?: boolean }): ReactElement
 function TreeDataGrid<TRow>(props: TreeDataGridProps<TRow>): ReactElement
 ```
 
-## Hooks (11)
+## Hooks (12)
 
 ```text
 function useCellEditingState<TRow>(cellEditing: CellEditingOptions<TRow> | undefined, getRowId: (row: TRow) => string): CellEditingState<TRow>
@@ -44,13 +45,14 @@ function useEditingState<TRow>(editing: EditingOptions<TRow> | undefined, getRow
 function useFilterLabels(overrides?: Partial<FilterLabels>): FilterLabels
 function useGridState<TRow>(dataSource: DataSource<TRow>, initialState?: Partial<GridState>, externalState?: GridState, showPagination?: boolean, onGridStateChange?: (state: GridState) => void): GridStateController
 function useGroupExpansion(defaultGroupsExpanded: boolean, controlledExpandedGroups: Record<string, boolean> | undefined, onExpandedGroupsChange: ((expanded: Record<string, boolean>) => void) | undefined): GroupExpansionController
+function useIntegratedI18n(locale?: string): IntegratedI18n
 function usePersistedColumnSizing(persistKey: string, columns: readonly SizedColumn[]): PersistedColumnSizing
 function useStickyGroupHeaderTop(enabled: boolean): StickyGroupHeaderTop
 function useTreeState<TRow>(props: UseTreeStateOptions<TRow>): TreeStateController<TRow>
 function useVisibleColumns<TRow>(columns: ColumnDef<TRow>[], columnVisibility: ColumnVisibility | undefined, columnOrder?: readonly string[]): ColumnDef<TRow>[]
 ```
 
-## Functions (56)
+## Functions (63)
 
 ```text
 function alignClassName<TRow>(column: ColumnDef<TRow>): string
@@ -58,11 +60,14 @@ function applyColumnOrder<TRow>(columns: readonly ColumnDef<TRow>[], order: read
 function buildIndexMap(ids: string[]): Map<string, number>
 function canHideColumn<TRow>(columns: readonly ColumnDef<TRow>[], visibility: ColumnVisibility, columnId: string): boolean
 function canHideGroup<TRow>(columns: readonly ColumnDef<TRow>[], visibility: ColumnVisibility, groupColumnIds: readonly string[]): boolean
+function cellEditingLabelsFor(props: IntegratedI18n): CellEditingLabels
 function cellsInRange(range: CellRange, rowIds: string[], columnIds: string[], rowIndex: Map<string, number>, columnIndex: Map<string, number>): CellAddress[]
 function clearPersistedVisibility(persistKey: string): void
 function coerceValueForColumn<TRow>(column: ColumnDef<TRow>, raw: string): { value: unknown } | undefined
-function computeFillChanges<TRow>(sourceRange: CellRange, finalRange: CellRange, rowIds: string[], columnIds: string[], columns: ColumnDef<TRow>[], getRow: (rowId: string) => TRow | undefined): CellChange<TRow>[]
+function computeFill<TRow>(sourceRange: CellRange, finalRange: CellRange, rowIds: string[], columnIds: string[], columns: ColumnDef<TRow>[], getRow: (rowId: string) => TRow | undefined, props?: FillOptions): FillResult<TRow>
+function computeFillChanges<TRow>(sourceRange: CellRange, finalRange: CellRange, rowIds: string[], columnIds: string[], columns: ColumnDef<TRow>[], getRow: (rowId: string) => TRow | undefined, mode?: FillMode): CellChange<TRow>[]
 function countVisible<TRow>(columns: readonly ColumnDef<TRow>[], visibility: ColumnVisibility): number
+function dateLocaleFor(tag: string): Locale | undefined
 function decodeGridStateSearch(search: Record<string, unknown>, prefix?: string): Pick<GridState, "filter" | "sort">
 function defaultAlign<TRow>(column: ColumnDef<TRow>): ColumnAlign
 function defaultFormat<TRow>(column: ColumnDef<TRow>, value: unknown): string
@@ -74,8 +79,10 @@ function extendRangeForFill(base: NormalizedRange, target: { row: number; col: n
 function facetedNumberValues<TRow>(data: readonly TRow[], column: ColumnDef<TRow>, filter: FilterNode | null | undefined): (number | null)[]
 function facetedSetOptions<TRow>(data: readonly TRow[], column: ColumnDef<TRow>, filter: FilterNode | null | undefined): FacetOption[]
 function fieldKey(field: string | string[]): string
+function filterLabelsFor(props: IntegratedI18n): FilterLabels
 function filterSortTree<TRow>(roots: readonly TRow[], state: Pick<GridState, "filter" | "sort">, props: FilterSortTreeOptions<TRow>): FilteredSortedTree<TRow>
 function flattenTree<TRow>(roots: TRow[], accessors: TreeAccessors<TRow>, expanded: Record<string, boolean>, childrenOverride: ReadonlyMap<string, TRow[]>): FlatTreeRow<TRow>[]
+function formatMessage(message: Message, tag: string, params?: MessageParams): string
 function getColumnValue<TRow>(column: ColumnDef<TRow>, row: TRow): unknown
 function groupColumns<TRow>(columns: readonly ColumnDef<TRow>[]): ColumnGroup<TRow>[]
 function isCellInRange(cell: CellAddress, range: CellRange, rowIndex: Map<string, number>, columnIndex: Map<string, number>): boolean
@@ -101,26 +108,30 @@ function renderCellModeCell<TRow>(column: ColumnDef<TRow>, row: TRow, rawValue: 
 function renderDefaultEditWidget<TRow>(column: ColumnDef<TRow>, rowId: string, value: unknown, onChange: (next: unknown) => void, error?: string, autoFocus?: boolean): ReactElement
 function renderDefaultFilterWidget<TRow>(column: ColumnDef<TRow>, value: FilterDescriptor | undefined, onChange: (next: FilterDescriptor | undefined) => void): ReactElement
 function renderEditableCell<TRow>(column: ColumnDef<TRow>, row: TRow, rawValue: unknown, ctx: EditingCellContext<TRow> | undefined): ReactNode
+function resolveLanguage(tag: string | undefined): BmsLanguage
 function resolveMenuItems<TRow>(items: readonly MenuItem<TRow>[], ctx: MenuItemContext<TRow>): ResolvedMenuItem<TRow>[]
 function sameVisibility<TRow>(columns: readonly ColumnDef<TRow>[], a: ColumnVisibility, b: ColumnVisibility): boolean
 function sizingStorageKeyFor(persistKey: string): string
+function statusLabelsFor(props: IntegratedI18n): GridStatusLabels
 function storageKeyFor(persistKey: string): string
 function toDate(value: unknown): Date | null
-function toErrorInfo(error: unknown): ErrorInfo | undefined
+function toErrorInfo(error: unknown, unknownMessage?: string): ErrorInfo | undefined
 function validateGridStateSearch<P extends string = "">(search: Record<string, unknown>, prefix?: P): GridStateSearch<P>
 function writePersistedColumnSizing(persistKey: string, sizing: Record<string, number>): void
 ```
 
-## Constants (4)
+## Constants (6)
 
 ```text
 const FILTER_OPERATORS: readonly FilterOperator[]
+const LANGUAGES: readonly ["de", "fr", "it", "en", "nl", "es"]
 const UNARY_OPERATORS: ReadonlySet<FilterOperator>
+const defaultCellEditingLabels: CellEditingLabels
 const defaultFilterLabels: FilterLabels
 const defaultGridStatusLabels: GridStatusLabels
 ```
 
-## Interfaces (48)
+## Interfaces (55)
 
 ```text
 interface ActiveFilterBarProps<TRow>
@@ -180,9 +191,16 @@ interface CellEditingCellContext<TRow>
   onCommitValue: (row: TRow, previousValue: unknown, value: unknown) => void
   onSetError: (rowId: string, columnId: string, message: string | undefined) => void
   resolveValue: (rowId: string, columnId: string, rawValue: unknown) => unknown
+interface CellEditingLabels
+  copyCells: string
+  fillOptions: string
+  fillSeries: string
 interface CellEditingOptions<TRow>
   alwaysEdit?: boolean
+  bulk?: { validate?: boolean; onSkipped?: (skipped: SkippedCell<TRow>[]) => void }
   disabled?: boolean
+  fill?: { enabled?: boolean; series?: boolean }
+  labels?: Partial<CellEditingLabels>
   onCellsChange: (changes: CellChange<TRow>[]) => void | Promise<void>
 interface CellEditingState<TRow>
   applyChanges: (changes: CellChange<TRow>[]) => void
@@ -221,6 +239,7 @@ interface ColumnSelectorProps<TRow>
   columns: ColumnDef<TRow>[]
   defaultVisibility?: ColumnVisibility
   isCustomized?: boolean
+  locale?: string
   onColumnOrderChange?: (order: string[]) => void
   onOpenChange?: (open: boolean) => void
   onReset?: () => void
@@ -257,6 +276,7 @@ interface DataGridProps<TRow>
   headerActions?: MenuItem<TRow>[]
   initialState?: Partial<GridState>
   loading?: boolean
+  locale?: string
   maxHeight?: number | string
   onActiveRowChange?: (id: string | null) => void
   onColumnSizingChange?: (sizing: ColumnSizingState) => void
@@ -329,6 +349,12 @@ interface ErrorInfo
   title?: string
 interface FacetOption extends EnumOption
   count: number
+interface FillOptions
+  mode?: FillMode
+  validate?: boolean
+interface FillResult<TRow>
+  changes: CellChange<TRow>[]
+  skipped: SkippedCell<TRow>[]
 interface FilterDescription
   label: string
   operator: string
@@ -354,6 +380,7 @@ interface FilterLabels
   enumIsAnyOf: string
   enumIsNoneOf: string
   filterAriaLabel: (header: string) => string
+  filterDone: string
   loadFailed: string
   loading: string
   maxPlaceholder: string
@@ -432,6 +459,11 @@ interface GroupExpansionController
   expandedGroups: Record<string, boolean>
   isGroupExpanded: (key: string) => boolean
   toggleGroupExpanded: (key: string) => void
+interface IntegratedI18n
+  dateLocale: Locale | undefined
+  language: BmsLanguage
+  locale: string
+  t: Translate
 interface MenuItem<TRow>
   danger?: boolean
   disabled?: (ctx: MenuItemContext<TRow>) => boolean
@@ -458,18 +490,29 @@ interface PersistedColumnSizing
   reset: () => void
 interface ResolvedMenuItem<TRow> extends MenuItem<TRow>
   isDisabled: boolean
+interface SkippedCell<TRow>
+  columnId: string
+  message?: string
+  reason: SkipReason
+  row: TRow
+  rowId: string
+  value: unknown
 interface SortDescriptor
   dir: "asc" | "desc"
   field: string
 interface StickyGroupHeaderTop
   groupHeaderTop: number
-  theadRef: RefObject<HTMLTableSectionElement>
+  theadRef: RefObject<HTMLTableSectionElement | null>
 interface TreeAccessors<TRow>
   getChildren: (row: TRow) => TRow[] | undefined
   getRowId: (row: TRow) => string
   hasChildren?: (row: TRow) => boolean
+interface TreeDataGridApi
+  scrollToIndex(index: number): void
 interface TreeDataGridProps<TRow> extends TreeAccessors<TRow>
   activeRowId?: string | null
+  apiRef?: Ref<TreeDataGridApi>
+  cellPadding?: "compact" | "default"
   childrenMap?: ReadonlyMap<string, TRow[]>
   columnOrder?: string[]
   columnSizing?: ColumnSizingState
@@ -485,7 +528,8 @@ interface TreeDataGridProps<TRow> extends TreeAccessors<TRow>
   expanded?: Record<string, boolean>
   expandedGroups?: Record<string, boolean>
   filterLabels?: Partial<FilterLabels>
-  getRowProps?: (row: TRow, depth: number, index: number) => Record<string, unknown>
+  filterTriggerTestId?: (columnId: string) => string
+  getRowProps?: (row: TRow, depth: number, index: number, state: TreeRowState) => Record<string, unknown>
   getRowSelectionState?: (row: TRow) => { checked: boolean; indeterminate?: boolean } | undefined
   getRowTestId?: (row: TRow) => string
   gridState?: Pick<GridState, "filter" | "sort">
@@ -494,6 +538,7 @@ interface TreeDataGridProps<TRow> extends TreeAccessors<TRow>
   initialExpandedLevel?: number
   isRowSelectionDisabled?: (row: TRow) => boolean
   loading?: boolean
+  locale?: string
   maxBodyHeight?: number | string
   onActiveRowChange?: (id: string | null) => void
   onChildrenMapChange?: (childrenMap: ReadonlyMap<string, TRow[]>) => void
@@ -509,10 +554,17 @@ interface TreeDataGridProps<TRow> extends TreeAccessors<TRow>
   selectedIds?: ReadonlySet<string>
   showTotals?: boolean
   statusLabels?: Partial<GridStatusLabels>
+  tableProps?: Record<string, unknown>
   testId?: string
+  totals?: TRow
+  totalsPosition?: "top" | "bottom"
+  totalsRowProps?: Record<string, unknown>
   treeColumnId?: string
   virtualizeThreshold?: number
   zebra?: boolean
+interface TreeRowState
+  expanded: boolean
+  hasChildren: boolean
 interface TreeStateController<TRow>
   childrenMap: ReadonlyMap<string, TRow[]>
   errorIds: ReadonlyMap<string, string>
@@ -525,14 +577,16 @@ interface UseTreeStateOptions<TRow> extends TreeAccessors<TRow>
   childrenMap?: ReadonlyMap<string, TRow[]>
   data: TRow[]
   expanded?: Record<string, boolean>
+  locale?: string
   onChildrenMapChange?: (childrenMap: ReadonlyMap<string, TRow[]>) => void
   onExpandedChange?: (expanded: Record<string, boolean>) => void
   onLoadChildren?: (row: TRow) => Promise<TRow[]>
 ```
 
-## Types (17)
+## Types (26)
 
 ```text
+type BmsLanguage = (typeof LANGUAGES)[number]
 type BooleanColumn<TRow> = BaseColumn<TRow> & {…}
   type: "boolean"
 type ColumnAlign = "left" | "center" | "right"
@@ -547,9 +601,14 @@ type EnumColumn<TRow> = BaseColumn<TRow> & {…}
 type EnumFilterOption = EnumOption & {…}
   count?: number
 type ErrorInput = ErrorInfo | Error | string | null | undefined | false
+type FillMode = "copy" | "series"
 type FilterOperator = "eq" | "neq" | "lt" | "lte" | "gt" | "gte" | "in" | "notIn" | "contains" | "doesNotContain" | "startsWith" | "endsWith" | "isEmpty" | "isNotEmpty" | "isNull" | "isNotNull" | "between"
 type FilterTuple = [field: string, operator: FilterOperator, value?: unknown, ignoreCase?: 1]
 type GridStateSearch<P extends string = ""> = { [K in `${P}f`]?: FilterTuple[] } & { [K in `${P}s`]?: SortTuple[] }
+type Message = string | PluralMessage
+type MessageKey = keyof typeof en
+type MessageParams = Record<string, string | number>
+type Messages = Record<MessageKey, Message>
 type NavigationDirection = "up" | "down" | "left" | "right"
 type NumberColumn<TRow> = BaseColumn<TRow> & {…}
   currency?: string
@@ -558,10 +617,14 @@ type NumberHistogramFilterProps<TRow> = FilterWidgetProps<NumberColumn<TRow>> & 
   bare?: boolean
   buckets?: number
   format?: (value: number) => string
+type PluralMessage = Partial<Record<Exclude<Intl.LDMLPluralRule, "other">, string>> & {…}
+  other: string
+type SkipReason = "not-editable" | "incompatible-type" | "validation"
 type SortTuple = [field: string, dir: "asc" | "desc"]
 type StringColumn<TRow> = BaseColumn<TRow> & {…}
   multiline?: boolean
   type: "string"
+type Translate = (key: MessageKey, params?: MessageParams) => string
 ```
 
 ## Re-exported from dependencies (1)

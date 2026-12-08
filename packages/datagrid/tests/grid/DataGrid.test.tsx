@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import type { ColumnDef } from "../../src/column/types";
@@ -146,6 +146,49 @@ describe("DataGrid (client mode)", () => {
     );
     expect(screen.getByTestId("sort-button-name")).toBeInTheDocument();
     expect(screen.getByTestId("filter-trigger-name")).toBeInTheDocument();
+  });
+
+  it("highlights the filter trigger while its popover is open and focuses the filter's text input", async () => {
+    render(
+      <DataGrid columns={columns} dataSource={{ mode: "client", data: rows }} getRowId={(row) => row.id} />,
+    );
+    const trigger = screen.getByTestId("filter-trigger-name");
+    expect(trigger).toHaveAttribute("data-state", "closed");
+
+    await userEvent.click(trigger);
+
+    expect(trigger).toHaveAttribute("data-state", "open");
+    expect(trigger).toHaveClass("data-[state=open]:bg-primary/15");
+    expect(await screen.findByPlaceholderText(/name/i)).toHaveFocus();
+  });
+
+  it("opens the column filter as a modal instead of a popover on a narrow viewport", async () => {
+    const original = window.matchMedia;
+    window.matchMedia = ((query: string) => ({
+      matches: query === "(max-width: 767px)",
+      media: query,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    })) as unknown as typeof window.matchMedia;
+    try {
+      render(
+        <DataGrid columns={columns} dataSource={{ mode: "client", data: rows }} getRowId={(row) => row.id} />,
+      );
+      const trigger = screen.getByTestId("filter-trigger-name");
+
+      await userEvent.click(trigger);
+
+      const dialog = await screen.findByRole("dialog", { name: "Filter Name" });
+      expect(trigger).toHaveAttribute("data-state", "open");
+      expect(within(dialog).getByPlaceholderText(/name/i)).toHaveFocus();
+
+      await userEvent.type(within(dialog).getByPlaceholderText(/name/i), "Ali");
+      await userEvent.click(within(dialog).getByRole("button", { name: "Done" }));
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+      await waitFor(() => expect(nameCellsInOrder()).toEqual(["Alice"]));
+    } finally {
+      window.matchMedia = original;
+    }
   });
 
   it("sorts descending first, then ascending, when sortDescFirst is set", async () => {
@@ -308,6 +351,25 @@ describe("DataGrid (row/header actions)", () => {
     expect(screen.getByText("0 selected")).toBeInTheDocument();
   });
 
+  it("select-all checkbox is indeterminate when only some rows on the page are selected", async () => {
+    render(
+      <DataGrid
+        columns={columns}
+        dataSource={{ mode: "client", data: rows }}
+        getRowId={(row) => row.id}
+        headerActions={[{ id: "bulk", label: "Bulk", onSelect: vi.fn() }]}
+      />,
+    );
+    const all = screen.getByRole("checkbox", { name: "Select all rows on this page" }) as HTMLInputElement;
+    expect(all.indeterminate).toBe(false);
+    await userEvent.click(screen.getByRole("checkbox", { name: `Select row ${rows[0]!.id}` }));
+    expect(all.indeterminate).toBe(true);
+    expect(all.checked).toBe(false);
+    await userEvent.click(all);
+    expect(all.indeterminate).toBe(false);
+    expect(all.checked).toBe(true);
+  });
+
   it("reads selection from a controlled `selectedIds` set, not just from clicks inside the grid", () => {
     render(
       <DataGrid
@@ -414,7 +476,7 @@ describe("DataGrid (columnVisibility)", () => {
     await userEvent.click(screen.getByRole("button", { name: "Filter Name" }));
     await userEvent.type(await screen.findByPlaceholderText("Filter name..."), "zzz-no-match");
 
-    const cell = screen.getByText("No results.");
+    const cell = screen.getByText("No results.").closest("td");
     expect(cell).toHaveAttribute("colspan", "1");
   });
 });
@@ -544,6 +606,15 @@ describe("DataGrid (filter display)", () => {
     expect(screen.getByRole("columnheader", { name: "Age Group" })).toBeInTheDocument();
   });
 
+  it("marks the table data-fixed-layout only with enableColumnResizing", () => {
+    const props = { columns, dataSource: { mode: "client" as const, data: rows }, getRowId: (row: { id: string }) => row.id };
+    const { unmount } = render(<DataGrid {...(props as any)} />);
+    expect(screen.getByRole("table")).not.toHaveAttribute("data-fixed-layout");
+    unmount();
+    render(<DataGrid {...(props as any)} enableColumnResizing />);
+    expect(screen.getByRole("table")).toHaveAttribute("data-fixed-layout");
+  });
+
   it("doesn't wrap a non-sortable column's renderHeader in a button, so nested interactive content stays clickable", async () => {
     // Regression test: the leaf header cell always wrapped `renderHeader` output
     // in a `<button disabled={!sortable}>` for the sort toggle. A *disabled*
@@ -648,7 +719,7 @@ describe("DataGrid (renderDetail)", () => {
     await userEvent.click(screen.getByRole("button", { name: "Filter Name" }));
     await userEvent.type(await screen.findByPlaceholderText("Filter name..."), "zzz-no-match");
 
-    expect(screen.getByText("No results.")).toHaveAttribute("colspan", "3");
+    expect(screen.getByText("No results.").closest("td")).toHaveAttribute("colspan", "3");
   });
 
   it("keeps an expanded detail row inside the SAME <tbody> as its main row, so a virtualizer measures both as one unit", async () => {
@@ -1487,8 +1558,22 @@ describe("DataGrid (groupBy)", () => {
       <DataGrid columns={columns} dataSource={{ mode: "client", data: rows }} getRowId={(row) => row.id} groupBy={groupByTier} />,
     );
     const groupHeaderCell = screen.getByText("Senior (2)").closest("td")!;
-    expect(groupHeaderCell).toHaveClass("sticky", "z-20", "bg-muted");
+    expect(groupHeaderCell).toHaveClass("sticky", "z-[19]", "bg-muted");
     expect(groupHeaderCell.style.top).not.toBe("");
+  });
+
+  it("tucks the sticky group header 1px under a fractional-height header so no rows show through", () => {
+    const rectSpy = vi
+      .spyOn(HTMLTableSectionElement.prototype, "getBoundingClientRect")
+      .mockReturnValue({ height: 52.5 } as DOMRect);
+    try {
+      render(
+        <DataGrid columns={columns} dataSource={{ mode: "client", data: rows }} getRowId={(row) => row.id} groupBy={groupByTier} />,
+      );
+      expect(screen.getByText("Senior (2)").closest("td")!.style.top).toBe("51.5px");
+    } finally {
+      rectSpy.mockRestore();
+    }
   });
 
   it("omits the group-header shading when zebra is false", () => {

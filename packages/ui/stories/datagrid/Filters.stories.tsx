@@ -34,7 +34,7 @@ function Show({ value, children }: { value: FilterDescriptor | undefined; childr
   return (
     <div className="flex flex-col gap-3">
       <div>{children}</div>
-      <pre className="rounded bg-muted p-2 text-xs">{JSON.stringify(value ?? null, null, 2)}</pre>
+      <pre className="rounded-[min(4px,var(--radius,0.625rem))] bg-muted p-2 text-xs">{JSON.stringify(value ?? null, null, 2)}</pre>
     </div>
   );
 }
@@ -172,6 +172,11 @@ const PRODUCTS: Product[] = [
 const priceCol: NumberColumn<Product> = { id: "price", type: "number", header: "Price", accessorKey: "price" };
 const ratingCol: NumberColumn<Product> = { id: "rating", type: "number", header: "Rating", accessorKey: "rating" };
 
+const HISTOGRAM_PRICES = [
+  12, 14, 15, 18, 19, 21, 22, 24, 25, 26, 28, 29, 31, 33, 34, 36, 38, 39, 41, 42, 44, 45, 47, 49, 52, 55, 58, 60, 18, 23,
+  27, 35, 40, 48, 95, 210, 280, 340, 450, 620,
+];
+
 export const NumberHistogramPopover: Story = {
   render: () => {
     const [value, setValue] = useState<FilterDescriptor | undefined>();
@@ -182,7 +187,7 @@ export const NumberHistogramPopover: Story = {
           column={priceCol}
           value={value}
           onChange={setValue}
-          allValues={PRODUCTS.map((p) => p.price)}
+          allValues={HISTOGRAM_PRICES}
           format={(v) => `CHF ${v.toLocaleString()}`}
         />
       </Show>
@@ -195,13 +200,13 @@ export const NumberHistogramBare: Story = {
     const [value, setValue] = useState<FilterDescriptor | undefined>();
     return (
       <Show value={value}>
-        <div className="w-72">
+        <div className="w-72 max-w-full">
           <NumberHistogramFilter
             bare
             column={priceCol}
             value={value}
             onChange={setValue}
-            allValues={PRODUCTS.map((p) => p.price)}
+            allValues={HISTOGRAM_PRICES}
           />
         </div>
       </Show>
@@ -243,7 +248,7 @@ const productColumns: ColumnDef<Product>[] = [
 
 export const FacetedNumberFiltersInGrid: Story = {
   render: () => (
-    <div className="flex flex-col gap-2">
+    <div className="flex max-w-3xl flex-col gap-2">
       <p className="text-sm text-muted-foreground">
         Each histogram's domain ignores its own filter but respects the other column's.
       </p>
@@ -350,8 +355,8 @@ export const UrlCodec: Story = {
           gridState={gridState}
           onGridStateChange={setGridState}
         />
-        <pre className="rounded bg-muted p-2 text-xs">encodeGridStateSearch: {JSON.stringify(encoded, null, 2)}</pre>
-        <pre className="rounded bg-muted p-2 text-xs">
+        <pre className="rounded-[min(4px,var(--radius,0.625rem))] bg-muted p-2 text-xs">encodeGridStateSearch: {JSON.stringify(encoded, null, 2)}</pre>
+        <pre className="rounded-[min(4px,var(--radius,0.625rem))] bg-muted p-2 text-xs">
           decodeGridStateSearch: {JSON.stringify({ filter: roundTrip.filter, sort: roundTrip.sort }, null, 2)}
         </pre>
       </div>

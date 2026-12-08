@@ -15,6 +15,8 @@ import {
 import { toLocalIsoDay } from "../../lib/dateField";
 import { animate, EASE_OUT, prefersReducedMotion } from "../../lib/motion";
 import { cn } from "../../lib/utils";
+import { getI18n, useLabels, useFormatLocale } from "../../i18n/locale";
+import type { IntegratedI18n } from "../../i18n/locale";
 
 /** A day range as ISO days; `""` for an open end. */
 export interface DateRange {
@@ -27,10 +29,12 @@ export interface CalendarLabels {
   nextMonth: string;
 }
 
-export const defaultCalendarLabels: CalendarLabels = {
-  previousMonth: "Previous month",
-  nextMonth: "Next month",
-};
+export const calendarLabelsFor = ({ t }: IntegratedI18n): CalendarLabels => ({
+  previousMonth: t("calendar.previousMonth"),
+  nextMonth: t("calendar.nextMonth"),
+});
+
+export const defaultCalendarLabels: CalendarLabels = calendarLabelsFor(getI18n("en", false));
 
 interface CalendarBaseProps {
   /** Earliest selectable ISO day. */
@@ -95,7 +99,7 @@ const clampIso = (iso: string, min?: string, max?: string) =>
 export function Calendar(props: CalendarProps): ReactElement {
   const {
     isDateDisabled,
-    locale = "de-CH",
+    locale: localeProp,
     weekStartsOn,
     month: controlledMonth,
     onMonthChange,
@@ -105,7 +109,8 @@ export function Calendar(props: CalendarProps): ReactElement {
     animated = true,
     className,
   } = props;
-  const l = { ...defaultCalendarLabels, ...labels };
+  const locale = useFormatLocale(localeProp);
+  const l = useLabels(calendarLabelsFor, labels);
   // Compare ISO days only, so ISO datetimes (`2026-11-05T00:00:00`) work too.
   const min = props.min?.slice(0, 10);
   const max = props.max?.slice(0, 10);
@@ -282,7 +287,7 @@ export function Calendar(props: CalendarProps): ReactElement {
                 key={name + i}
                 scope="col"
                 abbr={longNames[i]}
-                className="h-8 w-9 text-center text-xs font-medium text-muted-foreground"
+                className="h-8 w-[min(2.25rem,calc((100vw-3.5rem)/7))] text-center text-xs font-medium text-muted-foreground"
               >
                 {name}
               </th>
@@ -335,16 +340,16 @@ export function Calendar(props: CalendarProps): ReactElement {
                         if (range) setHoverDay(iso);
                       }}
                       className={cn(
-                        "relative inline-flex h-9 w-9 items-center justify-center rounded-md text-sm tabular-nums transition-[color,background-color,box-shadow,scale] duration-150 ease-out",
+                        "relative inline-flex h-9 w-[min(2.25rem,calc((100vw-3.5rem)/7))] items-center justify-center rounded-md text-sm tabular-nums transition-[color,background-color,box-shadow,scale] duration-150 ease-out",
                         !disabled && "active:scale-95 motion-reduce:scale-none!",
                         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background",
                         disabled && "cursor-not-allowed text-muted-foreground/40",
                         blocked && "line-through",
-                        !disabled && (outside ? "text-muted-foreground/60" : "text-foreground"),
+                        !disabled && (outside && !inRange ? "text-muted-foreground" : "text-foreground"),
                         !selected && !isStart && !isEnd && !disabled && "hover:bg-muted-foreground/10",
                         isToday && "font-semibold",
-                        selected && "bg-primary font-medium text-primary-foreground hover:bg-primary/90 dark:bg-accent dark:hover:bg-accent/90",
-                        (isStart || isEnd) && !selected && "bg-primary/80 font-medium text-primary-foreground dark:bg-accent/80",
+                        selected && "bg-primary font-medium text-primary-foreground hover:bg-primary/90 dark:bg-accent dark:text-accent-foreground dark:hover:bg-accent/90",
+                        (isStart || isEnd) && !selected && "bg-primary/80 font-medium text-primary-foreground dark:bg-accent/80 dark:text-accent-foreground",
                       )}
                     >
                       {Number(iso.slice(8, 10))}

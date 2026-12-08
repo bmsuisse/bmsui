@@ -224,7 +224,7 @@ bare toggle use the `Collapsible` primitive.
 </HoverCard>
 ```
 
-Radix HoverCard with a 300ms open / 150ms close delay. It opens on hover and
+HoverCard (Base UI PreviewCard) with a 300ms open / 150ms close delay. It opens on hover and
 keyboard focus, not on touch — keep it an extra, never the only way to reach
 the information. Click-to-open content belongs in a `Popover`.
 
@@ -500,12 +500,12 @@ outlined connected buttons, `Tabs` when segments switch whole panels.
 ```
 
 Each radio is named by its label and described by its description.
-`RadioGroup` + `RadioGroupItem` are the bare Radix primitives for your own
+`RadioGroup` + `RadioGroupItem` are the bare radio primitives for your own
 layout.
 
 ### `Slider` / `RangeSlider`
 
-`Slider` is the Radix primitive (one thumb per value). `RangeSlider` is a
+`Slider` is the bare slider primitive (one thumb per value). `RangeSlider` is a
 two-thumb range with typed min/max `NumberInput`s:
 
 ```tsx
@@ -555,6 +555,12 @@ tri-state "select all" checkbox per group in multi-select mode. Built on
 this package's own `Popover`/`Input` rather than pulling in `cmdk` — a
 plain substring filter over a manually rendered list is enough for the
 sizes this component is used at.
+
+The trigger carries the full label(s) of the selection as its `title`, so a
+selection cut off by the ellipsis stays readable on hover. For options with
+long labels (an id plus a name, say) set `fitContent`: the popup then grows to
+the widest option, up to `min(40rem, 90vw)`, and wraps a longer label instead
+of truncating it. `columns` (grid mode) already grows to fit its columns.
 
 ### `Sidebar` / `SidebarNav` / `NavGroup` / `NavItem`
 
@@ -691,7 +697,7 @@ overlay, use `SearchBar`.
 ### `AiButton` / `AiExplainButton`
 
 The "do something with AI" affordance: a sparkle icon plus a built-in
-in-flight state on top of `Button`'s three violet `ai` variants (`ai` solid
+in-flight state on top of `Button`'s three theme-glow `ai` variants (`ai` solid
 CTA, `ai-subtle` tinted chip — the default — and `ai-ghost` inline action).
 Every other `Button` prop (`size`, `asChild`, `data-testid`, …) still
 applies, and the ref is forwarded.
@@ -719,10 +725,9 @@ button.
 />
 ```
 
-The `ai` variants use a fixed Tailwind palette (violet), the same choice as
-`Badge`'s `warning` and `AlertBox`'s warning/info/success tones, since the
-base shadcn/ui theme has no AI-accent token — so unlike `swiss-primary`
-they need no setup in the consuming app. Use `<Button variant="ai">`
+The `ai` variants are built from the theme's own `--primary` / `--ring` plus a
+soft ring-coloured glow (no fixed hue, so they follow each brand; the sparkle
+icon carries the "AI" signal) — they need no setup in the consuming app. Use `<Button variant="ai">`
 directly when you want the accent without the sparkle/loading behaviour.
 
 ### `VoiceInputButton` / `VoiceTranscript` / `useSpeechRecognition`

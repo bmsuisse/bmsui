@@ -10,7 +10,7 @@ export type ProgressTone = "default" | "success" | "warning" | "error";
  * The other tones use fixed palette shades (no success/warning tokens in the
  * theme), 500-level so they read on both surfaces.
  */
-const FILL: Record<ProgressTone, string> = {
+export const FILL: Record<ProgressTone, string> = {
   default: "bg-primary dark:bg-ring",
   success: "bg-emerald-500",
   warning: "bg-amber-500",
@@ -25,7 +25,7 @@ const STROKE: Record<ProgressTone, string> = {
 
 const HEIGHT = { sm: "h-1", md: "h-2", lg: "h-3" } as const;
 
-function clampPercent(value: number, max: number): number {
+export function clampPercent(value: number, max: number): number {
   if (!Number.isFinite(value) || !Number.isFinite(max) || max <= 0) return 0;
   return Math.min(100, Math.max(0, (value / max) * 100));
 }
@@ -112,14 +112,14 @@ export const ProgressBar = ({
         aria-valuetext={valueText}
         aria-busy={indeterminate || undefined}
         data-state={indeterminate ? "indeterminate" : percent >= 100 ? "complete" : "loading"}
-        className={cn("relative w-full overflow-hidden rounded-full bg-foreground/10", HEIGHT[size])}
+        className={cn("relative w-full overflow-hidden rounded-[var(--radius-pill,9999px)] bg-foreground/10", HEIGHT[size])}
       >
         {indeterminate ? (
-          <div ref={slider} className={cn("h-full w-2/5 rounded-full motion-reduce:opacity-60", FILL[tone])} />
+          <div ref={slider} className={cn("h-full w-2/5 rounded-[var(--radius-pill,9999px)] motion-reduce:opacity-60", FILL[tone])} />
         ) : (
           <div
             className={cn(
-              "h-full rounded-full transition-[width,background-color] duration-300 ease-out motion-reduce:transition-none",
+              "h-full rounded-[var(--radius-pill,9999px)] transition-[width,background-color] duration-300 ease-out motion-reduce:transition-none",
               FILL[tone],
             )}
             style={{ width: `${percent}%` }}

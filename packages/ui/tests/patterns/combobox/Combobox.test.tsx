@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
@@ -127,6 +127,53 @@ describe("Combobox", () => {
     await userEvent.click(screen.getByRole("combobox"));
     await screen.findByRole("option", { name: "Switzerland" });
     expect(screen.queryByRole("checkbox")).toBeNull();
+  });
+});
+
+describe("Combobox (searchable={false})", () => {
+  it("renders no search input but lists every option", async () => {
+    render(<Combobox options={OPTIONS} value={null} onChange={vi.fn()} searchable={false} />);
+    await userEvent.click(screen.getByRole("combobox"));
+    expect(await screen.findByRole("option", { name: "Switzerland" })).toBeInTheDocument();
+    expect(screen.queryByPlaceholderText("Search…")).not.toBeInTheDocument();
+    expect(screen.getAllByRole("option")).toHaveLength(OPTIONS.length);
+  });
+
+  it("still selects an option on click", async () => {
+    const onChange = vi.fn();
+    render(<Combobox options={OPTIONS} value={null} onChange={onChange} searchable={false} />);
+    await userEvent.click(screen.getByRole("combobox"));
+    await userEvent.click(await screen.findByRole("option", { name: "Germany" }));
+    expect(onChange).toHaveBeenCalledWith("de");
+  });
+
+  it("ignores onSearchChange, as there is no search input to drive it", async () => {
+    const onSearchChange = vi.fn();
+    render(
+      <Combobox options={OPTIONS} value={null} onChange={vi.fn()} searchable={false} onSearchChange={onSearchChange} />,
+    );
+    await userEvent.click(screen.getByRole("combobox"));
+    await screen.findByRole("option", { name: "Germany" });
+    expect(onSearchChange).not.toHaveBeenCalled();
+  });
+
+  it("keeps the group headers and multi-select behavior", async () => {
+    const onChange = vi.fn();
+    render(
+      <Combobox
+        multiple
+        searchable={false}
+        options={[
+          { value: "a", label: "Alpha", group: "Team 1" },
+          { value: "b", label: "Beta", group: "Team 1" },
+        ]}
+        value={[]}
+        onChange={onChange}
+      />,
+    );
+    await userEvent.click(screen.getByRole("combobox"));
+    await userEvent.click(await screen.findByRole("checkbox", { name: "Select all of Team 1" }));
+    expect(onChange).toHaveBeenCalledWith(["a", "b"]);
   });
 });
 
@@ -541,6 +588,14 @@ describe("Combobox with columns (grid mode)", () => {
     expect(germanyRow).toHaveTextContent("Europe");
   });
 
+  it("wraps cell text instead of truncating it, so long values do not force a horizontal scrollbar", async () => {
+    render(<Combobox options={GRID_OPTIONS} value={null} onChange={vi.fn()} columns={COLUMNS} />);
+    await userEvent.click(screen.getByRole("combobox"));
+    const cell = within(await screen.findByRole("option", { name: /Germany/ })).getByText("Berlin");
+    expect(cell).toHaveClass("whitespace-normal", "break-words");
+    expect(cell).not.toHaveClass("truncate");
+  });
+
   it("selects a row on click just like the flat list", async () => {
     const onChange = vi.fn();
     render(<Combobox options={GRID_OPTIONS} value={null} onChange={onChange} columns={COLUMNS} />);
@@ -555,5 +610,42 @@ describe("Combobox with columns (grid mode)", () => {
     const search = await screen.findByPlaceholderText("Search…");
     await userEvent.type(search, "zzz");
     expect(screen.getByText("No matches.")).toBeInTheDocument();
+  });
+});
+
+describe("Combobox long labels", () => {
+  const LONG = "100234 Muster Holzbau und Innenausbau Aktiengesellschaft Zweigniederlassung Zuerich-Oerlikon";
+  const LONG_OPTIONS: ComboboxOption[] = [
+    { value: "long", label: LONG },
+    { value: "short", label: "Short" },
+  ];
+
+  it("shows the whole selected label as the trigger title", () => {
+    render(<Combobox options={LONG_OPTIONS} value="long" onChange={vi.fn()} />);
+    expect(screen.getByRole("combobox")).toHaveAttribute("title", LONG);
+  });
+
+  it("joins the labels of a multi-select selection into the trigger title", () => {
+    render(<Combobox options={LONG_OPTIONS} value={["long", "short"]} onChange={vi.fn()} multiple />);
+    expect(screen.getByRole("combobox")).toHaveAttribute("title", `${LONG}, Short`);
+  });
+
+  it("has no trigger title while nothing is selected", () => {
+    render(<Combobox options={LONG_OPTIONS} value={null} onChange={vi.fn()} />);
+    expect(screen.getByRole("combobox")).not.toHaveAttribute("title");
+  });
+
+  it("truncates option labels by default and wraps them with fitContent", async () => {
+    const { unmount } = render(<Combobox options={LONG_OPTIONS} value={null} onChange={vi.fn()} />);
+    await userEvent.click(screen.getByRole("combobox"));
+    expect((await screen.findByRole("option", { name: LONG })).querySelector("span.truncate")).not.toBeNull();
+    unmount();
+
+    render(<Combobox options={LONG_OPTIONS} value={null} onChange={vi.fn()} fitContent />);
+    await userEvent.click(screen.getByRole("combobox"));
+    const option = await screen.findByRole("option", { name: LONG });
+    expect(option.querySelector("span.truncate")).toBeNull();
+    expect(option.querySelector("span.break-words")).not.toBeNull();
+    expect(document.querySelector(".w-max")).not.toBeNull();
   });
 });

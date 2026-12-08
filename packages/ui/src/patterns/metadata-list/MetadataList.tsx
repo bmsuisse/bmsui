@@ -2,6 +2,8 @@ import { CheckIcon, ClipboardDocumentIcon, ExclamationTriangleIcon } from "@hero
 import { type CSSProperties, type HTMLAttributes, type ReactElement, type ReactNode, useEffect } from "react";
 import { useClipboard } from "../../hooks/useClipboard";
 import { cn } from "../../lib/utils";
+import { getI18n, useLabels } from "../../i18n/locale";
+import type { IntegratedI18n } from "../../i18n/locale";
 
 export interface MetadataItem {
   /** Stable key; defaults to the label when it is a string, else the index. */
@@ -28,12 +30,14 @@ export interface MetadataListLabels {
   copyFailed: string;
 }
 
-export const defaultMetadataListLabels: MetadataListLabels = {
+export const metadataListLabelsFor = ({ t }: IntegratedI18n): MetadataListLabels => ({
   empty: "—",
-  copy: "Copy",
-  copied: "Copied",
-  copyFailed: "Copy failed",
-};
+  copy: t("metadataList.copy"),
+  copied: t("metadataList.copied"),
+  copyFailed: t("metadataList.copyFailed"),
+});
+
+export const defaultMetadataListLabels: MetadataListLabels = metadataListLabelsFor(getI18n("en", false));
 
 export interface MetadataListProps extends Omit<HTMLAttributes<HTMLDListElement>, "children"> {
   items: MetadataItem[];
@@ -82,7 +86,7 @@ export const MetadataList = ({
   style,
   ...props
 }: MetadataListProps): ReactElement => {
-  const l = { ...defaultMetadataListLabels, ...labels };
+  const l = useLabels(metadataListLabelsFor, labels);
   const horizontal = layout === "horizontal";
   return (
     <dl
@@ -107,7 +111,7 @@ export const MetadataList = ({
               "group/meta min-w-0",
               horizontal
                 ? cn(
-                    "grid grid-cols-[minmax(0,var(--metadata-label-width))_minmax(0,1fr)] items-baseline gap-x-4",
+                    "grid grid-cols-[minmax(0,min(var(--metadata-label-width),40%))_minmax(0,1fr)] items-baseline gap-x-4",
                     // Hairlines need air around them; without them rows sit closer, like a property sheet.
                     divided ? "py-2.5" : "py-1.5",
                   )
@@ -119,7 +123,7 @@ export const MetadataList = ({
               item.fullWidth && FULL_SPAN[columns],
             )}
           >
-            <dt className="min-w-0 text-xs font-medium text-muted-foreground">{item.label}</dt>
+            <dt className="min-w-0 [overflow-wrap:anywhere] text-xs font-medium text-muted-foreground">{item.label}</dt>
             <dd className="flex min-w-0 items-start gap-1.5 text-foreground">
               {empty ? (
                 <span className="text-muted-foreground" data-testid="metadata-empty">

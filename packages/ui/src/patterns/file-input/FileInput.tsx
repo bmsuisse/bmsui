@@ -3,6 +3,8 @@ import type { DragEvent, KeyboardEvent, ReactNode } from "react";
 import { forwardRef, useId, useRef, useState } from "react";
 import { animate, EASE_IN, prefersReducedMotion } from "../../lib/motion";
 import { cn } from "../../lib/utils";
+import { getI18n, useLabels, useFormatLocale, useIntegratedI18n } from "../../i18n/locale";
+import type { IntegratedI18n } from "../../i18n/locale";
 
 export interface FileInputLabels {
   /** Main line in the drop zone with `multiple`. */
@@ -13,6 +15,8 @@ export interface FileInputLabels {
   dropHere: string;
   /** Prefix of the remove button's accessible name: "Remove report.pdf". */
   remove: string;
+  /** Full accessible name of the remove button for one file; overrides `remove` + file name. */
+  removeFile?: (fileName: string) => string;
   /** Error for a file over `maxSize`. */
   tooLarge: (fileName: string, maxSize: string) => string;
   /** Error for a file not matching `accept`. */
@@ -21,15 +25,17 @@ export interface FileInputLabels {
   tooMany: (maxFiles: number) => string;
 }
 
-export const defaultFileInputLabels: FileInputLabels = {
-  prompt: "Drop files here or click to browse",
-  promptSingle: "Drop a file here or click to browse",
-  dropHere: "Drop to add",
-  remove: "Remove",
-  tooLarge: (name, max) => `${name} is larger than ${max}.`,
-  wrongType: (name) => `${name} is not an accepted file type.`,
-  tooMany: (max) => `At most ${max} ${max === 1 ? "file" : "files"}.`,
-};
+export const fileInputLabelsFor = ({ t }: IntegratedI18n): FileInputLabels => ({
+  prompt: t("fileInput.prompt"),
+  promptSingle: t("fileInput.promptSingle"),
+  dropHere: t("fileInput.dropHere"),
+  remove: t("fileInput.remove"),
+  tooLarge: (name, max) => t("fileInput.tooLarge", { name, max }),
+  wrongType: (name) => t("fileInput.wrongType", { name }),
+  tooMany: (max) => t("fileInput.tooMany", { count: max }),
+});
+
+export const defaultFileInputLabels: FileInputLabels = fileInputLabelsFor(getI18n("en", false));
 
 /** Why a file was not added. */
 export interface FileRejection {
@@ -59,7 +65,7 @@ export interface FileInputProps {
   locale?: string;
   /** Hide the file list (render your own from `files`). */
   hideFileList?: boolean;
-  /** `sm`: a single-row zone (h-9) for tight forms. @default "default" */
+  /** `sm`: a compact zone (min-h-9, wraps on narrow widths) for tight forms. @default "default" */
   size?: "sm" | "default";
   /** Rows fade/slide in when added and collapse out when removed; the zone lifts on drag-over. @default true */
   animated?: boolean;
@@ -71,8 +77,7 @@ export interface FileInputProps {
 }
 
 /** `12.3 KB`, `4.5 MB` (1024-based, the way file managers show it). */
-export function formatFileSize(bytes: number, locale = "de-CH"): string {
-  const units = ["B", "KB", "MB", "GB"];
+export function formatFileSize(bytes: number, locale = "de-CH", units: readonly string[] = ["B", "KB", "MB", "GB"]): string {
   let n = bytes;
   let unit = 0;
   while (n >= 1024 && unit < units.length - 1) {
@@ -134,7 +139,7 @@ export const FileInput = forwardRef<HTMLInputElement, FileInputProps>(
       onReject,
       hint,
       disabled = false,
-      locale = "de-CH",
+      locale: localeProp,
       hideFileList = false,
       size = "default",
       animated = true,
@@ -145,7 +150,11 @@ export const FileInput = forwardRef<HTMLInputElement, FileInputProps>(
     },
     ref,
   ) => {
-    const l = { ...defaultFileInputLabels, ...labels };
+    const locale = useFormatLocale(localeProp);
+    const l = useLabels(fileInputLabelsFor, labels);
+    const { t } = useIntegratedI18n();
+    // Not part of the built-in labels, so a caller who spreads `defaultFileInputLabels` and rewords only `remove` keeps "<remove> <file>".
+    const removeFile = labels?.removeFile ?? (labels?.remove === undefined ? (name: string) => t("fileInput.removeFile", { name }) : undefined);
     const inputRef = useRef<HTMLInputElement | null>(null);
     const [dragOver, setDragOver] = useState(false);
     const dragDepth = useRef(0);
@@ -271,10 +280,10 @@ export const FileInput = forwardRef<HTMLInputElement, FileInputProps>(
           onDragLeave={(e) => onDrag(e, "leave")}
           onDrop={(e) => onDrag(e, "drop")}
           className={cn(
-            "group flex items-center rounded-md border border-dashed border-muted-foreground/35 bg-background text-sm transition-[color,background-color,border-color,box-shadow,translate] duration-150 ease-out",
-            !disabled && "cursor-pointer hover:border-muted-foreground/60 hover:bg-muted-foreground/5",
+            "group flex items-center rounded-md border border-dashed border-muted-foreground/70 bg-background text-sm transition-[color,background-color,border-color,box-shadow,translate] duration-150 ease-out",
+            !disabled && "cursor-pointer hover:border-muted-foreground hover:bg-muted-foreground/5",
             "focus-visible:border-solid focus-visible:border-ring focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring",
-            sm ? "h-9 gap-2 px-3" : "flex-col justify-center gap-2 px-6 py-6 text-center",
+            sm ? "min-h-9 gap-2 px-3 py-1.5" : "flex-col justify-center gap-2 px-6 py-6 text-center",
             dragOver && "border-solid border-ring bg-accent/10 ring-4 ring-ring/10 hover:border-ring hover:bg-accent/10",
             dragOver && animated && "-translate-y-0.5 shadow-md motion-reduce:translate-none!",
             errors.length > 0 && !dragOver && "border-destructive/60",
@@ -284,7 +293,7 @@ export const FileInput = forwardRef<HTMLInputElement, FileInputProps>(
         >
           <span
             className={cn(
-              "flex shrink-0 items-center justify-center rounded-full transition-[color,background-color,translate] duration-150 ease-out",
+              "flex shrink-0 items-center justify-center rounded-[var(--radius-pill,9999px)] transition-[color,background-color,translate] duration-150 ease-out",
               animated && !disabled && "group-hover:-translate-y-0.5 motion-reduce:translate-none!",
               animated && dragOver && "-translate-y-0.5 motion-reduce:translate-none!",
               sm ? "" : "h-10 w-10 bg-muted-foreground/10",
@@ -293,10 +302,10 @@ export const FileInput = forwardRef<HTMLInputElement, FileInputProps>(
           >
             <ArrowUpTrayIcon aria-hidden="true" className={sm ? "h-4 w-4" : "h-5 w-5"} />
           </span>
-          <span className={cn("min-w-0", sm && "flex items-baseline gap-2 truncate")}>
-            <span className="font-medium text-foreground">{dragOver ? l.dropHere : multiple ? l.prompt : l.promptSingle}</span>
+          <span className={cn("min-w-0", sm && "flex flex-wrap items-baseline gap-x-2")}>
+            <span className={cn("font-medium text-foreground")}>{dragOver ? l.dropHere : multiple ? l.prompt : l.promptSingle}</span>
             {hint ? (
-              <span className={cn("text-xs text-muted-foreground", sm ? "truncate" : "mt-0.5 block")}>{hint}</span>
+              <span className={cn("text-xs text-muted-foreground [overflow-wrap:anywhere]", sm ? "min-w-0 max-w-full" : "mt-0.5 block")}>{hint}</span>
             ) : null}
           </span>
           <input
@@ -321,7 +330,7 @@ export const FileInput = forwardRef<HTMLInputElement, FileInputProps>(
           />
         </div>
         {errors.length ? (
-          <ul id={errorId} role="alert" className="grid gap-0.5 text-xs text-destructive">
+          <ul id={errorId} role="alert" className="grid gap-0.5 text-xs text-red-700 dark:text-red-300">
             {errors.map((message) => (
               <li key={message}>{message}</li>
             ))}
@@ -358,7 +367,7 @@ export const FileInput = forwardRef<HTMLInputElement, FileInputProps>(
                   <span className="shrink-0 text-xs tabular-nums text-muted-foreground">{formatFileSize(row.file.size, locale)}</span>
                   <button
                     type="button"
-                    aria-label={`${l.remove} ${row.file.name}`}
+                    aria-label={removeFile ? removeFile(row.file.name) : `${l.remove} ${row.file.name}`}
                     disabled={disabled}
                     onClick={() => remove(row.file)}
                     className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-[color,background-color,scale] duration-150 ease-out hover:bg-muted-foreground/10 hover:text-foreground active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50 motion-reduce:scale-none!"

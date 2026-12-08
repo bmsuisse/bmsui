@@ -14,6 +14,7 @@ import { renderGridOptions, type GridColumn } from "../../lib/optionGrid";
 import { Button } from "../../primitives/button";
 import { Input } from "../../primitives/input";
 import { Popover, PopoverContent, PopoverTrigger } from "../../primitives/popover";
+import { useIntegratedI18n } from "../../i18n/locale";
 
 export interface ComboboxOption {
   value: string;
@@ -38,6 +39,10 @@ interface ComboboxBaseProps {
   options: ComboboxOption[];
   /** Trigger text shown when nothing is selected. Defaults to `"Select…"`. */
   placeholder?: string;
+  /** Shows the search input inside the popover. Set `false` for a short list that needs no
+   * search: the options are then listed as-is and `searchPlaceholder`/`onSearchChange` are
+   * ignored. Defaults to `true`. */
+  searchable?: boolean;
   /** Placeholder for the search input inside the popover. Defaults to `"Search…"`. */
   searchPlaceholder?: string;
   /** Shown when the search term matches nothing. Defaults to `"No matches."`. */
@@ -86,6 +91,12 @@ interface ComboboxBaseProps {
    * columns, so `group` is ignored on every option while this is set. The
    * popup grows to fit the columns (at least as wide as the trigger). */
   columns?: GridColumn[];
+  /** Lets the popup grow to the widest option (at least as wide as the trigger, at most
+   * `min(40rem, 90vw)`) and wraps a longer label instead of cutting it off with an ellipsis,
+   * so the whole text is readable in the open list. For options with long labels, e.g.
+   * an id plus a name. Grid mode (`columns`) already grows to fit its columns. Defaults to
+   * `false`: the popup is as wide as the trigger and long labels are truncated. */
+  fitContent?: boolean;
 }
 
 export interface ComboboxSingleProps extends ComboboxBaseProps {
@@ -159,12 +170,13 @@ type OptionRow = ImportedOptionRow<ComboboxOption>;
 export function Combobox(props: ComboboxProps): ReactElement {
   const {
     options,
-    placeholder = "Select…",
-    searchPlaceholder = "Search…",
-    emptyMessage = "No matches.",
+    placeholder: placeholderProp,
+    searchable = true,
+    searchPlaceholder: searchPlaceholderProp,
+    emptyMessage: emptyMessageProp,
     disabled,
     loading = false,
-    loadingMessage = "Loading…",
+    loadingMessage: loadingMessageProp,
     error,
     onRetry,
     clearable = true,
@@ -175,7 +187,13 @@ export function Combobox(props: ComboboxProps): ReactElement {
     onSearchChange,
     selectedLabel,
     columns,
+    fitContent = false,
   } = props;
+  const { t } = useIntegratedI18n();
+  const placeholder = placeholderProp ?? t("combobox.placeholder");
+  const searchPlaceholder = searchPlaceholderProp ?? t("combobox.searchPlaceholder");
+  const emptyMessage = emptyMessageProp ?? t("combobox.emptyMessage");
+  const loadingMessage = loadingMessageProp ?? t("combobox.loadingMessage");
   const testId = props["data-testid"];
   const hasError = toErrorInfo(error) !== undefined;
   const [open, setOpen] = useState(false);
@@ -201,11 +219,11 @@ export function Combobox(props: ComboboxProps): ReactElement {
   // against a possibly-stale `search` term would double-filter and could hide
   // options the server already matched on fields other than `label`.
   const visibleOptions = useMemo(() => {
-    if (onSearchChange) return options;
+    if (!searchable || onSearchChange) return options;
     const term = search.trim().toLowerCase();
     if (!term) return options;
     return options.filter((option) => option.label.toLowerCase().includes(term));
-  }, [options, search, onSearchChange]);
+  }, [options, search, searchable, onSearchChange]);
 
   // Reset the search box and re-point `activeIndex` at the current selection
   // each time the popover opens — intentionally NOT reactive to `options`/
@@ -214,7 +232,7 @@ export function Combobox(props: ComboboxProps): ReactElement {
   useEffect(() => {
     if (!open) return;
     setSearch("");
-    onSearchChange?.("");
+    if (searchable) onSearchChange?.("");
     const firstSelected = selectedValues[0];
     const selectedIdx = firstSelected ? options.findIndex((option) => option.value === firstSelected) : -1;
     setActiveIndex(selectedIdx >= 0 ? selectedIdx : 0);
@@ -277,7 +295,7 @@ export function Combobox(props: ComboboxProps): ReactElement {
       : selectedOptions.length === 1
         ? (selectedOptions[0]?.label ?? placeholder)
         : (props.multiple ? resolveGroupTriggerLabel(options, selectedValues, groupLabel) : null) ??
-          `${selectedOptions.length} selected`;
+          t("combobox.selectedCount", { count: selectedOptions.length });
 
   // Skipped entirely in grid mode (`columns` set) — its result is only ever
   // read from the flat/grouped rendering branch below, so building it there
@@ -301,7 +319,10 @@ export function Combobox(props: ComboboxProps): ReactElement {
         onClick={() => selectOption(option)}
         className={cn(
           "flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-left text-sm outline-none disabled:pointer-events-none disabled:opacity-50",
-          isActive && "bg-accent text-accent-foreground",
+          // Without a search box there is no keyboard cursor, so only hover and focus highlight a row.
+          searchable
+            ? isActive && "bg-accent text-accent-foreground"
+            : "hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground",
         )}
       >
         {props.multiple ? (
@@ -315,7 +336,7 @@ export function Combobox(props: ComboboxProps): ReactElement {
         ) : (
           <CheckIcon className={cn("h-4 w-4 shrink-0", isSelected ? "opacity-100" : "opacity-0")} />
         )}
-        <span className="truncate">{option.label}</span>
+        <span className={fitContent ? "break-words" : "truncate"}>{option.label}</span>
       </button>
     );
   }
@@ -331,6 +352,8 @@ export function Combobox(props: ComboboxProps): ReactElement {
           role="combobox"
           aria-expanded={open}
           aria-invalid={hasError || undefined}
+          // The trigger truncates a long selection: the title keeps the whole text readable on hover.
+          title={selectedOptions.length > 0 && !loading ? selectedOptions.map((o) => o.label).join(", ") : undefined}
           disabled={disabled || loading}
           className={cn(
             "w-full justify-between font-normal",
@@ -344,7 +367,7 @@ export function Combobox(props: ComboboxProps): ReactElement {
             {clearable && !loading && selectedValues.length > 0 ? (
               <span
                 role="button"
-                aria-label="Clear selection"
+                aria-label={t("combobox.clearSelection")}
                 tabIndex={-1}
                 className="rounded-sm p-0.5 opacity-60 hover:bg-accent hover:opacity-100"
                 onClick={(event) => {
@@ -359,7 +382,7 @@ export function Combobox(props: ComboboxProps): ReactElement {
                 <XMarkIcon className="h-3.5 w-3.5" />
               </span>
             ) : null}
-            <ChevronUpDownIcon className="h-4 w-4 shrink-0 opacity-50" aria-hidden="true" />
+            <ChevronUpDownIcon className="h-4 w-4 shrink-0 opacity-70" aria-hidden="true" />
           </span>
         </Button>
       </PopoverTrigger>
@@ -368,22 +391,25 @@ export function Combobox(props: ComboboxProps): ReactElement {
         container={container}
         className={cn(
           "w-[var(--radix-popover-trigger-width)] min-w-[10rem] p-2",
-          columns && "w-max min-w-[var(--radix-popover-trigger-width)] max-w-[min(40rem,90vw)]",
+          (columns || fitContent) &&
+            "w-max min-w-[var(--radix-popover-trigger-width)] max-w-[min(40rem,90vw)]",
         )}
         onOpenAutoFocus={(event) => event.preventDefault()}
       >
         <div className="flex flex-col gap-2">
-          <Input
-            ref={inputRef}
-            value={search}
-            onChange={(event) => {
-              setSearch(event.target.value);
-              onSearchChange?.(event.target.value);
-            }}
-            onKeyDown={handleKeyDown}
-            placeholder={searchPlaceholder}
-            aria-label={searchPlaceholder}
-          />
+          {searchable ? (
+            <Input
+              ref={inputRef}
+              value={search}
+              onChange={(event) => {
+                setSearch(event.target.value);
+                onSearchChange?.(event.target.value);
+              }}
+              onKeyDown={handleKeyDown}
+              placeholder={searchPlaceholder}
+              aria-label={searchPlaceholder}
+            />
+          ) : null}
           <div role={hasError ? undefined : "listbox"} className={cn("max-h-60 overflow-y-auto", !columns && "flex flex-col gap-0.5")}>
             {hasError ? (
               <div className="flex justify-center py-2">
@@ -429,7 +455,7 @@ export function Combobox(props: ComboboxProps): ReactElement {
                           onChange={() => toggleGroup(chunk.group)}
                           onClick={(event) => event.stopPropagation()}
                           className="h-3.5 w-3.5 shrink-0 accent-primary"
-                          aria-label={`Select all of ${groupLabel(chunk.group)}`}
+                          aria-label={t("combobox.selectAllOfGroup", { group: groupLabel(chunk.group) })}
                         />
                       ) : null}
                       <span className="truncate">{groupLabel(chunk.group)}</span>

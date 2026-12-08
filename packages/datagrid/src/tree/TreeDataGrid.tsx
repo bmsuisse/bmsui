@@ -6,7 +6,7 @@ import {
   ChevronRightIcon,
 } from "@heroicons/react/24/outline";
 import type { CSSProperties, ReactElement, ReactNode } from "react";
-import { Fragment, useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useImperativeHandle, useMemo, useRef, useState } from "react";
 import { alignClassName } from "../column/format";
 import type { ColumnDef } from "../column/types";
 import { getColumnValue, isFilterable, isSortable } from "../column/types";
@@ -16,15 +16,19 @@ import type { EditingCellContext } from "../edit/editingState";
 import { useEditingState } from "../edit/editingState";
 import { renderEditableCell } from "../edit/renderEditableCell";
 import { FilterLabelsProvider } from "../filter/labels";
+import { BmsLocaleProvider, useIntegratedI18n } from "../i18n/locale";
 import { renderDefaultFilterWidget } from "../filter/registry";
 import type { FilterDescriptor } from "../filter/types";
 import { fieldKey, leafFilters } from "../filter/types";
 import { groupRows } from "../grid/groupRows";
 import { HeaderCellContent } from "../grid/HeaderCellContent";
+import { computeHeaderRuns } from "../grid/headerRuns";
 import { withColumnFilter, withToggledSort } from "../grid/useGridState";
 import { useGroupExpansion } from "../hooks/useGroupExpansion";
+import { useBottomOffset } from "../hooks/useBottomOffset";
 import { useColumnSizing } from "../hooks/useColumnSizing";
 import { useStickyGroupHeaderTop } from "../hooks/useStickyGroupHeaderTop";
+import { useViewportWidthVar } from "../hooks/useViewportWidthVar";
 import { useVisibleColumns } from "../hooks/useVisibleColumns";
 import { SELECTION_COLUMN_WIDTH } from "../lib/structuralColumns";
 import { ACTIVE_ROW_CLASS, activeRowProps } from "../lib/activeRow";
@@ -38,6 +42,11 @@ import { computeSelectionStates } from "./selectionState";
 import type { RowSelectionState } from "./selectionState";
 import type { TreeAccessors, TreeDataGridProps } from "./types";
 import { useTreeState } from "./useTreeState";
+
+// The separator line of a pinned cell is an inset shadow, not a `border`: with collapsed borders
+// a cell's background stops short of its border, so the scrolling rows would show through it.
+const HEAD_LINE = "shadow-[inset_0_-1px_0_0_var(--color-border)]";
+const FOOT_LINE = "shadow-[inset_0_1px_0_0_var(--color-border)]";
 
 const EMPTY_SELECTED_IDS: ReadonlySet<string> = new Set();
 const UNCHECKED_STATE: RowSelectionState = { checked: false, indeterminate: false };
@@ -80,6 +89,7 @@ function TreeCell<TRow>({
   onRetry,
   editingCtx,
 }: TreeCellProps<TRow>): ReactElement {
+  const { t } = useIntegratedI18n();
   return (
     <div className="flex items-center gap-1" style={{ paddingLeft: flatRow.depth * indentSize }}>
       {flatRow.hasChildren ? (
@@ -90,9 +100,9 @@ function TreeCell<TRow>({
             onToggle();
           }}
           disabled={isLoading}
-          aria-label={flatRow.isExpanded ? "Collapse" : "Expand"}
+          aria-label={t(flatRow.isExpanded ? "grid.collapse" : "grid.expand")}
           aria-expanded={flatRow.isExpanded}
-          className="flex h-4 w-4 shrink-0 items-center justify-center text-muted-foreground hover:text-foreground disabled:opacity-50"
+          className="flex h-4 w-4 shrink-0 items-center justify-center rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring text-muted-foreground hover:text-foreground disabled:opacity-50"
         >
           {isLoading ? (
             <ArrowPathIcon className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
@@ -178,6 +188,13 @@ export function TreeDataGrid<TRow>({
   onExpandedGroupsChange,
   zebra = true,
   showTotals = false,
+  totals,
+  totalsPosition = "bottom",
+  totalsRowProps,
+  tableProps,
+  apiRef,
+  cellPadding = "default",
+  filterTriggerTestId,
   editing,
   enableColumnResizing = false,
   columnSizing: controlledColumnSizing,
@@ -188,9 +205,12 @@ export function TreeDataGrid<TRow>({
   activeRowId,
   onActiveRowChange,
   filterLabels,
+  locale,
 }: TreeDataGridProps<TRow>): ReactElement {
-  const labels = resolveStatusLabels(statusLabels);
-  const hasError = toErrorInfo(error) !== undefined;
+  const i18n = useIntegratedI18n(locale);
+  const { t } = i18n;
+  const labels = resolveStatusLabels(statusLabels, i18n);
+  const hasError = toErrorInfo(error, t("status.unknownError")) !== undefined;
   const accessors: TreeAccessors<TRow> = useMemo(
     () => ({ getRowId, getChildren, hasChildren }),
     [getRowId, getChildren, hasChildren],
@@ -213,6 +233,7 @@ export function TreeDataGrid<TRow>({
     onExpandedChange,
     childrenMap: controlledChildrenMap,
     onChildrenMapChange,
+    locale,
   });
 
   // Runs exactly once, against the tree as it existed on first render — not
@@ -369,6 +390,18 @@ export function TreeDataGrid<TRow>({
 
   const { theadRef, groupHeaderTop } = useStickyGroupHeaderTop(Boolean(groupBy));
 
+  // Optional spanning header row (see `ColumnDef.headerGroup`): both header
+  // rows stick, the second one directly below the measured first. A top
+  // `totals` row sticks below the last header row the same way.
+  const headerRuns = useMemo(() => computeHeaderRuns(visibleColumns), [visibleColumns]);
+  const hasHeaderGroups = visibleColumns.some((column) => column.headerGroup);
+  const groupRow = useBottomOffset<HTMLTableRowElement>(hasHeaderGroups);
+  const leafHeaderRow = useBottomOffset<HTMLTableRowElement>(true);
+  const topTotals = totals !== undefined && totalsPosition === "top";
+  const bottomTotals = totals !== undefined && totalsPosition === "bottom";
+  const topTotalsRow = useBottomOffset<HTMLTableRowElement>(topTotals);
+  const cellPad = cellPadding === "compact" ? "px-2 py-0.5" : "p-2";
+
   // Computed once (not per visible row) over the whole *loaded* tree, not
   // just `flatRows` — see `computeSelectionStates`'s own doc for why a
   // collapsed parent's indeterminate state still depends on children loaded
@@ -430,11 +463,11 @@ export function TreeDataGrid<TRow>({
     // Fixed layout lets a narrowed column's text paint over its neighbours unless clipped.
     const clip = enableColumnResizing ? "overflow-hidden " : "";
     for (const column of visibleColumns) {
-      const base = `${clip}p-2 ${alignClassName(column)}`;
+      const base = `${clip}${cellPad} ${alignClassName(column)}`;
       map.set(column.id, column.cellClassName ? cn(base, column.cellClassName) : base);
     }
     return map;
-  }, [visibleColumns, enableColumnResizing]);
+  }, [visibleColumns, enableColumnResizing, cellPad]);
 
   // Same "entirely opt-in" convention `<DataGrid>`'s own `hasColumnSummary`
   // has — the per-group summary row below and the `showTotals` `<tfoot>`
@@ -456,6 +489,7 @@ export function TreeDataGrid<TRow>({
   }
 
   const scrollRef = useRef<HTMLDivElement>(null);
+  useViewportWidthVar(scrollRef);
   // Interleaving synthetic group-header rows needs a flattened index space
   // to virtualize correctly — out of scope for this pass, so `groupBy`
   // forces virtualization off rather than silently mis-rendering, same as
@@ -469,12 +503,33 @@ export function TreeDataGrid<TRow>({
     enabled: shouldVirtualize,
   });
 
+  useImperativeHandle(
+    apiRef,
+    () => ({
+      scrollToIndex(index: number): void {
+        const box = scrollRef.current;
+        if (!box) return;
+        if (shouldVirtualize) {
+          virtualizer.scrollToIndex(index, { align: "start" });
+          return;
+        }
+        const row = box.querySelector<HTMLElement>(`tr[data-index="${index}"]`);
+        if (!row) return;
+        box.scrollTop = Math.max(0, row.offsetTop - (topTotals ? topTotalsRow.bottom : leafHeaderRow.bottom));
+      },
+    }),
+    [shouldVirtualize, virtualizer, topTotals, topTotalsRow.bottom, leafHeaderRow.bottom],
+  );
+
   function renderRow(
     flatRow: FlatTreeRow<TRow>,
     index: number,
     measureRef?: (el: Element | null) => void,
   ): ReactElement {
-    const rowProps = getRowProps?.(flatRow.row, flatRow.depth, index);
+    const rowProps = getRowProps?.(flatRow.row, flatRow.depth, index, {
+      expanded: flatRow.isExpanded,
+      hasChildren: flatRow.hasChildren,
+    });
     const rowTestId = getRowTestId?.(flatRow.row) ?? `tree-row-${flatRow.id}`;
     const isOddRow = zebra && index % 2 === 1;
     const isActive = activeRowId === flatRow.id;
@@ -524,7 +579,7 @@ export function TreeDataGrid<TRow>({
               const state = resolveSelectionState(flatRow.row, flatRow.id);
               return (
                 <Checkbox
-                  aria-label={`Select row ${flatRow.id}`}
+                  aria-label={t("grid.selectRow", { id: flatRow.id })}
                   checked={state.indeterminate ? "indeterminate" : state.checked}
                   disabled={isRowSelectionDisabled?.(flatRow.row) ?? false}
                   onCheckedChange={() => toggleRowSelected(flatRow.id)}
@@ -554,14 +609,134 @@ export function TreeDataGrid<TRow>({
           </td>
         ))}
         {showRowActionsColumn && rowActions && (
-          <td className="p-2">
+          <td className={cellPad}>
             <ActionsMenu
               items={rowActions}
               ctx={{ row: flatRow.row }}
-              triggerLabel={`Row actions for ${flatRow.id}`}
+              triggerLabel={t("grid.rowActionsFor", { id: flatRow.id })}
             />
           </td>
         )}
+      </tr>
+    );
+  }
+
+  // Header cells: shared by the one-row and the two-row (`headerGroup`) layouts.
+  // `rowSpan` 2 = spans the group row and the leaf row. Cells in the leaf row of
+  // a grouped header stick below the measured group row.
+  function renderSelectionHeaderCell(rowSpan: number | undefined): ReactElement {
+    return (
+      <th
+        rowSpan={rowSpan}
+        className={cn("sticky top-0 z-20 bg-muted p-1", HEAD_LINE)}
+        style={{ width: SELECTION_COLUMN_WIDTH }}
+      >
+        <Checkbox
+          aria-label={t("grid.selectAllVisibleRows")}
+          checked={allVisibleSelected}
+          onCheckedChange={toggleAllVisibleSelected}
+        />
+      </th>
+    );
+  }
+
+  function renderRowActionsHeaderCell(rowSpan: number | undefined): ReactElement {
+    return (
+      <th
+        rowSpan={rowSpan}
+        className={cn("sticky top-0 z-20 bg-muted", HEAD_LINE, cellPad)}
+        aria-label={t("grid.rowActions")}
+      />
+    );
+  }
+
+  function renderHeaderCell(column: ColumnDef<TRow>, rowSpan: number | undefined): ReactElement {
+    const sortEntry = gridState?.sort.find((s) => s.field === column.id);
+    const sortable = viewEnabled && isSortable(column);
+    const labelId = `tree-header-${column.id}-label`;
+    const inLeafRowOfGroups = hasHeaderGroups && column.headerGroup !== undefined;
+    return (
+      <th
+        key={column.id}
+        rowSpan={rowSpan}
+        style={{ ...columnWidthStyle(column), ...(inLeafRowOfGroups ? { top: groupRow.bottom } : undefined) }}
+        className={cn(
+          "sticky top-0 z-20 bg-muted font-medium",
+          HEAD_LINE,
+          cellPad,
+          enableColumnResizing && "overflow-hidden",
+          alignClassName(column),
+          column.headerClassName,
+        )}
+        aria-sort={sortable ? sortDirToAriaSort(sortEntry?.dir) : undefined}
+        aria-labelledby={viewEnabled ? labelId : undefined}
+      >
+        {viewEnabled && gridState ? (
+          <HeaderCellContent
+            column={column}
+            labelId={labelId}
+            sortDir={sortEntry?.dir}
+            onToggleSort={
+              sortable
+                ? (event) =>
+                    onGridStateChange?.({
+                      ...gridState,
+                      sort: withToggledSort(gridState.sort, column.id, enableMultiSort && event.shiftKey, column.sortDescFirst === true),
+                    })
+                : undefined
+            }
+            renderFilter={isFilterable(column) ? () => renderFilterWidget(column) : undefined}
+            filterActive={filtersByColumn.has(column.id)}
+            filterTriggerTestId={filterTriggerTestId?.(column.id)}
+          />
+        ) : column.renderHeader ? (
+          column.renderHeader(column)
+        ) : (
+          column.header
+        )}
+        {enableColumnResizing && (
+          <ColumnResizeHandle columnId={column.id} label={String(column.header)}
+            width={columnSizing[column.id] ?? column.width}
+            onResize={setColumnSize} />
+        )}
+      </th>
+    );
+  }
+
+  // The pre-computed `totals` row: every visible column's own cell renderer,
+  // pinned under the header (top, inside the thead) or to the bottom edge.
+  function renderTotalsRow(position: "top" | "bottom"): ReactElement {
+    const top = position === "top";
+    const pinStyle: CSSProperties | undefined = top ? { top: leafHeaderRow.bottom } : undefined;
+    const pinClass = cn("sticky z-20 bg-muted", top ? HEAD_LINE : cn("bottom-0", FOOT_LINE));
+    const { className: extraClassName, ...restRowProps } = totalsRowProps ?? {};
+    return (
+      <tr
+        ref={top ? topTotalsRow.ref : undefined}
+        data-testid="totals-row"
+        {...restRowProps}
+        className={cn("divide-x divide-border", extraClassName as string | undefined)}
+      >
+        {showSelectionColumn && (
+          <td className={cn(pinClass, cellPad)} style={{ width: SELECTION_COLUMN_WIDTH, ...pinStyle }} />
+        )}
+        {visibleColumns.map((column) => (
+          <td
+            key={column.id}
+            style={{ ...columnWidthStyle(column), ...pinStyle }}
+            className={cn(
+              pinClass,
+              "font-medium",
+              cellPad,
+              enableColumnResizing && "overflow-hidden",
+              alignClassName(column),
+              column.cellClassName,
+            )}
+          >
+            {renderCell(column, totals as TRow, undefined)}
+          </td>
+        ))}
+        {showRowActionsColumn && <td className={cn(pinClass, cellPad)} style={pinStyle} aria-hidden />}
       </tr>
     );
   }
@@ -572,13 +747,14 @@ export function TreeDataGrid<TRow>({
     virtualItems.length > 0 ? virtualizer.getTotalSize() - virtualItems[virtualItems.length - 1]!.end : 0;
 
   return (
+    <BmsLocaleProvider locale={i18n.locale}>
     <FilterLabelsProvider labels={filterLabels}>
     {/* `h-full`/`min-h-0` only matter inside a bounded parent — that's what
         lets `maxBodyHeight="100%"` fill it, same as `<DataGrid>`'s wrappers. */}
     <div className="flex h-full min-h-0 flex-col gap-2" data-testid="tree-datagrid">
       {hasError && data.length > 0 && (
         <div className="flex shrink-0 items-center rounded-md border border-destructive/40 bg-destructive/10 px-2 py-1">
-          <GridInlineError error={error} onRetry={onRetry} labels={labels} />
+          <GridInlineError error={error} onRetry={onRetry} labels={labels} wrap />
         </div>
       )}
       {editing && editingState.pendingEdits.size > 0 && (
@@ -608,150 +784,122 @@ export function TreeDataGrid<TRow>({
         style={{ maxHeight: maxBodyHeight }}
       >
         <table
+          {...tableProps}
+          data-fixed-layout={enableColumnResizing ? "" : undefined}
           className={cn(
             "border-collapse text-sm",
             fixedTableWidth === undefined && "w-full",
             enableColumnResizing && "table-fixed",
+            tableProps?.className as string | undefined,
           )}
           style={fixedTableWidth === undefined ? undefined : { width: fixedTableWidth }}
         >
           <thead ref={theadRef}>
-            <tr className="divide-x divide-border">
-              {showSelectionColumn && (
-                <th
-                  className="sticky top-0 z-20 border-b border-border bg-muted p-1"
-                  style={{ width: SELECTION_COLUMN_WIDTH }}
-                >
-                  <Checkbox
-                    aria-label="Select all visible rows"
-                    checked={allVisibleSelected}
-                    onCheckedChange={toggleAllVisibleSelected}
-                  />
-                </th>
-              )}
-              {visibleColumns.map((column) => {
-                const sortEntry = gridState?.sort.find((s) => s.field === column.id);
-                const sortable = viewEnabled && isSortable(column);
-                const labelId = `tree-header-${column.id}-label`;
-                return (
-                <th
-                  key={column.id}
-                  style={columnWidthStyle(column)}
-                  className={cn(
-                    "sticky top-0 z-20 border-b border-border bg-muted p-2 font-medium",
-                    enableColumnResizing && "overflow-hidden",
-                    alignClassName(column),
-                    column.headerClassName,
-                  )}
-                  aria-sort={sortable ? sortDirToAriaSort(sortEntry?.dir) : undefined}
-                  aria-labelledby={viewEnabled ? labelId : undefined}
-                >
-                  {viewEnabled && gridState ? (
-                    <HeaderCellContent
-                      column={column}
-                      labelId={labelId}
-                      sortDir={sortEntry?.dir}
-                      onToggleSort={
-                        sortable
-                          ? (event) =>
-                              onGridStateChange?.({
-                                ...gridState,
-                                sort: withToggledSort(gridState.sort, column.id, enableMultiSort && event.shiftKey, column.sortDescFirst === true),
-                              })
-                          : undefined
-                      }
-                      renderFilter={isFilterable(column) ? () => renderFilterWidget(column) : undefined}
-                      filterActive={filtersByColumn.has(column.id)}
-                    />
+            {hasHeaderGroups && (
+              <tr ref={groupRow.ref} data-testid="header-group-row" className="divide-x divide-border">
+                {showSelectionColumn && renderSelectionHeaderCell(2)}
+                {headerRuns.map((run) =>
+                  run.kind === "single" ? (
+                    renderHeaderCell(run.column, 2)
                   ) : (
-                    column.header
-                  )}
-                  {enableColumnResizing && (
-                    <ColumnResizeHandle columnId={column.id} label={String(column.header)}
-                      width={columnSizing[column.id] ?? column.width}
-                      onResize={setColumnSize} />
-                  )}
-                </th>
-                );
-              })}
-              {showRowActionsColumn && (
-                <th className="sticky top-0 z-20 border-b border-border bg-muted p-2" aria-label="Row actions" />
-              )}
+                    <th
+                      key={`group-${run.label}-${run.columns[0]!.id}`}
+                      colSpan={run.columns.length}
+                      className={cn("sticky top-0 z-20 bg-muted text-center font-medium", HEAD_LINE, cellPad)}
+                    >
+                      {run.label}
+                    </th>
+                  ),
+                )}
+                {showRowActionsColumn && renderRowActionsHeaderCell(2)}
+              </tr>
+            )}
+            <tr ref={leafHeaderRow.ref} className="divide-x divide-border">
+              {!hasHeaderGroups && showSelectionColumn && renderSelectionHeaderCell(undefined)}
+              {visibleColumns.map((column) => (hasHeaderGroups && !column.headerGroup ? null : renderHeaderCell(column, undefined)))}
+              {!hasHeaderGroups && showRowActionsColumn && renderRowActionsHeaderCell(undefined)}
             </tr>
+            {topTotals && renderTotalsRow("top")}
           </thead>
+          {/* One `<tbody>` per group, with the sticky on the header `<tr>`: a sticky row is bounded by its tbody (a sticky `<td>` is bounded by the whole table),
+              so each group header is pushed out by the next instead of all of them piling up under the column header. */}
+          {groupedBuckets && viewRoots.length > 0 ? (
+            groupedBuckets.map((bucket) => {
+              const groupExpanded = isGroupExpanded(bucket.key);
+              return (
+                <tbody key={`group-${bucket.key}`}>
+                  {/* Own background + 1px overlap under the header: a fractional header height (36.5px) otherwise leaves a sliver where the rows below show through. */}
+                  <tr
+                    data-testid={`group-header-${bucket.key}`}
+                    className={cn("sticky z-[19]", zebra ? "bg-muted" : "bg-background")}
+                    style={{ top: Math.max(0, groupHeaderTop - 1) }}
+                  >
+                    <td
+                      colSpan={totalColumnCount}
+                      className={cn("border-b p-2 font-medium", zebra ? "bg-muted" : "bg-background")}
+                    >
+                      <button
+                        type="button"
+                        className="sticky left-2 flex w-[calc(var(--dg-viewport-w,100%_+_1rem)_-_1rem)] max-w-full items-center gap-1 text-left"
+                        onClick={() => toggleGroupExpanded(bucket.key)}
+                        aria-expanded={groupExpanded}
+                      >
+                        <ChevronRightIcon
+                          className={`h-4 w-4 shrink-0 transition-transform${groupExpanded ? " rotate-90" : ""}`}
+                          aria-hidden
+                        />
+                        {renderGroupHeader
+                          ? renderGroupHeader(bucket.key, bucket.roots, groupExpanded)
+                          : `${bucket.key} (${bucket.roots.length})`}
+                      </button>
+                    </td>
+                  </tr>
+                  {/* Not sticky, unlike the label row above — scrolls away
+                      with this group's own rows. Rendered regardless of
+                      `groupExpanded`, same as `<DataGrid>`'s own group
+                      summary row: a collapsed group's subtotal is often
+                      the whole reason to collapse it. */}
+                  {hasColumnSummary && (
+                    <tr
+                      data-testid={`group-summary-${bucket.key}`}
+                      className="border-b border-border divide-x divide-border"
+                    >
+                      {showSelectionColumn && (
+                        <td
+                          className={cn("p-2", zebra ? "bg-muted" : "bg-background")}
+                          style={{ width: SELECTION_COLUMN_WIDTH }}
+                        />
+                      )}
+                      {renderGroupSummaryCells(bucket.roots)}
+                      {showRowActionsColumn && (
+                        <td className={cn("p-2", zebra ? "bg-muted" : "bg-background")} aria-hidden />
+                      )}
+                    </tr>
+                  )}
+                  {groupExpanded &&
+                    (() => {
+                      const startIndex = groupedRender?.startIndexByBucket.get(bucket.key) ?? 0;
+                      return bucket.flatRows.map((flatRow, i) => renderRow(flatRow, startIndex + i));
+                    })()}
+                </tbody>
+              );
+            })
+          ) : (
           <tbody>
             {viewRoots.length === 0 ? (
               <tr>
                 <td colSpan={totalColumnCount} className="p-4 text-center text-muted-foreground">
-                  {loading ? (
-                    <LoadingRows label={labels.loading} />
-                  ) : hasError ? (
-                    <GridErrorState error={error} onRetry={onRetry} labels={labels} />
-                  ) : (
-                    labels.noResults
-                  )}
+                  <div className="sticky left-4 w-[calc(var(--dg-viewport-w,100%_+_2rem)_-_2rem)] max-w-full">
+                    {loading ? (
+                      <LoadingRows label={labels.loading} />
+                    ) : hasError ? (
+                      <GridErrorState error={error} onRetry={onRetry} labels={labels} />
+                    ) : (
+                      labels.noResults
+                    )}
+                  </div>
                 </td>
               </tr>
-            ) : groupedBuckets ? (
-              groupedBuckets.map((bucket) => {
-                const groupExpanded = isGroupExpanded(bucket.key);
-                return (
-                  <Fragment key={`group-${bucket.key}`}>
-                    <tr data-testid={`group-header-${bucket.key}`}>
-                      <td
-                        colSpan={totalColumnCount}
-                        className={cn(
-                          "sticky z-20 border-b p-2 font-medium",
-                          zebra ? "bg-muted" : "bg-background",
-                        )}
-                        style={{ top: groupHeaderTop }}
-                      >
-                        <button
-                          type="button"
-                          className="flex w-full items-center gap-1 text-left"
-                          onClick={() => toggleGroupExpanded(bucket.key)}
-                          aria-expanded={groupExpanded}
-                        >
-                          <ChevronRightIcon
-                            className={`h-4 w-4 shrink-0 transition-transform${groupExpanded ? " rotate-90" : ""}`}
-                            aria-hidden
-                          />
-                          {renderGroupHeader
-                            ? renderGroupHeader(bucket.key, bucket.roots, groupExpanded)
-                            : `${bucket.key} (${bucket.roots.length})`}
-                        </button>
-                      </td>
-                    </tr>
-                    {/* Not sticky, unlike the label row above — scrolls away
-                        with this group's own rows. Rendered regardless of
-                        `groupExpanded`, same as `<DataGrid>`'s own group
-                        summary row: a collapsed group's subtotal is often
-                        the whole reason to collapse it. */}
-                    {hasColumnSummary && (
-                      <tr
-                        data-testid={`group-summary-${bucket.key}`}
-                        className="border-b border-border divide-x divide-border"
-                      >
-                        {showSelectionColumn && (
-                          <td
-                            className={cn("p-2", zebra ? "bg-muted" : "bg-background")}
-                            style={{ width: SELECTION_COLUMN_WIDTH }}
-                          />
-                        )}
-                        {renderGroupSummaryCells(bucket.roots)}
-                        {showRowActionsColumn && (
-                          <td className={cn("p-2", zebra ? "bg-muted" : "bg-background")} aria-hidden />
-                        )}
-                      </tr>
-                    )}
-                    {groupExpanded &&
-                      (() => {
-                        const startIndex = groupedRender?.startIndexByBucket.get(bucket.key) ?? 0;
-                        return bucket.flatRows.map((flatRow, i) => renderRow(flatRow, startIndex + i));
-                      })()}
-                  </Fragment>
-                );
-              })
             ) : shouldVirtualize ? (
               <>
                 {paddingTop > 0 && (
@@ -775,7 +923,10 @@ export function TreeDataGrid<TRow>({
               flatRows.map((flatRow, index) => renderRow(flatRow, index))
             )}
           </tbody>
-          {showTotals && hasColumnSummary && (
+          )}
+          {bottomTotals ? (
+            <tfoot>{renderTotalsRow("bottom")}</tfoot>
+          ) : showTotals && hasColumnSummary && (
             // Sticky to the BOTTOM of the scroll container, mirroring the
             // `<thead>`'s own `top-0` stickiness — see `<DataGrid>`'s own
             // `renderTotalsFooter` for the full reasoning. Summarizes `data`
@@ -796,7 +947,8 @@ export function TreeDataGrid<TRow>({
                     key={column.id}
                     style={columnWidthStyle(column)}
                     className={cn(
-                      "sticky bottom-0 z-20 border-t border-border bg-muted p-2 font-medium",
+                      "sticky bottom-0 z-20 border-t border-border bg-muted font-medium",
+                      cellPad,
                       enableColumnResizing && "overflow-hidden",
                       alignClassName(column),
                       column.cellClassName,
@@ -815,5 +967,6 @@ export function TreeDataGrid<TRow>({
       </div>
     </div>
     </FilterLabelsProvider>
+    </BmsLocaleProvider>
   );
 }

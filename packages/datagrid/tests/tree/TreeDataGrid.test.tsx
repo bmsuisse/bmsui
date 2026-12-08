@@ -39,6 +39,27 @@ function dataRows(): HTMLElement[] {
 }
 
 describe("TreeDataGrid", () => {
+  it("renders a column's renderHeader content even without a grid view state", () => {
+    const richColumns: ColumnDef<Node>[] = [
+      {
+        id: "name",
+        type: "string",
+        header: "Name",
+        accessorKey: "name",
+        renderHeader: (column) => <span data-testid="rich-name-header">Rich {column.header}</span>,
+      },
+    ];
+    render(
+      <TreeDataGrid
+        columns={richColumns}
+        data={eagerTree}
+        getRowId={(row) => row.id}
+        getChildren={(row) => row.children}
+      />,
+    );
+    expect(screen.getByTestId("rich-name-header")).toHaveTextContent("Rich Name");
+  });
+
   it("renders only root rows, collapsed, on first render", () => {
     render(
       <TreeDataGrid
@@ -595,7 +616,7 @@ describe("TreeDataGrid (columnVisibility)", () => {
         columnVisibility={{ id: false }}
       />,
     );
-    const cell = screen.getByText("No results.");
+    const cell = screen.getByText("No results.").closest("td");
     expect(cell).toHaveAttribute("colspan", "1");
   });
 });
@@ -773,9 +794,25 @@ describe("TreeDataGrid (groupBy)", () => {
         groupBy={groupByTier}
       />,
     );
-    const groupHeaderCell = screen.getByText("Senior (2)").closest("td")!;
-    expect(groupHeaderCell).toHaveClass("sticky", "z-20", "bg-muted");
-    expect(groupHeaderCell.style.top).not.toBe("");
+    const groupHeaderRow = screen.getByText("Senior (2)").closest("tr")!;
+    expect(groupHeaderRow).toHaveClass("sticky", "bg-muted");
+    expect(groupHeaderRow.style.top).not.toBe("");
+  });
+
+  it("renders each group in its own <tbody>, so a sticky group header is released by the next one", () => {
+    render(
+      <TreeDataGrid
+        columns={columns}
+        data={groupedTree}
+        getRowId={(row) => row.id}
+        getChildren={(row) => row.children}
+        groupBy={groupByTier}
+      />,
+    );
+    const headers = screen.getAllByTestId(/^group-header-/);
+    expect(headers.length).toBeGreaterThan(1);
+    const bodies = headers.map((header) => header.closest("tbody"));
+    expect(new Set(bodies).size).toBe(headers.length);
   });
 
   it("omits the group-header shading when zebra is false", () => {
@@ -791,7 +828,8 @@ describe("TreeDataGrid (groupBy)", () => {
     );
     const groupHeaderCell = screen.getByText("Senior (2)").closest("td")!;
     expect(groupHeaderCell).not.toHaveClass("bg-muted");
-    expect(groupHeaderCell).toHaveClass("bg-background", "sticky");
+    expect(groupHeaderCell).toHaveClass("bg-background");
+    expect(groupHeaderCell.closest("tr")).toHaveClass("bg-background", "sticky");
   });
 
   it("renders a per-group summary row from a column's summary(roots), computed off root rows only", () => {
@@ -912,6 +950,14 @@ describe("TreeDataGrid (showTotals)", () => {
       expect(screen.getByTestId("resize-handle-name")).toBeInTheDocument();
       expect(screen.getByTestId("resize-handle-id")).toBeInTheDocument();
       expect(screen.getByRole("table")).toHaveClass("table-fixed");
+    });
+
+    it("marks the table data-fixed-layout only with enableColumnResizing", () => {
+      const { unmount } = renderGrid({});
+      expect(screen.getByRole("table")).not.toHaveAttribute("data-fixed-layout");
+      unmount();
+      renderGrid({ enableColumnResizing: true });
+      expect(screen.getByRole("table")).toHaveAttribute("data-fixed-layout");
     });
 
     it("resizes with the arrow keys from the rendered width and reports the new sizing", async () => {

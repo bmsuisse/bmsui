@@ -55,7 +55,7 @@ describe("NumberHistogramFilter: bare defaults to true (no own Popover/trigger)"
       />,
     );
     expect(loadValues).toHaveBeenCalledTimes(1);
-    expect(await screen.findByLabelText("Sales minimum")).toHaveValue("100");
+    await waitFor(() => expect(screen.getByLabelText("Sales minimum")).toHaveValue("100"));
   });
 });
 
@@ -82,6 +82,18 @@ describe("NumberHistogramFilter: bare={false} (own Popover/trigger — for filte
     await openPopover();
     expect(screen.getByLabelText("Sales minimum")).toHaveValue("100");
     expect(screen.getByLabelText("Sales maximum")).toHaveValue("500");
+  });
+
+  it("focuses the minimum text input, not the range slider, when the popover opens", async () => {
+    render(
+      <ControlledFilter<NumberColumn<Row>, { allValues: (number | null | undefined)[]; buckets?: number; bare: boolean }>
+        Widget={NumberHistogramFilter}
+        column={column}
+        extraProps={{ allValues: fullRange, bare: false }}
+      />,
+    );
+    await openPopover();
+    expect(await screen.findByLabelText("Sales minimum")).toHaveFocus();
   });
 
   it("emits gte when only the min input is changed", async () => {

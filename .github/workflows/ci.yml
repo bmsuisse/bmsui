@@ -36,6 +36,20 @@ jobs:
           uv run ty check .
           uv run pytest
 
+  php-check:
+    name: "PHP: phpunit (bmsui-blade)"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
+          tools: composer
+      - working-directory: php/bmsui-blade
+        run: |
+          composer install --no-interaction --prefer-dist
+          vendor/bin/phpunit
+
   e2e:
     name: "Playwright e2e (SQLite + real Meilisearch binary)"
     runs-on: ubuntu-latest
@@ -50,6 +64,20 @@ jobs:
         run: bunx playwright install --with-deps chromium
       - working-directory: packages/datagrid
         run: bun run e2e
+        env:
+          CI: "true"
+
+  ui-e2e:
+    name: "Playwright: Modal/Dialog/Tabs on Chromium + iPhone WebKit (@bmsuisse/ui)"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - working-directory: packages/ui
+        run: bunx playwright install --with-deps chromium webkit
+      - working-directory: packages/ui
+        run: bun run test:e2e
         env:
           CI: "true"
 

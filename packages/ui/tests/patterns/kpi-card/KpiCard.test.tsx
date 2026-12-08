@@ -1,5 +1,5 @@
-import { render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { fireEvent, render, screen } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
 import { DonutChart, KpiCard } from "../../../src/patterns/kpi-card/KpiCard";
 
 describe("KpiCard", () => {
@@ -8,6 +8,25 @@ describe("KpiCard", () => {
     expect(screen.getByText("Revenue")).toBeInTheDocument();
     expect(screen.getByText("42")).toBeInTheDocument();
     expect(screen.getByText("kunden")).toBeInTheDocument();
+  });
+
+  it.each(["mini", "default"] as const)("makes the %s card a pressable button with onClick, marked by selected", (variant) => {
+    const onClick = vi.fn();
+    const { rerender } = render(<KpiCard variant={variant} label="Worse" value={3} onClick={onClick} testId="tile" />);
+    const tile = screen.getByTestId("tile");
+    expect(tile).toHaveAttribute("role", "button");
+    expect(tile).toHaveAttribute("aria-pressed", "false");
+    fireEvent.click(tile);
+    fireEvent.keyDown(tile, { key: "Enter" });
+    fireEvent.keyDown(tile, { key: " " });
+    expect(onClick).toHaveBeenCalledTimes(3);
+    rerender(<KpiCard variant={variant} label="Worse" value={3} onClick={onClick} selected testId="tile" />);
+    expect(screen.getByTestId("tile")).toHaveAttribute("aria-pressed", "true");
+  });
+
+  it("is no button without onClick", () => {
+    render(<KpiCard variant="mini" label="Worse" value={3} testId="tile" />);
+    expect(screen.getByTestId("tile")).not.toHaveAttribute("role");
   });
 
   it("renders a dash when value is null", () => {
@@ -46,7 +65,7 @@ describe("KpiCard", () => {
 
   it("colors the mini variant's sub text by subTone", () => {
     render(<KpiCard label="Overdue" value="3" variant="mini" sub="2 days late" subTone="danger" />);
-    expect(screen.getByText("2 days late")).toHaveClass("text-red-600");
+    expect(screen.getByText("2 days late")).toHaveClass("text-red-700");
   });
 
   it("renders a sparkline once given at least two data points", () => {

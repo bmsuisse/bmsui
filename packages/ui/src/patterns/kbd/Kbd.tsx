@@ -2,6 +2,8 @@ import { Fragment, type HTMLAttributes, type ReactElement } from "react";
 import { isMacPlatform } from "../../lib/platform";
 import { useIsMac } from "../../lib/useHydrated";
 import { cn } from "../../lib/utils";
+import { getI18n, useLabels } from "../../i18n/locale";
+import type { IntegratedI18n } from "../../i18n/locale";
 
 const MAC_KEYS: Record<string, string> = {
   Mod: "⌘",
@@ -65,7 +67,7 @@ export const Kbd = ({ size = "md", pressed, className, ...props }: KbdProps): Re
     data-testid="kbd"
     data-pressed={pressed || undefined}
     className={cn(
-      "inline-flex items-center justify-center rounded border border-foreground/15 border-b-foreground/25 bg-muted font-sans font-medium leading-none text-muted-foreground dark:bg-foreground/10 dark:text-foreground/80",
+      "inline-flex items-center justify-center rounded-[min(4px,var(--radius,0.625rem))] border border-foreground/15 border-b-foreground/25 bg-muted font-sans font-medium leading-none text-muted-foreground dark:bg-foreground/10 dark:text-foreground/80",
       // Press-down: translate is motion-safe only; the flatter edge and tint always show.
       "transition-[translate,border-color,background-color] duration-100 ease-out motion-reduce:transition-none",
       "data-[pressed]:border-b-foreground/15 data-[pressed]:bg-foreground/[0.07] motion-safe:data-[pressed]:translate-y-px",
@@ -84,7 +86,12 @@ export interface KeyComboLabels {
   or: string;
 }
 
-export const defaultKeyComboLabels: KeyComboLabels = { then: "then", or: "or" };
+export const keyComboLabelsFor = ({ t }: IntegratedI18n): KeyComboLabels => ({
+  then: t("keyCombo.then"),
+  or: t("keyCombo.or"),
+});
+
+export const defaultKeyComboLabels: KeyComboLabels = keyComboLabelsFor(getI18n("en", false));
 
 export interface KeyComboProps extends Omit<HTMLAttributes<HTMLSpanElement>, "children"> {
   /**
@@ -109,7 +116,7 @@ export const KeyCombo = ({ keys, mac, size, pressed, labels, className, ...props
   // Detected after hydration (server renders the PC spelling); an explicit `mac` wins.
   const detectedMac = useIsMac();
   const isMac = mac ?? detectedMac;
-  const l = { ...defaultKeyComboLabels, ...labels };
+  const l = useLabels(keyComboLabelsFor, labels);
   const alternatives = Array.isArray(keys) ? keys : [keys];
   return (
     <span

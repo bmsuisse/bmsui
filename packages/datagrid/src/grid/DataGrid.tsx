@@ -19,17 +19,18 @@ import type {
 import { GridErrorState, GridInlineError, LoadingRows, RefreshBar, resolveStatusLabels, toErrorInfo } from "../components/status";
 import { Fragment, useEffect, useId, useMemo, useRef, useState } from "react";
 import { parseTsv, rangeToTsv } from "../cell-editing/clipboard";
-import { coerceValueForColumn } from "../cell-editing/coerce";
-import { computeFillChanges } from "../cell-editing/fillHandle";
+import { adaptValueForColumn, type SkippedCell } from "../cell-editing/adaptValue";
+import { canFillSeries, computeFill, previewFillValue, type FillMode } from "../cell-editing/fillHandle";
+import { cellEditingLabelsFor, FillOptionsMenu } from "../cell-editing/FillOptionsMenu";
 import { buildIndexMap, normalizeRange } from "../cell-editing/rangeUtils";
 import { AlwaysEditCell, type AtomicGestureContext } from "../cell-editing/renderAlwaysEditCell";
 import { renderCellModeCell } from "../cell-editing/renderCellModeCell";
 import { SelectionOverlay } from "../cell-editing/SelectionOverlay";
-import type { CellAddress, CellChange } from "../cell-editing/types";
+import type { CellAddress, CellChange, CellRange } from "../cell-editing/types";
 import type { CellEditingCellContext } from "../cell-editing/useCellEditingState";
 import { useCellEditingState } from "../cell-editing/useCellEditingState";
 import { useCellSelection } from "../cell-editing/useCellSelection";
-import { alignClassName } from "../column/format";
+import { alignClassName, defaultFormat } from "../column/format";
 import type { ColumnDef } from "../column/types";
 import { getColumnValue, isEditable, isFilterable, isSortable } from "../column/types";
 import { Button } from "../components/ui/button";
@@ -38,17 +39,20 @@ import type { EditingCellContext } from "../edit/editingState";
 import { useEditingState } from "../edit/editingState";
 import { renderEditableCell } from "../edit/renderEditableCell";
 import { FilterLabelsProvider } from "../filter/labels";
+import { BmsLocaleProvider, useIntegratedI18n } from "../i18n/locale";
 import { renderDefaultFilterWidget } from "../filter/registry";
 import type { FilterDescriptor } from "../filter/types";
 import { useGroupExpansion } from "../hooks/useGroupExpansion";
 import { useStickyGroupHeaderTop } from "../hooks/useStickyGroupHeaderTop";
 import { useVisibleColumns } from "../hooks/useVisibleColumns";
+import { useViewportWidthVar } from "../hooks/useViewportWidthVar";
 import { cn, stopRowClick } from "../lib/utils";
 import { SELECTION_COLUMN_WIDTH } from "../lib/structuralColumns";
 import { ACTIVE_ROW_CLASS, activeRowProps } from "../lib/activeRow";
 import { HeaderCellContent } from "./HeaderCellContent";
 import { ActionsMenu } from "../menu/ActionsMenu";
 import { groupRows } from "./groupRows";
+import { computeHeaderRuns } from "./headerRuns";
 import { processClientData } from "./processClientData";
 import type { DataGridProps } from "./types";
 import { useGridState } from "./useGridState";
@@ -115,7 +119,7 @@ const EMPTY_ID_ARRAY: string[] = [];
  * Whether a clipboard event's target is a genuine native text field — an
  * `<input>` (covers `StringEditor`/`NumberEditor`/`DateEditor`, the last via
  * `<input type="date">`) or a `<textarea>` (`MultilineStringEditor`) —
- * deliberately NOT true for `EnumEditor`/`BooleanEditor`'s Radix-based
+ * deliberately NOT true for `EnumEditor`/`BooleanEditor`'s Base UI-based
  * button/listbox widgets, which have no free text of their own to copy/paste
  * natively. Used by `handleCopy`/`handlePaste` to defer to the browser under
  * `cellEditing.alwaysEdit`, where every editable cell's own editor is always
@@ -156,32 +160,6 @@ function pinnedOffsets<TRow>(
     cursor += getSize(column.id);
   }
   return offsets;
-}
-
-/** One run of contiguous visible columns for the optional spanning header-group row. */
-type HeaderRun<TRow> =
-  | { kind: "group"; label: string; columns: ColumnDef<TRow>[] }
-  | { kind: "single"; column: ColumnDef<TRow> };
-
-/**
- * Groups contiguous visible columns sharing the same `headerGroup` label
- * into `"group"` runs; every other column becomes its own `"single"` run —
- * see `BaseColumn.headerGroup`'s doc for why this is positional rather than
- * collecting every same-labeled column regardless of adjacency.
- */
-function computeHeaderRuns<TRow>(columns: ColumnDef<TRow>[]): HeaderRun<TRow>[] {
-  const runs: HeaderRun<TRow>[] = [];
-  for (const column of columns) {
-    const last = runs[runs.length - 1];
-    if (column.headerGroup && last?.kind === "group" && last.label === column.headerGroup) {
-      last.columns.push(column);
-    } else if (column.headerGroup) {
-      runs.push({ kind: "group", label: column.headerGroup, columns: [column] });
-    } else {
-      runs.push({ kind: "single", column });
-    }
-  }
-  return runs;
 }
 
 /**
@@ -304,6 +282,7 @@ export function DataGrid<TRow extends RowData>({
   editing,
   cellEditing,
   filterLabels,
+  locale,
 }: DataGridProps<TRow>): ReactElement {
   // Not supported together with `groupBy` yet — `cellEditingRowIds` below is
   // built from the flat `tableRows` list, but rendering only shows expanded-
@@ -414,6 +393,7 @@ export function DataGrid<TRow extends RowData>({
     [rows, selectedIds, getRowId],
   );
   const allOnPageSelected = rows.length > 0 && rows.every((row) => selectedIds.has(getRowId(row)));
+  const someOnPageSelected = rows.some((row) => selectedIds.has(getRowId(row)));
 
   const singleSelect = selectionMode === "single";
   const selectionGroupName = useId();
@@ -485,8 +465,10 @@ export function DataGrid<TRow extends RowData>({
   }
 
   const pageCount = Math.max(1, Math.ceil(rowCount / state.pageSize));
-  const labels = resolveStatusLabels(statusLabels);
-  const hasError = toErrorInfo(error) !== undefined;
+  const i18n = useIntegratedI18n(locale);
+  const { t } = i18n;
+  const labels = resolveStatusLabels(statusLabels, i18n);
+  const hasError = toErrorInfo(error, t("status.unknownError")) !== undefined;
   const loading = loadingProp || (dataSource.mode === "server" ? Boolean(dataSource.loading) : false);
   // The checkbox column itself is decoupled from `headerActions`: a caller
   // using controlled `selectedIds` (its own toolbar elsewhere on the page,
@@ -604,7 +586,7 @@ export function DataGrid<TRow extends RowData>({
       return { className: `sticky z-10 ${bg}`, classNameOdd: `sticky z-10 ${bgOdd}`, style: { left: leftPinnedOffsets.get(column.id), width: columnSize(column.id), minWidth: columnSize(column.id) } };
     }
     if (column.pinned === "right") {
-      return { className: `sticky z-10 ${bg}`, classNameOdd: `sticky z-10 ${bgOdd}`, style: { right: rightPinnedOffsets.get(column.id), width: columnSize(column.id), minWidth: columnSize(column.id) } };
+      return { className: `sticky z-10 border-l border-border ${bg}`, classNameOdd: `sticky z-10 border-l border-border ${bgOdd}`, style: { right: rightPinnedOffsets.get(column.id), width: columnSize(column.id), minWidth: columnSize(column.id) } };
     }
     if (enableColumnResizing) return { style: { width: columnSize(column.id) } };
     return { style: column.width ? { width: column.width } : undefined };
@@ -816,6 +798,7 @@ export function DataGrid<TRow extends RowData>({
   }, [shouldVirtualize, groupedBuckets, tableRows, isGroupExpanded]);
 
   const scrollRef = useRef<HTMLDivElement>(null);
+  useViewportWidthVar(scrollRef);
   const virtualizer = useVirtualizer({
     count: flatItems.length,
     getScrollElement: () => scrollRef.current,
@@ -912,7 +895,7 @@ export function DataGrid<TRow extends RowData>({
   const dragMovedRef = useRef(false);
   // The one built-in enum (`<Select>`) cell (if any) that should open its
   // dropdown right now — see `AtomicGestureContext.shouldOpenEnum`'s own
-  // doc for why `AlwaysEditCell` needs this instead of just letting Radix's
+  // doc for why `AlwaysEditCell` needs this instead of just letting Base UI's
   // native open-on-click happen. Set (once) by `handleMouseUp` below;
   // deliberately never cleared back to `undefined` afterward — once set,
   // `AlwaysEditCell` opens itself and takes over its own open/close state
@@ -1012,6 +995,8 @@ export function DataGrid<TRow extends RowData>({
   // stops propagation specifically so this doesn't also start a range-select
   // drag on the cell underneath it).
   const pendingFillCellRef = useRef<{ rowId: string; columnId: string } | null>(null);
+  // The fill that just finished, kept so the "Auto fill options" button can redo it in another mode.
+  const [lastFill, setLastFill] = useState<{ source: CellRange; final: CellRange; mode: FillMode } | undefined>(undefined);
   const fillRafRef = useRef<number | null>(null);
   useEffect(() => {
     if (!cellSelection.isFillDragging) return;
@@ -1030,15 +1015,20 @@ export function DataGrid<TRow extends RowData>({
     function handleMouseUp(): void {
       const result = cellSelection.endFillDrag();
       if (!result || !cellEditingCtx) return;
-      const changes = computeFillChanges(
+      const { changes, skipped } = computeFill(
         result.sourceRange,
         result.finalRange,
         cellEditingRowIds,
         cellEditingColumnIds,
         visibleColumns,
         findRowById,
+        { validate: validateBulk },
       );
-      if (changes.length > 0) applyCellChanges(changes);
+      reportSkipped(skipped);
+      if (changes.length > 0) {
+        applyCellChanges(changes);
+        setLastFill({ source: result.sourceRange, final: result.finalRange, mode: "copy" });
+      }
     }
     window.addEventListener("mousemove", handleMouseMove);
     window.addEventListener("mouseup", handleMouseUp);
@@ -1088,6 +1078,65 @@ export function DataGrid<TRow extends RowData>({
     cellSelection.startFillDrag();
   }
 
+  // The options button only belongs to the selection the fill produced:
+  // selecting anything else, or opening an editor, dismisses it.
+  const selectedFinalOfLastFill =
+    lastFill !== undefined &&
+    cellSelection.selection !== undefined &&
+    cellSelection.selection.anchor.rowId === lastFill.final.anchor.rowId &&
+    cellSelection.selection.anchor.columnId === lastFill.final.anchor.columnId &&
+    cellSelection.selection.focus.rowId === lastFill.final.focus.rowId &&
+    cellSelection.selection.focus.columnId === lastFill.final.focus.columnId;
+  const isEditingAnyCell = cellEditingCtx?.editingCell !== undefined;
+  useEffect(() => {
+    if (lastFill && (!selectedFinalOfLastFill || isEditingAnyCell)) setLastFill(undefined);
+  }, [lastFill, selectedFinalOfLastFill, isEditingAnyCell]);
+
+  const validateBulk = cellEditing?.bulk?.validate ?? true;
+  const fillEnabled = cellEditing?.fill?.enabled ?? true;
+  const fillSeriesEnabled = cellEditing?.fill?.series ?? true;
+  function reportSkipped(skipped: SkippedCell<TRow>[]): void {
+    if (skipped.length > 0) cellEditing?.bulk?.onSkipped?.(skipped);
+  }
+
+  const fillLabels = useMemo(
+    () => ({ ...cellEditingLabelsFor(i18n), ...cellEditing?.labels }),
+    [i18n, cellEditing?.labels],
+  );
+
+  // What Excel shows next to the cursor while fill-dragging: the value the cell under it would get.
+  const fillTooltip = useMemo(() => {
+    const preview = cellSelection.fillPreviewRange;
+    const base = cellSelection.selection;
+    if (!hasCellEditing || !preview || !base) return undefined;
+    const result = previewFillValue(base, preview, cellEditingRowIds, cellEditingColumnIds, visibleColumns, findRowById, { validate: validateBulk });
+    return result ? defaultFormat(result.column, result.value) : undefined;
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `findRowById` isn't memoized (see the fill-drag effect above); the preview range changing is what should recompute this.
+  }, [hasCellEditing, cellSelection.fillPreviewRange, cellSelection.selection, cellEditingRowIds, cellEditingColumnIds, visibleColumns, validateBulk]);
+
+  // Memoized: `canFillSeries` walks the source range, and the options button re-renders with every grid render (scroll included).
+  const lastFillSupportsSeries = useMemo(
+    () => fillSeriesEnabled && lastFill !== undefined && canFillSeries(lastFill.source, lastFill.final, cellEditingRowIds, cellEditingColumnIds, visibleColumns, findRowById),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `findRowById` isn't memoized (see the fill-drag effect above).
+    [fillSeriesEnabled, lastFill, cellEditingRowIds, cellEditingColumnIds, visibleColumns],
+  );
+
+  function applyFillMode(mode: FillMode): void {
+    if (!lastFill || mode === lastFill.mode) return;
+    const { changes, skipped } = computeFill(
+      lastFill.source,
+      lastFill.final,
+      cellEditingRowIds,
+      cellEditingColumnIds,
+      visibleColumns,
+      findRowById,
+      { mode, validate: validateBulk },
+    );
+    reportSkipped(skipped);
+    if (changes.length > 0) applyCellChanges(changes);
+    setLastFill({ ...lastFill, mode });
+  }
+
   function handleCellMouseDown(event: ReactMouseEvent<HTMLDivElement>): void {
     if (!hasCellEditing) return;
     const cellEl = (event.target as HTMLElement).closest<HTMLElement>("[data-cell-row]");
@@ -1100,7 +1149,7 @@ export function DataGrid<TRow extends RowData>({
     // its editor (click-to-edit mode's Excel convention) or, under
     // `alwaysEdit`, opens a built-in enum widget's own dropdown (see
     // `AtomicGestureContext`'s own doc for why that needs a signal from
-    // here rather than just Radix's native click handling). Reset per
+    // here rather than just Base UI's native click handling). Reset per
     // mousedown, not per click, so a genuine drag never leaves a stale
     // "moved" flag around to falsely block the *next* plain click.
     // `wasEditing` must be read NOW, before `scrollRef.current?.focus()`
@@ -1188,6 +1237,11 @@ export function DataGrid<TRow extends RowData>({
       return;
     }
     if (event.key === "Tab") {
+      // Let focus leave the grid at either edge (WCAG 2.1.2 No Keyboard Trap);
+      // moveSelection clamps columns, so the first/last column is the edge.
+      const focusColId = cellSelection.selection?.focus.columnId;
+      const colIdx = focusColId === undefined ? -1 : cellEditingColumnIds.indexOf(focusColId);
+      if (event.shiftKey ? colIdx <= 0 : colIdx === cellEditingColumnIds.length - 1) return;
       event.preventDefault();
       cellSelection.moveSelection(event.shiftKey ? "left" : "right");
       return;
@@ -1242,17 +1296,25 @@ export function DataGrid<TRow extends RowData>({
     event.clipboardData.setData("text/plain", text);
   }
 
-  /** Builds one `CellChange` for `(row, col)` from `raw` pasted/filled text, or `undefined` to skip that cell — not editable, no longer exists, or `raw` doesn't coerce to that column's type (see `coerceValueForColumn`'s own doc). */
-  function buildCellChange(row: number, col: number, raw: string): CellChange<TRow> | undefined {
+  /** Builds one `CellChange` for `(row, col)` from `raw` pasted text, or `undefined` to skip that cell (recorded in `skipped`) — not editable, `raw` doesn't coerce to that column's type (see `coerceValueForColumn`'s own doc), or its `validateEdit` rejects it. */
+  function buildCellChange(row: number, col: number, raw: string, skipped: SkippedCell<TRow>[]): CellChange<TRow> | undefined {
     const rowId = cellEditingRowIds[row];
     const columnId = cellEditingColumnIds[col];
     if (rowId === undefined || columnId === undefined) return undefined;
     const column = columnById.get(columnId);
     const rowData = findRowById(rowId);
-    if (!column || rowData === undefined || !isEditable(column, rowData)) return undefined;
-    const coerced = coerceValueForColumn(column, raw);
-    if (!coerced) return undefined;
-    return { rowId, row: rowData, columnId, previousValue: getColumnValue(column, rowData), value: coerced.value };
+    if (!column || rowData === undefined) return undefined;
+    if (!isEditable(column, rowData)) {
+      skipped.push({ rowId, columnId, row: rowData, reason: "not-editable", value: raw });
+      return undefined;
+    }
+    // No source column: `raw` is already text, so it always goes through `coerceValueForColumn`.
+    const adapted = adaptValueForColumn(column, rowData, undefined, raw, validateBulk);
+    if (!("value" in adapted)) {
+      skipped.push({ rowId, columnId, row: rowData, reason: adapted.reason, message: adapted.message, value: raw });
+      return undefined;
+    }
+    return { rowId, row: rowData, columnId, previousValue: getColumnValue(column, rowData), value: adapted.value };
   }
 
   function handlePaste(event: ReactClipboardEvent<HTMLDivElement>): void {
@@ -1271,6 +1333,7 @@ export function DataGrid<TRow extends RowData>({
     if (!normalized) return;
     const parsed = parseTsv(text);
     const changes: CellChange<TRow>[] = [];
+    const skipped: SkippedCell<TRow>[] = [];
     // A single copied value fills every selected cell (Excel's own
     // behavior for pasting one value onto a multi-cell selection); a real
     // multi-cell block instead anchors at the selection's top-left corner
@@ -1279,7 +1342,7 @@ export function DataGrid<TRow extends RowData>({
       const raw = parsed[0]![0]!;
       for (let r = normalized.rowStart; r <= normalized.rowEnd; r++) {
         for (let c = normalized.colStart; c <= normalized.colEnd; c++) {
-          const change = buildCellChange(r, c, raw);
+          const change = buildCellChange(r, c, raw, skipped);
           if (change) changes.push(change);
         }
       }
@@ -1287,12 +1350,16 @@ export function DataGrid<TRow extends RowData>({
       for (let ri = 0; ri < parsed.length; ri++) {
         const line = parsed[ri]!;
         for (let ci = 0; ci < line.length; ci++) {
-          const change = buildCellChange(normalized.rowStart + ri, normalized.colStart + ci, line[ci]!);
+          const change = buildCellChange(normalized.rowStart + ri, normalized.colStart + ci, line[ci]!, skipped);
           if (change) changes.push(change);
         }
       }
     }
-    if (changes.length > 0) applyCellChanges(changes);
+    reportSkipped(skipped);
+    if (changes.length > 0) {
+      setLastFill(undefined);
+      applyCellChanges(changes);
+    }
   }
 
   function renderRow(
@@ -1356,7 +1423,7 @@ export function DataGrid<TRow extends RowData>({
                 type="button"
                 variant="ghost"
                 size="icon"
-                aria-label={`${isExpanded ? "Collapse" : "Expand"} row ${row.id}`}
+                aria-label={t(isExpanded ? "grid.collapseRow" : "grid.expandRow", { id: row.id })}
                 aria-expanded={isExpanded}
                 onClick={(event) => {
                   stopRowClick(event);
@@ -1378,7 +1445,8 @@ export function DataGrid<TRow extends RowData>({
               <input
                 type={singleSelect ? "radio" : "checkbox"}
                 name={singleSelect ? selectionGroupName : undefined}
-                aria-label={`Select row ${row.id}`}
+                className="h-4 w-4 accent-primary dark:accent-ring"
+                aria-label={t("grid.selectRow", { id: row.id })}
                 checked={selectedIds.has(row.id)}
                 onClick={stopRowClick}
                 onChange={() => toggleRowSelected(row.id)}
@@ -1413,7 +1481,7 @@ export function DataGrid<TRow extends RowData>({
               className={isOddRow ? rowActionsCellProps.classNameOdd : rowActionsCellProps.className}
               style={rowActionsCellProps.style}
             >
-              <ActionsMenu items={rowActions} ctx={{ row: row.original }} triggerLabel={`Row actions for ${row.id}`} />
+              <ActionsMenu items={rowActions} ctx={{ row: row.original }} triggerLabel={t("grid.rowActionsFor", { id: row.id })} />
             </td>
           )}
         </tr>
@@ -1538,12 +1606,15 @@ export function DataGrid<TRow extends RowData>({
         <tr data-testid={`group-header-${key}`}>
           <td
             colSpan={totalColumnCount}
-            className={cn("sticky z-20 border-b p-2 font-medium", zebra ? "bg-muted" : "bg-background")}
-            style={{ top: groupHeaderTop }}
+            // 1px overlap under the column header, z-[19] so the header paints over it: a fractional
+            // header height (52.5px) plus per-layer pixel snapping otherwise leaves a sliver where
+            // the rows below show through (same fix as `<TreeDataGrid>`'s group header).
+            className={cn("sticky z-[19] border-b p-2 font-medium", zebra ? "bg-muted" : "bg-background")}
+            style={{ top: Math.max(0, groupHeaderTop - 1) }}
           >
             <button
               type="button"
-              className="flex w-full items-center gap-1 text-left"
+              className="sticky left-2 flex w-[calc(var(--dg-viewport-w,100%_+_1rem)_-_1rem)] max-w-full items-center gap-1 text-left"
               onClick={() => toggleGroupExpanded(key)}
               aria-expanded={expanded}
             >
@@ -1619,24 +1690,29 @@ export function DataGrid<TRow extends RowData>({
         />
       )}
       {showSelectionColumn && headerActions && (
-        <div className="flex shrink-0 items-center justify-between text-sm">
-          <span>{selectedRows.length} selected</span>
-          <ActionsMenu items={headerActions} ctx={{ selectedRows }} triggerLabel="Bulk actions" />
+        <div className="flex shrink-0 items-center justify-between gap-3 text-sm">
+          <span>{t("grid.selectedCount", { count: selectedRows.length })}</span>
+          <ActionsMenu items={headerActions} ctx={{ selectedRows }} triggerLabel={t("grid.bulkActions")} />
         </div>
       )}
       {hasError && rows.length > 0 && (
         <div className="flex shrink-0 items-center rounded-md border border-destructive/40 bg-destructive/10 px-2 py-1">
-          <GridInlineError error={error} onRetry={onRetry} labels={labels} />
+          <GridInlineError error={error} onRetry={onRetry} labels={labels} wrap />
         </div>
       )}
       <div className="relative min-h-0 flex-1">
-        {loading && rows.length > 0 && <RefreshBar data-testid="datagrid-loading-overlay" />}
+        {loading && rows.length > 0 && <RefreshBar label={t("status.refreshing")} data-testid="datagrid-loading-overlay" />}
         <div
           ref={scrollRef}
           data-testid={testId}
           className={cn(
             "h-full overflow-auto rounded-md border",
-            hasCellEditing && "relative",
+            // `select-none`: dragging a range would otherwise paint the browser's own blue text selection over the cells (copy/paste is handled by the grid, editors stay selectable).
+            hasCellEditing && "relative select-none [&_input]:select-text [&_textarea]:select-text",
+            hasCellEditing &&
+              (cellSelection.selection
+                ? "focus-visible:outline-none"
+                : "focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-ring"),
           )}
           style={shouldVirtualize ? { maxHeight: virtualize?.maxBodyHeight ?? 480 } : maxHeight !== undefined ? { maxHeight } : undefined}
           // `tabIndex`/`onKeyDown` only under `cellEditing` — the scroll
@@ -1665,6 +1741,7 @@ export function DataGrid<TRow extends RowData>({
           keeps natural, content-driven column sizing.
         */}
         <table
+          data-fixed-layout={enableColumnResizing ? "" : undefined}
           className={cn(
             "border-collapse text-sm",
             fixedTableWidth === undefined && "w-full",
@@ -1729,7 +1806,7 @@ export function DataGrid<TRow extends RowData>({
                       data-testid={`resize-handle-${column.id}`}
                       role="separator"
                       aria-orientation="vertical"
-                      aria-label={`Resize ${column.header} column`}
+                      aria-label={t("grid.resizeColumn", { header: column.header })}
                       tabIndex={0}
                       onMouseDown={header.getResizeHandler()}
                       onTouchStart={header.getResizeHandler()}
@@ -1768,8 +1845,12 @@ export function DataGrid<TRow extends RowData>({
                         {!singleSelect && (
                           <input
                             type="checkbox"
-                            aria-label="Select all rows on this page"
+                            className="h-4 w-4 accent-primary dark:accent-ring"
+                            aria-label={t("grid.selectAllRowsOnPage")}
                             checked={allOnPageSelected}
+                            ref={(el) => {
+                              if (el) el.indeterminate = someOnPageSelected && !allOnPageSelected;
+                            }}
                             onChange={toggleAllOnPageSelected}
                           />
                         )}
@@ -1793,7 +1874,7 @@ export function DataGrid<TRow extends RowData>({
                         rowSpan={2}
                         className={rowActionsHeaderCellProps.className}
                         style={rowActionsHeaderCellProps.style}
-                        aria-label="Row actions"
+                        aria-label={t("grid.rowActions")}
                       />
                     )}
                   </tr>
@@ -1814,8 +1895,12 @@ export function DataGrid<TRow extends RowData>({
                       {!singleSelect && (
                         <input
                           type="checkbox"
-                          aria-label="Select all rows on this page"
+                          className="h-4 w-4 accent-primary dark:accent-ring"
+                          aria-label={t("grid.selectAllRowsOnPage")}
                           checked={allOnPageSelected}
+                          ref={(el) => {
+                            if (el) el.indeterminate = someOnPageSelected && !allOnPageSelected;
+                            }}
                           onChange={toggleAllOnPageSelected}
                         />
                       )}
@@ -1834,7 +1919,7 @@ export function DataGrid<TRow extends RowData>({
                     <th
                       className={rowActionsHeaderCellProps.className}
                       style={rowActionsHeaderCellProps.style}
-                      aria-label="Row actions"
+                      aria-label={t("grid.rowActions")}
                     />
                   )}
                 </tr>
@@ -1873,13 +1958,15 @@ export function DataGrid<TRow extends RowData>({
           <tbody>
             <tr>
               <td colSpan={totalColumnCount} className="p-4 text-center text-muted-foreground">
-                {loading ? (
-                  <LoadingRows label={labels.loading} />
-                ) : hasError ? (
-                  <GridErrorState error={error} onRetry={onRetry} labels={labels} />
-                ) : (
-                  labels.noResults
-                )}
+                <div className="sticky left-4 w-[calc(var(--dg-viewport-w,100%_+_2rem)_-_2rem)] max-w-full">
+                  {loading ? (
+                    <LoadingRows label={labels.loading} />
+                  ) : hasError ? (
+                    <GridErrorState error={error} onRetry={onRetry} labels={labels} />
+                  ) : (
+                    labels.noResults
+                  )}
+                </div>
               </td>
             </tr>
           </tbody>
@@ -1918,8 +2005,25 @@ export function DataGrid<TRow extends RowData>({
             range={cellSelection.effectiveRange}
             fillPreviewRange={cellSelection.fillPreviewRange}
             onFillHandleMouseDown={
-              cellSelection.selection && !cellSelection.isDragging && !cellEditingCtx?.editingCell
+              fillEnabled && cellSelection.selection && !cellSelection.isDragging && !cellEditingCtx?.editingCell
                 ? handleFillHandleMouseDown
+                : undefined
+            }
+            fillTooltip={fillTooltip}
+            fillOptions={
+              lastFill && selectedFinalOfLastFill && !isEditingAnyCell
+                ? {
+                    range: lastFill.final,
+                    content: (
+                      <FillOptionsMenu
+                        mode={lastFill.mode}
+                        canFillSeries={lastFillSupportsSeries}
+                        labels={fillLabels}
+                        onSelect={applyFillMode}
+                        onClosed={() => scrollRef.current?.focus()}
+                      />
+                    ),
+                  }
                 : undefined
             }
           />
@@ -1929,7 +2033,7 @@ export function DataGrid<TRow extends RowData>({
       {showPagination && (
         <div className="flex shrink-0 items-center justify-between text-sm">
           <span>
-            Page {state.page + 1} of {pageCount} ({rowCount} row{rowCount === 1 ? "" : "s"})
+            {t("grid.pageSummary", { page: state.page + 1, pageCount, count: rowCount })}
           </span>
           <div className="flex gap-2">
             <Button
@@ -1938,7 +2042,7 @@ export function DataGrid<TRow extends RowData>({
               disabled={state.page <= 0}
               onClick={() => setPage(state.page - 1)}
             >
-              Previous
+              {t("grid.previousPage")}
             </Button>
             <Button
               variant="outline"
@@ -1946,7 +2050,7 @@ export function DataGrid<TRow extends RowData>({
               disabled={state.page >= pageCount - 1}
               onClick={() => setPage(state.page + 1)}
             >
-              Next
+              {t("grid.nextPage")}
             </Button>
           </div>
         </div>
@@ -1955,5 +2059,9 @@ export function DataGrid<TRow extends RowData>({
   );
 
   // Context (not props) so custom `renderFilter` widgets and portaled popovers pick these up too.
-  return <FilterLabelsProvider labels={filterLabels}>{grid}</FilterLabelsProvider>;
+  return (
+    <BmsLocaleProvider locale={i18n.locale}>
+      <FilterLabelsProvider labels={filterLabels}>{grid}</FilterLabelsProvider>
+    </BmsLocaleProvider>
+  );
 }

@@ -7,19 +7,31 @@ Every public export with its kind and signature. Interfaces and object types
 list their own members one per line (inherited members come from the `extends`
 clause), so the diff of this file shows exactly what changed in the public API.
 
-## Components (174)
+## Components (247)
 
 ```text
+const Accordion: react.ForwardRefExoticComponent<AccordionProps & react.RefAttributes<HTMLDivElement>>
+const AccordionContent: react.ForwardRefExoticComponent<Omit<react.DetailedHTMLProps<react.HTMLAttributes<HTMLDivElement>, HTMLDivElement>, "ref"> & { forceMount?: boolean } & react.RefAttributes<HTMLDivElement>>
+const AccordionItem: react.ForwardRefExoticComponent<Omit<react.DetailedHTMLProps<react.HTMLAttributes<HTMLDivElement>, HTMLDivElement>, "ref"> & { value: string; disabled?: boolean; asChild?: boolean } & react.RefAttributes<HTMLDivElement>>
+const AccordionTrigger: react.ForwardRefExoticComponent<AccordionTriggerProps & react.RefAttributes<HTMLButtonElement>>
 function ActiveFacets(props: ActiveFacetsProps): ReactElement | null
 const AiButton: react.ForwardRefExoticComponent<AiButtonProps & react.RefAttributes<HTMLButtonElement>>
 function AiExplainButton(props: AiExplainButtonProps): ReactElement
 const AlertBox: (props: AlertBoxProps) => ReactElement
 function AnimatedBrand(props: AnimatedBrandProps): ReactElement
 function Announcer(): react.JSX.Element
+const ApprovalCard: react.ForwardRefExoticComponent<ApprovalCardProps & react.RefAttributes<HTMLElement>>
 const AsyncBoundary: (props: AsyncBoundaryProps) => ReactElement
+const AttachmentList: react.ForwardRefExoticComponent<AttachmentListProps & react.RefAttributes<HTMLElement>>
 const Avatar: (props: AvatarProps) => ReactElement
 const AvatarGroup: (props: AvatarGroupProps) => ReactElement
 const Badge: (props: BadgeProps) => ReactElement
+const Banner: react.ForwardRefExoticComponent<BannerProps & react.RefAttributes<HTMLDivElement>>
+const BannerAction: react.ForwardRefExoticComponent<ButtonHTMLAttributes<HTMLButtonElement> & react.RefAttributes<HTMLButtonElement>>
+const BarList: (props: BarListProps) => ReactElement
+function BmsLocaleProvider(props: { locale: string; children: ReactNode }): ReactElement
+const BottomNavigation: react.ForwardRefExoticComponent<BottomNavigationProps & react.RefAttributes<HTMLElement>>
+const BottomNavigationAction: react.ForwardRefExoticComponent<BottomNavigationActionProps & react.RefAttributes<HTMLButtonElement>>
 function Breadcrumbs(props: BreadcrumbsProps): ReactElement
 const Button: react.ForwardRefExoticComponent<ButtonProps & react.RefAttributes<HTMLButtonElement>>
 function ButtonGroup<T extends string = string>(props: ButtonGroupProps<T>): ReactElement
@@ -30,46 +42,75 @@ const CardDescription: (props: HTMLAttributes<HTMLDivElement>) => ReactElement
 const CardFooter: (props: HTMLAttributes<HTMLDivElement>) => ReactElement
 const CardHeader: (props: HTMLAttributes<HTMLDivElement>) => ReactElement
 const CardTitle: (props: HTMLAttributes<HTMLDivElement>) => ReactElement
-const Checkbox: react.ForwardRefExoticComponent<Omit<CheckboxPrimitive.CheckboxProps & react.RefAttributes<HTMLButtonElement>, "ref"> & react.RefAttributes<HTMLButtonElement>>
+const ChatConversation: react.ForwardRefExoticComponent<ChatConversationProps & react.RefAttributes<HTMLDivElement>>
+const ChatMessage: react.ForwardRefExoticComponent<ChatMessageProps & react.RefAttributes<HTMLElement>>
+const Checkbox: react.ForwardRefExoticComponent<CheckboxProps & react.RefAttributes<HTMLButtonElement>>
+const Chip: react.ForwardRefExoticComponent<ChipProps & react.RefAttributes<HTMLElement>>
 const CircularProgress: (props: CircularProgressProps) => ReactElement
-const Collapsible: react.ForwardRefExoticComponent<CollapsiblePrimitive.CollapsibleProps & react.RefAttributes<HTMLDivElement>>
-const CollapsibleContent: react.ForwardRefExoticComponent<Omit<CollapsiblePrimitive.CollapsibleContentProps & react.RefAttributes<HTMLDivElement>, "ref"> & react.RefAttributes<HTMLDivElement>>
+const Citation: (props: CitationProps) => ReactElement
+const CodeBlock: react.ForwardRefExoticComponent<CodeBlockProps & react.RefAttributes<HTMLDivElement>>
+const Collapsible: react.ForwardRefExoticComponent<CollapsibleProps & react.RefAttributes<HTMLDivElement>>
+const CollapsibleContent: react.ForwardRefExoticComponent<Omit<react.DetailedHTMLProps<react.HTMLAttributes<HTMLDivElement>, HTMLDivElement>, "ref"> & { forceMount?: boolean; asChild?: boolean } & react.RefAttributes<HTMLDivElement>>
 const CollapsibleSection: (props: CollapsibleSectionProps) => ReactElement
-const CollapsibleTrigger: react.ForwardRefExoticComponent<CollapsiblePrimitive.CollapsibleTriggerProps & react.RefAttributes<HTMLButtonElement>>
+const CollapsibleTrigger: react.ForwardRefExoticComponent<Omit<react.DetailedHTMLProps<react.ButtonHTMLAttributes<HTMLButtonElement>, HTMLButtonElement>, "ref"> & { asChild?: boolean } & react.RefAttributes<HTMLButtonElement>>
 function Combobox(props: ComboboxProps): ReactElement
 function CommandPalette(props: CommandPaletteProps): ReactElement
 const CommandPaletteTrigger: react.ForwardRefExoticComponent<CommandPaletteTriggerProps & react.RefAttributes<HTMLButtonElement>>
 function CommandRegistryProvider(props: { children: ReactNode }): ReactElement
 const ConfirmDialog: (props: ConfirmDialogProps) => ReactElement
+const ConfirmPopover: (props: ConfirmPopoverProps) => ReactElement
+function ContextMenu(props: { onOpenChange?: (open: boolean) => void; modal?: boolean; dir?: "ltr" | "rtl"; children?: ReactNode }): react.JSX.Element
+const ContextMenuCheckboxItem: react.ForwardRefExoticComponent<Omit<Omit<react.DetailedHTMLProps<HTMLAttributes<HTMLDivElement>, HTMLDivElement>, "ref">, "onSelect"> & { disabled?: boolean; onSelect?: (event: Event) => void; textValue?: string } & { checked?: boolean | "indeterminate"; onCheckedChange?: (checked: boolean) => void } & react.RefAttributes<HTMLDivElement>>
+const ContextMenuContent: react.ForwardRefExoticComponent<Omit<MenuContentProps, "side" | "align" | "sideOffset"> & react.RefAttributes<HTMLDivElement>>
+const ContextMenuGroup: react.ForwardRefExoticComponent<Omit<react.DetailedHTMLProps<HTMLAttributes<HTMLDivElement>, HTMLDivElement>, "ref"> & { asChild?: boolean } & react.RefAttributes<HTMLDivElement>>
+const ContextMenuItem: react.ForwardRefExoticComponent<Omit<Omit<react.DetailedHTMLProps<HTMLAttributes<HTMLDivElement>, HTMLDivElement>, "ref">, "onSelect"> & { disabled?: boolean; onSelect?: (event: Event) => void; textValue?: string } & { asChild?: boolean } & { danger?: boolean } & react.RefAttributes<HTMLDivElement>>
+const ContextMenuLabel: react.ForwardRefExoticComponent<Omit<Omit<react.DetailedHTMLProps<HTMLAttributes<HTMLDivElement>, HTMLDivElement>, "ref"> & { asChild?: boolean } & react.RefAttributes<HTMLDivElement>, "ref"> & react.RefAttributes<HTMLDivElement>>
+const ContextMenuPortal: typeof MenuPortal
+const ContextMenuRadioGroup: react.ForwardRefExoticComponent<Omit<Omit<react.DetailedHTMLProps<HTMLAttributes<HTMLDivElement>, HTMLDivElement>, "ref">, "defaultValue"> & { value?: string; onValueChange?: (value: string) => void; asChild?: boolean } & react.RefAttributes<HTMLDivElement>>
+const ContextMenuRadioItem: react.ForwardRefExoticComponent<Omit<Omit<Omit<Omit<react.DetailedHTMLProps<HTMLAttributes<HTMLDivElement>, HTMLDivElement>, "ref">, "onSelect"> & { disabled?: boolean; onSelect?: (event: Event) => void; textValue?: string } & { value: string; indicator: ReactNode } & react.RefAttributes<HTMLDivElement>, "ref">, "indicator"> & react.RefAttributes<HTMLDivElement>>
+const ContextMenuSeparator: react.ForwardRefExoticComponent<Omit<Omit<react.DetailedHTMLProps<HTMLAttributes<HTMLDivElement>, HTMLDivElement>, "ref"> & { asChild?: boolean } & react.RefAttributes<HTMLDivElement>, "ref"> & react.RefAttributes<HTMLDivElement>>
+const ContextMenuShortcut: (props: HTMLAttributes<HTMLSpanElement>) => react.JSX.Element
+const ContextMenuSub: typeof MenuSub
+const ContextMenuSubContent: react.ForwardRefExoticComponent<Omit<MenuContentProps, "side" | "align"> & react.RefAttributes<HTMLDivElement>>
+const ContextMenuSubTrigger: react.ForwardRefExoticComponent<Omit<Omit<Omit<Omit<react.DetailedHTMLProps<HTMLAttributes<HTMLDivElement>, HTMLDivElement>, "ref">, "onSelect"> & { disabled?: boolean; onSelect?: (event: Event) => void; textValue?: string }, "onSelect"> & react.RefAttributes<HTMLDivElement>, "ref"> & react.RefAttributes<HTMLDivElement>>
+const ContextMenuTrigger: react.ForwardRefExoticComponent<Omit<react.DetailedHTMLProps<HTMLAttributes<HTMLSpanElement>, HTMLSpanElement>, "ref"> & { asChild?: boolean; disabled?: boolean } & react.RefAttributes<HTMLSpanElement>>
+const ConversationList: react.ForwardRefExoticComponent<ConversationListProps & react.RefAttributes<HTMLUListElement>>
+const ConversationRow: react.ForwardRefExoticComponent<ConversationRowProps & react.RefAttributes<HTMLLIElement>>
+const CopyButton: react.ForwardRefExoticComponent<CopyButtonProps & react.RefAttributes<HTMLButtonElement>>
 const DateInput: react.ForwardRefExoticComponent<DateInputProps & react.RefAttributes<HTMLInputElement>>
 function DateRangePicker(props: DateRangePickerProps): ReactElement
-const Dialog: react.FC<DialogPrimitive.DialogProps>
+function DateTimeInput(props: DateTimeInputProps): ReactElement
+const DayStrip: (props: DayStripProps) => ReactElement
+function Dialog(props: { open?: boolean; defaultOpen?: boolean; onOpenChange?: (open: boolean) => void; modal?: boolean; children?: ReactNode }): react.JSX.Element
 function DialogActions(props: DialogActionsProps): ReactElement
 const DialogBody: react.ForwardRefExoticComponent<HTMLAttributes<HTMLDivElement> & react.RefAttributes<HTMLDivElement>>
-const DialogContent: react.ForwardRefExoticComponent<Omit<DialogPrimitive.DialogContentProps & react.RefAttributes<HTMLDivElement>, "ref"> & { showCloseButton?: boolean; closeButtonTestId?: string } & react.RefAttributes<HTMLDivElement>>
-const DialogDescription: react.ForwardRefExoticComponent<Omit<DialogPrimitive.DialogDescriptionProps & react.RefAttributes<HTMLParagraphElement>, "ref"> & react.RefAttributes<HTMLParagraphElement>>
+const DialogContent: react.ForwardRefExoticComponent<Omit<react.DetailedHTMLProps<react.HTMLAttributes<HTMLDivElement>, HTMLDivElement>, "ref"> & RadixDismissProps & RadixFocusProps & { forceMount?: boolean } & { showCloseButton?: boolean; closeButtonTestId?: string; alwaysCentered?: boolean; breakpoint?: string; keyboardAware?: boolean } & react.RefAttributes<HTMLDivElement>>
+const DialogDescription: react.ForwardRefExoticComponent<Omit<react.DetailedHTMLProps<HTMLAttributes<HTMLParagraphElement>, HTMLParagraphElement>, "ref"> & { asChild?: boolean } & react.RefAttributes<HTMLParagraphElement>>
 const DialogFooter: (props: HTMLAttributes<HTMLDivElement>) => ReactElement
 const DialogHeader: (props: HTMLAttributes<HTMLDivElement>) => ReactElement
-const DialogTitle: react.ForwardRefExoticComponent<Omit<DialogPrimitive.DialogTitleProps & react.RefAttributes<HTMLHeadingElement>, "ref"> & react.RefAttributes<HTMLHeadingElement>>
-const DialogTrigger: react.ForwardRefExoticComponent<DialogPrimitive.DialogTriggerProps & react.RefAttributes<HTMLButtonElement>>
+const DialogTitle: react.ForwardRefExoticComponent<Omit<react.DetailedHTMLProps<HTMLAttributes<HTMLHeadingElement>, HTMLHeadingElement>, "ref"> & { asChild?: boolean } & react.RefAttributes<HTMLHeadingElement>>
+const DialogTrigger: react.ForwardRefExoticComponent<Omit<react.DetailedHTMLProps<react.ButtonHTMLAttributes<HTMLButtonElement>, HTMLButtonElement>, "ref"> & { asChild?: boolean } & react.RefAttributes<HTMLButtonElement>>
 function DonutChart(props: { data: DonutSegment[]; size?: number; thickness?: number; centerValue?: string; centerLabel?: string }): ReactElement | null
-const DropdownMenu: react.FC<DropdownMenuPrimitive.DropdownMenuProps>
-const DropdownMenuCheckboxItem: react.ForwardRefExoticComponent<Omit<DropdownMenuPrimitive.DropdownMenuCheckboxItemProps & react.RefAttributes<HTMLDivElement>, "ref"> & react.RefAttributes<HTMLDivElement>>
-const DropdownMenuContent: react.ForwardRefExoticComponent<Omit<DropdownMenuPrimitive.DropdownMenuContentProps & react.RefAttributes<HTMLDivElement>, "ref"> & react.RefAttributes<HTMLDivElement>>
-const DropdownMenuGroup: react.ForwardRefExoticComponent<DropdownMenuPrimitive.DropdownMenuGroupProps & react.RefAttributes<HTMLDivElement>>
-const DropdownMenuItem: react.ForwardRefExoticComponent<Omit<DropdownMenuPrimitive.DropdownMenuItemProps & react.RefAttributes<HTMLDivElement>, "ref"> & { danger?: boolean } & react.RefAttributes<HTMLDivElement>>
-const DropdownMenuLabel: react.ForwardRefExoticComponent<Omit<DropdownMenuPrimitive.DropdownMenuLabelProps & react.RefAttributes<HTMLDivElement>, "ref"> & react.RefAttributes<HTMLDivElement>>
-const DropdownMenuPortal: react.FC<DropdownMenuPrimitive.DropdownMenuPortalProps>
-const DropdownMenuRadioGroup: react.ForwardRefExoticComponent<DropdownMenuPrimitive.DropdownMenuRadioGroupProps & react.RefAttributes<HTMLDivElement>>
-const DropdownMenuRadioItem: react.ForwardRefExoticComponent<Omit<DropdownMenuPrimitive.DropdownMenuRadioItemProps & react.RefAttributes<HTMLDivElement>, "ref"> & react.RefAttributes<HTMLDivElement>>
-const DropdownMenuSeparator: react.ForwardRefExoticComponent<Omit<DropdownMenuPrimitive.DropdownMenuSeparatorProps & react.RefAttributes<HTMLDivElement>, "ref"> & react.RefAttributes<HTMLDivElement>>
+const DropdownButton: react.ForwardRefExoticComponent<DropdownButtonProps & react.RefAttributes<HTMLButtonElement>>
+function DropdownMenu(props: { open?: boolean; defaultOpen?: boolean; onOpenChange?: (open: boolean) => void; modal?: boolean; dir?: "ltr" | "rtl"; children?: ReactNode }): react.JSX.Element
+const DropdownMenuCheckboxItem: react.ForwardRefExoticComponent<Omit<Omit<react.DetailedHTMLProps<HTMLAttributes<HTMLDivElement>, HTMLDivElement>, "ref">, "onSelect"> & { disabled?: boolean; onSelect?: (event: Event) => void; textValue?: string } & { checked?: boolean | "indeterminate"; onCheckedChange?: (checked: boolean) => void } & react.RefAttributes<HTMLDivElement>>
+const DropdownMenuContent: react.ForwardRefExoticComponent<Omit<react.DetailedHTMLProps<HTMLAttributes<HTMLDivElement>, HTMLDivElement>, "ref"> & RadixPositionProps & RadixDismissProps & Pick<RadixFocusProps, "onCloseAutoFocus"> & { loop?: boolean; forceMount?: true } & react.RefAttributes<HTMLDivElement>>
+const DropdownMenuGroup: react.ForwardRefExoticComponent<Omit<react.DetailedHTMLProps<HTMLAttributes<HTMLDivElement>, HTMLDivElement>, "ref"> & { asChild?: boolean } & react.RefAttributes<HTMLDivElement>>
+const DropdownMenuItem: react.ForwardRefExoticComponent<Omit<Omit<react.DetailedHTMLProps<HTMLAttributes<HTMLDivElement>, HTMLDivElement>, "ref">, "onSelect"> & { disabled?: boolean; onSelect?: (event: Event) => void; textValue?: string } & { asChild?: boolean } & { danger?: boolean } & react.RefAttributes<HTMLDivElement>>
+const DropdownMenuLabel: react.ForwardRefExoticComponent<Omit<Omit<react.DetailedHTMLProps<HTMLAttributes<HTMLDivElement>, HTMLDivElement>, "ref"> & { asChild?: boolean } & react.RefAttributes<HTMLDivElement>, "ref"> & react.RefAttributes<HTMLDivElement>>
+const DropdownMenuPortal: typeof MenuPortal
+const DropdownMenuRadioGroup: react.ForwardRefExoticComponent<Omit<Omit<react.DetailedHTMLProps<HTMLAttributes<HTMLDivElement>, HTMLDivElement>, "ref">, "defaultValue"> & { value?: string; onValueChange?: (value: string) => void; asChild?: boolean } & react.RefAttributes<HTMLDivElement>>
+const DropdownMenuRadioItem: react.ForwardRefExoticComponent<Omit<Omit<Omit<Omit<react.DetailedHTMLProps<HTMLAttributes<HTMLDivElement>, HTMLDivElement>, "ref">, "onSelect"> & { disabled?: boolean; onSelect?: (event: Event) => void; textValue?: string } & { value: string; indicator: ReactNode } & react.RefAttributes<HTMLDivElement>, "ref">, "indicator"> & react.RefAttributes<HTMLDivElement>>
+const DropdownMenuSeparator: react.ForwardRefExoticComponent<Omit<Omit<react.DetailedHTMLProps<HTMLAttributes<HTMLDivElement>, HTMLDivElement>, "ref"> & { asChild?: boolean } & react.RefAttributes<HTMLDivElement>, "ref"> & react.RefAttributes<HTMLDivElement>>
 const DropdownMenuShortcut: (props: HTMLAttributes<HTMLSpanElement>) => react.JSX.Element
-const DropdownMenuSub: react.FC<DropdownMenuPrimitive.DropdownMenuSubProps>
-const DropdownMenuSubContent: react.ForwardRefExoticComponent<Omit<DropdownMenuPrimitive.DropdownMenuSubContentProps & react.RefAttributes<HTMLDivElement>, "ref"> & react.RefAttributes<HTMLDivElement>>
-const DropdownMenuSubTrigger: react.ForwardRefExoticComponent<Omit<DropdownMenuPrimitive.DropdownMenuSubTriggerProps & react.RefAttributes<HTMLDivElement>, "ref"> & react.RefAttributes<HTMLDivElement>>
-const DropdownMenuTrigger: react.ForwardRefExoticComponent<DropdownMenuPrimitive.DropdownMenuTriggerProps & react.RefAttributes<HTMLButtonElement>>
+const DropdownMenuSub: typeof MenuSub
+const DropdownMenuSubContent: react.ForwardRefExoticComponent<Omit<MenuContentProps, "side" | "align"> & react.RefAttributes<HTMLDivElement>>
+const DropdownMenuSubTrigger: react.ForwardRefExoticComponent<Omit<Omit<Omit<Omit<react.DetailedHTMLProps<HTMLAttributes<HTMLDivElement>, HTMLDivElement>, "ref">, "onSelect"> & { disabled?: boolean; onSelect?: (event: Event) => void; textValue?: string }, "onSelect"> & react.RefAttributes<HTMLDivElement>, "ref"> & react.RefAttributes<HTMLDivElement>>
+const DropdownMenuTrigger: react.ForwardRefExoticComponent<Omit<react.DetailedHTMLProps<react.ButtonHTMLAttributes<HTMLButtonElement>, HTMLButtonElement>, "ref"> & { asChild?: boolean } & react.RefAttributes<HTMLButtonElement>>
+const EmailAddressInput: react.ForwardRefExoticComponent<EmailAddressInputProps & react.RefAttributes<HTMLInputElement>>
 const EmptyState: (props: EmptyStateProps) => ReactElement
 const ErrorState: (props: ErrorStateProps) => ReactElement | null
+const Fab: react.ForwardRefExoticComponent<FabProps & react.RefAttributes<HTMLButtonElement>>
 function FacetFilter(props: FacetFilterProps): ReactElement
 function FacetFilterSkeleton(props: FacetFilterSkeletonProps): ReactElement
 function FacetGroup(props: FacetGroupProps): ReactElement
@@ -79,76 +120,97 @@ const FilterSheetTrigger: (props: FilterSheetTriggerProps) => ReactElement
 const FilteredEmptyState: (props: FilteredEmptyStateProps) => ReactElement
 function FormField(props: FormFieldProps): ReactElement
 const FormModal: (props: FormModalProps) => ReactElement
-const HoverCard: (props: ComponentPropsWithoutRef<typeof HoverCardPrimitive.Root> & { animated?: boolean }) => react.JSX.Element
-const HoverCardContent: react.ForwardRefExoticComponent<Omit<HoverCardPrimitive.HoverCardContentProps & react.RefAttributes<HTMLDivElement>, "ref"> & { container?: ComponentPropsWithoutRef<typeof HoverCardPrimitive.Portal>["container"] } & react.RefAttributes<HTMLDivElement>>
-const HoverCardTrigger: react.ForwardRefExoticComponent<HoverCardPrimitive.HoverCardTriggerProps & react.RefAttributes<HTMLAnchorElement>>
+function GuidedChoice(props: GuidedChoiceProps): react.JSX.Element
+const HoverCard: (props: { openDelay?: number; closeDelay?: number; open?: boolean; defaultOpen?: boolean; onOpenChange?: (open: boolean) => void; animated?: boolean; children?: ReactNode }) => react.JSX.Element
+const HoverCardContent: react.ForwardRefExoticComponent<Omit<react.DetailedHTMLProps<react.HTMLAttributes<HTMLDivElement>, HTMLDivElement>, "ref"> & RadixPositionProps & { container?: HTMLElement | null; forceMount?: boolean } & react.RefAttributes<HTMLDivElement>>
+const HoverCardTrigger: react.ForwardRefExoticComponent<Omit<react.DetailedHTMLProps<react.AnchorHTMLAttributes<HTMLAnchorElement>, HTMLAnchorElement>, "ref"> & { asChild?: boolean } & react.RefAttributes<HTMLAnchorElement>>
 const InlineError: (props: InlineErrorProps) => ReactElement | null
 const Input: react.ForwardRefExoticComponent<InputProps & react.RefAttributes<HTMLInputElement>>
 const InputGroup: react.ForwardRefExoticComponent<InputGroupProps & react.RefAttributes<HTMLDivElement>>
 const InputGroupAddon: react.ForwardRefExoticComponent<HTMLAttributes<HTMLDivElement> & react.RefAttributes<HTMLDivElement>>
 const InputGroupButton: react.ForwardRefExoticComponent<ButtonProps & react.RefAttributes<HTMLButtonElement>>
 const InputGroupInput: react.ForwardRefExoticComponent<InputProps & react.RefAttributes<HTMLInputElement>>
+function InstallPrompt(props: InstallPromptProps): ReactElement | null
+const JsonView: (props: JsonViewProps) => ReactElement
 const Kbd: (props: KbdProps) => ReactElement
 const KeyCombo: (props: KeyComboProps) => ReactElement
 const KpiCard: react.NamedExoticComponent<KpiCardProps>
 const Label: react.ForwardRefExoticComponent<LabelHTMLAttributes<HTMLLabelElement> & react.RefAttributes<HTMLLabelElement>>
+const Link: react.ForwardRefExoticComponent<LinkProps & react.RefAttributes<HTMLAnchorElement>>
+const LiveIndicator: (props: LiveIndicatorProps) => ReactElement
 const LoadingOverlay: (props: LoadingOverlayProps) => ReactElement
 const LoadingSpinner: (props: LoadingSpinnerProps) => ReactElement
 const LoadingState: (props: LoadingStateProps) => ReactElement
+const MailEvent: react.ForwardRefExoticComponent<MailEventProps & react.RefAttributes<HTMLLIElement>>
+const MailMessage: react.ForwardRefExoticComponent<MailMessageProps & react.RefAttributes<HTMLElement>>
 const MetadataList: (props: MetadataListProps) => ReactElement
 const Modal: (props: ModalProps) => ReactElement
+const ModalBody: react.ForwardRefExoticComponent<react.HTMLAttributes<HTMLDivElement> & react.RefAttributes<HTMLDivElement>>
+const ModalFooter: (props: react.HTMLAttributes<HTMLDivElement>) => ReactElement
 function NavGroup(props: NavGroupProps): ReactElement
 function NavItem<T extends ElementType = "a">(props: NavItemProps<T>): ReactElement
 const NumberInput: react.ForwardRefExoticComponent<NumberInputProps & react.RefAttributes<HTMLInputElement>>
+function OfflineIndicator(props: OfflineIndicatorProps): ReactElement
 function PageHeader(props: PageHeaderProps): ReactElement
 function Pagination(props: PaginationProps): ReactElement
-const Popover: react.FC<PopoverPrimitive.PopoverProps>
-const PopoverAnchor: react.ForwardRefExoticComponent<PopoverPrimitive.PopoverAnchorProps & react.RefAttributes<HTMLDivElement>>
-const PopoverContent: react.ForwardRefExoticComponent<Omit<PopoverPrimitive.PopoverContentProps & react.RefAttributes<HTMLDivElement>, "ref"> & { container?: ComponentPropsWithoutRef<typeof PopoverPrimitive.Portal>["container"] } & react.RefAttributes<HTMLDivElement>>
-const PopoverTrigger: react.ForwardRefExoticComponent<PopoverPrimitive.PopoverTriggerProps & react.RefAttributes<HTMLButtonElement>>
+const PhoneInput: react.ForwardRefExoticComponent<PhoneInputProps & react.RefAttributes<HTMLInputElement>>
+function Popover(props: { open?: boolean; defaultOpen?: boolean; onOpenChange?: (open: boolean) => void; modal?: boolean; children?: ReactNode }): react.JSX.Element
+function PopoverAnchor(props: ComponentPropsWithoutRef<"div"> & { asChild?: boolean; ref?: React.Ref<HTMLDivElement>; virtualRef?: RefObject<Measurable | null> }): react.ReactElement<unknown, string | react.JSXElementConstructor<any>> | null
+const PopoverContent: react.ForwardRefExoticComponent<Omit<react.DetailedHTMLProps<react.HTMLAttributes<HTMLDivElement>, HTMLDivElement>, "ref"> & RadixPositionProps & RadixDismissProps & RadixFocusProps & { container?: HTMLElement | null; forceMount?: boolean } & react.RefAttributes<HTMLDivElement>>
+const PopoverTrigger: react.ForwardRefExoticComponent<Omit<react.DetailedHTMLProps<react.ButtonHTMLAttributes<HTMLButtonElement>, HTMLButtonElement>, "ref"> & { asChild?: boolean } & react.RefAttributes<HTMLButtonElement>>
 const ProgressBar: (props: ProgressBarProps) => ReactElement
+const PromptInput: react.ForwardRefExoticComponent<PromptInputProps & react.RefAttributes<HTMLFormElement>>
+const PromptSuggestions: (props: PromptSuggestionsProps) => ReactElement | null
 const QuestionDialog: (props: QuestionDialogProps) => ReactElement
-const RadioGroup: react.ForwardRefExoticComponent<Omit<RadioGroupPrimitive.RadioGroupProps & react.RefAttributes<HTMLDivElement>, "ref"> & react.RefAttributes<HTMLDivElement>>
-const RadioGroupItem: react.ForwardRefExoticComponent<Omit<RadioGroupPrimitive.RadioGroupItemProps & react.RefAttributes<HTMLButtonElement>, "ref"> & react.RefAttributes<HTMLButtonElement>>
+const QuotedText: react.ForwardRefExoticComponent<QuotedTextProps & react.RefAttributes<HTMLDivElement>>
+const RadioGroup: react.ForwardRefExoticComponent<RadioGroupProps & react.RefAttributes<HTMLDivElement>>
+const RadioGroupItem: react.ForwardRefExoticComponent<RadioGroupItemProps & react.RefAttributes<HTMLButtonElement>>
 function RadioList<T extends string = string>(props: RadioListProps<T>): ReactElement
 function RangeSlider(props: RangeSliderProps): ReactElement
 const RankBadge: (props: RankBadgeProps) => ReactElement
+function Rating(props: RatingProps): ReactElement
+const Reasoning: react.ForwardRefExoticComponent<ReasoningProps & react.RefAttributes<HTMLDivElement>>
 const RefreshBar: (props: { active: boolean; className?: string }) => ReactElement | null
 const ResponsivePanel: (props: ResponsivePanelProps) => ReactElement
 const ResultCard: (props: ResultCardProps) => ReactElement
 const ResultList: (props: ResultListProps) => ReactElement
 const ScoreBadge: (props: ScoreBadgeProps) => ReactElement | null
-const ScrollArea: react.ForwardRefExoticComponent<Omit<ScrollAreaPrimitive.ScrollAreaProps & react.RefAttributes<HTMLDivElement>, "ref"> & react.RefAttributes<HTMLDivElement>>
-const ScrollBar: react.ForwardRefExoticComponent<Omit<ScrollAreaPrimitive.ScrollAreaScrollbarProps & react.RefAttributes<HTMLDivElement>, "ref"> & react.RefAttributes<HTMLDivElement>>
+const ScrollArea: react.ForwardRefExoticComponent<Omit<react.DetailedHTMLProps<react.HTMLAttributes<HTMLDivElement>, HTMLDivElement>, "ref"> & react.RefAttributes<HTMLDivElement>>
+const ScrollBar: react.ForwardRefExoticComponent<ScrollBarProps & react.RefAttributes<HTMLDivElement>>
 function SearchBar(props: SearchBarProps): ReactElement
 function SearchPanel(props: SearchPanelProps): ReactElement
 function SearchTrigger(props: SearchTriggerProps): ReactElement
 function SegmentedControl<T extends string = string>(props: SegmentedControlProps<T>): ReactElement
-const Select: react.FC<SelectPrimitive.SelectProps>
-const SelectContent: react.ForwardRefExoticComponent<Omit<SelectPrimitive.SelectContentProps & react.RefAttributes<HTMLDivElement>, "ref"> & react.RefAttributes<HTMLDivElement>>
-const SelectGroup: react.ForwardRefExoticComponent<SelectPrimitive.SelectGroupProps & react.RefAttributes<HTMLDivElement>>
-const SelectItem: react.ForwardRefExoticComponent<Omit<SelectPrimitive.SelectItemProps & react.RefAttributes<HTMLDivElement>, "ref"> & react.RefAttributes<HTMLDivElement>>
+function Select(props: { value?: string; defaultValue?: string; onValueChange?: (value: string) => void; open?: boolean; defaultOpen?: boolean; onOpenChange?: (open: boolean) => void; disabled?: boolean; name?: string; required?: boolean; form?: string; autoComplete?: string; children?: ReactNode }): react.JSX.Element
+const SelectContent: react.ForwardRefExoticComponent<Omit<react.DetailedHTMLProps<react.HTMLAttributes<HTMLDivElement>, HTMLDivElement>, "ref"> & RadixPositionProps & { position?: "popper" | "item-aligned"; container?: HTMLElement | null } & react.RefAttributes<HTMLDivElement>>
+const SelectGroup: react.ForwardRefExoticComponent<Omit<react.DetailedHTMLProps<react.HTMLAttributes<HTMLDivElement>, HTMLDivElement>, "ref"> & react.RefAttributes<HTMLDivElement>>
+const SelectItem: react.ForwardRefExoticComponent<Omit<Omit<react.DetailedHTMLProps<react.HTMLAttributes<HTMLDivElement>, HTMLDivElement>, "ref">, "children"> & { value: string; disabled?: boolean; textValue?: string; children?: ReactNode } & react.RefAttributes<HTMLDivElement>>
 const SelectTrigger: react.ForwardRefExoticComponent<SelectTriggerProps & react.RefAttributes<HTMLButtonElement>>
-const SelectValue: react.ForwardRefExoticComponent<SelectPrimitive.SelectValueProps & react.RefAttributes<HTMLSpanElement>>
-const Separator: react.ForwardRefExoticComponent<Omit<SeparatorPrimitive.SeparatorProps & react.RefAttributes<HTMLDivElement>, "ref"> & react.RefAttributes<HTMLDivElement>>
-const Sheet: react.FC<DialogPrimitive.DialogProps>
+const SelectValue: react.ForwardRefExoticComponent<Omit<Omit<react.DetailedHTMLProps<react.HTMLAttributes<HTMLSpanElement>, HTMLSpanElement>, "ref">, "children"> & { placeholder?: ReactNode; children?: ReactNode } & react.RefAttributes<HTMLSpanElement>>
+const Separator: react.ForwardRefExoticComponent<SeparatorProps & react.RefAttributes<HTMLDivElement>>
+const Sheet: typeof Dialog
 const SheetBody: (props: HTMLAttributes<HTMLDivElement>) => ReactElement
-const SheetClose: react.ForwardRefExoticComponent<DialogPrimitive.DialogCloseProps & react.RefAttributes<HTMLButtonElement>>
+const SheetClose: react.ForwardRefExoticComponent<Omit<react.DetailedHTMLProps<react.ButtonHTMLAttributes<HTMLButtonElement>, HTMLButtonElement>, "ref"> & { asChild?: boolean } & react.RefAttributes<HTMLButtonElement>>
 const SheetContent: react.ForwardRefExoticComponent<SheetContentProps & react.RefAttributes<HTMLDivElement>>
-const SheetDescription: react.ForwardRefExoticComponent<Omit<DialogPrimitive.DialogDescriptionProps & react.RefAttributes<HTMLParagraphElement>, "ref"> & react.RefAttributes<HTMLParagraphElement>>
+const SheetDescription: react.ForwardRefExoticComponent<Omit<react.DetailedHTMLProps<HTMLAttributes<HTMLParagraphElement>, HTMLParagraphElement>, "ref"> & { asChild?: boolean } & react.RefAttributes<HTMLParagraphElement>>
 const SheetFooter: (props: HTMLAttributes<HTMLDivElement>) => ReactElement
 const SheetHeader: (props: HTMLAttributes<HTMLDivElement>) => ReactElement
-const SheetPortal: react.FC<DialogPrimitive.DialogPortalProps>
-const SheetTitle: react.ForwardRefExoticComponent<Omit<DialogPrimitive.DialogTitleProps & react.RefAttributes<HTMLHeadingElement>, "ref"> & react.RefAttributes<HTMLHeadingElement>>
-const SheetTrigger: react.ForwardRefExoticComponent<DialogPrimitive.DialogTriggerProps & react.RefAttributes<HTMLButtonElement>>
+const SheetPortal: (props: Omit<ComponentPropsWithoutRef<typeof _base_ui_react.DialogPortal>, "keepMounted"> & { forceMount?: boolean }) => react.JSX.Element
+const SheetTitle: react.ForwardRefExoticComponent<Omit<react.DetailedHTMLProps<HTMLAttributes<HTMLHeadingElement>, HTMLHeadingElement>, "ref"> & { asChild?: boolean } & react.RefAttributes<HTMLHeadingElement>>
+const SheetTrigger: react.ForwardRefExoticComponent<Omit<react.DetailedHTMLProps<react.ButtonHTMLAttributes<HTMLButtonElement>, HTMLButtonElement>, "ref"> & { asChild?: boolean } & react.RefAttributes<HTMLButtonElement>>
 const ShortcutSheet: (props: ShortcutSheetProps) => ReactElement
 function Sidebar(props: SidebarProps): ReactElement
 function SidebarNav(props: SidebarNavProps): ReactElement
 const Skeleton: (props: HTMLAttributes<HTMLDivElement>) => ReactElement
-const Slider: react.ForwardRefExoticComponent<SliderProps & react.RefAttributes<HTMLSpanElement>>
-function Sparkline(props: { data: number[]; color: string }): ReactElement | null
+const SkipLinks: (props: SkipLinksProps) => ReactElement
+const Slider: react.ForwardRefExoticComponent<SliderProps & react.RefAttributes<HTMLDivElement>>
+const SourceList: (props: SourceListProps) => ReactElement | null
+function Sparkline(props: { data: number[]; color?: string }): ReactElement | null
+const SplitButton: react.ForwardRefExoticComponent<SplitButtonProps & react.RefAttributes<HTMLButtonElement>>
 function SplitPane(props: SplitPaneProps): ReactElement
 function SplitPanePanel(props: SplitPanePanelProps): ReactElement
+const StatStrip: react.ForwardRefExoticComponent<StatStripProps & react.RefAttributes<HTMLUListElement>>
+const StatStripItem: react.ForwardRefExoticComponent<StatStripItemProps & react.RefAttributes<HTMLLIElement>>
 const StatusBadge: (props: StatusBadgeProps) => ReactElement
 const StatusDot: (props: StatusDotProps) => ReactElement
 function Stepper(props: StepperProps): react.JSX.Element
@@ -166,27 +228,38 @@ const TableRow: react.ForwardRefExoticComponent<HTMLAttributes<HTMLTableRowEleme
 function TableSearch(props: TableSearchProps): ReactElement
 function TableShell(props: TableShellProps): ReactElement
 function TableToolbar(props: TableToolbarProps): ReactElement
-const Tabs: react.ForwardRefExoticComponent<TabsPrimitive.TabsProps & react.RefAttributes<HTMLDivElement>>
-const TabsContent: react.ForwardRefExoticComponent<Omit<TabsPrimitive.TabsContentProps & react.RefAttributes<HTMLDivElement>, "ref"> & react.RefAttributes<HTMLDivElement>>
-const TabsList: react.ForwardRefExoticComponent<Omit<TabsPrimitive.TabsListProps & react.RefAttributes<HTMLDivElement>, "ref"> & react.RefAttributes<HTMLDivElement>>
-const TabsTrigger: react.ForwardRefExoticComponent<Omit<TabsPrimitive.TabsTriggerProps & react.RefAttributes<HTMLButtonElement>, "ref"> & react.RefAttributes<HTMLButtonElement>>
+const Tabs: react.ForwardRefExoticComponent<TabsProps & react.RefAttributes<HTMLDivElement>>
+const TabsContent: react.ForwardRefExoticComponent<Omit<react.DetailedHTMLProps<react.HTMLAttributes<HTMLDivElement>, HTMLDivElement>, "ref"> & { value: string; forceMount?: boolean; asChild?: boolean } & react.RefAttributes<HTMLDivElement>>
+const TabsList: react.ForwardRefExoticComponent<Omit<react.DetailedHTMLProps<react.HTMLAttributes<HTMLDivElement>, HTMLDivElement>, "ref"> & { loop?: boolean; asChild?: boolean } & react.RefAttributes<HTMLDivElement>>
+const TabsTrigger: react.ForwardRefExoticComponent<Omit<Omit<react.DetailedHTMLProps<react.ButtonHTMLAttributes<HTMLButtonElement>, HTMLButtonElement>, "ref">, "value"> & { value: string; count?: number; countTone?: TabsCountTone; asChild?: boolean } & react.RefAttributes<HTMLButtonElement>>
 function TagCombobox(props: TagComboboxProps): ReactElement
 const Textarea: react.ForwardRefExoticComponent<TextareaProps & react.RefAttributes<HTMLTextAreaElement>>
 const Thumbnail: (props: ThumbnailProps) => ReactElement
+const TimeInput: react.ForwardRefExoticComponent<TimeInputProps & react.RefAttributes<HTMLInputElement>>
+const Timeline: (props: TimelineProps) => ReactElement
+const TimelineGroup: (props: TimelineGroupProps) => ReactElement
+const TimelineItem: (props: TimelineItemProps) => ReactElement
 const Timestamp: (props: TimestampProps) => ReactElement
 const Toaster: (props: ToasterProps) => ReactElement
+const ToolCallCard: react.ForwardRefExoticComponent<ToolCallCardProps & react.RefAttributes<HTMLDivElement>>
+const ToolCallGroup: react.ForwardRefExoticComponent<ToolCallGroupProps & react.RefAttributes<HTMLDivElement>>
 function Toolbar(props: ToolbarProps): ReactElement
 const ToolbarButton: react.ForwardRefExoticComponent<ToolbarButtonProps & react.RefAttributes<HTMLButtonElement>>
 function ToolbarSeparator(props: HTMLAttributes<HTMLDivElement>): ReactElement
-const Tooltip: react.FC<TooltipPrimitive.TooltipProps>
-const TooltipContent: react.ForwardRefExoticComponent<Omit<TooltipPrimitive.TooltipContentProps & react.RefAttributes<HTMLDivElement>, "ref"> & react.RefAttributes<HTMLDivElement>>
-const TooltipProvider: react.FC<TooltipPrimitive.TooltipProviderProps>
-const TooltipTrigger: react.ForwardRefExoticComponent<TooltipPrimitive.TooltipTriggerProps & react.RefAttributes<HTMLButtonElement>>
+function Tooltip(props: { open?: boolean; defaultOpen?: boolean; onOpenChange?: (open: boolean) => void; delayDuration?: number; disableHoverableContent?: boolean; children?: ReactNode }): react.JSX.Element
+const TooltipContent: react.ForwardRefExoticComponent<Omit<react.DetailedHTMLProps<react.HTMLAttributes<HTMLDivElement>, HTMLDivElement>, "ref"> & RadixPositionProps & { forceMount?: boolean } & react.RefAttributes<HTMLDivElement>>
+function TooltipProvider(props: { delayDuration?: number; skipDelayDuration?: number; disableHoverableContent?: boolean; children?: ReactNode }): react.JSX.Element
+const TooltipTrigger: react.ForwardRefExoticComponent<Omit<react.DetailedHTMLProps<react.ButtonHTMLAttributes<HTMLButtonElement>, HTMLButtonElement>, "ref"> & { asChild?: boolean } & react.RefAttributes<HTMLButtonElement>>
+function TreeSelect(props: TreeSelectProps): ReactElement
+const TreeView: react.ForwardRefExoticComponent<TreeViewProps & react.RefAttributes<HTMLDivElement>>
+const TrendDelta: (props: TrendDeltaProps) => ReactElement
+const TypingIndicator: (props: TypingIndicatorProps) => ReactElement
+function UpdatePrompt(props: UpdatePromptProps): ReactElement
 const VoiceInputButton: react.ForwardRefExoticComponent<VoiceInputButtonProps & react.RefAttributes<HTMLButtonElement>>
 function VoiceTranscript(props: VoiceTranscriptProps): ReactElement
 ```
 
-## Hooks (16)
+## Hooks (24)
 
 ```text
 function useAnnounce(): (message: string, options?: AnnounceOptions) => void
@@ -194,92 +267,152 @@ function useClipboard(options?: UseClipboardOptions): UseClipboardResult
 function useCommandPaletteHotkey(handler: () => void, options?: UseCommandPaletteHotkeyOptions): void
 function useDelayedFlag(active: boolean, delayMs?: number): boolean
 function useFocusTrap<T extends HTMLElement = HTMLElement>(options?: UseFocusTrapOptions): RefCallback<T>
+function useFormatLocale(locale?: string): string
 function useHotkeys(hotkeys: Hotkey[], options?: UseHotkeysOptions): void
+function useInstallPrompt(props?: UseInstallPromptOptions): UseInstallPromptResult
+function useIntegratedI18n(locale?: string): IntegratedI18n
+function useKeyboardOffset(enabled?: boolean): number
 function useLocalStorageState<T>(key: string, defaultValue: T, options?: UseLocalStorageStateOptions<T>): [T, SetLocalStorageState<T>, () => void]
 function useLongPress(callback: (event: PointerEvent<Element>) => void, options?: UseLongPressOptions): LongPressHandlers
 function useMediaQuery(query: string): boolean
 function useMergedRefs<T>(...refs: Array<Ref<T> | undefined>): RefCallback<T>
+function useOnlineStatus(): boolean
 function useRecentCommands(storageKey: string, max?: number): { recent: string[]; push: (command: CommandItem | string) => void; clear: () => void }
 function useRegisterCommands(commands: CommandItem[]): void
 function useRegisteredCommands(): CommandItem[]
 function useScrollOverflow<T extends HTMLElement = HTMLElement>(): UseScrollOverflowResult<T>
+function useServiceWorkerUpdate(props: UseServiceWorkerUpdateOptions): UseServiceWorkerUpdateResult
 function useSidebarCollapsed(): boolean
 function useSpeechRecognition(props?: UseSpeechRecognitionOptions): SpeechRecognitionState
+function useStandaloneMode(): boolean
+function useVisualViewportHeight(): number | null
 ```
 
-## Functions (34)
+## Functions (51)
 
 ```text
 function announce(message: string, options?: AnnounceOptions): void
 function avatarColorIndex(name: string): number
 const badgeVariants: (props?: ({ variant?: "default" | "outline" | "destructive" | "secondary" | "warning" | null | undefined } & class_variance_authority_types.ClassProp) | undefined) => string
-const buttonVariants: (props?: ({ variant?: "default" | "outline" | "ghost" | "destructive" | "secondary" | "link" | "swiss-primary" | "swiss-secondary" | "ai" | "ai-subtle" | "ai-ghost" | null | undefined; size?: "default" | "xs" | "sm" | "lg" | "icon" | "icon-xs" | "icon-sm" | "icon-lg" | null | undefined } & class_variance_authority_types.ClassProp) | undefined) => string
+const buttonVariants: (props?: ({ variant?: "link" | "default" | "outline" | "ghost" | "destructive" | "secondary" | "swiss-primary" | "swiss-secondary" | "ai" | "ai-subtle" | "ai-ghost" | null | undefined; size?: "default" | "xs" | "sm" | "lg" | "icon" | "icon-xs" | "icon-sm" | "icon-lg" | null | undefined } & class_variance_authority_types.ClassProp) | undefined) => string
+function captureInstallPrompt(): () => void
+function chipClass(props?: ChipClassOptions): string
 function cn(...inputs: ClassValue[]): string
 function countActiveFacets(value: FacetFilterValue): number
 function datePlaceholder(locale: string): string
-function describeSpeechError(code: string): string | null
+function describeSpeechError(code: string, t?: Translate): string | null
 function formatCommandPaletteShortcut(key?: string): string
 function formatFacetRange(low: string | number | undefined, high: string | number | undefined): string
-function formatFileSize(bytes: number, locale?: string): string
+function formatFileSize(bytes: number, locale?: string, units?: readonly string[]): string
 function formatHotkey(keys: string, platform?: "mac" | "other"): string
 function formatIsoDay(iso: string, locale: string): string
 function formatKey(key: string, mac?: boolean): string
 function formatLocaleNumber(value: number | null, locale: string, options?: FormatNumberOptions): string
+function formatMessage(message: Message, tag: string, params?: MessageParams): string
 function formatRelativeTime(date: Date, now: Date, locale: string, style?: RelativeTimeStyle): string
+function formatSwissPhone(value: string): string
+function formatTime(value: string, locale: string): string
+function formatToolDuration(ms: number): string
 function getConfirmButtonPlacement(): ConfirmButtonPlacement
 function getInitials(name: string): string
 function getPageRange(page: number, pageCount: number, siblingCount?: number): PageRangeItem[]
+function getSourceDomain(source: Pick<CitationSource, "url" | "domain">): string
 function isMacPlatform(): boolean
+function isValidEmail(text: string): boolean
 function isWindowsPlatform(): boolean
+const linkVariants: (props?: ({ variant?: "inline" | "default" | "subtle" | null | undefined } & class_variance_authority_types.ClassProp) | undefined) => string
 const loadingSpinnerIconVariants: (props?: ({ size?: "default" | "sm" | "lg" | null | undefined } & class_variance_authority_types.ClassProp) | undefined) => string
 function matchesAccept(file: File, accept?: string): boolean
+function normalizePhone(value: string): string
+function parseEmailAddresses(text: string): { valid: string[]; invalid: string[] }
 function parseFacetRange(entry: string | undefined): [string, string]
 function parseIsoDay(text: string, locale: string): string | null
 function parseLocaleNumber(text: string, locale: string, formatOptions?: Intl.NumberFormatOptions): number | null
+function parseTime(text: string): string | null
 function resetToasts(): void
+function resolveLanguage(tag: string | undefined): BmsLanguage
 function resolveScoreTone(percent: number, thresholds?: ScoreThreshold[]): StatusTone
 function scoreCommand(query: string, label: string, keywords?: readonly string[]): number
 const sheetVariants: (props?: ({ side?: "top" | "right" | "bottom" | "left" | null | undefined } & class_variance_authority_types.ClassProp) | undefined) => string
 function shiftIsoDay(iso: string, by: { days?: number; months?: number }): string
-function toErrorInfo(error: unknown): ErrorInfo | undefined
+function shiftTime(value: string, by: number, min?: string, max?: string): string
+function timePlaceholder(locale: string): string
+function toErrorInfo(error: unknown, unknownMessage?: string): ErrorInfo | undefined
+function toLocalIsoDateTime(d: Date): string
 function toLocalIsoDay(d: Date): string
+function toTime(value: string | undefined): string
 const toast: typeof show & { info: (message: string, options?: ToneOptions) => number; success: (message: string, options?: ToneOptions) => number; warning: (message: string, options?: ToneOptions) => number; error: (message: string, options?: ToneOptions) => number; dismiss: typeof dismissToast }
 ```
 
-## Constants (26)
+## Constants (57)
 
 ```text
 const BRAND_ANIMATIONS: readonly [{ readonly id: "bounce"; readonly label: "Bounce home" }, { readonly id: "orbit"; readonly label: "Orbit and settle" }, { readonly id: "impact"; readonly label: "Shot in, boom" }, { readonly id: "liquid"; readonly label: "Liquid split" }, { readonly id: "signature"; readonly label: "Solid to signature" }, { readonly id: "burst"; readonly label: "Big bang, small dot" }, { readonly id: "gravity"; readonly label: "Gravity press" }]
+const LANGUAGES: readonly ["de", "fr", "it", "en", "nl", "es"]
 const MAX_TOASTS: 3
 const defaultActiveFacetsLabels: ActiveFacetsLabels
+const defaultApprovalCardLabels: ApprovalCardLabels
+const defaultAttachmentListLabels: AttachmentListLabels
 const defaultAvatarGroupLabels: AvatarGroupLabels
+const defaultBannerLabels: BannerLabels
+const defaultBottomNavigationLabels: BottomNavigationLabels
 const defaultBreadcrumbsLabels: BreadcrumbsLabels
 const defaultCalendarLabels: CalendarLabels
+const defaultChatConversationLabels: ChatConversationLabels
+const defaultChatMessageLabels: ChatMessageLabels
+const defaultChipLabels: ChipLabels
+const defaultCitationLabels: CitationLabels
+const defaultCodeBlockLabels: CodeBlockLabels
 const defaultCommandPaletteLabels: CommandPaletteLabels
+const defaultConfirmPopoverLabels: ConfirmPopoverLabels
+const defaultConversationRowLabels: ConversationRowLabels
+const defaultCopyButtonLabels: CopyButtonLabels
 const defaultDateInputLabels: DateInputLabels
 const defaultDateRangePickerLabels: DateRangePickerLabels
+const defaultDateTimeInputLabels: DateTimeInputLabels
+const defaultEmailAddressInputLabels: EmailAddressInputLabels
 const defaultErrorStateLabels: ErrorStateLabels
 const defaultFacetFilterLabels: FacetFilterLabels
 const defaultFileInputLabels: FileInputLabels
 const defaultFilterSheetLabels: FilterSheetLabels
 const defaultFilteredEmptyStateLabels: FilteredEmptyStateLabels
+const defaultGuidedChoiceLabels: GuidedChoiceLabels
+const defaultInstallPromptLabels: InstallPromptLabels
+const defaultJsonViewLabels: JsonViewLabels
 const defaultKeyComboLabels: KeyComboLabels
+const defaultLinkLabels: LinkLabels
+const defaultLiveIndicatorLabels: LiveIndicatorLabels
+const defaultMailMessageLabels: MailMessageLabels
 const defaultMetadataListLabels: MetadataListLabels
 const defaultNumberInputLabels: NumberInputLabels
+const defaultOfflineIndicatorLabels: OfflineIndicatorLabels
 const defaultPageHeaderLabels: PageHeaderLabels
 const defaultPaginationLabels: PaginationLabels
+const defaultPromptInputLabels: PromptInputLabels
+const defaultQuotedTextLabels: QuotedTextLabels
 const defaultRangeSliderLabels: RangeSliderLabels
+const defaultRatingLabels: RatingLabels
+const defaultReasoningLabels: ReasoningLabels
 const defaultScoreThresholds: ScoreThreshold[]
 const defaultShortcutSheetLabels: ShortcutSheetLabels
 const defaultSplitPaneLabels: SplitPaneLabels
 const defaultTableResultCountLabels: TableResultCountLabels
+const defaultTimeInputLabels: TimeInputLabels
+const defaultTimelineLabels: TimelineLabels
 const defaultToasterLabels: ToasterLabels
+const defaultToolCallLabels: ToolCallLabels
 const defaultToolbarLabels: ToolbarLabels
+const defaultTreeViewLabels: TreeViewLabels
+const defaultUpdatePromptLabels: UpdatePromptLabels
 ```
 
-## Interfaces (153)
+## Interfaces (259)
 
 ```text
+interface AccordionTriggerProps extends ComponentPropsWithoutRef<"button">
+  description?: ReactNode
+  icon?: ReactNode
+  meta?: ReactNode
 interface ActiveFacetsLabels
   clearAll: string
   listLabel: string
@@ -323,6 +456,32 @@ interface AnimatedBrandProps
   textColor?: string
 interface AnnounceOptions
   politeness?: AnnouncePoliteness
+interface ApprovalCardLabels
+  approve: string
+  approved: string
+  choices: string
+  pending: string
+  reject: string
+  rejected: string
+  working: string
+interface ApprovalCardProps extends Omit<HTMLAttributes<HTMLElement>, "title">
+  choices?: ReadonlyArray<ApprovalChoice>
+  description?: ReactNode
+  details?: ReactNode
+  labels?: Partial<ApprovalCardLabels>
+  onApprove?: () => void
+  onChoose?: (id: string) => void
+  onReject?: () => void
+  pending?: boolean | "approve" | "reject"
+  result?: ReactNode
+  selectedChoiceId?: string
+  status?: ApprovalStatus
+  title: ReactNode
+interface ApprovalChoice
+  description?: string
+  disabled?: boolean
+  id: string
+  label: string
 interface AsyncBoundaryProps
   children: ReactNode
   empty?: boolean
@@ -333,6 +492,25 @@ interface AsyncBoundaryProps
   loadingContent?: ReactNode
   onRetry?: () => void
   retryProps?: RetryButtonProps
+interface AttachmentItem
+  href?: string
+  id: string
+  mimeType?: string
+  name: string
+  size?: number
+  thumbnailUrl?: string
+interface AttachmentListLabels
+  attachments: (count: number) => string
+  download: string
+  downloadFile?: (name: string) => string
+  remove: (name: string) => string
+  sizeUnits: readonly [string, string, string, string]
+interface AttachmentListProps extends Omit<HTMLAttributes<HTMLElement>, "children">
+  attachments: AttachmentItem[]
+  labels?: Partial<AttachmentListLabels>
+  layout?: "list" | "chips"
+  locale?: string
+  onRemove?: (id: string) => void
 interface AvatarGroupItem
   id?: string
   name: string
@@ -358,6 +536,70 @@ interface AvatarProps extends Omit<HTMLAttributes<HTMLSpanElement>, "children">
   status?: StatusTone
   statusLabel?: string
 interface BadgeProps extends HTMLAttributes<HTMLDivElement>, VariantProps<typeof badgeVariants>
+interface BannerLabels
+  dismiss: string
+interface BannerProps extends Omit<HTMLAttributes<HTMLDivElement>, "role">
+  "data-testid"?: string
+  actions?: ReactNode
+  animated?: boolean
+  children?: ReactNode
+  icon?: ReactNode
+  labels?: Partial<BannerLabels>
+  onDismiss?: () => void
+  open?: boolean
+  role?: "status" | "alert"
+  safeArea?: boolean
+  tone?: BannerTone
+interface BarListItem
+  color?: string
+  label: ReactNode
+  tone?: ProgressTone
+  value: number
+  valueLabel?: ReactNode
+interface BarListProps extends Omit<HTMLAttributes<HTMLUListElement>, "children">
+  items: BarListItem[]
+  locale?: string
+  max?: number
+interface BottomNavigationActionProps extends HTMLAttributes<HTMLButtonElement>
+  "data-testid"?: string
+  disabled?: boolean
+  icon: ComponentType<SVGProps<SVGSVGElement>>
+  label: string
+interface BottomNavigationItem
+  "data-testid"?: string
+  badge?: number | string | boolean
+  disabled?: boolean
+  href?: string
+  icon: ComponentType<SVGProps<SVGSVGElement>>
+  id: string
+  label: string
+  onClick?: () => void
+interface BottomNavigationLabels
+  badge: (badge: number | string) => string
+  dot: string
+  overflow: (max: number) => string
+interface BottomNavigationLinkRenderProps
+  "aria-current"?: "page"
+  "aria-disabled"?: true
+  children: ReactNode
+  className: string
+  href: string
+  item: BottomNavigationItem
+  onClick: (event: MouseEvent<HTMLElement>) => void
+  tabIndex?: number
+interface BottomNavigationProps extends Omit<HTMLAttributes<HTMLElement>, "onChange" | "defaultValue">
+  "aria-label": string
+  action?: ReactNode
+  animated?: boolean
+  defaultValue?: string | null
+  hideFrom?: keyof typeof HIDE_FROM | false
+  items: BottomNavigationItem[]
+  labels?: Partial<BottomNavigationLabels>
+  maxBadge?: number
+  onValueChange?: (id: string) => void
+  position?: keyof typeof POSITION
+  renderLink?: (props: BottomNavigationLinkRenderProps) => ReactNode
+  value?: string | null
 interface BreadcrumbItem
   href?: string
   icon?: ComponentType<SVGProps<SVGSVGElement>>
@@ -433,6 +675,61 @@ interface CalendarSingleProps extends CalendarBaseProps
   onMonthChange?: (month: string) => void  (from CalendarBaseProps)
   today?: string  (from CalendarBaseProps)
   weekStartsOn?: number  (from CalendarBaseProps)
+interface ChatConversationLabels
+  conversation: string
+  jumpToLatest: string
+  loadingHistory: string
+interface ChatConversationProps extends Omit<HTMLAttributes<HTMLDivElement>, "onScroll">
+  children?: ReactNode
+  contentClassName?: string
+  empty?: ReactNode
+  followKey?: unknown
+  labels?: Partial<ChatConversationLabels>
+  loadingHistory?: boolean
+  onReachTop?: () => void
+  stickToBottom?: boolean
+interface ChatMessageLabels
+  failed: string
+  retry: string
+  roleAssistant: string
+  roleSystem: string
+  roleUser: string
+  sending: string
+  streaming: string
+interface ChatMessageProps extends Omit<HTMLAttributes<HTMLElement>, "title">
+  actions?: ReactNode
+  avatar?: ReactNode | boolean
+  children?: ReactNode
+  error?: ErrorInput
+  labels?: Partial<ChatMessageLabels>
+  name?: string
+  onRetry?: () => void
+  role: ChatRole
+  status?: ChatMessageStatus
+  time?: Date | string | number | ReactNode
+interface ChipClassOptions
+  className?: string
+  dashed?: boolean
+  interactive?: boolean
+  selected?: boolean
+  size?: ChipSize
+  tone?: ChipTone
+interface ChipLabels
+  remove: string
+  removeItem?: (text: string) => string
+interface ChipProps extends Omit<HTMLAttributes<HTMLElement>, "onClick" | "children">
+  "data-testid"?: string
+  children: ReactNode
+  dashed?: boolean
+  disabled?: boolean
+  icon?: ReactNode
+  labels?: Partial<ChipLabels>
+  onClick?: () => void
+  onRemove?: () => void
+  removeLabel?: string
+  selected?: boolean
+  size?: ChipSize
+  tone?: ChipTone
 interface CircularProgressProps extends Omit<HTMLAttributes<HTMLDivElement>, "children">
   formatValue?: (value: number, max: number) => string
   max?: number
@@ -441,6 +738,33 @@ interface CircularProgressProps extends Omit<HTMLAttributes<HTMLDivElement>, "ch
   strokeWidth?: number
   tone?: ProgressTone
   value?: number | null
+interface CitationLabels
+  source: (index: number, title: string) => string
+  sources: string
+interface CitationProps
+  className?: string
+  index: number
+  labels?: Partial<CitationLabels>
+  source?: CitationSource
+interface CitationSource
+  domain?: string
+  title: string
+  url: string
+interface CodeBlockLabels extends CopyIconButtonLabels
+  code: string
+  copied: string  (from CopyIconButtonLabels)
+  copy: string  (from CopyIconButtonLabels)
+  copyFailed: string  (from CopyIconButtonLabels)
+interface CodeBlockProps extends Omit<HTMLAttributes<HTMLDivElement>, "children" | "title">
+  code: string
+  copyable?: boolean
+  highlight?: (code: string, language: string | undefined) => ReactNode
+  labels?: Partial<CodeBlockLabels>
+  language?: string
+  lineNumbers?: boolean
+  maxHeight?: number | string
+  title?: ReactNode
+  wrap?: boolean
 interface CollapsibleSectionProps
   "data-testid"?: string
   actions?: ReactNode
@@ -471,6 +795,7 @@ interface ComboboxMultiProps extends ComboboxBaseProps
   disabled?: boolean  (from ComboboxBaseProps)
   emptyMessage?: string  (from ComboboxBaseProps)
   error?: ErrorInput  (from ComboboxBaseProps)
+  fitContent?: boolean  (from ComboboxBaseProps)
   groupLabels?: Record<string, string>  (from ComboboxBaseProps)
   id?: string  (from ComboboxBaseProps)
   loading?: boolean  (from ComboboxBaseProps)
@@ -480,6 +805,7 @@ interface ComboboxMultiProps extends ComboboxBaseProps
   options: ComboboxOption[]  (from ComboboxBaseProps)
   placeholder?: string  (from ComboboxBaseProps)
   searchPlaceholder?: string  (from ComboboxBaseProps)
+  searchable?: boolean  (from ComboboxBaseProps)
   selectedLabel?: string  (from ComboboxBaseProps)
 interface ComboboxOption
   data?: Record<string, ReactNode>
@@ -499,6 +825,7 @@ interface ComboboxSingleProps extends ComboboxBaseProps
   disabled?: boolean  (from ComboboxBaseProps)
   emptyMessage?: string  (from ComboboxBaseProps)
   error?: ErrorInput  (from ComboboxBaseProps)
+  fitContent?: boolean  (from ComboboxBaseProps)
   groupLabels?: Record<string, string>  (from ComboboxBaseProps)
   id?: string  (from ComboboxBaseProps)
   loading?: boolean  (from ComboboxBaseProps)
@@ -508,6 +835,7 @@ interface ComboboxSingleProps extends ComboboxBaseProps
   options: ComboboxOption[]  (from ComboboxBaseProps)
   placeholder?: string  (from ComboboxBaseProps)
   searchPlaceholder?: string  (from ComboboxBaseProps)
+  searchable?: boolean  (from ComboboxBaseProps)
   selectedLabel?: string  (from ComboboxBaseProps)
 interface CommandItem
   description?: string
@@ -558,6 +886,70 @@ interface ConfirmDialogProps
   open: boolean
   title: string
   variant?: "default" | "destructive"
+interface ConfirmPopoverLabels
+  confirm: string
+  keep: string
+interface ConfirmPopoverProps
+  align?: "start" | "center" | "end"
+  className?: string
+  confirmLabel?: string
+  container?: HTMLElement | null
+  defaultOpen?: boolean
+  keepLabel?: string
+  labels?: Partial<ConfirmPopoverLabels>
+  message: ReactNode
+  onConfirm: () => void | Promise<unknown>
+  onOpenChange?: (open: boolean) => void
+  open?: boolean
+  pending?: boolean
+  side?: "top" | "right" | "bottom" | "left"
+  tone?: "destructive" | "default"
+  trigger: ReactElement
+interface ConversationPerson
+  avatarSrc?: string
+  name: string
+interface ConversationRowLabels
+  assignedTo: (name: string) => string
+  attachments: string
+  noSubject: string
+  select: (subject: string) => string
+  starred: string
+  status: Record<ConversationStatus, string>
+  threads: (count: number) => string
+  unread: string
+interface ConversationRowProps extends Omit<HTMLAttributes<HTMLLIElement>, "children" | "onClick">
+  "data-testid"?: string
+  assignee?: ConversationPerson
+  customer: ConversationPerson
+  hasAttachments?: boolean
+  href?: string
+  labels?: Partial<Omit<ConversationRowLabels, "status">> & { status?: Partial<ConversationRowLabels["status"]> }
+  onClick?: () => void
+  onSelectedChange?: (selected: boolean) => void
+  preview?: string
+  selected?: boolean
+  starred?: boolean
+  status?: ConversationStatus
+  subject: string
+  tags?: ReactNode
+  threadCount?: number
+  time: Date | string | number
+  timeLocale?: string
+  unread?: boolean
+interface CopyButtonLabels
+  copied: string
+  failed: string
+  label: string
+interface CopyButtonProps extends Omit<ButtonProps, "value" | "onClick" | "onCopy" | "asChild" | "children" | "size">
+  children?: ReactNode
+  copiedLabel?: string
+  failedLabel?: string
+  label?: string
+  labels?: Partial<CopyButtonLabels>
+  onCopy?: (value: string) => void
+  size?: "sm" | "md"
+  timeout?: number
+  value: string
 interface DateInputLabels
   calendarLoadFailed: string
   invalid: string
@@ -609,6 +1001,49 @@ interface DateRangePickerProps extends PassThroughCalendarProps
   showError?: boolean
   size?: "sm" | "default"
   value: DateRange
+interface DateTimeInputLabels
+  calendarLoadFailed: string
+  date: string
+  dateOutOfRange: string
+  dateUnavailable: string
+  invalidDate: string
+  invalidTime: string
+  nextMonth: string
+  openCalendar: string
+  previousMonth: string
+  retry: string
+  time: string
+  timeOutOfRange: string
+interface DateTimeInputProps extends PassThroughCalendarProps$1
+  "aria-describedby"?: string
+  "data-testid"?: string
+  className?: string
+  container?: HTMLElement | null
+  defaultTime?: string
+  disabled?: boolean
+  labels?: Partial<DateTimeInputLabels>
+  locale?: string
+  max?: string
+  min?: string
+  name?: string
+  onInvalidChange?: (invalid: boolean, reason?: DateInputError | TimeInputError) => void
+  onValueChange: (iso: string) => void
+  readOnly?: boolean
+  showError?: boolean
+  size?: "sm" | "default"
+  step?: number
+  value: string
+interface DayStripDay
+  date: string
+  disabled?: boolean
+  label?: string
+  markers?: number
+interface DayStripProps extends Omit<HTMLAttributes<HTMLDivElement>, "onChange" | "children">
+  "aria-label"?: string
+  days: DayStripDay[]
+  locale?: string
+  onChange?: (date: string) => void
+  value?: string
 interface DialogActionsProps
   actions: ReactNode[]
   cancel: ReactNode
@@ -616,6 +1051,52 @@ interface DonutSegment
   color?: string
   label: string
   value: number
+interface DropdownButtonItem
+  danger?: boolean
+  disabled?: boolean
+  icon?: ElementType
+  id: string
+  label: ReactNode
+  onSelect: () => void
+interface DropdownButtonProps
+  "data-testid"?: string
+  align?: "start" | "center" | "end"
+  children: ReactNode
+  className?: string
+  disabled?: boolean
+  icon?: ElementType
+  items: DropdownButtonItem[]
+  loading?: boolean
+  side?: "top" | "right" | "bottom" | "left"
+  size?: "xs" | "sm" | "default" | "lg"
+  variant?: "default" | "outline" | "secondary"
+interface EmailAddressInputLabels
+  invalidAddress: string
+  maxReached: (max: number) => string
+  placeholder: string
+  remove: (email: string) => string
+  suggestions: string
+interface EmailAddressInputProps
+  "aria-describedby"?: string
+  "aria-label"?: string
+  "aria-labelledby"?: string
+  "data-testid"?: string
+  className?: string
+  defaultValue?: string[]
+  disabled?: boolean
+  error?: ReactNode
+  id?: string
+  invalid?: boolean
+  labels?: Partial<EmailAddressInputLabels>
+  maxItems?: number
+  name?: string
+  onValueChange?: (next: string[]) => void
+  placeholder?: string
+  suggestions?: EmailSuggestion[]
+  value?: string[]
+interface EmailSuggestion
+  email: string
+  name?: string
 interface EmptyStateProps extends Omit<HTMLAttributes<HTMLDivElement>, "title">
   action?: ReactNode
   animated?: boolean
@@ -638,6 +1119,11 @@ interface ErrorStateProps extends Omit<HTMLAttributes<HTMLDivElement>, "title">
   onRetry?: () => void
   retryProps?: RetryButtonProps
   variant?: "block" | "compact"
+interface FabProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, "children">
+  aboveBottomNavigation?: boolean
+  extended?: boolean
+  icon: ComponentType<SVGProps<SVGSVGElement>>
+  label: string
 interface FacetDateRangeConfig
   locale?: string
   max?: string
@@ -718,6 +1204,7 @@ interface FileInputLabels
   prompt: string
   promptSingle: string
   remove: string
+  removeFile?: (fileName: string) => string
   tooLarge: (fileName: string, maxSize: string) => string
   tooMany: (maxFiles: number) => string
   wrongType: (fileName: string) => string
@@ -798,6 +1285,27 @@ interface FormModalProps
 interface FormatNumberOptions
   decimals?: number
   formatOptions?: Intl.NumberFormatOptions
+interface GuidedChoiceLabels
+  confirm: string
+  options: string
+  suggested: string
+  working: string
+interface GuidedChoiceOption
+  content?: ReactNode
+  disabled?: boolean
+  label: string
+  suggested?: boolean
+  value: string
+interface GuidedChoiceProps extends Omit<FormHTMLAttributes<HTMLFormElement>, "title" | "onSubmit">
+  actions?: ReactNode
+  defaultValue?: string
+  labels?: Partial<GuidedChoiceLabels>
+  onConfirm: (value: string) => void
+  options: ReadonlyArray<GuidedChoiceOption>
+  pending?: boolean
+  question?: ReactNode
+  shortcuts?: boolean
+  title: ReactNode
 interface Hotkey
   allowInInputs?: boolean
   enabled?: boolean
@@ -809,8 +1317,56 @@ interface InlineErrorProps extends Omit<HTMLAttributes<HTMLSpanElement>, "title"
   labels?: Partial<Pick<ErrorStateLabels, "title" | "retry">>
   onRetry?: () => void
   retryProps?: RetryButtonProps
+  wrap?: boolean
 interface InputGroupProps extends HTMLAttributes<HTMLDivElement>
   size?: InputGroupSize
+interface InstallPromptLabels
+  close: string
+  description: string
+  install: string
+  iosAdd: string
+  iosConfirm: string
+  iosShare: string
+  iosTitle: string
+  notNow: string
+  title: (appName: string) => string
+interface InstallPromptProps
+  "data-testid"?: string
+  animated?: boolean
+  appName: string
+  className?: string
+  description?: ReactNode
+  icon?: ReactNode
+  labels?: Partial<InstallPromptLabels>
+  onDismiss?: () => void
+  onInstalled?: () => void
+  open?: boolean
+  platform?: InstallPlatform
+  position?: "fixed" | "static"
+  variant?: "card" | "banner"
+interface IntegratedI18n
+  explicit: boolean
+  language: BmsLanguage
+  locale: string
+  t: Translate
+interface JsonViewLabels extends CopyIconButtonLabels
+  copyNamed: (label: string) => string
+  items: (n: number) => string
+  json: string
+  keys: (n: number) => string
+  size: (bytes: number) => string
+  summary: (count: string | null, size: string) => string
+  copied: string  (from CopyIconButtonLabels)
+  copy: string  (from CopyIconButtonLabels)
+  copyFailed: string  (from CopyIconButtonLabels)
+interface JsonViewProps extends Omit<HTMLAttributes<HTMLDivElement>, "children" | "defaultValue">
+  defaultOpen?: boolean
+  label?: string
+  labels?: Partial<JsonViewLabels>
+  maxHeight?: number | string
+  onOpenChange?: (open: boolean) => void
+  open?: boolean
+  value: unknown
 interface KbdProps extends HTMLAttributes<HTMLElement>
   pressed?: boolean
   size?: "sm" | "md"
@@ -833,10 +1389,12 @@ interface KpiCardProps
   icon?: ComponentType<{ className?: string }>
   label: string
   loading?: boolean
+  onClick?: () => void
   onRetry?: () => void
   progress?: number
   progressLabel?: string
   segments?: DonutSegment[]
+  selected?: boolean
   sparkline?: number[]
   sparklineColor?: string
   sub?: string
@@ -844,6 +1402,25 @@ interface KpiCardProps
   testId?: string
   value?: string | number | null
   variant?: "hero" | "mini" | "default" | "donut"
+interface LinkLabels
+  newTab: string
+interface LinkProps extends AnchorHTMLAttributes<HTMLAnchorElement>, VariantProps<typeof linkVariants>
+  asChild?: boolean
+  external?: boolean
+  labels?: Partial<LinkLabels>
+interface LiveIndicatorLabels
+  paused: string
+  refreshEvery: (seconds: number) => string
+  updated: (time: string) => string
+  updating: string
+interface LiveIndicatorProps extends Omit<HTMLAttributes<HTMLSpanElement>, "children">
+  animated?: boolean
+  fetching?: boolean
+  intervalMs?: number
+  labels?: Partial<LiveIndicatorLabels>
+  locale?: string
+  paused?: boolean
+  updatedAt?: number | Date | string
 interface LoadingOverlayProps extends HTMLAttributes<HTMLDivElement>, Pick<LoadingSpinnerProps, "label">
   size?: LoadingSpinnerProps["size"]
 interface LoadingSpinnerProps extends HTMLAttributes<HTMLSpanElement>, VariantProps<typeof loadingSpinnerIconVariants>
@@ -861,6 +1438,51 @@ interface LongPressHandlers
   onPointerLeave: (event: PointerEvent<Element>) => void
   onPointerMove: (event: PointerEvent<Element>) => void
   onPointerUp: (event: PointerEvent<Element>) => void
+interface MailEventProps extends Omit<HTMLAttributes<HTMLLIElement>, "children">
+  children: ReactNode
+  icon?: ElementType
+  time?: Date | string | number
+  tone?: MailEventTone
+interface MailMessageLabels
+  attachments: Partial<AttachmentListLabels>
+  bcc: string
+  bounced: string
+  cc: string
+  draft: string
+  failed: string
+  hideRecipients: string
+  note: string
+  quoted: Partial<QuotedTextLabels>
+  recipientLine: (groupLabel: string, addresses: string[]) => string
+  retry: string
+  sending: string
+  separator: string
+  showRecipients: string
+  statusWithError: (status: string, error: string) => string
+  to: string
+interface MailMessageProps extends Omit<HTMLAttributes<HTMLElement>, "title">
+  actions?: ReactNode
+  attachments?: AttachmentItem[]
+  badges?: ReactNode
+  children?: ReactNode
+  direction: MailDirection
+  error?: string
+  labels?: Partial<MailMessageLabels>
+  onRetry?: () => void
+  quoted?: ReactNode
+  recipients?: MailRecipients
+  sender: MailSender
+  status?: MailMessageStatus
+  subject?: string
+  time: Date | string | number
+interface MailRecipients
+  bcc?: string[]
+  cc?: string[]
+  to?: string[]
+interface MailSender
+  avatarSrc?: string
+  email?: string
+  name: string
 interface MetadataItem
   copyValue?: string
   copyable?: boolean
@@ -882,10 +1504,14 @@ interface MetadataListProps extends Omit<HTMLAttributes<HTMLDListElement>, "chil
   labels?: Partial<MetadataListLabels>
   layout?: "vertical" | "horizontal"
 interface ModalProps
+  alwaysCentered?: boolean
+  backTitle?: string
   children: ReactNode
   className?: string
   description?: string
   footer?: ReactNode
+  headerActions?: ReactNode
+  onBack?: () => void
   onOpenChange: (open: boolean) => void
   open: boolean
   title: string
@@ -917,6 +1543,17 @@ interface NumberInputProps extends Omit<InputProps, "value" | "defaultValue" | "
   step?: number
   stepper?: boolean
   value: number | null
+interface OfflineIndicatorLabels
+  backOnline: string
+  offline: string
+interface OfflineIndicatorProps
+  "data-testid"?: string
+  animated?: boolean
+  backOnlineToast?: boolean
+  className?: string
+  labels?: Partial<OfflineIndicatorLabels>
+  online?: boolean
+  safeArea?: boolean
 interface PageHeaderLabels
   back: string
 interface PageHeaderProps extends Omit<HTMLAttributes<HTMLElement>, "title">
@@ -956,6 +1593,11 @@ interface PaginationProps extends Omit<HTMLAttributes<HTMLElement>, "onChange">
   pageSizeOptions?: number[]
   siblingCount?: number
   totalItems?: number
+interface PhoneInputProps extends Omit<InputProps, "value" | "defaultValue" | "onChange" | "type">
+  defaultValue?: string
+  normalize?: (value: string) => string
+  onValueChange?: (value: string) => void
+  value?: string
 interface ProgressBarProps extends Omit<HTMLAttributes<HTMLDivElement>, "children">
   formatValue?: (value: number, max: number) => string
   label?: ReactNode
@@ -964,6 +1606,39 @@ interface ProgressBarProps extends Omit<HTMLAttributes<HTMLDivElement>, "childre
   size?: "sm" | "md" | "lg"
   tone?: ProgressTone
   value?: number | null
+interface PromptInputLabels
+  message: string
+  placeholder: string
+  send: string
+  stop: string
+interface PromptInputProps extends Omit<FormHTMLAttributes<HTMLFormElement>, "onSubmit" | "onChange" | "children">
+  actions?: ReactNode
+  attachments?: ReactNode
+  defaultValue?: string
+  disabled?: boolean
+  labels?: Partial<PromptInputLabels>
+  leading?: ReactNode
+  maxRows?: number
+  onStop?: () => void
+  onSubmit?: (text: string) => void | false
+  onValueChange?: (value: string) => void
+  placeholder?: string
+  streaming?: boolean
+  submitOn?: "enter" | "mod-enter"
+  textareaProps?: Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, "value" | "defaultValue" | "onChange" | "disabled" | "rows">
+  textareaRef?: Ref<HTMLTextAreaElement>
+  value?: string
+interface PromptSuggestion
+  id: string
+  label: ReactNode
+  prompt?: string
+interface PromptSuggestionsProps extends Omit<HTMLAttributes<HTMLDivElement>, "onSelect">
+  "aria-label"?: string
+  disabled?: boolean
+  labels?: Partial<PromptSuggestionsLabels>
+  onSelect?: (prompt: string, suggestion: PromptSuggestion) => void
+  suggestions: ReadonlyArray<string | PromptSuggestion>
+  wrap?: boolean
 interface QuestionDialogAction
   label: string
   onClick: () => void | Promise<void>
@@ -977,6 +1652,15 @@ interface QuestionDialogProps
   onOpenChange: (open: boolean) => void
   open: boolean
   title: string
+interface QuotedTextLabels
+  hide: string
+  show: string
+interface QuotedTextProps extends Omit<HTMLAttributes<HTMLDivElement>, "children">
+  children: ReactNode
+  defaultOpen?: boolean
+  labels?: Partial<QuotedTextLabels>
+  onOpenChange?: (open: boolean) => void
+  open?: boolean
 interface RadioListOption<T extends string = string>
   description?: ReactNode
   disabled?: boolean
@@ -1017,6 +1701,37 @@ interface RangeSliderProps
   value: [number, number]
 interface RankBadgeProps extends HTMLAttributes<HTMLSpanElement>
   rank: number
+interface RatingLabels
+  rating: string
+  ratingValue?: (label: string | undefined, valueText: string) => string
+  star: (value: number, max: number) => string
+  unrated: string
+  valueText: (value: number, max: number) => string
+interface RatingProps extends Omit<HTMLAttributes<HTMLDivElement>, "onChange" | "defaultValue">
+  allowClear?: boolean
+  allowHalf?: boolean
+  defaultValue?: number
+  disabled?: boolean
+  labels?: Partial<RatingLabels>
+  max?: number
+  name?: string
+  onValueChange?: (value: number) => void
+  readOnly?: boolean
+  size?: "sm" | "md" | "lg"
+  value?: number
+interface ReasoningLabels
+  thinking: string
+  thought: string
+  thoughtFor: (seconds: number) => string
+interface ReasoningProps extends Omit<HTMLAttributes<HTMLDivElement>, "children">
+  children: ReactNode
+  defaultOpen?: boolean
+  duration?: number
+  labels?: Partial<ReasoningLabels>
+  maxHeight?: number | string
+  onOpenChange?: (open: boolean) => void
+  open?: boolean
+  streaming?: boolean
 interface ResponsivePanelProps
   breakpoint?: string
   children: ReactNode
@@ -1112,10 +1827,14 @@ interface SegmentedControlProps<T extends string = string>
   options: SegmentedControlOption<T>[]
   size?: "sm" | "default"
   value: T
-interface SelectTriggerProps extends ComponentPropsWithoutRef<typeof SelectPrimitive.Trigger>
+interface SelectTriggerProps extends ComponentPropsWithoutRef<"button">
+  asChild?: boolean
   size?: "sm" | "default"
-interface SheetContentProps extends ComponentPropsWithoutRef<typeof DialogPrimitive.Content>, VariantProps<typeof sheetVariants>
+interface SheetContentProps extends DialogPopupProps, VariantProps<typeof sheetVariants>
+  closeButtonTestId?: string
+  keyboardAware?: boolean
   resizable?: boolean
+  showCloseButton?: boolean
 interface Shortcut
   id?: string
   keys: string | string[]
@@ -1149,10 +1868,37 @@ interface SidebarProps
   railWidth?: number
   resizable?: boolean
   width?: number
-interface SliderProps extends ComponentPropsWithoutRef<typeof SliderPrimitive.Root>
+interface SkipLink
+  href?: string
+  label: string
+  onSelect?: (event: MouseEvent<HTMLElement>) => void
+interface SkipLinksProps
+  "data-testid"?: string
+  className?: string
+  label?: string
+  labels?: Partial<SkipLinksLabels>
+  links: SkipLink[]
+interface SliderProps extends Omit<ComponentPropsWithoutRef<"div">, "defaultValue" | "onChange">
   animated?: boolean
+  defaultValue?: number[]
+  disabled?: boolean
+  form?: string
   getValueText?: (value: number, index: number) => string
+  max?: number
+  min?: number
+  minStepsBetweenThumbs?: number
+  name?: string
+  onValueChange?: (value: number[]) => void
+  onValueCommit?: (value: number[]) => void
+  orientation?: "horizontal" | "vertical"
+  step?: number
   thumbLabels?: string | string[]
+  value?: number[]
+interface SourceListProps
+  className?: string
+  labels?: Partial<CitationLabels>
+  sources: CitationSource[]
+  start?: number
 interface SpeechRecognitionEngine
   abort(): void
   continuous: boolean
@@ -1171,6 +1917,28 @@ interface SpeechRecognitionState
   stop: () => void
   supported: boolean
   toggle: () => void
+interface SplitButtonItem
+  danger?: boolean
+  disabled?: boolean
+  icon?: ElementType
+  id: string
+  label: ReactNode
+  onSelect: () => void
+interface SplitButtonProps
+  "data-testid"?: string
+  align?: "start" | "center" | "end"
+  children: ReactNode
+  className?: string
+  disabled?: boolean
+  items: SplitButtonItem[]
+  labels?: Partial<SplitButtonLabels>
+  loading?: boolean
+  menuLabel?: string
+  onClick?: () => void
+  side?: "top" | "right" | "bottom" | "left"
+  size?: "xs" | "sm" | "default" | "lg"
+  type?: "button" | "submit"
+  variant?: "default" | "outline" | "secondary"
 interface SplitPaneLabels
   separator: (index: number) => string
 interface SplitPanePanelProps extends HTMLAttributes<HTMLDivElement>
@@ -1188,6 +1956,20 @@ interface SplitPaneProps extends Omit<HTMLAttributes<HTMLDivElement>, "children"
   onSizesCommit?: (sizes: number[]) => void
   sizes?: number[]
   storageKey?: string
+interface StatStripItemProps extends Omit<HTMLAttributes<HTMLLIElement>, "onClick" | "children">
+  animated?: boolean
+  href?: string
+  label: ReactNode
+  labels?: Partial<StatStripLabels>
+  linkAs?: ElementType
+  loading?: boolean
+  loadingLabel?: string
+  onClick?: () => void
+  sub?: ReactNode
+  tone?: StatStripTone
+  value: ReactNode
+interface StatStripProps extends HTMLAttributes<HTMLUListElement>
+  children: ReactNode
 interface StatusBadgeProps extends Omit<HTMLAttributes<HTMLDivElement>, "children">
   label?: string
   status: string
@@ -1217,8 +1999,14 @@ interface StepperStep
   label: string
   n: number
   phase?: string
-interface SwitchProps extends ComponentPropsWithoutRef<typeof SwitchPrimitive.Root>
+interface SwitchProps extends Omit<ComponentPropsWithoutRef<"button">, "checked" | "defaultChecked" | "value" | "onChange">
+  checked?: boolean
+  defaultChecked?: boolean
+  name?: string
+  onCheckedChange?: (checked: boolean) => void
+  required?: boolean
   size?: "sm" | "default"
+  value?: string
 interface TablePageProps extends Partial<Pick<PageHeaderProps, "title" | "description" | "actions" | "badge" | "onBack" | "backHref" | "breadcrumbs" | "tabs" | "labels">>
   "data-testid"?: string
   children: ReactNode
@@ -1281,12 +2069,55 @@ interface TagComboboxProps
   options: TagComboboxOption[]
   placeholder?: string
   value: string[]
+interface TextareaProps extends TextareaHTMLAttributes<HTMLTextAreaElement>
+  autoResize?: boolean
+  maxRows?: number
 interface ThumbnailProps extends Omit<HTMLAttributes<HTMLSpanElement>, "children">
   alt?: string
   fallback?: ReactNode
   fit?: "contain" | "cover"
   size?: keyof typeof THUMB_SIZES | number
   src?: string | null
+interface TimeInputLabels
+  invalid: string
+  outOfRange: string
+interface TimeInputProps extends Omit<InputProps, "value" | "defaultValue" | "onChange" | "type" | "min" | "max" | "step">
+  bare?: boolean
+  labels?: Partial<TimeInputLabels>
+  locale?: string
+  max?: string
+  min?: string
+  native?: "auto" | "always" | "never"
+  onInvalidChange?: (invalid: boolean, reason?: TimeInputError) => void
+  onValueChange: (time: string) => void
+  showError?: boolean
+  step?: number
+  value: string
+interface TimelineGroupProps extends Omit<LiHTMLAttributes<HTMLLIElement>, "title">
+  label: ReactNode
+interface TimelineItemProps extends Omit<LiHTMLAttributes<HTMLLIElement>, "title">
+  "data-testid"?: string
+  children?: ReactNode
+  collapsible?: boolean
+  defaultOpen?: boolean
+  description?: ReactNode
+  icon?: IconComponent | ReactNode
+  onOpenChange?: (open: boolean) => void
+  open?: boolean
+  status?: TimelineStatus
+  time?: ReactNode | Date
+  timeFormat?: TimestampFormat
+  title: ReactNode
+  tone?: StatusTone
+interface TimelineLabels
+  pending: string
+interface TimelineProps extends OlHTMLAttributes<HTMLOListElement>
+  animated?: boolean
+  labels?: Partial<TimelineLabels>
+  locale?: string
+  pending?: boolean | ReactNode
+  size?: TimelineSize
+  timeFormat?: TimestampFormat
 interface TimestampProps extends Omit<HTMLAttributes<HTMLElement>, "children">
   animated?: boolean
   format?: TimestampFormat
@@ -1323,6 +2154,38 @@ interface ToasterProps
   duration?: number | Partial<Record<ToastTone, number>>
   labels?: Partial<ToasterLabels>
   position?: ToasterPosition
+interface ToolCallCardProps extends Omit<HTMLAttributes<HTMLDivElement>, "children">
+  children?: ReactNode
+  defaultOpen?: boolean
+  duration?: number | string
+  error?: ReactNode
+  icon?: ReactNode
+  input?: unknown
+  labels?: Partial<ToolCallLabels>
+  name: string
+  onOpenChange?: (open: boolean) => void
+  open?: boolean
+  output?: unknown
+  status?: ToolCallStatus
+  summary?: ReactNode
+interface ToolCallGroupProps extends Omit<HTMLAttributes<HTMLDivElement>, "children">
+  active?: boolean
+  children: ReactNode
+  count?: number
+  defaultOpen?: boolean
+  labels?: Partial<Pick<ToolCallLabels, "steps" | "running">>
+  onOpenChange?: (open: boolean) => void
+  open?: boolean
+interface ToolCallLabels
+  done: string
+  duration: (ms: number) => string
+  error: string
+  errorDetails: string
+  input: string
+  output: string
+  pending: string
+  running: string
+  steps: (n: number) => string
 interface ToolbarButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, "onClick" | "children">
   children?: ReactNode
   icon?: ComponentType<SVGProps<SVGSVGElement>>
@@ -1338,6 +2201,96 @@ interface ToolbarProps extends HTMLAttributes<HTMLDivElement>
   orientation?: "horizontal" | "vertical"
   overflow?: boolean
   variant?: "outline" | "ghost"
+interface TreeSelectNode
+  children: TreeSelectNode[]
+  label: string
+  value: string
+interface TreeSelectProps
+  "data-testid"?: string
+  disabled?: boolean
+  emptyMessage?: string
+  errorMessage?: string | null
+  id?: string
+  loading?: boolean
+  loadingMessage?: string
+  nodes: TreeSelectNode[]
+  onChange: (value: string) => void
+  onRetry?: () => void
+  placeholder?: string
+  retryLabel?: string
+  searchPlaceholder?: string
+  value: string | null
+  valueLabel?: string | null
+interface TreeViewLabels
+  empty: string
+  loadFailed: string
+  loading: string
+  retry: string
+interface TreeViewNode
+  children?: TreeViewNode[]
+  disabled?: boolean
+  hasChildren?: boolean
+  icon?: ReactNode
+  id: string
+  label: string
+interface TreeViewNodeState
+  checked: boolean | "indeterminate"
+  error: boolean
+  expanded: boolean
+  isBranch: boolean
+  level: number
+  loading: boolean
+  selected: boolean
+interface TreeViewProps extends Omit<HTMLAttributes<HTMLDivElement>, "children" | "onSelect" | "defaultValue">
+  "aria-label"?: string
+  animated?: boolean
+  checkable?: boolean
+  defaultExpandedIds?: string[]
+  defaultSelectedIds?: string[]
+  expandedIds?: string[]
+  indent?: number
+  labels?: Partial<TreeViewLabels>
+  nodes: TreeViewNode[]
+  onActivate?: (node: TreeViewNode) => void
+  onExpandedChange?: (ids: string[]) => void
+  onLoadChildren?: (node: TreeViewNode) => Promise<TreeViewNode[]>
+  onSelectedChange?: (ids: string[]) => void
+  renderNode?: (node: TreeViewNode, state: TreeViewNodeState) => ReactNode
+  selectedIds?: string[]
+  selectionMode?: "none" | "single" | "multiple"
+interface TrendDeltaProps extends Omit<HTMLAttributes<HTMLSpanElement>, "children">
+  format?: (abs: number) => string
+  invert?: boolean
+  locale?: string
+  suffix?: ReactNode
+  value: number
+interface TypingIndicatorProps extends Omit<HTMLAttributes<HTMLSpanElement>, "children">
+  animated?: boolean
+  label?: string
+  labels?: Partial<TypingIndicatorLabels>
+  showLabel?: boolean
+  size?: "sm" | "md"
+interface UpdatePromptLabels
+  blockedHint: string
+  later: string
+  message: string
+  offlineReady: string
+  update: string
+  updating: string
+interface UpdatePromptProps
+  "data-testid"?: string
+  animated?: boolean
+  canReload?: () => boolean
+  className?: string
+  dismissible?: boolean
+  labels?: Partial<UpdatePromptLabels>
+  needRefresh: boolean
+  offlineReady?: boolean
+  onOfflineReadyShown?: () => void
+  onUpdate: () => void | Promise<void>
+  safeArea?: boolean
+  snoozeMs?: number
+  tone?: BannerTone
 interface UseClipboardOptions
   timeout?: number
 interface UseClipboardResult
@@ -1357,6 +2310,17 @@ interface UseHotkeysOptions
   chordTimeoutMs?: number
   enabled?: boolean
   preventDefault?: boolean
+interface UseInstallPromptOptions
+  platform?: InstallPlatform
+  snoozeDays?: number
+  storageKey?: string
+interface UseInstallPromptResult
+  canInstall: boolean
+  dismiss: () => void
+  dismissed: boolean
+  installed: boolean
+  platform: InstallPlatform
+  promptInstall: () => Promise<InstallOutcome>
 interface UseLocalStorageStateOptions<T>
   deserialize?: (raw: string) => T
   serialize?: (value: T) => string
@@ -1369,6 +2333,20 @@ interface UseLongPressOptions
   threshold?: number
 interface UseScrollOverflowResult<T extends HTMLElement> extends ScrollOverflow
   ref: RefCallback<T>
+interface UseServiceWorkerUpdateOptions
+  canReload?: () => boolean
+  needRefresh: boolean
+  offlineReady?: boolean
+  onUpdate: () => void | Promise<void>
+  reload?: () => void
+  reloadTimeoutMs?: number
+  snoozeMs?: number
+interface UseServiceWorkerUpdateResult
+  acknowledgeOfflineReady: () => void
+  offlineReady: boolean
+  snooze: () => void
+  status: ServiceWorkerUpdateStatus
+  update: () => void
 interface UseSpeechRecognitionOptions
   engine?: SpeechRecognitionEngineFactory
   lang?: string
@@ -1396,22 +2374,48 @@ interface VoiceTranscriptProps extends Omit<HTMLAttributes<HTMLDivElement>, "onC
   value: string
 ```
 
-## Types (30)
+## Types (58)
 
 ```text
+type AccordionContentProps = ComponentPropsWithoutRef<"div"> & {…}
+  forceMount?: boolean
+type AccordionProps = Omit<ComponentPropsWithoutRef<"div">, "defaultValue" | "dir"> & AccordionValueProps & {…}
+  animated?: boolean
+  asChild?: boolean
+  dir?: "ltr" | "rtl"
+  disabled?: boolean
+  orientation?: Orientation
+  variant?: AccordionVariant
+type AccordionVariant = "plain" | "card"
 type AiButtonVariant = "ai" | "ai-subtle" | "ai-ghost"
 type AlertBoxVariant = "error" | "warning" | "info" | "success"
 type AnnouncePoliteness = "polite" | "assertive"
+type ApprovalStatus = "pending" | "approved" | "rejected"
 type AvatarSize = "xs" | "sm" | "md" | "lg" | "xl"
+type BannerTone = "neutral" | "info" | "warning" | "brand" | "danger"
+type BmsLanguage = (typeof LANGUAGES)[number]
 type BrandAnimation = (typeof BRAND_ANIMATIONS)[number]["id"]
 type BrandMode = "full" | "mark" | "one"
 type CalendarProps = CalendarSingleProps | CalendarRangeProps
+type ChatMessageStatus = "sending" | "streaming" | "error" | "done"
+type ChatRole = "user" | "assistant" | "system"
+type ChipSize = "sm" | "md"
+type ChipTone = "neutral" | "primary"
 type ComboboxProps = ComboboxSingleProps | ComboboxMultiProps
 type ConfirmButtonPlacement = "leading" | "trailing"
+type ConversationListProps = HTMLAttributes<HTMLUListElement>
+type ConversationStatus = "active" | "pending" | "closed" | "spam"
 type DateInputError = "invalid" | "range" | "disabled"
 type ErrorInput = ErrorInfo | Error | string | null | undefined | false
 type FacetFilterValue = Record<string, string[]>
 type InputProps = InputHTMLAttributes<HTMLInputElement>
+type InstallOutcome = "accepted" | "dismissed" | "unavailable"
+type InstallPlatform = "native" | "ios" | "none"
+type MailDirection = "inbound" | "outbound" | "note"
+type MailEventTone = "neutral" | "success" | "warning" | "danger"
+type MailMessageStatus = "sent" | "sending" | "failed" | "bounced" | "draft"
+type MessageKey = keyof typeof en
+type MessageParams = Record<string, string | number>
 type NavItemProps<T extends ElementType = "a"> = Omit<ComponentPropsWithoutRef<T>, "as" | "className"> & {…}
   active?: boolean
   as?: T
@@ -1426,16 +2430,25 @@ type RelativeTimeStyle = "long" | "short" | "narrow"
 type ResponsivePanelSize = keyof typeof desktopSizeClasses
 type RetryButtonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "onClick" | "type" | "children"> & {…}
   "data-testid"?: string
+type ServiceWorkerUpdateStatus = "idle" | "available" | "updating" | "blocked"
 type SetLocalStorageState<T> = (value: T | ((previous: T) => T)) => void
 type SidebarNavProps = Omit<ComponentPropsWithoutRef<"div">, "className" | "children" | "ref"> & {…}
   children: ReactNode
   className?: string
 type SpeechRecognitionEngineFactory = () => SpeechRecognitionEngine
 type SplitPaneLimit = number | `${number}px`
+type StatStripTone = "default" | "success" | "warning" | "danger"
 type StatusTone = "success" | "warning" | "error" | "info" | "neutral"
 type TableSearchProps = SearchBarProps
-type TextareaProps = TextareaHTMLAttributes<HTMLTextAreaElement>
+type TabsCountTone = "danger" | "warning"
+type TabsOverflow = "scroll" | "menu"
+type TabsVariant = "pill" | "underline" | "chips"
+type TimeInputError = "invalid" | "range"
+type TimelineSize = "sm" | "md"
+type TimelineStatus = "done" | "active" | "pending" | "error"
 type TimestampFormat = "relative" | "date" | "datetime" | "time"
 type ToastTone = "info" | "success" | "warning" | "error"
 type ToasterPosition = "bottom-center" | "bottom-left" | "bottom-right" | "top-center" | "top-left" | "top-right"
+type ToolCallStatus = "pending" | "running" | "done" | "error"
+type Translate = (key: MessageKey, params?: MessageParams) => string
 ```

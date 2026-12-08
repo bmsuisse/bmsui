@@ -3,6 +3,8 @@ import type { ElementType, HTMLAttributes, ReactElement, ReactNode } from "react
 import { useRef } from "react";
 import { slidingIndicatorClass, useSlidingIndicator } from "../../lib/useSlidingIndicator";
 import { cn } from "../../lib/utils";
+import { getI18n, useLabels } from "../../i18n/locale";
+import type { IntegratedI18n } from "../../i18n/locale";
 
 export type PageHeaderBadge = "alpha" | "beta" | "dev";
 
@@ -11,7 +13,11 @@ export interface PageHeaderLabels {
   back: string;
 }
 
-export const defaultPageHeaderLabels: PageHeaderLabels = { back: "Back" };
+export const pageHeaderLabelsFor = ({ t }: IntegratedI18n): PageHeaderLabels => ({
+  back: t("pageHeader.back"),
+});
+
+export const defaultPageHeaderLabels: PageHeaderLabels = pageHeaderLabelsFor(getI18n("en", false));
 
 export interface PageHeaderProps extends Omit<HTMLAttributes<HTMLElement>, "title"> {
   title: ReactNode;
@@ -35,9 +41,10 @@ export interface PageHeaderProps extends Omit<HTMLAttributes<HTMLElement>, "titl
   titleAs?: ElementType;
   labels?: Partial<PageHeaderLabels>;
   /**
-   * When `tabs` is a Radix `TabsList`, one shared pill slides to the active tab
+   * When `tabs` is a `TabsList` (pill variant), one shared pill slides to the active tab
    * (150ms ease-out, instant under reduced motion) instead of the active
-   * trigger's own background jumping. @default true
+   * trigger's own background jumping. The `underline` variant has no pill and is left alone;
+   * it draws its own hairline, so leave `divider` off with it. @default true
    */
   animated?: boolean;
 }
@@ -76,7 +83,7 @@ export function PageHeader({
   className,
   ...props
 }: PageHeaderProps): ReactElement {
-  const l = { ...defaultPageHeaderLabels, ...labels };
+  const l = useLabels(pageHeaderLabelsFor, labels);
   const tabsRef = useRef<HTMLDivElement>(null);
   const pillRef = useRef<HTMLSpanElement>(null);
   useSlidingIndicator(tabsRef, pillRef, '[role="tab"][data-state="active"]', animated && !!tabs, [tabs]);
@@ -119,7 +126,7 @@ export function PageHeader({
                   <span
                     data-testid="page-header-badge"
                     className={cn(
-                      "inline-flex h-5 shrink-0 items-center rounded-full border px-1.5 text-[10px] font-semibold uppercase leading-none tracking-wider",
+                      "inline-flex h-5 shrink-0 items-center rounded-[var(--radius-pill,9999px)] border px-1.5 text-[10px] font-semibold uppercase leading-none tracking-wider",
                       badgeTone[badge],
                     )}
                   >
@@ -146,14 +153,16 @@ export function PageHeader({
         ) : null}
       </div>
       {tabs ? (
+        <div className={cn("mt-1 min-w-0", divider && "border-b border-foreground/10 pb-[7px] dark:border-border")}>
         <div
           ref={tabsRef}
           data-testid="page-header-tabs"
           className={cn(
-            "relative -mx-1 mt-1 min-w-0 overflow-x-auto px-1 pb-px",
+            "relative -mx-1 min-w-0 overflow-x-auto px-1 pb-px",
             // While the sliding pill is placed, triggers sit above it and drop their own active surface.
             "[&_[role=tab]]:relative [&[data-indicator]_[role=tab][data-state=active]]:bg-transparent [&[data-indicator]_[role=tab][data-state=active]]:shadow-none",
-            divider && "border-b border-foreground/10 pb-2 dark:border-border",
+            // The underline variant marks its active tab itself: no sliding pill behind it.
+            "[&:has([role=tablist][data-variant=underline])>span[aria-hidden=true]]:hidden",
           )}
         >
           <span
@@ -162,6 +171,7 @@ export function PageHeader({
             className={cn(slidingIndicatorClass, "rounded-md bg-background shadow-sm")}
           />
           {tabs}
+        </div>
         </div>
       ) : null}
     </header>
