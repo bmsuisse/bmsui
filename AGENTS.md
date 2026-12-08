@@ -10,14 +10,12 @@ e2e/server/          FastAPI harness for packages/datagrid/e2e
 
 ## Where to look
 
-- What exists / when to use it: `packages/ui/CATALOG.md`
-- Exact props and signatures: `packages/*/api-report.md`, TSDoc in the source
+- What exists, exact props and signatures: `packages/*/api-report.md`, TSDoc in the source
 - Usage and examples: `docs-site/docs/`, `packages/*/README.md`, `packages/ui/stories/`
 - Running it: `packages/*/demo`, `bun run check`, `python/datagrid` (`uv run pytest`)
 
 ## Rules
 
-- New `@bmsuisse/ui` export: add its line to `CATALOG.md` (`tests/catalog.test.ts` fails otherwise).
 - Public API change: `bun run build && bun run api-report` and commit the result (CI diffs it).
 - The filter contract exists twice, by hand: `packages/datagrid/src/filter/types.ts` and
   `python/datagrid/bmsdna/datagrid/filters.py`. A new operator goes in both, plus `evaluate.ts`,
