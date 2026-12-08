@@ -1,0 +1,167 @@
+"""Dialect-specific rendering, plus real execution of the generated SQL against DuckDB."""
+
+import duckdb
+import pytest
+
+from bmsdna.datagrid.filters import (
+    CompositeFilterDescriptor,
+    FilterDescriptor,
+    SortDescriptor,
+)
+from bmsdna.datagrid.sql import build_count, build_select
+
+NATIVE_ILIKE = ["postgres", "duckdb", "databricks", "snowflake", "redshift"]
+LOWER_LIKE = ["tsql", "sqlite", "mysql", "oracle", "bigquery", "trino"]
+
+
+def _contains_ci(value: str = "a_b") -> FilterDescriptor:
+    return FilterDescriptor(field="name", operator="contains", value=value, ignoreCase=True)
+
+
+@pytest.mark.parametrize("dialect", NATIVE_ILIKE)
+def test_native_ilike_dialects_keep_ilike(dialect):
+    sql, params = build_select("t", _contains_ci(), [], 0, 10, dialect=dialect)
+    assert " ILIKE " in sql
+    assert "LOWER(" not in sql
+    assert list(params.values()) == ["%a\\_b%"]
+
+
+@pytest.mark.parametrize("dialect", LOWER_LIKE)
+def test_dialects_without_ilike_use_lower_like(dialect):
+    sql, params = build_select("t", _contains_ci(), [], 0, 10, dialect=dialect)
+    assert "ILIKE" not in sql
+    assert "LOWER(name) LIKE LOWER(" in sql
+    assert "ESCAPE" in sql
+    assert list(params.values()) == ["%a\\_b%"]
+
+
+def test_tsql_exact_output():
+    sql, params = build_select("t", _contains_ci(), [], 20, 10, dialect="tsql")
+    assert sql == (
+        "SELECT * FROM t WHERE LOWER(name) LIKE LOWER(:p0) ESCAPE '\\' "
+        "ORDER BY (SELECT NULL) OFFSET 20 ROWS FETCH FIRST 10 ROWS ONLY"
+    )
+    assert params == {"p0": "%a\\_b%"}
+
+
+def test_tsql_escapes_the_bracket_wildcard():
+    f = FilterDescriptor(field="name", operator="startsWith", value="[abc]_")
+    _, tsql_params = build_select("t", f, [], 0, 10, dialect="tsql")
+    _, pg_params = build_select("t", f, [], 0, 10, dialect="postgres")
+    assert tsql_params == {"p0": "\\[abc]\\_%"}
+    assert pg_params == {"p0": "[abc]\\_%"}
+
+
+def test_databricks_escape_clause_is_a_double_backslash_literal():
+    # Spark SQL string literals treat `\` as an escape character themselves.
+    sql, _ = build_select("t", FilterDescriptor(field="name", operator="contains", value="x"), [], 0, 10, dialect="databricks")
+    assert "ESCAPE '\\\\'" in sql
+
+
+def test_unknown_dialect_is_still_an_error_from_sqlglot():
+    with pytest.raises(ValueError, match="Unknown dialect"):
+        build_select("t", _contains_ci(), [], 0, 10, dialect="nope")
+
+
+# --- execution against DuckDB -------------------------------------------------------------
+
+ROWS = [
+    (1, "Corp", 10),
+    (2, "corp", 20),
+    (3, "ACME Corporation", 30),
+    (4, "a_b", 40),
+    (5, "aXb", 50),
+    (6, "50%", 60),
+    (7, "500", 70),
+    (8, "back\\slash", 80),
+    (9, None, 90),
+    (10, "", 100),
+    (11, "[x]", 110),
+    (12, "O'Brien", 120),
+]
+
+
+@pytest.fixture
+def con():
+    connection = duckdb.connect(":memory:")
+    connection.execute("CREATE TABLE t (id INTEGER, name VARCHAR, n INTEGER)")
+    connection.executemany("INSERT INTO t VALUES (?, ?, ?)", ROWS)
+    yield connection
+    connection.close()
+
+
+def _ids(con, filter_, sort=None, dialect="duckdb"):
+    sql, params = build_select("t", filter_, sort or [SortDescriptor(field="id", dir="asc")], 0, 100, dialect=dialect)
+    return [r[0] for r in con.execute(sql, params).fetchall()]
+
+
+def _leaf(operator, value=None, ignore_case=False, field="name"):
+    return FilterDescriptor(field=field, operator=operator, value=value, ignoreCase=ignore_case)
+
+
+@pytest.mark.parametrize(
+    ("leaf", "expected"),
+    [
+        (_leaf("contains", "corp"), [2]),
+        (_leaf("contains", "corp", True), [1, 2, 3]),
+        (_leaf("startsWith", "Co"), [1]),
+        (_leaf("endsWith", "rp"), [1, 2]),
+        (_leaf("endsWith", "RP", True), [1, 2]),
+        (_leaf("contains", "_"), [4]),  # `_` is literal, not "any char" (would also match aXb)
+        (_leaf("contains", "%"), [6]),  # `%` is literal (would match everything)
+        (_leaf("startsWith", "50%"), [6]),
+        (_leaf("contains", "\\"), [8]),
+        (_leaf("contains", "[x]"), [11]),
+        (_leaf("contains", "A_B", True), [4]),
+        (_leaf("doesNotContain", "corp"), [1, 3, 4, 5, 6, 7, 8, 10, 11, 12]),
+        (_leaf("eq", "corp", True), [1, 2]),
+        (_leaf("eq", "corp"), [2]),
+        (_leaf("neq", "corp", True), [3, 4, 5, 6, 7, 8, 10, 11, 12]),
+        (_leaf("in", ["CORP", "A_B"], True), [1, 2, 4]),
+        (_leaf("notIn", ["corp"]), [1, 3, 4, 5, 6, 7, 8, 10, 11, 12]),
+        (_leaf("eq", "O'Brien"), [12]),
+        (_leaf("isEmpty"), [9, 10]),
+        (_leaf("isNotEmpty"), [1, 2, 3, 4, 5, 6, 7, 8, 11, 12]),
+        (_leaf("isNull"), [9]),
+        (_leaf("isNotNull"), [1, 2, 3, 4, 5, 6, 7, 8, 10, 11, 12]),
+        (_leaf("between", [60, 20], field="n"), [2, 3, 4, 5, 6]),
+        (_leaf("gt", 100, field="n"), [11, 12]),
+        (_leaf("in", [], field="n"), []),
+    ],
+)
+def test_duckdb_returns_the_expected_rows(con, leaf, expected):
+    assert _ids(con, leaf) == expected
+
+
+def test_duckdb_case_insensitive_matches_the_lower_like_form_too(con):
+    """The portable LOWER(..) LIKE LOWER(..) form (what T-SQL gets) selects the same rows as native ILIKE."""
+    for value in ("corp", "A_B", "50%", "[X]"):
+        leaf = _leaf("contains", value, True)
+        native = _ids(con, leaf, dialect="duckdb")
+        sql, params = build_select("t", leaf, [SortDescriptor(field="id", dir="asc")], 0, 100, dialect="mysql")
+        # mysql renders `ESCAPE '\\\\'`; re-render the same AST shape for duckdb by swapping the escape literal
+        sql = sql.replace("ESCAPE '\\\\'", "ESCAPE '\\'").replace(":p0", "$p0")
+        assert [r[0] for r in con.execute(sql, params).fetchall()] == native
+
+
+def test_duckdb_nested_composite_count_and_paging(con):
+    filter_ = CompositeFilterDescriptor(
+        logic="or",
+        filters=[
+            CompositeFilterDescriptor(
+                logic="and",
+                filters=[_leaf("contains", "corp", True), _leaf("gte", 20, field="n")],
+            ),
+            _leaf("eq", "a_b"),
+        ],
+    )
+    assert _ids(con, filter_) == [2, 3, 4]
+    count_sql, count_params = build_count("t", filter_, dialect="duckdb")
+    assert con.execute(count_sql, count_params).fetchone() == (3,)
+    sql, params = build_select("t", filter_, [SortDescriptor(field="n", dir="desc")], 1, 1, dialect="duckdb")
+    assert [r[0] for r in con.execute(sql, params).fetchall()] == [3]
+
+
+def test_duckdb_runs_two_thousand_term_or(con):
+    filters = [_leaf("eq", f"nope{i}") for i in range(1999)] + [_leaf("eq", "a_b")]
+    assert _ids(con, CompositeFilterDescriptor(logic="or", filters=filters)) == [4]

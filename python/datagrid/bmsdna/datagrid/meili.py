@@ -11,13 +11,24 @@ parens), not just through the higher-level `build_filter_expr` happy path.
 
 from __future__ import annotations
 
+import math
 import re
+from collections.abc import Collection
 
 from bmsdna.datagrid.filters import (
+    MAX_PAGE_SIZE,
     CompositeFilterDescriptor,
     FilterDescriptor,
     FilterNode,
     SortDescriptor,
+    field_key,
+)
+from bmsdna.datagrid.guards import (
+    DEFAULT_MAX_FILTER_DEPTH,
+    DEFAULT_MAX_FILTER_NODES,
+    validate_filter,
+    validate_page,
+    validate_sort,
 )
 
 # Field names matching this pattern render bare; anything else (spaces,
@@ -51,6 +62,9 @@ def _quote(value: object) -> str:
         return "null"
     if isinstance(value, bool):
         return "true" if value else "false"
+    if isinstance(value, float) and not math.isfinite(value):
+        # `str(nan)` / `str(inf)` would render a bare token that Meilisearch reads as an attribute name.
+        raise ValueError(f"cannot render non-finite number {value!r} as a Meilisearch filter literal")
     if isinstance(value, (int, float)):
         return str(value)
     text = str(value)
@@ -214,15 +228,35 @@ def _render(node: FilterNode) -> str:
     return joiner.join(parts)
 
 
-def build_filter_expr(filter: CompositeFilterDescriptor | FilterDescriptor | None) -> str | None:
-    """Renders a filter tree as a Meilisearch filter expression string, or None for "no filter"."""
+def build_filter_expr(
+    filter: CompositeFilterDescriptor | FilterDescriptor | None,
+    *,
+    max_filter_nodes: int = DEFAULT_MAX_FILTER_NODES,
+    max_filter_depth: int = DEFAULT_MAX_FILTER_DEPTH,
+    allowed_columns: Collection[str] | None = None,
+) -> str | None:
+    """Renders a filter tree as a Meilisearch filter expression string, or None for "no filter".
+
+    Raises `FilterTooComplexError` beyond the node/depth limits and `FieldNotAllowedError`
+    for a field outside `allowed_columns` (dotted field keys).
+    """
     if filter is None:
         return None
+    validate_filter(filter, max_nodes=max_filter_nodes, max_depth=max_filter_depth, allowed_columns=allowed_columns)
     return _render(filter)
 
 
-def build_sort(sort: list[SortDescriptor]) -> list[str]:
-    """Renders a sort list as Meilisearch's `"attribute:asc"` / `"attribute:desc"` strings."""
+def build_sort(sort: list[SortDescriptor], allowed_columns: Collection[str] | None = None) -> list[str]:
+    """Renders a sort list as Meilisearch's `"attribute:asc"` / `"attribute:desc"` strings.
+
+    A sort entry is one string, so a field name cannot break out of it, but Meilisearch
+    gives special meaning to `_geoPoint(...)`; such names and empty names are rejected.
+    """
+    validate_sort(sort, allowed_columns)
+    for descriptor in sort:
+        name = field_key(descriptor.field)
+        if not name.strip() or name.lstrip().startswith("_geo"):
+            raise ValueError(f"invalid sort field: {descriptor.field!r}")
     return [f"{s.field}:{s.dir}" for s in sort]
 
 
@@ -231,13 +265,27 @@ def build_search_params(
     sort: list[SortDescriptor],
     offset: int,
     limit: int,
+    *,
+    max_limit: int = MAX_PAGE_SIZE,
+    max_filter_nodes: int = DEFAULT_MAX_FILTER_NODES,
+    max_filter_depth: int = DEFAULT_MAX_FILTER_DEPTH,
+    allowed_columns: Collection[str] | None = None,
 ) -> dict:
-    """Builds the kwargs dict for `index.search(q, **params)`: filter/sort/offset/limit."""
+    """Builds the kwargs dict for `index.search(q, **params)`: filter/sort/offset/limit.
+
+    `offset` must be >= 0 and `limit` in `1..max_limit`; see `build_filter_expr` for the other guards.
+    """
+    validate_page(offset, limit, max_limit)
     params: dict[str, object] = {"offset": offset, "limit": limit}
-    expr = build_filter_expr(filter)
+    expr = build_filter_expr(
+        filter,
+        max_filter_nodes=max_filter_nodes,
+        max_filter_depth=max_filter_depth,
+        allowed_columns=allowed_columns,
+    )
     if expr is not None:
         params["filter"] = expr
-    rendered_sort = build_sort(sort)
+    rendered_sort = build_sort(sort, allowed_columns)
     if rendered_sort:
         params["sort"] = rendered_sort
     return params

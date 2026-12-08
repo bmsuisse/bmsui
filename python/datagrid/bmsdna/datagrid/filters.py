@@ -38,6 +38,10 @@ FilterOperator = Literal[
     "between",
 ]
 
+# Hard ceiling for `GridState.page_size`. A caller that builds `offset`/`limit` itself
+# can raise or lower the per-call cap via the builders' `max_limit` argument.
+MAX_PAGE_SIZE = 10_000
+
 # Operators that never carry a `value` (unary presence/absence checks).
 UNARY_OPERATORS: frozenset[FilterOperator] = frozenset(
     ["isEmpty", "isNotEmpty", "isNull", "isNotNull"]
@@ -76,12 +80,15 @@ class SortDescriptor(BaseModel):
 
 
 class GridState(BaseModel):
-    """The full sort/filter/pagination state a <DataGrid> tracks and can emit."""
+    """The full sort/filter/pagination state a <DataGrid> tracks and can emit.
+
+    `page` is zero-based and must be >= 0; `pageSize` must be in `1..MAX_PAGE_SIZE`.
+    """
 
     filter: CompositeFilterDescriptor | None = None
     sort: list[SortDescriptor] = Field(default_factory=list)
-    page: int = 0
-    page_size: int = Field(default=20, alias="pageSize")
+    page: int = Field(default=0, ge=0)
+    page_size: int = Field(default=20, ge=1, le=MAX_PAGE_SIZE, alias="pageSize")
 
     model_config = _CAMEL_CASE_IO
 
