@@ -42,6 +42,7 @@ import { FilterLabelsProvider } from "../filter/labels";
 import { BmsLocaleProvider, useIntegratedI18n } from "../i18n/locale";
 import { renderDefaultFilterWidget } from "../filter/registry";
 import type { FilterDescriptor } from "../filter/types";
+import { useDebouncedValue } from "../hooks/useDebouncedValue";
 import { useGroupExpansion } from "../hooks/useGroupExpansion";
 import { useMeasureRowRef, useRowHeightEstimate } from "../hooks/useRowMeasure";
 import { useStickyGroupHeaderTop } from "../hooks/useStickyGroupHeaderTop";
@@ -65,6 +66,9 @@ import { useGridState } from "./useGridState";
 // `getDefaultColumnSizingColumnDef` in `columnSizingFeature.utils`) — used
 // here only as the fallback a *pinned* column's offset math falls back to
 // before a `table` instance exists to ask `getSize()` directly.
+// Client-mode filter typing on a grid with more rows than the minimum applies the filter after a pause.
+const CLIENT_FILTER_DEBOUNCE_MS = 150;
+const CLIENT_FILTER_DEBOUNCE_MIN_ROWS = 5000;
 const DEFAULT_COLUMN_SIZE = 150;
 
 // Floor for keyboard-driven resize (ArrowLeft on the resize handle) — mouse
@@ -378,11 +382,26 @@ export function DataGrid<TRow extends RowData>({
   // on every render, which would defeat this memo entirely if it depended on
   // the wrapper's own identity instead of its actually-relevant fields.
   const serverRowCount = dataSource.mode === "server" ? dataSource.rowCount : undefined;
+  // Filtering a big in-memory array costs a render per keystroke, so a large client-mode
+  // grid applies a filter once typing pauses. Sort/page changes still apply immediately,
+  // and small grids stay synchronous.
+  const settledFilter = useDebouncedValue(
+    state.filter,
+    CLIENT_FILTER_DEBOUNCE_MS,
+    dataSource.mode === "client" && dataSource.data.length > CLIENT_FILTER_DEBOUNCE_MIN_ROWS,
+  );
   const { rows, rowCount } = useMemo(() => {
-    if (dataSource.mode === "client") return processClientData(dataSource.data, state);
+    if (dataSource.mode === "client") {
+      return processClientData(dataSource.data, {
+        filter: settledFilter,
+        sort: state.sort,
+        page: state.page,
+        pageSize: state.pageSize,
+      });
+    }
     return { rows: dataSource.data, rowCount: serverRowCount ?? 0 };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [dataSource.mode, dataSource.data, serverRowCount, state]);
+  }, [dataSource.mode, dataSource.data, serverRowCount, settledFilter, state.sort, state.page, state.pageSize]);
 
   const selectedRows = useMemo(
     () => rows.filter((row) => selectedIds.has(getRowId(row))),
