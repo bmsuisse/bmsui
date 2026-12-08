@@ -21,5 +21,7 @@ e2e/server/          FastAPI harness for packages/datagrid/e2e
   `python/datagrid/bmsdna/datagrid/filters.py`. A new operator goes in both, plus `evaluate.ts`,
   `sql.py` and `meili.py`.
 - One query uses `sql.py` or `meili.py`, never both. `meili.py` raising `UnsupportedOperatorError`
-  (substring/prefix/suffix, `ignoreCase` with equality) is intended: use Meilisearch's `q` instead.
+  (`contains`/`startsWith`/`endsWith`, and `ignoreCase` with `eq`/`neq`/`in`/`notIn`) is intended, not a bug
+  to patch: Meilisearch has no such filter. For substring/prefix matching use its full-text `q`;
+  case-insensitive exact matches have no filter equivalent.
 - `ColumnDef.sortable` / `filterable` default to `false`; set them for the column to show a sort or filter control.

@@ -967,8 +967,8 @@ function HeaderGroupDemo(): ReactElement {
 }
 
 // --- virtualized scrolling demo: the full row set is already in memory
-// (no incremental "load more on scroll" — see `virtualize` in the
-// docs for that pattern), just rendered through the
+// (no incremental "load more on scroll" — see `DataGridProps.virtualize`
+// for that pattern), just rendered through the
 // virtualizer so scrolling 5,000 rows stays smooth. "server" mode, not
 // "client" — client mode still paginates via GridState.pageSize, which would
 // cap what's rendered to one page regardless of how many rows `data` holds;
