@@ -41,13 +41,13 @@ describe("tree-shaking", () => {
   for (const [name, budget] of Object.entries(BUDGET_BYTES)) {
     it(`${name} alone stays under ${budget} bytes`, (ctx) => {
       if (!sizes) return ctx.skip();
-      expect(sizes[name].bytes).toBeLessThan(budget);
+      expect(sizes[name]?.bytes).toBeLessThan(budget);
     });
   }
 
   it("a component without texts does not bundle the built-in translations", (ctx) => {
     if (!sizes) return ctx.skip();
-    expect(sizes.Button.hasLocaleTexts).toBe(false);
-    expect(sizes.Badge.hasLocaleTexts).toBe(false);
+    expect(sizes.Button?.hasLocaleTexts).toBe(false);
+    expect(sizes.Badge?.hasLocaleTexts).toBe(false);
   });
 });
