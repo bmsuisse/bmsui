@@ -2,6 +2,7 @@ import { ChevronDoubleLeftIcon, ChevronDoubleRightIcon } from "@heroicons/react/
 import {
   useCallback,
   useEffect,
+  useMemo,
   useRef,
   useState,
   type ComponentPropsWithoutRef,
@@ -101,8 +102,9 @@ export function Sidebar({
     setIsDragging(false);
   };
 
+  const sidebarContext = useMemo(() => ({ collapsed }), [collapsed]);
   return (
-    <SidebarContextProvider value={{ collapsed }}>
+    <SidebarContextProvider value={sidebarContext}>
       <TooltipProvider delayDuration={200}>
         <aside
           style={{ width: collapsed ? railWidth : currentWidth }}

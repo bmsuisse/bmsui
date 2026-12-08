@@ -1,6 +1,7 @@
 import { MagnifyingGlassIcon } from "@heroicons/react/24/outline";
 import type { ButtonHTMLAttributes, KeyboardEvent, ReactElement, ReactNode } from "react";
-import { forwardRef, useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
+import { forwardRef, memo, useCallback, useDeferredValue, useEffect, useId, useInsertionEffect, useMemo, useRef, useState } from "react";
+import { useHydrated } from "../../lib/useHydrated";
 import { useIsomorphicLayoutEffect } from "../../lib/useIsomorphicLayoutEffect";
 import { slidingIndicatorClass, useSlidingIndicator } from "../../lib/useSlidingIndicator";
 import { cn } from "../../lib/utils";
@@ -142,6 +143,8 @@ function PaletteBody({
   const listId = `${baseId}-list`;
   const registered = useRegisteredCommands();
   const [query, setQuery] = useState("");
+  // The input follows every keystroke at once; filtering and re-rendering a long list may lag a frame behind.
+  const deferredQuery = useDeferredValue(query);
   const [active, setActive] = useState(0);
   const listRef = useRef<HTMLDivElement>(null);
   const highlightRef = useRef<HTMLDivElement>(null);
@@ -149,7 +152,7 @@ function PaletteBody({
 
   const sections = useMemo<Section[]>(() => {
     const all = [...(ownCommands ?? []), ...registered];
-    const trimmed = query.trim();
+    const trimmed = deferredQuery.trim();
     const byId = new Map(all.map((c) => [c.id, c]));
     const recentCommands = !trimmed && recent ? recent.map((id) => byId.get(id)).filter((c): c is CommandItem => !!c) : [];
     const recentIds = new Set(recentCommands.map((c) => c.id));
@@ -199,7 +202,7 @@ function PaletteBody({
       result.push({ key: g.key, label: g.key, rows: g.items.map((s) => ({ command: s.command, index: index++ })) });
     }
     return result;
-  }, [ownCommands, registered, query, recent, filter, groupOrder, l.recent]);
+  }, [ownCommands, registered, deferredQuery, recent, filter, groupOrder, l.recent]);
 
   const flat = useMemo(() => sections.flatMap((s) => s.rows.map((r) => r.command)), [sections]);
   const count = flat.length;
@@ -234,6 +237,22 @@ function PaletteBody({
     void command.onSelect();
   };
 
+  // Rows are memoized, so they get callbacks that never change identity and read the latest state from here.
+  const latest = useRef({ flat, run });
+  useIsomorphicLayoutEffect(() => {
+    latest.current = { flat, run };
+  });
+  const onHoverIndex = useCallback((index: number) => setActive(index), []);
+
+  // Enter pressed before the deferred results caught up: run once they have.
+  const runWhenFresh = useRef(false);
+  useEffect(() => {
+    if (!runWhenFresh.current || query !== deferredQuery) return;
+    runWhenFresh.current = false;
+    run(current);
+  });
+  const onRunIndex = useCallback((index: number) => latest.current.run(latest.current.flat[index]), []);
+
   const onKeyDown = (event: KeyboardEvent<HTMLInputElement>): void => {
     const down = event.key === "ArrowDown" || (event.ctrlKey && event.key === "n");
     const up = event.key === "ArrowUp" || (event.ctrlKey && event.key === "p");
@@ -245,7 +264,10 @@ function PaletteBody({
       setActive(event.key === "PageDown" ? Math.max(count - 1, 0) : 0);
     } else if (event.key === "Enter" && !event.nativeEvent.isComposing) {
       event.preventDefault();
-      run(current);
+      // The list may still show the previous query's results: running its highlighted row would run the wrong
+      // command, so wait for the results to catch up (see the effect below).
+      if (query === deferredQuery) run(current);
+      else runWhenFresh.current = true;
     }
   };
 
@@ -274,6 +296,7 @@ function PaletteBody({
           placeholder={l.placeholder}
           onKeyDown={onKeyDown}
           onChange={(event) => {
+            runWhenFresh.current = false;
             setQuery(event.target.value);
             setActive(0);
             onQueryChange?.(event.target.value);
@@ -329,8 +352,8 @@ function PaletteBody({
                     command={command}
                     active={index === activeIndex}
                     animated={animated}
-                    onHover={() => setActive(index)}
-                    onRun={() => run(command)}
+                    onHover={onHoverIndex}
+                    onRun={onRunIndex}
                   />
                 ))}
               </div>
@@ -363,7 +386,7 @@ function PaletteBody({
   );
 }
 
-function Option({
+const Option = memo(function Option({
   id,
   index,
   command,
@@ -377,8 +400,10 @@ function Option({
   command: CommandItem;
   active: boolean;
   animated: boolean;
-  onHover: () => void;
-  onRun: () => void;
+  /** Stable (not recreated per render): rows are memoized on it. */
+  onHover: (index: number) => void;
+  /** Stable (not recreated per render): rows are memoized on it. */
+  onRun: (index: number) => void;
 }): ReactElement {
   const Icon = command.icon;
   const disabled = Boolean(command.disabled);
@@ -395,8 +420,8 @@ function Option({
       data-index={index}
       data-testid="command-palette-item"
       data-command={command.id}
-      onMouseMove={active ? undefined : onHover}
-      onClick={onRun}
+      onMouseMove={active ? undefined : () => onHover(index)}
+      onClick={() => onRun(index)}
       data-active={active || undefined}
       className={cn(
         "relative flex min-h-9 cursor-pointer select-none items-center gap-2.5 rounded-md px-2.5 py-1.5 text-sm text-foreground",
@@ -430,7 +455,7 @@ function Option({
       ) : null}
     </div>
   );
-}
+});
 
 function Kbd({ children, className }: { children: ReactNode; className?: string }): ReactElement {
   return (
@@ -465,7 +490,9 @@ export interface UseCommandPaletteHotkeyOptions {
 export function useCommandPaletteHotkey(handler: () => void, options: UseCommandPaletteHotkeyOptions = {}): void {
   const { key = "k", enabled = true } = options;
   const handlerRef = useRef(handler);
-  handlerRef.current = handler;
+  useInsertionEffect(() => {
+    handlerRef.current = handler;
+  });
   useEffect(() => {
     if (!enabled) return undefined;
     const onKeyDown = (event: globalThis.KeyboardEvent): void => {
@@ -500,6 +527,8 @@ export const CommandPaletteTrigger = /* @__PURE__ */ forwardRef<HTMLButtonElemen
     const { t } = useIntegratedI18n();
     const text = label ?? t("commandPalette.trigger");
     const [hint, setHint] = useState<string | null>(shortcut === undefined ? null : shortcut);
+    // Platform is only read once hydrated, so a passed `shortcut` doesn't change aria-keyshortcuts between server and client.
+    const hydrated = useHydrated();
     // Resolved after mount so server and client render the same markup.
     useEffect(() => {
       setHint(shortcut === undefined ? formatCommandPaletteShortcut() : shortcut);
@@ -510,7 +539,7 @@ export const CommandPaletteTrigger = /* @__PURE__ */ forwardRef<HTMLButtonElemen
         type="button"
         aria-label={text}
         aria-haspopup="dialog"
-        aria-keyshortcuts={hint ? (isApplePlatform() ? "Meta+K" : "Control+K") : undefined}
+        aria-keyshortcuts={hint ? (hydrated && isApplePlatform() ? "Meta+K" : "Control+K") : undefined}
         data-testid="command-palette-trigger"
         className={cn(
           "inline-flex h-9 items-center gap-2 rounded-[var(--radius-pill,9999px)] border border-foreground/10 bg-background px-3 text-sm text-muted-foreground shadow-xs transition-colors hover:border-foreground/20 hover:text-foreground dark:border-input dark:hover:border-foreground/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring max-sm:w-9 max-sm:justify-center max-sm:px-0 sm:min-w-56",

@@ -250,4 +250,24 @@ describe("review regressions", () => {
     expect(screen.getByText("a")).toBeInTheDocument();
     window.localStorage.clear();
   });
+
+  it("CommandPaletteTrigger hydrates a passed shortcut on a Mac without a mismatch", async () => {
+    const { renderToString } = await import("react-dom/server");
+    const { hydrateRoot } = await import("react-dom/client");
+    const platform = vi.spyOn(window.navigator, "platform", "get").mockReturnValue("MacIntel");
+    const html = renderToString(<CommandPaletteTrigger shortcut="Ctrl K" />);
+    expect(html).toContain('aria-keyshortcuts="Control+K"');
+    const errors = vi.spyOn(console, "error").mockImplementation(() => {});
+    const container = document.createElement("div");
+    container.innerHTML = html;
+    document.body.appendChild(container);
+    await act(async () => {
+      hydrateRoot(container, <CommandPaletteTrigger shortcut="Ctrl K" />);
+    });
+    expect(errors).not.toHaveBeenCalled();
+    expect(container.querySelector("button")?.getAttribute("aria-keyshortcuts")).toBe("Meta+K");
+    container.remove();
+    platform.mockRestore();
+    errors.mockRestore();
+  });
 });

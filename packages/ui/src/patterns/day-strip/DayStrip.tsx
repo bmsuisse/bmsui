@@ -1,6 +1,7 @@
 import { type HTMLAttributes, type ReactElement, useEffect, useRef } from "react";
 import { useFormatLocale } from "../../i18n/locale";
 import { isoToDate, longDayLabel } from "../../lib/calendar";
+import { getDateTimeFormat } from "../../lib/intlCache";
 import { cn } from "../../lib/utils";
 
 export interface DayStripDay {
@@ -30,7 +31,7 @@ export interface DayStripProps extends Omit<HTMLAttributes<HTMLDivElement>, "onC
  */
 export const DayStrip = ({ days, value, onChange, locale, className, ...props }: DayStripProps): ReactElement => {
   const tag = useFormatLocale(locale);
-  const weekday = new Intl.DateTimeFormat(tag, { weekday: "short" });
+  const weekday = getDateTimeFormat(tag, { weekday: "short" });
   const strip = useRef<HTMLDivElement>(null);
   // Keep the selected day visible when the strip scrolls (two weeks on a phone). Moves only the strip's
   // own scrollLeft: scrollIntoView would also scroll the page to a strip below the fold.

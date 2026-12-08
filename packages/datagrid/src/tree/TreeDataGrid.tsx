@@ -1,21 +1,15 @@
-import { GridErrorState, GridInlineError, LoadingRows, resolveStatusLabels, toErrorInfo, type GridStatusLabels } from "../components/status";
+import { GridErrorState, GridInlineError, LoadingRows, resolveStatusLabels, toErrorInfo } from "../components/status";
 import { GRID_FONT_SIZE, GRID_ROW_BORDER_B, GRID_COLUMN_DIVIDERS, GRID_HEADER_BG, GRID_HEADER_BORDER_T, GRID_HEADER_TEXT, GRID_HEADER_WEIGHT } from "../lib/gridTheme";
 import { useVirtualizer } from "@tanstack/react-virtual";
-import {
-  ArrowPathIcon,
-  ChevronDownIcon,
-  ChevronRightIcon,
-} from "@heroicons/react/24/outline";
+import { ChevronRightIcon } from "@heroicons/react/24/outline";
 import type { CSSProperties, ReactElement, ReactNode } from "react";
-import { useEffect, useImperativeHandle, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState } from "react";
 import { alignClassName } from "../column/format";
 import type { ColumnDef } from "../column/types";
-import { getColumnValue, isFilterable, isSortable } from "../column/types";
+import { isFilterable, isSortable } from "../column/types";
 import { Checkbox } from "../components/ui/checkbox";
 import { EditingBar } from "../edit/EditingBar";
-import type { EditingCellContext } from "../edit/editingState";
 import { useEditingState } from "../edit/editingState";
-import { renderEditableCell } from "../edit/renderEditableCell";
 import { FilterLabelsProvider } from "../filter/labels";
 import { BmsLocaleProvider, useIntegratedI18n } from "../i18n/locale";
 import { renderDefaultFilterWidget } from "../filter/registry";
@@ -26,16 +20,17 @@ import { HeaderCellContent } from "../grid/HeaderCellContent";
 import { computeHeaderRuns } from "../grid/headerRuns";
 import { withColumnFilter, withToggledSort } from "../grid/useGridState";
 import { useGroupExpansion } from "../hooks/useGroupExpansion";
+import { useMeasureRowRef, useRowHeightEstimate } from "../hooks/useRowMeasure";
 import { useBottomOffset } from "../hooks/useBottomOffset";
 import { useColumnSizing } from "../hooks/useColumnSizing";
 import { useStickyGroupHeaderTop } from "../hooks/useStickyGroupHeaderTop";
 import { useViewportWidthVar } from "../hooks/useViewportWidthVar";
 import { useVisibleColumns } from "../hooks/useVisibleColumns";
 import { SELECTION_COLUMN_WIDTH } from "../lib/structuralColumns";
-import { ACTIVE_ROW_CLASS, activeRowProps } from "../lib/activeRow";
-import { cn, stopRowClick } from "../lib/utils";
-import { ActionsMenu } from "../menu/ActionsMenu";
+import { cn } from "../lib/utils";
+import { RowActionsMenuHost, useRowActionsHandle } from "../menu/RowActionsMenu";
 import { ColumnResizeHandle } from "./ColumnResizeHandle";
+import { renderCell, TreeGridRow } from "./TreeGridRow";
 import type { FlatTreeRow } from "./flattenTree";
 import { filterSortTree } from "./filterSortTree";
 import { flattenTree } from "./flattenTree";
@@ -57,86 +52,6 @@ function sortDirToAriaSort(dir: "asc" | "desc" | undefined): "ascending" | "desc
   if (dir === "asc") return "ascending";
   if (dir === "desc") return "descending";
   return "none";
-}
-
-function renderCell<TRow>(
-  column: ColumnDef<TRow>,
-  row: TRow,
-  editingCtx: EditingCellContext<TRow> | undefined,
-): ReactNode {
-  return renderEditableCell(column, row, getColumnValue(column, row), editingCtx);
-}
-
-interface TreeCellProps<TRow> {
-  flatRow: FlatTreeRow<TRow>;
-  column: ColumnDef<TRow>;
-  indentSize: number;
-  isLoading: boolean;
-  error: string | undefined;
-  labels: GridStatusLabels;
-  onToggle: () => void;
-  onRetry: () => void;
-  editingCtx: EditingCellContext<TRow> | undefined;
-}
-
-function TreeCell<TRow>({
-  flatRow,
-  column,
-  indentSize,
-  isLoading,
-  error,
-  labels,
-  onToggle,
-  onRetry,
-  editingCtx,
-}: TreeCellProps<TRow>): ReactElement {
-  const { t } = useIntegratedI18n();
-  return (
-    <div className="flex items-center gap-1" style={{ paddingLeft: flatRow.depth * indentSize }}>
-      {flatRow.hasChildren ? (
-        <button
-          type="button"
-          onClick={(event) => {
-            stopRowClick(event);
-            onToggle();
-          }}
-          disabled={isLoading}
-          aria-label={t(flatRow.isExpanded ? "grid.collapse" : "grid.expand")}
-          aria-expanded={flatRow.isExpanded}
-          className="flex h-4 w-4 shrink-0 items-center justify-center rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring text-muted-foreground hover:text-foreground disabled:opacity-50"
-        >
-          {isLoading ? (
-            <ArrowPathIcon className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
-          ) : flatRow.isExpanded ? (
-            <ChevronDownIcon className="h-3.5 w-3.5" aria-hidden="true" />
-          ) : (
-            <ChevronRightIcon className="h-3.5 w-3.5" aria-hidden="true" />
-          )}
-        </button>
-      ) : (
-        <span className="h-4 w-4 shrink-0" aria-hidden="true" />
-      )}
-      {/* `min-w-0 flex-1` (added alongside editing support) lets this span
-          actually shrink/grow within the flex row instead of relying on its
-          content's natural size — needed for the default editors' own
-          `w-full` inputs to size correctly next to the indentation/chevron;
-          `truncate` still applies to (and only visibly affects) static text
-          content, same as before. */}
-      <span className="min-w-0 flex-1 truncate">{renderCell(column, flatRow.row, editingCtx)}</span>
-      {/* Rendered on the parent row itself rather than as a synthetic extra
-          row, so the flattened row count (and the virtualizer's count) never
-          has to account for error state — see useTreeState's module doc for
-          why a failed fetch surfaces via errorIds instead of throwing. */}
-      {flatRow.isExpanded && error ? (
-        <GridInlineError
-          error={{ message: labels.nodeLoadFailed, details: error }}
-          onRetry={onRetry}
-          labels={labels}
-          className="ml-1 shrink-0"
-        />
-      ) : null}
-    </div>
-  );
 }
 
 /**
@@ -175,7 +90,7 @@ export function TreeDataGrid<TRow>({
   getRowTestId,
   rowActions,
   virtualizeThreshold = 100,
-  estimatedRowHeight = 40,
+  estimatedRowHeight,
   maxBodyHeight = 480,
   testId,
   selectedIds: controlledSelectedIds,
@@ -373,6 +288,7 @@ export function TreeDataGrid<TRow>({
 
   const treeColId = treeColumnId ?? columns[0]?.id;
   const showRowActionsColumn = Boolean(rowActions?.length);
+  const rowActionsHandle = useRowActionsHandle<TRow>();
   const showSelectionColumn = controlledSelectedIds !== undefined;
   const totalColumnCount =
     visibleColumns.length + (showRowActionsColumn ? 1 : 0) + (showSelectionColumn ? 1 : 0);
@@ -501,13 +417,15 @@ export function TreeDataGrid<TRow>({
   // forces virtualization off rather than silently mis-rendering, same as
   // `<DataGrid>`'s own grouped mode.
   const shouldVirtualize = !groupBy && flatRows.length > virtualizeThreshold;
+  const { estimateSize, seedFromRow } = useRowHeightEstimate(estimatedRowHeight);
   const virtualizer = useVirtualizer({
     count: flatRows.length,
     getScrollElement: () => scrollRef.current,
-    estimateSize: () => estimatedRowHeight,
+    estimateSize,
     overscan: 10,
     enabled: shouldVirtualize,
   });
+  const measureRowRef = useMeasureRowRef(virtualizer, flatRows, seedFromRow);
 
   useImperativeHandle(
     apiRef,
@@ -527,105 +445,57 @@ export function TreeDataGrid<TRow>({
     [shouldVirtualize, virtualizer, topTotals, topTotalsRow.bottom, leafHeaderRow.bottom],
   );
 
+  // Stable handles for the memoized rows: they call whatever this render's closures are at click time.
+  const rowHandlersRef = useRef({ toggleRow, toggleRowSelected, retry, onActiveRowChange });
+  rowHandlersRef.current = { toggleRow, toggleRowSelected, retry, onActiveRowChange };
+  const onToggleTreeRow = useCallback((flatRow: FlatTreeRow<TRow>): void => rowHandlersRef.current.toggleRow(flatRow), []);
+  const onToggleRowSelected = useCallback((id: string): void => rowHandlersRef.current.toggleRowSelected(id), []);
+  const onRetryRow = useCallback((row: TRow): void => rowHandlersRef.current.retry(row), []);
+  const onRowActiveChange = useCallback((id: string | null): void => rowHandlersRef.current.onActiveRowChange?.(id), []);
+
   function renderRow(
     flatRow: FlatTreeRow<TRow>,
     index: number,
     measureRef?: (el: Element | null) => void,
   ): ReactElement {
-    const rowProps = getRowProps?.(flatRow.row, flatRow.depth, index, {
-      expanded: flatRow.isExpanded,
-      hasChildren: flatRow.hasChildren,
-    });
-    const rowTestId = getRowTestId?.(flatRow.row) ?? `tree-row-${flatRow.id}`;
-    const isOddRow = zebra && index % 2 === 1;
-    const isActive = activeRowId === flatRow.id;
+    const selection = showSelectionColumn ? resolveSelectionState(flatRow.row, flatRow.id) : undefined;
+    const error = errorIds.get(flatRow.id);
     return (
-      <tr
+      <TreeGridRow
         key={flatRow.id}
-        ref={measureRef}
-        {...rowProps}
-        {...activeRowProps(flatRow.id, activeRowId, onActiveRowChange, rowProps)}
-        // Required by `@tanstack/react-virtual`'s `measureElement` (wired
-        // below via `measureRef`): it reads this attribute back off the
-        // measured node to know which row it just measured. Without it,
-        // `indexFromElement` falls back to -1 for every row (logging its own
-        // "Missing attribute name 'data-index={index}' on measured element"
-        // warning), which the virtualizer's `resizeItem` then discards
-        // outright (`index < 0` bails before recording the size) — so a
-        // row's real rendered height, e.g. this one growing well past
-        // `estimatedRowHeight` once a caller renders an expanded editor
-        // inside a cell, never overwrites the estimate. The virtualizer's
-        // start/end offsets then drift from the real DOM layout as more
-        // dynamically-sized rows accumulate, which can push a still-relevant
-        // row out of the computed visible range — unmounting it (and
-        // anything with local state/focus inside it) even though it's still
-        // meant to be on screen.
-        data-index={index}
-        data-testid={rowTestId}
-        // Same reasoning as <DataGrid>'s own row className: full `cn()`
-        // conflict resolution is only needed when a caller-supplied
-        // `getRowProps().className` might collide with the zebra stripe's
-        // `bg-*` utility — skip straight to a plain string otherwise.
-        // Caller's class (then the active wash) after the zebra stripe, so
-        // twMerge keeps the caller's `bg-*` on odd rows too.
-        className={
-          rowProps?.className || isActive
-            ? cn(
-                bodyRowClass,
-                isOddRow && "bg-foreground/5",
-                rowProps?.className as string | undefined,
-                isActive && ACTIVE_ROW_CLASS,
-              )
-            : isOddRow
-              ? oddBodyRowClass
-              : bodyRowClass
-        }
-      >
-        {showSelectionColumn && (
-          <td className="p-1" style={{ width: SELECTION_COLUMN_WIDTH }}>
-            {(() => {
-              const state = resolveSelectionState(flatRow.row, flatRow.id);
-              return (
-                <Checkbox
-                  aria-label={t("grid.selectRow", { id: flatRow.id })}
-                  checked={state.indeterminate ? "indeterminate" : state.checked}
-                  disabled={isRowSelectionDisabled?.(flatRow.row) ?? false}
-                  onCheckedChange={() => toggleRowSelected(flatRow.id)}
-                  onClick={stopRowClick}
-                />
-              );
-            })()}
-          </td>
-        )}
-        {visibleColumns.map((column) => (
-          <td key={column.id} className={bodyTdClassByColumn.get(column.id)}>
-            {column.id === treeColId ? (
-              <TreeCell
-                flatRow={flatRow}
-                column={column}
-                indentSize={indentSize}
-                isLoading={loadingIds.has(flatRow.id)}
-                error={errorIds.get(flatRow.id)}
-                labels={labels}
-                onToggle={() => toggleRow(flatRow)}
-                onRetry={() => retry(flatRow.row)}
-                editingCtx={editingState.ctx}
-              />
-            ) : (
-              renderCell(column, flatRow.row, editingState.ctx)
-            )}
-          </td>
-        ))}
-        {showRowActionsColumn && rowActions && (
-          <td className={cellPad}>
-            <ActionsMenu
-              items={rowActions}
-              ctx={{ row: flatRow.row }}
-              triggerLabel={t("grid.rowActionsFor", { id: flatRow.id })}
-            />
-          </td>
-        )}
-      </tr>
+        flatRow={flatRow}
+        index={index}
+        measureRef={measureRef}
+        rowProps={getRowProps?.(flatRow.row, flatRow.depth, index, {
+          expanded: flatRow.isExpanded,
+          hasChildren: flatRow.hasChildren,
+        })}
+        rowTestId={getRowTestId?.(flatRow.row) ?? `tree-row-${flatRow.id}`}
+        isOdd={zebra && index % 2 === 1}
+        isActive={activeRowId === flatRow.id}
+        hasActiveRowState={activeRowId !== undefined || Boolean(onActiveRowChange)}
+        onActiveRowChange={onActiveRowChange ? onRowActiveChange : undefined}
+        bodyRowClass={bodyRowClass}
+        oddBodyRowClass={oddBodyRowClass}
+        showSelectionColumn={showSelectionColumn}
+        selectionChecked={selection ? (selection.indeterminate ? "indeterminate" : selection.checked) : false}
+        selectionDisabled={showSelectionColumn ? (isRowSelectionDisabled?.(flatRow.row) ?? false) : false}
+        onToggleSelected={onToggleRowSelected}
+        visibleColumns={visibleColumns}
+        bodyTdClassByColumn={bodyTdClassByColumn}
+        treeColId={treeColId}
+        indentSize={indentSize}
+        isLoading={loadingIds.has(flatRow.id)}
+        error={error}
+        labels={flatRow.isExpanded && error ? labels : undefined}
+        onToggleRow={onToggleTreeRow}
+        onRetryRow={onRetryRow}
+        editingCtx={editingState.ctx}
+        rowActions={showRowActionsColumn ? rowActions : undefined}
+        rowActionsHandle={rowActionsHandle}
+        cellPad={cellPad}
+        t={t}
+      />
     );
   }
 
@@ -760,6 +630,7 @@ export function TreeDataGrid<TRow>({
     {/* `h-full`/`min-h-0` only matter inside a bounded parent — that's what
         lets `maxBodyHeight="100%"` fill it, same as `<DataGrid>`'s wrappers. */}
     <div className="flex h-full min-h-0 flex-col gap-2" data-testid="tree-datagrid">
+      {showRowActionsColumn && rowActions && <RowActionsMenuHost handle={rowActionsHandle} items={rowActions} />}
       {hasError && data.length > 0 && (
         <div className="flex shrink-0 items-center rounded-md border border-destructive/40 bg-destructive/10 px-2 py-1">
           <GridInlineError error={error} onRetry={onRetry} labels={labels} wrap />
@@ -916,7 +787,7 @@ export function TreeDataGrid<TRow>({
                   </tr>
                 )}
                 {virtualItems.map((virtualItem) =>
-                  renderRow(flatRows[virtualItem.index]!, virtualItem.index, (el) => virtualizer.measureElement(el)),
+                  renderRow(flatRows[virtualItem.index]!, virtualItem.index, measureRowRef),
                 )}
                 {paddingBottom > 0 && (
                   <tr aria-hidden="true">

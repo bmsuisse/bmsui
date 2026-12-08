@@ -9,6 +9,7 @@ import {
   useCallback,
   useContext,
   useLayoutEffect,
+  useMemo,
   useState,
 } from "react";
 import {
@@ -57,10 +58,11 @@ export function Popover({
   const [open, setOpen] = useControllable(openProp, defaultOpen, onOpenChange);
   const dismiss = useDismissBridge((next: boolean) => setOpen(next));
   const [anchor, setAnchor] = useState<Anchor | null>(null);
+  const context = useMemo(() => ({ open, anchor, setAnchor }), [open, anchor]);
   return (
     <PopoverPrimitive.Root open={open} onOpenChange={dismiss.onOpenChange} modal={modal}>
       <DismissProvider value={dismiss.ref}>
-        <PopoverContext.Provider value={{ open, anchor, setAnchor }}>{children}</PopoverContext.Provider>
+        <PopoverContext.Provider value={context}>{children}</PopoverContext.Provider>
       </DismissProvider>
     </PopoverPrimitive.Root>
   );

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { FilterDescriptor, GridState, SortDescriptor } from "../filter/types";
 import { fieldKey } from "../filter/types";
 import { useDebouncedCallback } from "../hooks/useDebouncedCallback";
@@ -115,6 +115,11 @@ export function useGridState<TRow>(
     return { ...DEFAULT_STATE, ...initialState, pageSize };
   });
 
+  // Always the latest state, including changes made earlier in the same event
+  // batch. Handlers compute `next` from it and notify outside of `setState`:
+  // an updater function must be pure, and React (StrictMode) runs it twice.
+  const stateRef = useRef(state);
+
   const notifyRaw = useCallback(
     (next: GridState) => {
       if (dataSource.mode === "server") dataSource.onStateChange(next);
@@ -152,8 +157,15 @@ export function useGridState<TRow>(
   useEffect(() => {
     if (!externalState) return;
     cancelDebouncedNotify();
+    stateRef.current = externalState;
     setState(externalState);
   }, [externalState, cancelDebouncedNotify]);
+
+  const commit = useCallback((next: GridState, notify: (next: GridState) => void) => {
+    stateRef.current = next;
+    setState(next);
+    notify(next);
+  }, []);
 
   const filtersByColumn = useMemo(() => {
     const map = new Map<string, FilterDescriptor>();
@@ -183,46 +195,32 @@ export function useGridState<TRow>(
    */
   const setColumnFilter = useCallback(
     (columnId: string, next: FilterDescriptor | undefined) => {
-      setState((prev) => {
-        const nextState: GridState = { ...prev, filter: withColumnFilter(prev.filter, columnId, next), page: 0 };
-        notifyDebounced(nextState);
-        return nextState;
-      });
+      const prev = stateRef.current;
+      commit({ ...prev, filter: withColumnFilter(prev.filter, columnId, next), page: 0 }, notifyDebounced);
     },
-    [notifyDebounced],
+    [commit, notifyDebounced],
   );
 
   const toggleSort = useCallback(
     (columnId: string, additive: boolean, descFirst = false) => {
-      setState((prev) => {
-        const nextState: GridState = { ...prev, sort: withToggledSort(prev.sort, columnId, additive, descFirst) };
-        notifyNow(nextState);
-        return nextState;
-      });
+      const prev = stateRef.current;
+      commit({ ...prev, sort: withToggledSort(prev.sort, columnId, additive, descFirst) }, notifyNow);
     },
-    [notifyNow],
+    [commit, notifyNow],
   );
 
   const setPage = useCallback(
     (page: number) => {
-      setState((prev) => {
-        const nextState: GridState = { ...prev, page };
-        notifyNow(nextState);
-        return nextState;
-      });
+      commit({ ...stateRef.current, page }, notifyNow);
     },
-    [notifyNow],
+    [commit, notifyNow],
   );
 
   const setPageSize = useCallback(
     (pageSize: number) => {
-      setState((prev) => {
-        const nextState: GridState = { ...prev, pageSize, page: 0 };
-        notifyNow(nextState);
-        return nextState;
-      });
+      commit({ ...stateRef.current, pageSize, page: 0 }, notifyNow);
     },
-    [notifyNow],
+    [commit, notifyNow],
   );
 
   return { state, filtersByColumn, setColumnFilter, toggleSort, setPage, setPageSize };

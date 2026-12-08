@@ -31,7 +31,7 @@ export type DataSource<TRow> =
 export interface DataGridVirtualizeOptions {
   /** Enables row virtualization once the row count exceeds this threshold. Defaults to 100. Set to 0 to always virtualize, or Infinity to never. */
   threshold?: number;
-  /** Fixed row height estimate in pixels, used by the virtualizer. Defaults to 40. */
+  /** Row height estimate in pixels, used by the virtualizer for rows not measured yet. Defaults to the height of the first measured row (40 before that). */
   estimatedRowHeight?: number;
   /** Max height of the scrollable table body in pixels. Required for virtualization to have a viewport to scroll within. Defaults to 480. */
   maxBodyHeight?: number;

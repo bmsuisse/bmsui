@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, useSyncExternalStore } from "react";
+import { useCallback, useInsertionEffect, useMemo, useRef, useSyncExternalStore } from "react";
 
 export interface UseLocalStorageStateOptions<T> {
   /** Value → stored string. Default `JSON.stringify`. */
@@ -57,6 +57,15 @@ function subscribeKey(key: string, notify: () => void, syncTabs: boolean): () =>
   };
 }
 
+function parseStored<T>(value: string | null, fallback: T, deserialize: ((raw: string) => T) | undefined): T {
+  if (value === null) return fallback;
+  try {
+    return (deserialize ?? (JSON.parse as (raw: string) => T))(value);
+  } catch {
+    return fallback;
+  }
+}
+
 /**
  * `useState` persisted in `localStorage` under `key`.
  *
@@ -81,7 +90,9 @@ export function useLocalStorageState<T>(
 ): [T, SetLocalStorageState<T>, () => void] {
   const { syncTabs = true } = options;
   const latest = useRef({ defaultValue, options });
-  latest.current = { defaultValue, options };
+  useInsertionEffect(() => {
+    latest.current = { defaultValue, options };
+  });
 
   const subscribe = useCallback((notify: () => void) => subscribeKey(key, notify, syncTabs), [key, syncTabs]);
   const raw = useSyncExternalStore(
@@ -90,20 +101,16 @@ export function useLocalStorageState<T>(
     () => null,
   );
 
+  // Event-time parse (setValue) reads the committed props; the render below parses with this render's props.
   const parse = useCallback((value: string | null): T => {
     const { defaultValue: fallback, options: opts } = latest.current;
-    if (value === null) return fallback;
-    try {
-      return (opts.deserialize ?? (JSON.parse as (raw: string) => T))(value);
-    } catch {
-      return fallback;
-    }
+    return parseStored(value, fallback, opts.deserialize);
   }, []);
 
   // Re-parse only when the stored string or the key changes (two unset keys both read `null`, but
   // their defaults may differ); `defaultValue` literals don't churn identity.
   // eslint-disable-next-line react-hooks/exhaustive-deps -- `key` re-runs the parse for a new key
-  const value = useMemo(() => parse(raw), [parse, raw, key]);
+  const value = useMemo(() => parseStored(raw, defaultValue, options.deserialize), [raw, key]);
 
   const setValue = useCallback<SetLocalStorageState<T>>(
     (next) => {

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useInsertionEffect, useRef, useState } from "react";
 
 export type ServiceWorkerUpdateStatus = "idle" | "available" | "updating" | "blocked";
 
@@ -53,7 +53,9 @@ export function useServiceWorkerUpdate({
   const [snoozed, setSnoozed] = useState(false);
   const [acknowledged, setAcknowledged] = useState(false);
   const latest = useRef({ onUpdate, canReload, reload });
-  latest.current = { onUpdate, canReload, reload };
+  useInsertionEffect(() => {
+    latest.current = { onUpdate, canReload, reload };
+  });
   const busy = useRef(false);
   const reloadTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
