@@ -1,6 +1,6 @@
 version: 2
 
-# Weekly, one grouped PR per ecosystem (minor/patch together; majors stay separate PRs).
+# Weekly, one grouped PR per ecosystem (npm and github-actions: all update types together; python/composer: minor/patch, majors stay separate PRs).
 updates:
   - package-ecosystem: github-actions
     directories:
@@ -18,8 +18,15 @@ updates:
     schedule:
       interval: weekly
     groups:
-      npm-minor-patch:
-        update-types: [minor, patch]
+      npm:
+        patterns: ["*"]
+    ignore:
+      # Needs Vite 8 and a vitest 2 -> 4/5 migration first.
+      - dependency-name: "@vitejs/plugin-react"
+        update-types: ["version-update:semver-major"]
+      # v31 breaks the jsdom-based tests (virtualizer measuring, accessible names) and needs Node >= 22.22.
+      - dependency-name: "jsdom"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: uv
     directories:

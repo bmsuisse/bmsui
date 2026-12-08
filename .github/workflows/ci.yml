@@ -16,7 +16,7 @@ jobs:
     name: "TS: typecheck + vitest (@bmsuisse/ui, @bmsuisse/datagrid)"
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: ./.github/actions/bun-install
       - run: bun run check
       - name: "API report is up to date (packages/*/api-report.md)"
@@ -32,8 +32,8 @@ jobs:
     name: "Python: ruff + ty + pytest (bmsdna-datagrid)"
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v3
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
         with:
           enable-cache: true
           cache-dependency-glob: python/datagrid/uv.lock
@@ -54,12 +54,12 @@ jobs:
         # composer.json requires ^8.2
         php: ["8.2", "8.3"]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: shivammathur/setup-php@v2
         with:
           php-version: ${{ matrix.php }}
           tools: composer
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         with:
           path: ~/.cache/composer/files
           key: composer-${{ runner.os }}-${{ matrix.php }}-${{ hashFiles('php/bmsui-blade/composer.json') }}
@@ -73,9 +73,9 @@ jobs:
     name: "Playwright e2e (SQLite + real Meilisearch binary)"
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: ./.github/actions/bun-install
-      - uses: astral-sh/setup-uv@v3
+      - uses: astral-sh/setup-uv@v7
         with:
           enable-cache: true
           cache-dependency-glob: |
@@ -90,7 +90,7 @@ jobs:
           browsers: chromium
           working-directory: packages/datagrid
       # ~350 MB; keyed on the script, which pins the Meilisearch version.
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         with:
           path: e2e/server/bin
           key: meilisearch-${{ runner.os }}-${{ hashFiles('e2e/server/scripts/setup-meilisearch.sh') }}
@@ -103,7 +103,7 @@ jobs:
     name: "Playwright: Modal/Dialog/Tabs on Chromium + iPhone WebKit (@bmsuisse/ui)"
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: ./.github/actions/bun-install
       - uses: ./.github/actions/playwright-browsers
         with:
@@ -115,7 +115,7 @@ jobs:
           CI: "true"
       - name: Upload report and traces on failure
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: ui-e2e-report
           path: |
@@ -126,7 +126,7 @@ jobs:
     name: "Storybook: every story renders in light + dark, visual diff"
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: ./.github/actions/bun-install
       - uses: ./.github/actions/playwright-browsers
         with:
@@ -147,7 +147,7 @@ jobs:
           CI: "true"
       - name: Upload report on failure
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: storybook-visual-report
           path: |

@@ -7,16 +7,16 @@ import { beforeAll, describe, expect, it } from "vitest";
  * A consumer that imports one export must not pay for the rest of the package. These budgets are the sizes measured
  * when the test was written plus about 25%; a failure means something kept alive code it should not (typically a
  * module-level call without `/* @__PURE__ *\/`, or an assignment such as `X.displayName = ...`).
- * Sizes are minified esbuild bundles including React (about 8 KB) and tailwind-merge (about 20 KB).
+ * Sizes are minified esbuild bundles including React (about 8 KB) and tailwind-merge 3 (about 30 KB).
  */
 const BUDGET_BYTES: Record<string, number> = {
-  Button: 47_000,
-  Badge: 30_000,
-  Input: 39_000,
-  Table: 38_000,
+  Button: 60_000,
+  Badge: 42_500,
+  Input: 52_000,
+  Table: 51_500,
   Tabs: 60_000,
-  Avatar: 42_000,
-  cn: 27_000,
+  Avatar: 54_500,
+  cn: 39_000,
 };
 
 const SKIP_EXIT_CODE = 3;
