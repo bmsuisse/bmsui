@@ -11,4 +11,6 @@ export default defineConfig({
   clean: true,
   splitting: true,
   external: ["react", "react-dom"],
+  // Hooks and event handlers need a client module; without the directive a Next/RSC server file importing a component fails.
+  banner: { js: '"use client";' },
 });

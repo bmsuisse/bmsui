@@ -1,4 +1,7 @@
-import { renderHook } from "@testing-library/react";
+import { act, renderHook } from "@testing-library/react";
+import { StrictMode } from "react";
+import { hydrateRoot } from "react-dom/client";
+import { renderToString } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { useMediaQuery } from "../../src/lib/useMediaQuery";
 
@@ -37,5 +40,61 @@ describe("useMediaQuery", () => {
 
     const { result } = renderHook(() => useMediaQuery("(min-width: 1024px)"));
     expect(result.current).toBe(false);
+  });
+
+  function mockMatchMedia(matches: boolean): { fire: (next: boolean) => void } {
+    const listeners = new Set<(e: MediaQueryListEvent) => void>();
+    vi.spyOn(window, "matchMedia").mockImplementation(
+      (query: string) =>
+        ({
+          get matches() {
+            return matches;
+          },
+          media: query,
+          addEventListener: (_: string, l: (e: MediaQueryListEvent) => void) => listeners.add(l),
+          removeEventListener: (_: string, l: (e: MediaQueryListEvent) => void) => listeners.delete(l),
+        }) as unknown as MediaQueryList,
+    );
+    return {
+      fire: (next) => {
+        matches = next;
+        listeners.forEach((l) => l({ matches: next } as MediaQueryListEvent));
+      },
+    };
+  }
+
+  it("updates when the query changes", () => {
+    const media = mockMatchMedia(false);
+    const { result } = renderHook(() => useMediaQuery("(min-width: 1024px)"));
+    expect(result.current).toBe(false);
+    act(() => media.fire(true));
+    expect(result.current).toBe(true);
+  });
+
+  it("is false when matchMedia is missing", () => {
+    vi.spyOn(window, "matchMedia", "get").mockReturnValue(undefined as unknown as typeof window.matchMedia);
+    expect(renderHook(() => useMediaQuery("(min-width: 1024px)")).result.current).toBe(false);
+  });
+
+  it("server-renders false even where the client matches, and hydrates without a mismatch", async () => {
+    mockMatchMedia(true);
+    function Probe(): React.ReactElement {
+      return <p>{useMediaQuery("(min-width: 1024px)") ? "desktop" : "mobile"}</p>;
+    }
+    const html = renderToString(<Probe />);
+    expect(html).toContain("mobile");
+
+    const errors = vi.spyOn(console, "error").mockImplementation(() => {});
+    const container = document.createElement("div");
+    container.innerHTML = html;
+    document.body.appendChild(container);
+    let root!: ReturnType<typeof hydrateRoot>;
+    await act(async () => {
+      root = hydrateRoot(container, <StrictMode><Probe /></StrictMode>);
+    });
+    expect(errors).not.toHaveBeenCalled();
+    expect(container.textContent).toBe("desktop");
+    act(() => root.unmount());
+    container.remove();
   });
 });

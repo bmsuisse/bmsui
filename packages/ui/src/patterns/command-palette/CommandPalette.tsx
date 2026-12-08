@@ -1,6 +1,7 @@
 import { MagnifyingGlassIcon } from "@heroicons/react/24/outline";
 import type { ButtonHTMLAttributes, KeyboardEvent, ReactElement, ReactNode } from "react";
 import { forwardRef, useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
+import { useHydrated } from "../../lib/useHydrated";
 import { useIsomorphicLayoutEffect } from "../../lib/useIsomorphicLayoutEffect";
 import { slidingIndicatorClass, useSlidingIndicator } from "../../lib/useSlidingIndicator";
 import { cn } from "../../lib/utils";
@@ -500,6 +501,8 @@ export const CommandPaletteTrigger = forwardRef<HTMLButtonElement, CommandPalett
     const { t } = useIntegratedI18n();
     const text = label ?? t("commandPalette.trigger");
     const [hint, setHint] = useState<string | null>(shortcut === undefined ? null : shortcut);
+    // Platform is only read once hydrated, so a passed `shortcut` doesn't change aria-keyshortcuts between server and client.
+    const hydrated = useHydrated();
     // Resolved after mount so server and client render the same markup.
     useEffect(() => {
       setHint(shortcut === undefined ? formatCommandPaletteShortcut() : shortcut);
@@ -510,7 +513,7 @@ export const CommandPaletteTrigger = forwardRef<HTMLButtonElement, CommandPalett
         type="button"
         aria-label={text}
         aria-haspopup="dialog"
-        aria-keyshortcuts={hint ? (isApplePlatform() ? "Meta+K" : "Control+K") : undefined}
+        aria-keyshortcuts={hint ? (hydrated && isApplePlatform() ? "Meta+K" : "Control+K") : undefined}
         data-testid="command-palette-trigger"
         className={cn(
           "inline-flex h-9 items-center gap-2 rounded-[var(--radius-pill,9999px)] border border-foreground/10 bg-background px-3 text-sm text-muted-foreground shadow-xs transition-colors hover:border-foreground/20 hover:text-foreground dark:border-input dark:hover:border-foreground/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring max-sm:w-9 max-sm:justify-center max-sm:px-0 sm:min-w-56",
