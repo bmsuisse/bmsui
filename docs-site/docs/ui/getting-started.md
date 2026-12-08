@@ -66,6 +66,32 @@ In dark mode point `--nav-primary` at a light accent such as `--ring`
 (`html.dark { --nav-primary: var(--ring); }`), because `--primary` stays navy
 (~2:1 on dark surfaces) and the active-row tint and label would vanish.
 
+### Data grid tokens
+
+`DataGrid` and `TreeDataGrid` read a few optional tokens for the header, totals row and row lines. None needs
+registering in `@theme`; set them on `:root` (or per brand) and leave them out to keep the default look:
+
+| Token | Default | Affects |
+| --- | --- | --- |
+| `--grid-header-bg` | `var(--muted)` | header cells and totals row |
+| `--grid-header-foreground` | inherited text color | header text |
+| `--grid-header-font-weight` | `500` | header text and totals row |
+| `--grid-header-font-size` | inherited size | header text |
+| `--grid-header-border` | `var(--border)` | line under the header, above the totals row |
+| `--grid-border` | `var(--border)` | lines between body rows |
+
+```css
+[data-brand="acme"] {
+  --grid-header-bg: var(--background);
+  --grid-header-foreground: var(--muted-foreground);
+  --grid-header-font-weight: 600;
+  --grid-header-font-size: 0.75rem;
+  --grid-header-border: #c7c7c7; /* redefine in `.dark` too */
+}
+```
+
+A column's own `headerClassName` still wins over these.
+
 ### Using @bmsuisse/ui with multiple brands (OneSales example)
 
 OneSales is multi-brand: a `data-brand` attribute on `<html>` (`bms`, `bme`, `bmn`,
@@ -83,7 +109,8 @@ white) is `--primary` and `--nav-primary`. The page canvas `#f7f6f5` is `--muted
 white on `--background` (in dark mode `--background` is the lighter card surface and `--muted` the darker
 canvas), corners are small (`--radius: 0.375rem`, `--radius-pill: 0.25rem`) and the font is Public Sans.
 It meets every rule below in both modes. It pairs with `TopNav` for the top-bar shell and a `DataGrid`
-with `columnDividers={false}` and `zebra={false}`; see Storybook, "Themes / BMN".
+with `columnDividers={false}` and `zebra={false}`, and sets the data grid tokens above for a quiet white header; see
+Storybook, "Themes / BMN" (pick Brand -> BMN).
 
 Rules a brand's tokens must follow:
 

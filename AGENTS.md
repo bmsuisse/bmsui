@@ -938,7 +938,7 @@ moves the page), `Fab` (plain `bg-primary` like `BottomNavigationAction`). Each 
 variant, tests and a `CATALOG.md` line. Storybook brand `bme`: dark `--primary` must stay >= 3:1 against the
 dark surface as a fill (Fab, buttons), not only 4.5:1 under white text.
 
-### BMN theme, TopNav and columnDividers (ui 0.39.0, datagrid 0.49.0)
+### BMN theme, TopNav, columnDividers and grid tokens (ui 0.39.0, datagrid 0.49.0)
 
 Storybook brand `bmn` (orange on warm grey, Public Sans, small corners). The brand orange `#ff5800` is only
 3.16:1 on white, so `--primary` / `--nav-primary` are the deeper `#cc4600` (4.73:1 under white) and `#ff5800`
@@ -949,7 +949,10 @@ from `@fontsource-variable/public-sans` (a `packages/ui` devDependency, imported
 What the theme exposed as missing: `TopNav`/`TopNavItem` (horizontal shell navigation; polymorphic `as` like
 `NavItem`, `start`/`end` outside the landmark, scrolls instead of wrapping) and `DataGrid`/`TreeDataGrid`
 `columnDividers` (default `true`; `false` drops every `divide-x`, the row class strings are built once per render
-so the plain-string fast path stays). Not added: uppercase page titles and flat count tiles; `KpiCard` `mini` with
+so the plain-string fast path stays) and the `--grid-*` tokens (`lib/gridTheme.ts`: header bg / foreground / weight /
+size / border and the body row border, each a `[...var(--grid-x, <old default>)]` class so apps that set none see no
+change; the Tailwind classes are literal strings there, keep them that way). BMN sets them for a quiet white header.
+Brand toolbar stays switchable on every story: do not put `globals: { brand }` on a story, it greys the control out. Not added: uppercase page titles and flat count tiles; `KpiCard` `mini` with
 `onClick`/`selected` covers the tile role and the title casing is left to the app.
 
 ### Base UI under a Radix-compatible API (ui 0.31.0, datagrid 0.47.0)

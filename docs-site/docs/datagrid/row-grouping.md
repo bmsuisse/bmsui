@@ -74,7 +74,8 @@ the alternating row stripes.
 
 Vertical lines between columns (header, body, summary and totals rows) are on by default. Set
 `columnDividers={false}` to keep only the horizontal row separators; with `zebra={false}` as well the
-grid reads as a flat list. `<TreeDataGrid>` takes the same two props.
+grid reads as a flat list. `<TreeDataGrid>` takes the same two props. Header and line colors come from the `--grid-*`
+tokens (see "Data grid tokens" in the UI getting-started guide).
 
 ## Paging and virtualization
 

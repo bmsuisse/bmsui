@@ -1,0 +1,21 @@
+/**
+ * Theme hooks of the grid. Each class reads a CSS custom property and falls back to the look the grid
+ * always had, so an app that sets none of them sees no change. A brand sets them next to its other
+ * tokens (see the "Data grid tokens" section of the UI getting-started docs):
+ *
+ * - `--grid-header-bg` (default `--muted`): the header cells, and the totals row that mirrors them
+ * - `--grid-header-foreground` (default: inherited text color)
+ * - `--grid-header-font-weight` (default `500`)
+ * - `--grid-header-font-size` (default: inherited size)
+ * - `--grid-header-border` (default `--border`): the line under the header (above the totals row)
+ * - `--grid-border` (default `--border`): the lines between body rows
+ *
+ * Tailwind needs each class as a literal string in the source, so they are spelled out here in full.
+ */
+export const GRID_HEADER_BG = "bg-[color:var(--grid-header-bg,var(--muted))]";
+export const GRID_HEADER_TEXT =
+  "text-[color:var(--grid-header-foreground,inherit)] text-[length:var(--grid-header-font-size,inherit)]";
+export const GRID_HEADER_WEIGHT = "font-[weight:var(--grid-header-font-weight,500)]";
+export const GRID_HEADER_BORDER_B = "border-b border-[color:var(--grid-header-border,var(--border))]";
+export const GRID_HEADER_BORDER_T = "border-t border-[color:var(--grid-header-border,var(--border))]";
+export const GRID_ROW_BORDER_B = "border-b border-[color:var(--grid-border,var(--border))]";

@@ -37,7 +37,7 @@ export type TopNavItemProps<T extends ElementType = "a"> = {
   as?: T;
   icon?: ElementType<NavIconProps>;
   label: ReactNode;
-  /** Marks the current page (`aria-current="page"`, accent color and an underline). The caller computes it from its own router. */
+  /** Marks the current page (`aria-current="page"`, bold label, accent icon and an underline). The caller computes it from its own router. */
   active?: boolean;
   /** After the label, e.g. a count `Badge`. */
   badge?: ReactNode;
@@ -64,13 +64,13 @@ export function TopNavItem<T extends ElementType = "a">({
           "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
           "after:absolute after:inset-x-2 after:bottom-0 after:h-0.5 after:rounded-full after:bg-nav-primary after:opacity-0 after:transition-opacity",
           active
-            ? "font-semibold text-nav-primary after:opacity-100"
+            ? "font-semibold text-foreground after:opacity-100"
             : "text-foreground/70 hover:bg-muted/60 hover:text-foreground",
           className,
         )}
         {...rest}
       >
-        {Icon && <Icon className="size-5 shrink-0" strokeWidth={active ? 2 : 1.75} aria-hidden />}
+        {Icon && <Icon className={cn("size-5 shrink-0", active && "text-nav-primary")} strokeWidth={active ? 2 : 1.75} aria-hidden />}
         <span>{label}</span>
         {badge}
       </Comp>

@@ -948,7 +948,7 @@ describe("DataGrid (sticky header)", () => {
   it("sticks every leaf header cell to the top of the scroll container", () => {
     render(<DataGrid columns={columns} dataSource={{ mode: "client", data: rows }} getRowId={(row) => row.id} />);
     const header = screen.getByRole("columnheader", { name: /Name/ });
-    expect(header).toHaveClass("sticky", "top-0", "z-20", "bg-muted");
+    expect(header).toHaveClass("sticky", "top-0", "z-20", "bg-[color:var(--grid-header-bg,var(--muted))]");
   });
 
   it("sticks the structural selection header cell to the top of the scroll container too", () => {

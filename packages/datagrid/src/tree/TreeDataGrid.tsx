@@ -1,4 +1,5 @@
 import { GridErrorState, GridInlineError, LoadingRows, resolveStatusLabels, toErrorInfo, type GridStatusLabels } from "../components/status";
+import { GRID_HEADER_BG, GRID_HEADER_BORDER_T, GRID_HEADER_TEXT, GRID_HEADER_WEIGHT } from "../lib/gridTheme";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import {
   ArrowPathIcon,
@@ -45,8 +46,8 @@ import { useTreeState } from "./useTreeState";
 
 // The separator line of a pinned cell is an inset shadow, not a `border`: with collapsed borders
 // a cell's background stops short of its border, so the scrolling rows would show through it.
-const HEAD_LINE = "shadow-[inset_0_-1px_0_0_var(--color-border)]";
-const FOOT_LINE = "shadow-[inset_0_1px_0_0_var(--color-border)]";
+const HEAD_LINE = "shadow-[inset_0_-1px_0_0_var(--grid-header-border,var(--border))]";
+const FOOT_LINE = "shadow-[inset_0_1px_0_0_var(--grid-header-border,var(--border))]";
 
 const EMPTY_SELECTED_IDS: ReadonlySet<string> = new Set();
 const UNCHECKED_STATE: RowSelectionState = { checked: false, indeterminate: false };
@@ -210,7 +211,7 @@ export function TreeDataGrid<TRow>({
 }: TreeDataGridProps<TRow>): ReactElement {
   const dividerX = columnDividers ? "divide-x divide-border" : undefined;
   // Built once per render, so the common row (no `getRowProps` class, not active) stays a plain string.
-  const bodyRowClass = cn("border-b border-border", dividerX);
+  const bodyRowClass = cn("border-b border-[color:var(--grid-border,var(--border))]", dividerX);
   const oddBodyRowClass = `${bodyRowClass} bg-foreground/5`;
   const i18n = useIntegratedI18n(locale);
   const { t } = i18n;
@@ -635,7 +636,7 @@ export function TreeDataGrid<TRow>({
     return (
       <th
         rowSpan={rowSpan}
-        className={cn("sticky top-0 z-20 bg-muted p-1", HEAD_LINE)}
+        className={cn(`sticky top-0 z-20 ${GRID_HEADER_BG} p-1`, HEAD_LINE)}
         style={{ width: SELECTION_COLUMN_WIDTH }}
       >
         <Checkbox
@@ -651,7 +652,7 @@ export function TreeDataGrid<TRow>({
     return (
       <th
         rowSpan={rowSpan}
-        className={cn("sticky top-0 z-20 bg-muted", HEAD_LINE, cellPad)}
+        className={cn(`sticky top-0 z-20 ${GRID_HEADER_BG}`, HEAD_LINE, cellPad)}
         aria-label={t("grid.rowActions")}
       />
     );
@@ -668,7 +669,7 @@ export function TreeDataGrid<TRow>({
         rowSpan={rowSpan}
         style={{ ...columnWidthStyle(column), ...(inLeafRowOfGroups ? { top: groupRow.bottom } : undefined) }}
         className={cn(
-          "sticky top-0 z-20 bg-muted font-medium",
+          `sticky top-0 z-20 ${GRID_HEADER_BG} ${GRID_HEADER_WEIGHT} ${GRID_HEADER_TEXT}`,
           HEAD_LINE,
           cellPad,
           enableColumnResizing && "overflow-hidden",
@@ -715,7 +716,7 @@ export function TreeDataGrid<TRow>({
   function renderTotalsRow(position: "top" | "bottom"): ReactElement {
     const top = position === "top";
     const pinStyle: CSSProperties | undefined = top ? { top: leafHeaderRow.bottom } : undefined;
-    const pinClass = cn("sticky z-20 bg-muted", top ? HEAD_LINE : cn("bottom-0", FOOT_LINE));
+    const pinClass = cn(`sticky z-20 ${GRID_HEADER_BG}`, top ? HEAD_LINE : cn("bottom-0", FOOT_LINE));
     const { className: extraClassName, ...restRowProps } = totalsRowProps ?? {};
     return (
       <tr
@@ -812,7 +813,7 @@ export function TreeDataGrid<TRow>({
                     <th
                       key={`group-${run.label}-${run.columns[0]!.id}`}
                       colSpan={run.columns.length}
-                      className={cn("sticky top-0 z-20 bg-muted text-center font-medium", HEAD_LINE, cellPad)}
+                      className={cn(`sticky top-0 z-20 ${GRID_HEADER_BG} text-center ${GRID_HEADER_WEIGHT} ${GRID_HEADER_TEXT}`, HEAD_LINE, cellPad)}
                     >
                       {run.label}
                     </th>
@@ -869,7 +870,7 @@ export function TreeDataGrid<TRow>({
                   {hasColumnSummary && (
                     <tr
                       data-testid={`group-summary-${bucket.key}`}
-                      className={cn("border-b border-border", dividerX)}
+                      className={cn("border-b border-[color:var(--grid-border,var(--border))]", dividerX)}
                     >
                       {showSelectionColumn && (
                         <td
@@ -945,7 +946,7 @@ export function TreeDataGrid<TRow>({
               <tr data-testid="totals-row" className={dividerX}>
                 {showSelectionColumn && (
                   <td
-                    className="sticky bottom-0 z-20 border-t border-border bg-muted p-2"
+                    className={`sticky bottom-0 z-20 ${GRID_HEADER_BORDER_T} ${GRID_HEADER_BG} p-2`}
                     style={{ width: SELECTION_COLUMN_WIDTH }}
                   />
                 )}
@@ -954,7 +955,7 @@ export function TreeDataGrid<TRow>({
                     key={column.id}
                     style={columnWidthStyle(column)}
                     className={cn(
-                      "sticky bottom-0 z-20 border-t border-border bg-muted font-medium",
+                      `sticky bottom-0 z-20 ${GRID_HEADER_BORDER_T} ${GRID_HEADER_BG} ${GRID_HEADER_WEIGHT}`,
                       cellPad,
                       enableColumnResizing && "overflow-hidden",
                       alignClassName(column),
@@ -965,7 +966,7 @@ export function TreeDataGrid<TRow>({
                   </td>
                 ))}
                 {showRowActionsColumn && (
-                  <td className="sticky bottom-0 z-20 border-t border-border bg-muted p-2" aria-hidden />
+                  <td className={`sticky bottom-0 z-20 ${GRID_HEADER_BORDER_T} ${GRID_HEADER_BG} p-2`} aria-hidden />
                 )}
               </tr>
             </tfoot>

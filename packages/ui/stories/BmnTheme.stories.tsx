@@ -37,14 +37,13 @@ import {
 import { type ColumnDef, DataGrid } from "@bmsuisse/datagrid";
 
 /**
- * Reference page for the BMN brand (Brand toolbar -> BMN): the theme applied to a whole screen, on the
+ * Reference page for the BMN brand: pick Brand -> BMN in the toolbar (it stays switchable, like on every story). The theme applied to a whole screen, on the
  * warm canvas it is designed for (`--muted` is the canvas, cards and inputs stay white on `--background`).
  * Other brands render the same page with their own tokens, so it doubles as a cross-brand check.
  */
 const meta: Meta = {
   title: "Themes/BMN",
   parameters: { layout: "fullscreen" },
-  globals: { brand: "bmn" },
 };
 export default meta;
 type Story = StoryObj;
@@ -78,11 +77,13 @@ const columns: ColumnDef<Customer>[] = [
   { id: "code", type: "string", header: "Code", accessorKey: "code", sortable: true },
   { id: "city", type: "string", header: "City", accessorKey: "city", sortable: true, filterable: true },
   { id: "segment", type: "string", header: "Segment", accessorKey: "segment", sortable: true },
-  { id: "visits", type: "number", header: "Visits", accessorKey: "visits", sortable: true },
-  { id: "revenue", type: "number", header: "Revenue YTD", accessorKey: "revenue", sortable: true, cell: (_v, row) => chf.format(row.revenue) },
+  { id: "visits", type: "number", cellClassName: "text-right", headerClassName: "text-right", header: "Visits", accessorKey: "visits", sortable: true },
+  { id: "revenue", type: "number", cellClassName: "text-right", headerClassName: "text-right", header: "Revenue YTD", accessorKey: "revenue", sortable: true, cell: (_v, row) => chf.format(row.revenue) },
   {
     id: "change",
     type: "number",
+    cellClassName: "text-right",
+    headerClassName: "text-right",
     header: "Change",
     accessorKey: "change",
     sortable: true,
@@ -124,6 +125,7 @@ function Page() {
       variant="mini"
       label={label}
       value={count(s)}
+      background="var(--background)"
       selected={filter === s}
       onClick={() => setFilter(filter === s ? null : s)}
     />
@@ -145,14 +147,14 @@ function Page() {
           {tile("at-risk", "At risk")}
           {tile("lost", "Lost")}
         </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <SearchBar value={query} onChange={setQuery} placeholder="Search customer, code or city" className="w-72" />
-          <span className="flex-1" />
-          <Button variant="outline">
-            <ArrowDownTrayIcon className="size-4" /> Export
+        <div className="flex items-center gap-2">
+          <SearchBar value={query} onChange={setQuery} placeholder="Search customer, code or city" className="min-w-0 flex-1 sm:w-72 sm:flex-none" />
+          <span className="hidden flex-1 sm:block" />
+          <Button variant="outline" aria-label="Export">
+            <ArrowDownTrayIcon className="size-4" /> <span className="hidden sm:inline">Export</span>
           </Button>
         </div>
-        <div className="rounded-md bg-background shadow-sm">
+        <div className="rounded-md bg-background p-2 shadow-sm">
           <DataGrid
             columns={columns}
             dataSource={{ mode: "client", data: rows }}

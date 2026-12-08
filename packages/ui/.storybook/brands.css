@@ -216,6 +216,13 @@ html[data-brand="bmn"] {
   --chart-4: #00b050;
   --chart-5: #0070c0;
   --chart-6: #c7c7c7;
+  /* Data grid: a quiet header (no fill, small grey semibold text) over a firmer rule */
+  --grid-header-bg: var(--background);
+  --grid-header-foreground: var(--muted-foreground);
+  --grid-header-font-weight: 600;
+  --grid-header-font-size: 0.75rem;
+  --grid-header-border: #c7c7c7;
+  --grid-border: #e5e5e5;
 }
 html[data-brand="bmn"].dark {
   /* #cc4600 stays the fill: white on it 4.73:1, and the fill itself 3.2:1 on --background. Cards are the lighter
@@ -244,4 +251,6 @@ html[data-brand="bmn"].dark {
   --chart-4: #2ec46e;
   --chart-5: #4da3e0;
   --chart-6: #77746f;
+  --grid-header-border: #4a4744;
+  --grid-border: #3a3836;
 }
