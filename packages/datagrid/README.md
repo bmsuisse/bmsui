@@ -95,8 +95,7 @@ import { de } from "date-fns/locale";
 Widgets rendered outside a `<DataGrid>` read the same labels from a
 `<FilterLabelsProvider labels={…}>`, or take a per-widget `labels` prop.
 
-See [AGENTS.md](../../AGENTS.md) for the full design rationale, and
-`packages/datagrid/demo` for a runnable example against both a SQL and a
+See `packages/datagrid/demo` for a runnable example against both a SQL and a
 Meilisearch backend.
 
 ## License

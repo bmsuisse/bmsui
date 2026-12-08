@@ -4,8 +4,7 @@ import { describe, expect, it } from "vitest";
 import * as ui from "../src/index";
 
 // Every exported component and hook has a Storybook story (stories/*.stories.tsx), so the published
-// Storybook shows the whole library. Same idea as tests/catalog.test.ts for CATALOG.md: add the
-// story in the same change as the export. A story only has to MENTION the export by name; compound
+// Storybook shows the whole library. Add the story in the same change as the export. A story only has to MENTION the export by name; compound
 // sub-parts are usually shown inside their parent's story.
 //
 // Exports that deliberately have none go here, each with the reason. The test also fails when an
