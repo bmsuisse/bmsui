@@ -1,9 +1,20 @@
 name: Deploy docs site
 
+# On a push to main this runs as a job of release.yml (`docs`), after its single CI run, so
+# main is tested once per push. Run it by hand to redeploy; that runs CI first.
 on:
-  push:
-    branches: [main]
-  workflow_dispatch: {}
+  workflow_call:
+    inputs:
+      tests_done:
+        description: "The caller already ran ci.yml for this commit; skip the CI gate"
+        type: boolean
+        default: false
+  workflow_dispatch:
+    inputs:
+      tests_done:
+        description: "Skip the CI gate (only if CI already passed for this commit)"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -18,19 +29,23 @@ concurrency:
 
 jobs:
   test:
+    if: ${{ !inputs.tests_done }}
     uses: ./.github/workflows/ci.yml
 
   build:
     name: Build docs site + demos
     needs: test
+    # `test` is skipped when the caller already ran CI; only a failed or cancelled one blocks.
+    if: ${{ !cancelled() && needs.test.result != 'failure' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: oven-sh/setup-bun@v2
-      - run: bun install --frozen-lockfile
+      - uses: ./.github/actions/bun-install
 
-      - name: Install Playwright Chromium
-        run: bunx playwright install --with-deps chromium
+      - uses: ./.github/actions/playwright-browsers
+        with:
+          browsers: chromium
+          working-directory: .
 
       - name: Generate docs screenshots
         # Builds its own throwaway (default base "/") copies of both demos
