@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { useTreeState } from "../../src/tree/useTreeState";
@@ -180,5 +181,29 @@ describe("useTreeState", () => {
     // needing another toggleExpand/expandToLevel round-trip.
     rerender({ childrenMap: new Map([["g", [{ id: "g1-fresh" }]]]) });
     expect(result.current.childrenMap.get("g")).toEqual([{ id: "g1-fresh" }]);
+  });
+  it("keeps every concurrently loaded node's children when childrenMap is controlled", async () => {
+    const nodes: Node[] = [{ id: "p" }, { id: "q" }];
+    const onLoadChildren = vi.fn(async (row: Node) => [{ id: `${row.id}1` }]);
+    const { result } = renderHook(() => {
+      const [childrenMap, setChildrenMap] = useState<ReadonlyMap<string, Node[]>>(new Map());
+      const tree = useTreeState<Node>({
+        data: nodes,
+        getRowId: (row) => row.id,
+        getChildren: (row) => row.children,
+        hasChildren: () => true,
+        onLoadChildren,
+        childrenMap,
+        onChildrenMapChange: setChildrenMap,
+      });
+      return tree;
+    });
+
+    act(() => {
+      result.current.toggleExpand(nodes[0]!);
+      result.current.toggleExpand(nodes[1]!);
+    });
+    await waitFor(() => expect(result.current.loadingIds.size).toBe(0));
+    expect([...result.current.childrenMap.keys()].sort()).toEqual(["p", "q"]);
   });
 });
