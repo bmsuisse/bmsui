@@ -31,7 +31,11 @@ import { fieldKey, isCompositeFilterDescriptor } from "./types";
  * needs the exact same field resolution the filter evaluator uses.
  */
 export function getFieldValue(row: unknown, field: string | string[]): unknown {
-  const segments = fieldKey(field).split(".");
+  return getPathValue(row, fieldKey(field).split("."));
+}
+
+/** `getFieldValue` for a path already split into segments, so a hot loop splits it once. */
+export function getPathValue(row: unknown, segments: readonly string[]): unknown {
   let current: unknown = row;
   for (const segment of segments) {
     if (current === null || typeof current !== "object") return undefined;
@@ -126,6 +130,62 @@ export function compareValues(a: unknown, b: unknown): number | null {
   if (numA !== null && numB !== null) return numA - numB;
   const sa = String(na);
   const sb = String(nb);
+  if (sa < sb) return -1;
+  if (sa > sb) return 1;
+  return 0;
+}
+
+/**
+ * `compareValues`' per-value work (type normalization, numeric-string parsing)
+ * done once per value instead of once per comparison, so sorting n rows costs
+ * n key builds plus n log n cheap comparisons. `compareSortKeys(makeSortKey(a),
+ * makeSortKey(b))` is exactly `compareValues(a, b)` for non-nullish a and b.
+ */
+export interface SortKey {
+  readonly isDate: boolean;
+  /** `normalizeForCompare(value)`; null only for a Date, which is compared by `epoch` instead. */
+  readonly norm: number | string | null;
+  /** `asFiniteNumber(norm)`. */
+  readonly num: number | null;
+  /** `String(norm)`; computed on first need for a numeric `norm`. */
+  str: string | undefined;
+  /** `toEpochMs(value)`; undefined until first needed (parsing a date string is costly). */
+  epoch: number | null | undefined;
+  readonly value: unknown;
+}
+
+/** Builds the `SortKey` of a non-nullish value. */
+export function makeSortKey(value: unknown): SortKey {
+  if (value instanceof Date) {
+    return { isDate: true, norm: null, num: null, str: undefined, epoch: toEpochMs(value), value };
+  }
+  const norm = normalizeForCompare(value);
+  return {
+    isDate: false,
+    norm,
+    num: norm === null ? null : asFiniteNumber(norm),
+    str: typeof norm === "string" ? norm : undefined,
+    epoch: undefined,
+    value,
+  };
+}
+
+function epochOf(key: SortKey): number | null {
+  if (key.epoch === undefined) key.epoch = toEpochMs(key.value);
+  return key.epoch;
+}
+
+/** Same result as `compareValues` on the values the keys were built from. */
+export function compareSortKeys(a: SortKey, b: SortKey): number | null {
+  if (a.isDate || b.isDate) {
+    const ta = epochOf(a);
+    const tb = epochOf(b);
+    return ta === null || tb === null ? null : ta - tb;
+  }
+  if (a.norm === null || b.norm === null) return null;
+  if (a.num !== null && b.num !== null) return a.num - b.num;
+  const sa = (a.str ??= String(a.norm));
+  const sb = (b.str ??= String(b.norm));
   if (sa < sb) return -1;
   if (sa > sb) return 1;
   return 0;

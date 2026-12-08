@@ -1,22 +1,36 @@
-import { compareValues, evaluateFilter, getFieldValue } from "../filter/evaluate";
+import { compareSortKeys, evaluateFilter, getPathValue, makeSortKey } from "../filter/evaluate";
 import type { GridState, SortDescriptor } from "../filter/types";
+import { fieldKey } from "../filter/types";
 
-/** Multi-column comparator: earlier entries in `sort` take priority; nulls always sort last. */
-function makeComparator<TRow>(sort: readonly SortDescriptor[]): (a: TRow, b: TRow) => number {
-  return (a, b) => {
-    for (const { field, dir } of sort) {
-      const av = getFieldValue(a, field);
-      const bv = getFieldValue(b, field);
-      const aNull = av === null || av === undefined;
-      const bNull = bv === null || bv === undefined;
-      if (aNull && bNull) continue;
-      if (aNull) return 1;
-      if (bNull) return -1;
-      const cmp = compareValues(av, bv) ?? 0;
-      if (cmp !== 0) return dir === "asc" ? cmp : -cmp;
+/**
+ * Multi-column sort: earlier entries in `sort` take priority; nulls always sort last.
+ * Values are resolved and normalized once per row and field (not per comparison),
+ * then a stable index sort orders the rows; `compareSortKeys` keeps `compareValues`' semantics.
+ */
+function sortRows<TRow>(rows: readonly TRow[], sort: readonly SortDescriptor[]): TRow[] {
+  const keysByField = sort.map(({ field }) => {
+    const segments = fieldKey(field).split(".");
+    return rows.map((row) => {
+      const value = getPathValue(row, segments);
+      return value === null || value === undefined ? null : makeSortKey(value);
+    });
+  });
+  const order = Array.from(rows, (_, i) => i);
+  order.sort((i, j) => {
+    for (let f = 0; f < sort.length; f++) {
+      const a = keysByField[f]![i]!;
+      const b = keysByField[f]![j]!;
+      if (a === null) {
+        if (b === null) continue;
+        return 1;
+      }
+      if (b === null) return -1;
+      const cmp = compareSortKeys(a, b) ?? 0;
+      if (cmp !== 0) return sort[f]!.dir === "asc" ? cmp : -cmp;
     }
     return 0;
-  };
+  });
+  return order.map((i) => rows[i]!);
 }
 
 export interface ClientProcessingResult<TRow> {
@@ -35,7 +49,7 @@ export function processClientData<TRow>(
   state: GridState,
 ): ClientProcessingResult<TRow> {
   const filtered = state.filter ? data.filter((row) => evaluateFilter(row, state.filter)) : data;
-  const sorted = state.sort.length > 0 ? [...filtered].sort(makeComparator(state.sort)) : filtered;
+  const sorted = state.sort.length > 0 ? sortRows(filtered, state.sort) : filtered;
   const start = state.page * state.pageSize;
   const rows = sorted.slice(start, start + state.pageSize);
   return { rows, rowCount: sorted.length };
