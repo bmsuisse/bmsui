@@ -152,7 +152,7 @@ describe("processClientData sort: randomised differential against the previous i
       case 5: return " " + Math.floor(r() * 20) + " ";
       case 6: return "";
       case 7: return "   ";
-      case 8: return "abc"[Math.floor(r() * 3)] + "AbC"[Math.floor(r() * 3)];
+      case 8: return "abc".charAt(Math.floor(r() * 3)) + "AbC".charAt(Math.floor(r() * 3));
       case 9: return "ä";
       case 10: return r() < 0.5;
       case 11: return new Date(2024, 0, 1 + Math.floor(r() * 5));
