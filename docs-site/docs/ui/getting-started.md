@@ -66,6 +66,20 @@ In dark mode point `--nav-primary` at a light accent such as `--ring`
 (`html.dark { --nav-primary: var(--ring); }`), because `--primary` stays navy
 (~2:1 on dark surfaces) and the active-row tint and label would vanish.
 
+### Typography tokens
+
+Optional tokens for the places where a brand's type differs from the default. None needs registering; leave them
+out to keep the default. A brand block can also set Tailwind's own theme variables (`--text-sm`,
+`--text-sm--line-height`, `--font-weight-medium`, ...) when they are emitted as CSS variables, i.e. not inlined by
+`@theme inline`.
+
+| Token | Default | Affects |
+| --- | --- | --- |
+| `--page-title-size` / `-weight` / `-tracking` / `-transform` | `1.25rem` / `600` / `-0.025em` / `none` | `PageHeader` title |
+| `--nav-item-font-size` / `-font-weight` / `-active-font-weight` | `0.875rem` / `500` / `600` | `TopNavItem` |
+| `--kpi-label-weight` / `-tracking` / `-transform` | `700` / `0.12em` / `uppercase` | `KpiCard` labels (not the hero variant) |
+| `--kpi-value-weight` | `900` | `KpiCard` values (not the hero variant) |
+
 ### Data grid tokens
 
 `DataGrid` and `TreeDataGrid` read a few optional tokens for the header, totals row and row lines. None needs

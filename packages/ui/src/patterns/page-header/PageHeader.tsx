@@ -117,7 +117,7 @@ export function PageHeader({
             <div className="flex min-w-0 items-center gap-x-2 gap-y-1 max-sm:flex-wrap">
               <Title
                 data-testid="page-header-title"
-                className="line-clamp-2 min-w-0 break-words text-xl/8 font-semibold tracking-tight text-foreground sm:line-clamp-1"
+                className="line-clamp-2 min-w-0 break-words text-xl/8 [font-size:var(--page-title-size,1.25rem)] font-[weight:var(--page-title-weight,600)] tracking-[var(--page-title-tracking,-0.025em)] [text-transform:var(--page-title-transform,none)] text-foreground sm:line-clamp-1"
               >
                 {title}
               </Title>

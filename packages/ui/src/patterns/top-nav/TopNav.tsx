@@ -60,11 +60,11 @@ export function TopNavItem<T extends ElementType = "a">({
       <Comp
         aria-current={active ? "page" : undefined}
         className={cn(
-          "relative flex items-center gap-2 whitespace-nowrap px-3 py-3 text-sm font-medium transition-colors",
+          "relative flex items-center gap-2 whitespace-nowrap px-3 py-3 text-sm [font-size:var(--nav-item-font-size,0.875rem)] font-[weight:var(--nav-item-font-weight,500)] transition-colors",
           "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
           "after:absolute after:inset-x-2 after:bottom-0 after:h-0.5 after:rounded-full after:bg-nav-primary after:opacity-0 after:transition-opacity",
           active
-            ? "font-semibold text-foreground after:opacity-100"
+            ? "font-[weight:var(--nav-item-active-font-weight,600)] text-foreground after:opacity-100"
             : "text-foreground/70 hover:bg-muted/60 hover:text-foreground",
           className,
         )}

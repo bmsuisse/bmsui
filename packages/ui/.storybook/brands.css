@@ -217,6 +217,19 @@ html[data-brand="bmn"] {
   --chart-5: #0070c0;
   --chart-6: #c7c7c7;
   /* Data grid: a quiet header (no fill, small grey semibold text) over a firmer rule */
+  /* Type scale: 13px base (Tailwind's own `text-sm` variables), quiet weights, uppercase page title */
+  --text-sm: 0.8125rem;
+  --text-sm--line-height: calc(1.25 / 0.8125);
+  --page-title-size: 1.375rem;
+  --page-title-tracking: 0.02em;
+  --page-title-transform: uppercase;
+  --nav-item-font-size: 0.9375rem;
+  --nav-item-font-weight: 400;
+  --nav-item-active-font-weight: 600;
+  --kpi-label-weight: 400;
+  --kpi-label-tracking: 0;
+  --kpi-label-transform: none;
+  --kpi-value-weight: 600;
   --grid-font-size: 0.8125rem;
   --grid-header-bg: var(--background);
   --grid-header-foreground: var(--muted-foreground);

@@ -107,7 +107,7 @@ export function DonutChart({
       </svg>
       {(centerValue || centerLabel) && (
         <div className="absolute inset-0 flex flex-col items-center justify-center">
-          {centerValue && <span className="text-base font-black tracking-tight text-foreground tabular-nums">{centerValue}</span>}
+          {centerValue && <span className="text-base font-[weight:var(--kpi-value-weight,900)] tracking-tight text-foreground tabular-nums">{centerValue}</span>}
           {centerLabel && <span className="text-[9px] font-medium text-muted-foreground uppercase">{centerLabel}</span>}
         </div>
       )}
@@ -345,7 +345,7 @@ export const KpiCard = memo(function KpiCard({
         )}
       >
         <div className={rowBetween}>
-          <p className="min-w-0 text-[11px] font-bold tracking-[0.12em] text-muted-foreground uppercase">{label}</p>
+          <p className="min-w-0 text-[11px] font-[weight:var(--kpi-label-weight,700)] tracking-[var(--kpi-label-tracking,0.12em)] text-muted-foreground [text-transform:var(--kpi-label-transform,uppercase)]">{label}</p>
           {iconSlot}
         </div>
 
@@ -354,7 +354,7 @@ export const KpiCard = memo(function KpiCard({
             <Skeleton className="h-6 w-16" />
           ) : (
             <>
-              <p className="min-w-0 animate-in truncate text-[20px] leading-none font-black tracking-tight text-foreground duration-200 fade-in-0 tabular-nums motion-reduce:animate-none md:text-[16px]">
+              <p className="min-w-0 animate-in truncate text-[20px] leading-none font-[weight:var(--kpi-value-weight,900)] tracking-tight text-foreground duration-200 fade-in-0 tabular-nums motion-reduce:animate-none md:text-[16px]">
                 {value ?? "—"}
               </p>
               {badge && (
@@ -411,7 +411,7 @@ export const KpiCard = memo(function KpiCard({
       )}
     >
         <div className={rowBetween}>
-          <p className="min-w-0 text-[11px] font-bold tracking-[0.12em] text-muted-foreground uppercase">{label}</p>
+          <p className="min-w-0 text-[11px] font-[weight:var(--kpi-label-weight,700)] tracking-[var(--kpi-label-tracking,0.12em)] text-muted-foreground [text-transform:var(--kpi-label-transform,uppercase)]">{label}</p>
           {Icon && (
             <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-xl bg-primary/8 dark:bg-ring/15 text-primary dark:text-ring">
               <Icon className="h-3.5 w-3.5" aria-hidden="true" />
@@ -478,7 +478,7 @@ export const KpiCard = memo(function KpiCard({
       )}
     >
       <div className={rowBetween}>
-        <p className="min-w-0 text-[11px] font-bold tracking-[0.12em] text-muted-foreground uppercase">{label}</p>
+        <p className="min-w-0 text-[11px] font-[weight:var(--kpi-label-weight,700)] tracking-[var(--kpi-label-tracking,0.12em)] text-muted-foreground [text-transform:var(--kpi-label-transform,uppercase)]">{label}</p>
         {Icon && (
           <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-xl bg-primary/8 dark:bg-ring/15 text-primary dark:text-ring">
             <Icon className="h-3.5 w-3.5" aria-hidden="true" />
@@ -492,11 +492,11 @@ export const KpiCard = memo(function KpiCard({
         ) : value == null ? (
           <span className="text-2xl font-black text-muted-foreground/40">—</span>
         ) : plain ? (
-          <span className="animate-in text-2xl font-black tracking-tight text-foreground duration-200 fade-in-0 tabular-nums motion-reduce:animate-none">
+          <span className="animate-in text-2xl font-[weight:var(--kpi-value-weight,900)] tracking-tight text-foreground duration-200 fade-in-0 tabular-nums motion-reduce:animate-none">
             {strValue}
           </span>
         ) : (
-          <span className="animate-in font-black tracking-tight text-foreground duration-200 fade-in-0 tabular-nums motion-reduce:animate-none">
+          <span className="animate-in font-[weight:var(--kpi-value-weight,900)] tracking-tight text-foreground duration-200 fade-in-0 tabular-nums motion-reduce:animate-none">
             {prefix && <span className="text-sm text-muted-foreground">{prefix} </span>}
             <span className="text-2xl">{number}</span>
             {suffix && <span className="text-sm text-muted-foreground"> {suffix}</span>}
