@@ -133,7 +133,7 @@ export const facetFilterLabelsFor = ({ t }: IntegratedI18n): FacetFilterLabels =
   optionCount: (count) => t("facetFilter.optionCount", { count }),
 });
 
-export const defaultFacetFilterLabels: FacetFilterLabels = facetFilterLabelsFor(getI18n("en", false));
+export const defaultFacetFilterLabels: FacetFilterLabels = /* @__PURE__ */ facetFilterLabelsFor(/* @__PURE__ */ getI18n("en", false));
 
 /** Whether a facet has anything to show: options, a custom body, or a range/date control. */
 const hasBody = (facet: FacetDefinition): boolean =>

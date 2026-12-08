@@ -49,7 +49,7 @@ export const dateRangePickerLabelsFor = (i18n: IntegratedI18n): DateRangePickerL
   };
 };
 
-export const defaultDateRangePickerLabels: DateRangePickerLabels = dateRangePickerLabelsFor(getI18n("en", false));
+export const defaultDateRangePickerLabels: DateRangePickerLabels = /* @__PURE__ */ dateRangePickerLabelsFor(/* @__PURE__ */ getI18n("en", false));
 
 export interface DateRangePickerProps extends PassThroughCalendarProps {
   /** `{ from, to }` as ISO days, `""` for an open end. */

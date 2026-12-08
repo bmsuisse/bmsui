@@ -3,12 +3,14 @@ import { forwardRef, useRef, type ComponentPropsWithoutRef, type ReactNode } fro
 import { cn } from "../../lib/utils";
 import { openTrigger } from "./trigger";
 
-export const Popover = PopoverPrimitive.Root;
+// The pure IIFE lets esbuild-based consumers drop an unused re-export (a bare `Namespace.Member` read is kept as a side effect).
+export const Popover = /* @__PURE__ */ (() => PopoverPrimitive.Root)();
 
-export const PopoverTrigger = forwardRef<HTMLButtonElement, { asChild?: boolean; children?: ReactNode }>(
-  ({ asChild, children }, ref) => <PopoverPrimitive.Trigger ref={ref} {...openTrigger(asChild, children)} />,
+export const PopoverTrigger = /* @__PURE__ */ forwardRef<HTMLButtonElement, { asChild?: boolean; children?: ReactNode }>(
+  function PopoverTrigger({ asChild, children }, ref) {
+    return <PopoverPrimitive.Trigger ref={ref} {...openTrigger(asChild, children)} />;
+  },
 );
-PopoverTrigger.displayName = "PopoverTrigger";
 
 export function PopoverContent({
   className,

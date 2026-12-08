@@ -41,7 +41,7 @@ export const toolbarLabelsFor = ({ t }: IntegratedI18n): ToolbarLabels => ({
   more: t("toolbar.more"),
 });
 
-export const defaultToolbarLabels: ToolbarLabels = toolbarLabelsFor(getI18n("en", false));
+export const defaultToolbarLabels: ToolbarLabels = /* @__PURE__ */ toolbarLabelsFor(/* @__PURE__ */ getI18n("en", false));
 
 export interface ToolbarProps extends HTMLAttributes<HTMLDivElement> {
   /** Name the toolbar for screen readers ("Text formatting"). */
@@ -61,7 +61,7 @@ export interface ToolbarProps extends HTMLAttributes<HTMLDivElement> {
 
 const ITEM = "[data-toolbar-item]";
 
-const OrientationContext = createContext<"horizontal" | "vertical">("horizontal");
+const OrientationContext = /* @__PURE__ */ createContext<"horizontal" | "vertical">("horizontal");
 
 function isFocusable(el: HTMLElement): boolean {
   return !(el as HTMLButtonElement).disabled && el.getAttribute("aria-disabled") !== "true" && !el.closest("[data-toolbar-hidden]");
@@ -335,8 +335,8 @@ export interface ToolbarButtonProps extends Omit<ButtonHTMLAttributes<HTMLButton
 }
 
 /** Icon (and/or text) button for a `Toolbar`; joins its arrow-key order and its overflow menu. */
-export const ToolbarButton = forwardRef<HTMLButtonElement, ToolbarButtonProps>(
-  ({ label, icon: Icon, showLabel, pressed, onClick, className, children, ...props }, ref) => {
+export const ToolbarButton = /* @__PURE__ */ forwardRef<HTMLButtonElement, ToolbarButtonProps>(
+  function ToolbarButton({ label, icon: Icon, showLabel, pressed, onClick, className, children, ...props }, ref) {
     const textVisible = showLabel || !Icon;
     return (
       <button
@@ -357,7 +357,6 @@ export const ToolbarButton = forwardRef<HTMLButtonElement, ToolbarButtonProps>(
     );
   },
 );
-ToolbarButton.displayName = "ToolbarButton";
 
 /** Thin divider between groups of `Toolbar` items. */
 export function ToolbarSeparator({ className, ...props }: HTMLAttributes<HTMLDivElement>): ReactElement {

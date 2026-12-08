@@ -37,7 +37,7 @@ export const metadataListLabelsFor = ({ t }: IntegratedI18n): MetadataListLabels
   copyFailed: t("metadataList.copyFailed"),
 });
 
-export const defaultMetadataListLabels: MetadataListLabels = metadataListLabelsFor(getI18n("en", false));
+export const defaultMetadataListLabels: MetadataListLabels = /* @__PURE__ */ metadataListLabelsFor(/* @__PURE__ */ getI18n("en", false));
 
 export interface MetadataListProps extends Omit<HTMLAttributes<HTMLDListElement>, "children"> {
   items: MetadataItem[];

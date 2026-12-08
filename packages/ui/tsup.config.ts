@@ -11,4 +11,8 @@ export default defineConfig({
   clean: true,
   splitting: true,
   external: ["react", "react-dom"],
+  // The published `src` is not shipped, so embedded sources only bloat the tarball; the dist is unminified and readable.
+  esbuildOptions(options) {
+    options.sourcesContent = false;
+  },
 });

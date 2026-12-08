@@ -19,7 +19,7 @@ export const skipLinksLabelsFor = ({ t }: IntegratedI18n): SkipLinksLabels => ({
   nav: t("skipLinks.nav"),
 });
 
-export const defaultSkipLinksLabels: SkipLinksLabels = skipLinksLabelsFor(getI18n("en", false));
+export const defaultSkipLinksLabels: SkipLinksLabels = /* @__PURE__ */ skipLinksLabelsFor(/* @__PURE__ */ getI18n("en", false));
 
 export interface SkipLinksProps {
   links: SkipLink[];

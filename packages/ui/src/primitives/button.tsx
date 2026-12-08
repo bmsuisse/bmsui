@@ -8,7 +8,7 @@ import { cn } from "../lib/utils";
 const AI_GLOW =
   "shadow-[0_0_0_1px_color-mix(in_oklab,var(--ring)_35%,transparent),0_0_16px_-2px_color-mix(in_oklab,var(--ring)_55%,transparent)] transition-shadow hover:shadow-[0_0_0_1px_color-mix(in_oklab,var(--ring)_55%,transparent),0_0_22px_-1px_color-mix(in_oklab,var(--ring)_70%,transparent)]";
 
-export const buttonVariants = cva(
+export const buttonVariants = /* @__PURE__ */ cva(
   "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
   {
     variants: {
@@ -65,13 +65,14 @@ export interface ButtonProps
   asChild?: boolean;
 }
 
-export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ className, variant, size, asChild = false, children, ...props }, ref) =>
-    // `render={<button />}` rather than the default tag: Base UI's default button gets `type="button"`, a plain one submits forms.
-    useRender({
-      render: asChild ? (children as ReactElement) : <button />,
-      ref,
-      props: { className: cn(buttonVariants({ variant, size, className })), ...props, ...(asChild ? {} : { children }) },
-    }),
+export const Button = /* @__PURE__ */ forwardRef<HTMLButtonElement, ButtonProps>(
+  function Button({ className, variant, size, asChild = false, children, ...props }, ref) {
+    return (
+      useRender({
+        render: asChild ? (children as ReactElement) : <button />,
+        ref,
+        props: { className: cn(buttonVariants({ variant, size, className })), ...props, ...(asChild ? {} : { children }) },
+      })
+    );
+  },
 );
-Button.displayName = "Button";

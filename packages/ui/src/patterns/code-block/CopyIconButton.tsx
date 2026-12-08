@@ -19,7 +19,7 @@ export const copyIconButtonLabelsFor = ({ t }: IntegratedI18n): CopyIconButtonLa
   copyFailed: t("copyIconButton.copyFailed"),
 });
 
-export const defaultCopyIconButtonLabels: CopyIconButtonLabels = copyIconButtonLabelsFor(getI18n("en", false));
+export const defaultCopyIconButtonLabels: CopyIconButtonLabels = /* @__PURE__ */ copyIconButtonLabelsFor(/* @__PURE__ */ getI18n("en", false));
 
 const icon = "absolute h-4 w-4 transition-[scale,opacity] duration-150 ease-out motion-reduce:transition-none";
 

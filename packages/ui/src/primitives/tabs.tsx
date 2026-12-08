@@ -29,7 +29,7 @@ interface TabsContextValue {
   variant: TabsVariant;
   overflow: TabsOverflow;
 }
-const TabsContext = createContext<TabsContextValue>({
+const TabsContext = /* @__PURE__ */ createContext<TabsContextValue>({
   value: undefined,
   setValue: () => {},
   activationMode: "automatic",
@@ -94,8 +94,8 @@ const toneClass: Record<TabsCountTone, string> = {
     "!bg-amber-500/15 !text-amber-700 dark:!text-amber-400 group-data-[state=active]/tab:!bg-background/20 group-data-[state=active]/tab:!text-background",
 };
 
-export const Tabs = forwardRef<HTMLDivElement, TabsProps>(
-  (
+export const Tabs = /* @__PURE__ */ forwardRef<HTMLDivElement, TabsProps>(
+  function Tabs(
     {
       value: valueProp,
       defaultValue,
@@ -109,7 +109,7 @@ export const Tabs = forwardRef<HTMLDivElement, TabsProps>(
       ...props
     },
     ref,
-  ) => {
+  ) {
     const [value, setValue] = useControllable<string | undefined>(valueProp, defaultValue, onValueChange as (v?: string) => void);
     return (
       <TabsContext.Provider value={{ value, setValue: (next) => setValue(next), activationMode, variant, overflow }}>
@@ -126,16 +126,15 @@ export const Tabs = forwardRef<HTMLDivElement, TabsProps>(
     );
   },
 );
-Tabs.displayName = "Tabs";
 
 type TriggerElement = ReactElement<{ value: string; className?: string; count?: number; disabled?: boolean; children?: React.ReactNode }>;
 const isTrigger = (node: unknown): node is TriggerElement =>
   isValidElement(node) && node.type === TabsTrigger && typeof (node.props as { value?: unknown }).value === "string";
 
-export const TabsList = forwardRef<
+export const TabsList = /* @__PURE__ */ forwardRef<
   HTMLDivElement,
   ComponentPropsWithoutRef<"div"> & { loop?: boolean; asChild?: boolean }
->(({ className, loop = true, asChild, children, style, ...props }, forwardedRef) => {
+>(function TabsList({ className, loop = true, asChild, children, style, ...props }, forwardedRef) {
   const { value, setValue, activationMode, variant, overflow } = useContext(TabsContext);
   const menuMode = overflow === "menu" && variant !== "pill" && !asChild;
   const wrapRef = useRef<HTMLDivElement | null>(null);
@@ -245,9 +244,8 @@ export const TabsList = forwardRef<
     </div>
   );
 });
-TabsList.displayName = "TabsList";
 
-export const TabsTrigger = forwardRef<
+export const TabsTrigger = /* @__PURE__ */ forwardRef<
   HTMLButtonElement,
   Omit<ComponentPropsWithoutRef<"button">, "value"> & {
     value: string;
@@ -257,7 +255,7 @@ export const TabsTrigger = forwardRef<
     countTone?: TabsCountTone;
     asChild?: boolean;
   }
->(({ className, value, count, countTone, asChild, children, ...props }, ref) => {
+>(function TabsTrigger({ className, value, count, countTone, asChild, children, ...props }, ref) {
   const ctx = useContext(TabsContext);
   // `asChild` hands the single child element to the primitive as is, so the badge needs the plain button.
   const content =
@@ -283,12 +281,11 @@ export const TabsTrigger = forwardRef<
     />
   );
 });
-TabsTrigger.displayName = "TabsTrigger";
 
-export const TabsContent = forwardRef<
+export const TabsContent = /* @__PURE__ */ forwardRef<
   HTMLDivElement,
   ComponentPropsWithoutRef<"div"> & { value: string; forceMount?: boolean; asChild?: boolean }
->(({ className, value, forceMount, asChild, children, ...props }, ref) => {
+>(function TabsContent({ className, value, forceMount, asChild, children, ...props }, ref) {
   const ctx = useContext(TabsContext);
   // Radix: an inactive panel is gone at once (Base UI keeps it shown until its animations end, so
   // both panels show for a frame); a force-mounted one stays visible and usable, hidden only by the
@@ -308,4 +305,3 @@ export const TabsContent = forwardRef<
     />
   );
 });
-TabsContent.displayName = "TabsContent";

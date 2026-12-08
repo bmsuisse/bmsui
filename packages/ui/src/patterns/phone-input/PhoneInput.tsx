@@ -21,8 +21,8 @@ export interface PhoneInputProps extends Omit<InputProps, "value" | "defaultValu
  * A single `Input`, so it works as the child of `FormField` (id, `aria-invalid` and
  * `aria-describedby` are forwarded).
  */
-export const PhoneInput = forwardRef<HTMLInputElement, PhoneInputProps>(
-  ({ value, defaultValue, onValueChange, normalize = normalizePhone, placeholder, onBlur, onKeyDown, ...props }, ref) => {
+export const PhoneInput = /* @__PURE__ */ forwardRef<HTMLInputElement, PhoneInputProps>(
+  function PhoneInput({ value, defaultValue, onValueChange, normalize = normalizePhone, placeholder, onBlur, onKeyDown, ...props }, ref) {
     const [inner, setInner] = useState(defaultValue ?? "");
     const controlled = value !== undefined;
     const shown = controlled ? value : inner;
@@ -58,4 +58,3 @@ export const PhoneInput = forwardRef<HTMLInputElement, PhoneInputProps>(
     );
   },
 );
-PhoneInput.displayName = "PhoneInput";

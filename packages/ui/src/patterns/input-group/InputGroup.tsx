@@ -5,7 +5,7 @@ import { Button, type ButtonProps } from "../../primitives/button";
 import { Input, type InputProps } from "../../primitives/input";
 
 type InputGroupSize = "sm" | "default";
-const SizeContext = createContext<InputGroupSize>("default");
+const SizeContext = /* @__PURE__ */ createContext<InputGroupSize>("default");
 
 export interface InputGroupProps extends HTMLAttributes<HTMLDivElement> {
   /** `sm` = h-8 like `Button size="sm"`. @default "default" (h-9, same as `Input`) */
@@ -28,36 +28,37 @@ export interface InputGroupProps extends HTMLAttributes<HTMLDivElement> {
  * stand-alone search field use `SearchBar`. The group's focus ring and
  * border fade in over 150 ms; buttons press to 95 %.
  */
-export const InputGroup = forwardRef<HTMLDivElement, InputGroupProps>(({ size = "default", className, onClick, ...props }, ref) => (
-  <SizeContext.Provider value={size}>
-    <div
-      ref={ref}
-      role="group"
-      data-testid="input-group"
-      data-size={size}
-      className={cn(
-        "flex w-full min-w-0 items-center rounded-md border border-input bg-transparent shadow-sm transition-[color,background-color,border-color,box-shadow] duration-150 ease-out",
-        "focus-within:ring-1 focus-within:ring-ring",
-        "has-[input:disabled]:cursor-not-allowed has-[input:disabled]:opacity-50",
-        "has-[[aria-invalid=true]]:border-destructive has-[[aria-invalid=true]]:ring-destructive",
-        size === "sm" ? "h-8 text-xs" : "h-9 text-sm",
-        className,
-      )}
-      // Clicking an addon (not a button inside it) focuses the field, like a <label>.
-      onClick={(e: MouseEvent<HTMLDivElement>) => {
-        onClick?.(e);
-        const target = e.target as HTMLElement;
-        if (e.defaultPrevented || target.closest("button, input, textarea, select, a")) return;
-        e.currentTarget.querySelector<HTMLInputElement>("input:not([type=hidden])")?.focus();
-      }}
-      {...props}
-    />
-  </SizeContext.Provider>
-));
-InputGroup.displayName = "InputGroup";
+export const InputGroup = /* @__PURE__ */ forwardRef<HTMLDivElement, InputGroupProps>(function InputGroup({ size = "default", className, onClick, ...props }, ref) {
+                                                                        return (
+                                                                          <SizeContext.Provider value={size}>
+      <div
+        ref={ref}
+        role="group"
+        data-testid="input-group"
+        data-size={size}
+        className={cn(
+          "flex w-full min-w-0 items-center rounded-md border border-input bg-transparent shadow-sm transition-[color,background-color,border-color,box-shadow] duration-150 ease-out",
+          "focus-within:ring-1 focus-within:ring-ring",
+          "has-[input:disabled]:cursor-not-allowed has-[input:disabled]:opacity-50",
+          "has-[[aria-invalid=true]]:border-destructive has-[[aria-invalid=true]]:ring-destructive",
+          size === "sm" ? "h-8 text-xs" : "h-9 text-sm",
+          className,
+        )}
+        // Clicking an addon (not a button inside it) focuses the field, like a <label>.
+        onClick={(e: MouseEvent<HTMLDivElement>) => {
+          onClick?.(e);
+          const target = e.target as HTMLElement;
+          if (e.defaultPrevented || target.closest("button, input, textarea, select, a")) return;
+          e.currentTarget.querySelector<HTMLInputElement>("input:not([type=hidden])")?.focus();
+        }}
+        {...props}
+      />
+    </SizeContext.Provider>
+                                                                        );
+                                                                      });
 
 /** Icon or text at the start or end of an `InputGroup` (muted; heroicons are sized automatically). */
-export const InputGroupAddon = forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivElement>>(({ className, ...props }, ref) => {
+export const InputGroupAddon = /* @__PURE__ */ forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivElement>>(function InputGroupAddon({ className, ...props }, ref) {
   const size = useContext(SizeContext);
   return (
     <div
@@ -71,10 +72,9 @@ export const InputGroupAddon = forwardRef<HTMLDivElement, HTMLAttributes<HTMLDiv
     />
   );
 });
-InputGroupAddon.displayName = "InputGroupAddon";
 
 /** The `Input` inside an `InputGroup`: borderless, ring-less, fills the remaining width. */
-export const InputGroupInput = forwardRef<HTMLInputElement, InputProps>(({ className, ...props }, ref) => {
+export const InputGroupInput = /* @__PURE__ */ forwardRef<HTMLInputElement, InputProps>(function InputGroupInput({ className, ...props }, ref) {
   const size = useContext(SizeContext);
   return (
     <Input
@@ -92,11 +92,10 @@ export const InputGroupInput = forwardRef<HTMLInputElement, InputProps>(({ class
     />
   );
 });
-InputGroupInput.displayName = "InputGroupInput";
 
 /** Small ghost `Button` inside an `InputGroup` (copy, clear, reveal…). Give icon-only buttons an `aria-label`. */
-export const InputGroupButton = forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ className, variant = "ghost", size, type = "button", ...props }, ref) => {
+export const InputGroupButton = /* @__PURE__ */ forwardRef<HTMLButtonElement, ButtonProps>(
+  function InputGroupButton({ className, variant = "ghost", size, type = "button", ...props }, ref) {
     const groupSize = useContext(SizeContext);
     return (
       <Button
@@ -117,4 +116,3 @@ export const InputGroupButton = forwardRef<HTMLButtonElement, ButtonProps>(
     );
   },
 );
-InputGroupButton.displayName = "InputGroupButton";

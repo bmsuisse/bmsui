@@ -51,15 +51,14 @@ function check(
  * the field's native validity, so a surrounding `<form>` refuses to submit while it
  * holds text that is no date. With `name`, a hidden input submits the ISO day.
  */
-export const DateInput = forwardRef<HTMLInputElement, DateInputProps>((props, ref) => {
+export const DateInput = /* @__PURE__ */ forwardRef<HTMLInputElement, DateInputProps>(function DateInput(props, ref) {
   const coarse = useCoarsePointer();
   const useNative = !props.bare && (props.native === "always" || (props.native !== "never" && coarse));
   return useNative ? <NativeDateInput ref={ref} {...props} /> : <TypedDateInput ref={ref} {...props} />;
 });
-DateInput.displayName = "DateInput";
 
-const TypedDateInput = forwardRef<HTMLInputElement, DateInputProps>(
-  (
+const TypedDateInput = /* @__PURE__ */ forwardRef<HTMLInputElement, DateInputProps>(
+  function TypedDateInput(
     {
       value,
       onValueChange,
@@ -88,7 +87,7 @@ const TypedDateInput = forwardRef<HTMLInputElement, DateInputProps>(
       ...props
     },
     ref,
-  ) => {
+  ) {
     const locale = useFormatLocale(localeProp);
     const l = useLabels(dateInputLabelsFor, labels);
     const minDay = toDay(min);
@@ -359,4 +358,3 @@ const TypedDateInput = forwardRef<HTMLInputElement, DateInputProps>(
     );
   },
 );
-TypedDateInput.displayName = "TypedDateInput";

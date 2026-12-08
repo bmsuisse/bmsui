@@ -54,7 +54,7 @@ export function statusLabelsFor({ t }: IntegratedI18n): GridStatusLabels {
   };
 }
 
-export const defaultGridStatusLabels: GridStatusLabels = statusLabelsFor(getI18n("en"));
+export const defaultGridStatusLabels: GridStatusLabels = /* @__PURE__ */ statusLabelsFor(/* @__PURE__ */ getI18n("en"));
 
 export function resolveStatusLabels(overrides: Partial<GridStatusLabels> | undefined, i18n: IntegratedI18n): GridStatusLabels {
   const base = statusLabelsFor(i18n);

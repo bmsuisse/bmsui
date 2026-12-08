@@ -2,7 +2,7 @@ import { type ClassValue, clsx } from "clsx";
 import { extendTailwindMerge } from "tailwind-merge";
 
 /** `font-[weight:var(--x)]` (themed weights) is a weight, not a font family, to the merge. */
-const twMerge = extendTailwindMerge({
+const twMerge = /* @__PURE__ */ extendTailwindMerge({
   extend: { classGroups: { "font-weight": [{ font: [(value: string) => value.startsWith("[weight:")] }] } },
 });
 

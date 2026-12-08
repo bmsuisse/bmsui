@@ -1,6 +1,6 @@
 {
   "name": "@bmsuisse/datagrid",
-  "version": "0.49.0",
+  "version": "0.49.1",
   "description": "Headless-core React datagrid (TanStack Table v9) with a shared filter/sort contract, built on shadcn/ui primitives.",
   "type": "module",
   "license": "MIT",
@@ -15,6 +15,9 @@
     "access": "public"
   },
   "sideEffects": false,
+  "engines": {
+    "node": ">=18"
+  },
   "main": "./dist/index.js",
   "module": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -22,7 +25,8 @@
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
-    }
+    },
+    "./package.json": "./package.json"
   },
   "files": [
     "dist",

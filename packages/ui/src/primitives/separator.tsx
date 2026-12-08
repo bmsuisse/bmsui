@@ -9,15 +9,16 @@ export interface SeparatorProps extends ComponentPropsWithoutRef<"div"> {
   decorative?: boolean;
 }
 
-export const Separator = forwardRef<HTMLDivElement, SeparatorProps>(
-  ({ className, orientation = "horizontal", decorative = true, ...props }, ref) => (
-    <SeparatorPrimitive
-      ref={ref}
-      orientation={orientation}
-      {...(decorative ? { role: "none", "aria-orientation": undefined } : {})}
-      className={cn("shrink-0 bg-border", orientation === "horizontal" ? "h-px w-full" : "h-full w-px", className)}
-      {...props}
-    />
-  ),
+export const Separator = /* @__PURE__ */ forwardRef<HTMLDivElement, SeparatorProps>(
+  function Separator({ className, orientation = "horizontal", decorative = true, ...props }, ref) {
+    return (
+      <SeparatorPrimitive
+        ref={ref}
+        orientation={orientation}
+        {...(decorative ? { role: "none", "aria-orientation": undefined } : {})}
+        className={cn("shrink-0 bg-border", orientation === "horizontal" ? "h-px w-full" : "h-full w-px", className)}
+        {...props}
+      />
+    );
+  },
 );
-Separator.displayName = "Separator";

@@ -15,7 +15,7 @@ export const confirmPopoverLabelsFor = ({ t }: IntegratedI18n): ConfirmPopoverLa
   keep: t("confirmPopover.keep"),
 });
 
-export const defaultConfirmPopoverLabels: ConfirmPopoverLabels = confirmPopoverLabelsFor(getI18n("en", false));
+export const defaultConfirmPopoverLabels: ConfirmPopoverLabels = /* @__PURE__ */ confirmPopoverLabelsFor(/* @__PURE__ */ getI18n("en", false));
 
 export interface ConfirmPopoverProps {
   /** The button that opens it (one element; rendered with `asChild`). */

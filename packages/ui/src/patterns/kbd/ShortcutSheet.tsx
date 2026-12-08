@@ -44,7 +44,7 @@ export const shortcutSheetLabelsFor = (i18n: IntegratedI18n): ShortcutSheetLabel
   };
 };
 
-export const defaultShortcutSheetLabels: ShortcutSheetLabels = shortcutSheetLabelsFor(getI18n("en", false));
+export const defaultShortcutSheetLabels: ShortcutSheetLabels = /* @__PURE__ */ shortcutSheetLabelsFor(/* @__PURE__ */ getI18n("en", false));
 
 export interface ShortcutSheetProps {
   open: boolean;

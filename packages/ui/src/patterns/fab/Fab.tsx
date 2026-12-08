@@ -16,7 +16,7 @@ export interface FabProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 
  * bottom right ("Record a visit", "+ Appointment"). Pass `className="static"` to
  * place it yourself. For the action inside the tab bar use `BottomNavigationAction`.
  */
-export const Fab = forwardRef<HTMLButtonElement, FabProps>(function Fab(
+export const Fab = /* @__PURE__ */ forwardRef<HTMLButtonElement, FabProps>(function Fab(
   { icon: Icon, label, extended = false, aboveBottomNavigation = false, className, type = "button", ...props },
   ref,
 ) {
@@ -42,4 +42,3 @@ export const Fab = forwardRef<HTMLButtonElement, FabProps>(function Fab(
     </button>
   );
 });
-Fab.displayName = "Fab";

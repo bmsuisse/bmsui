@@ -14,7 +14,7 @@ export const bannerLabelsFor = ({ t }: IntegratedI18n): BannerLabels => ({
   dismiss: t("banner.dismiss"),
 });
 
-export const defaultBannerLabels: BannerLabels = bannerLabelsFor(getI18n("en", false));
+export const defaultBannerLabels: BannerLabels = /* @__PURE__ */ bannerLabelsFor(/* @__PURE__ */ getI18n("en", false));
 
 const TONE: Record<BannerTone, string> = {
   neutral: "bg-muted text-foreground border-foreground/10 dark:border-border",
@@ -56,8 +56,8 @@ export interface BannerProps extends Omit<HTMLAttributes<HTMLDivElement>, "role"
  * "you are impersonating", test environment, session expired. It spans the page
  * and sits above the header; for a message inside page content use `AlertBox`.
  */
-export const Banner = forwardRef<HTMLDivElement, BannerProps>(
-  (
+export const Banner = /* @__PURE__ */ forwardRef<HTMLDivElement, BannerProps>(
+  function Banner(
     {
       children,
       tone = "neutral",
@@ -73,7 +73,7 @@ export const Banner = forwardRef<HTMLDivElement, BannerProps>(
       ...props
     },
     ref,
-  ) => {
+  ) {
     const l = useLabels(bannerLabelsFor, labels);
     return (
       <div ref={ref} role={role} className="shrink-0" {...props}>
@@ -117,20 +117,20 @@ export const Banner = forwardRef<HTMLDivElement, BannerProps>(
     );
   },
 );
-Banner.displayName = "Banner";
 
 /** A pill button that reads on every `Banner` tone (tinted with the banner's own text color). */
-export const BannerAction = forwardRef<HTMLButtonElement, ButtonHTMLAttributes<HTMLButtonElement>>(
-  ({ className, type = "button", ...props }, ref) => (
-    <button
-      ref={ref}
-      type={type}
-      className={cn(
-        "inline-flex shrink-0 items-center gap-1 rounded-[var(--radius-pill,9999px)] bg-transparent px-3 py-1.5 ring-1 ring-inset ring-current/40 text-xs font-semibold outline-none transition-colors hover:bg-current/15 focus-visible:ring-2 focus-visible:ring-current disabled:pointer-events-none disabled:opacity-50 motion-reduce:transition-none max-md:min-h-11 max-md:px-4 [&_svg]:size-3.5 [&_svg]:shrink-0",
-        className,
-      )}
-      {...props}
-    />
-  ),
+export const BannerAction = /* @__PURE__ */ forwardRef<HTMLButtonElement, ButtonHTMLAttributes<HTMLButtonElement>>(
+  function BannerAction({ className, type = "button", ...props }, ref) {
+    return (
+      <button
+        ref={ref}
+        type={type}
+        className={cn(
+          "inline-flex shrink-0 items-center gap-1 rounded-[var(--radius-pill,9999px)] bg-transparent px-3 py-1.5 ring-1 ring-inset ring-current/40 text-xs font-semibold outline-none transition-colors hover:bg-current/15 focus-visible:ring-2 focus-visible:ring-current disabled:pointer-events-none disabled:opacity-50 motion-reduce:transition-none max-md:min-h-11 max-md:px-4 [&_svg]:size-3.5 [&_svg]:shrink-0",
+          className,
+        )}
+        {...props}
+      />
+    );
+  },
 );
-BannerAction.displayName = "BannerAction";
