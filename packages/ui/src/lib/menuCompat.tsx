@@ -38,7 +38,7 @@ interface Level {
   open: boolean;
   setOptions: (update: (options: LevelOptions) => LevelOptions) => void;
 }
-const LevelContext = createContext<Level>({ open: false, setOptions: () => {} });
+const LevelContext = /* @__PURE__ */ createContext<Level>({ open: false, setOptions: () => {} });
 
 /** Open state of a menu or submenu; parts below read it for Radix's `data-state`. */
 export function useMenuLevel(open: boolean | undefined, defaultOpen = false, onOpenChange?: (open: boolean) => void) {
@@ -69,7 +69,7 @@ export function useLevelOption<K extends keyof LevelOptions>(key: K, value: Leve
 }
 
 type PortalOptions = { container?: HTMLElement | null; forceMount?: true };
-const PortalContext = createContext<PortalOptions>({});
+const PortalContext = /* @__PURE__ */ createContext<PortalOptions>({});
 
 /** The content parts portal themselves; this only hands them `container` / `forceMount`. */
 export function MenuPortal({ children, ...options }: PortalOptions & { children?: ReactNode }) {
@@ -81,8 +81,8 @@ export type MenuContentProps = ComponentPropsWithoutRef<"div"> &
   RadixDismissProps &
   Pick<RadixFocusProps, "onCloseAutoFocus"> & { loop?: boolean; forceMount?: true };
 
-export const MenuContent = forwardRef<HTMLDivElement, MenuContentProps & { cssPrefix: string }>(
-  (
+export const MenuContent = /* @__PURE__ */ forwardRef<HTMLDivElement, MenuContentProps & { cssPrefix: string }>(
+  function MenuContent(
     {
       cssPrefix,
       loop = false,
@@ -95,7 +95,7 @@ export const MenuContent = forwardRef<HTMLDivElement, MenuContentProps & { cssPr
       ...props
     },
     ref,
-  ) => {
+  ) {
     const open = useMenuOpen();
     const portal = useContext(PortalContext);
     useLevelOption("loop", loop);
@@ -111,7 +111,6 @@ export const MenuContent = forwardRef<HTMLDivElement, MenuContentProps & { cssPr
     );
   },
 );
-MenuContent.displayName = "MenuContent";
 
 type ClickEvent = BaseUIEvent<MouseEvent<HTMLDivElement>>;
 type ItemBase = Omit<ComponentPropsWithoutRef<"div">, "onSelect"> & {
@@ -136,18 +135,19 @@ function selectOnClick(onClick: ItemBase["onClick"], onSelect: ItemBase["onSelec
 
 export type MenuItemProps = ItemBase & { asChild?: boolean };
 
-export const MenuItem = forwardRef<HTMLDivElement, MenuItemProps>(
-  ({ asChild, children, onClick, onSelect, textValue, ...props }, ref) => (
-    <Menu.Item
-      ref={ref}
-      label={textValue}
-      onClick={selectOnClick(onClick, onSelect)}
-      {...props}
-      {...slot(asChild, children)}
-    />
-  ),
+export const MenuItem = /* @__PURE__ */ forwardRef<HTMLDivElement, MenuItemProps>(
+  function MenuItem({ asChild, children, onClick, onSelect, textValue, ...props }, ref) {
+    return (
+      <Menu.Item
+        ref={ref}
+        label={textValue}
+        onClick={selectOnClick(onClick, onSelect)}
+        {...props}
+        {...slot(asChild, children)}
+      />
+    );
+  },
 );
-MenuItem.displayName = "MenuItem";
 
 const indicatorBox = "absolute left-2 flex h-3.5 w-3.5 items-center justify-center";
 
@@ -156,44 +156,46 @@ export type MenuCheckboxItemProps = ItemBase & {
   onCheckedChange?: (checked: boolean) => void;
 };
 
-export const MenuCheckboxItem = forwardRef<HTMLDivElement, MenuCheckboxItemProps & { indicator: ReactNode }>(
-  ({ indicator, checked = false, onCheckedChange, children, onClick, onSelect, textValue, ...props }, ref) => (
-    <Menu.CheckboxItem
-      ref={ref}
-      label={textValue}
-      checked={checked === true}
-      closeOnClick
-      aria-checked={checked === "indeterminate" ? "mixed" : checked}
-      data-state={checkedState(checked)}
-      onClick={selectOnClick(onClick, onSelect, () => onCheckedChange?.(checked === "indeterminate" || !checked))}
-      {...props}
-    >
-      <span className={indicatorBox}>{checked !== false && <span data-state={checkedState(checked)}>{indicator}</span>}</span>
-      {children}
-    </Menu.CheckboxItem>
-  ),
+export const MenuCheckboxItem = /* @__PURE__ */ forwardRef<HTMLDivElement, MenuCheckboxItemProps & { indicator: ReactNode }>(
+  function MenuCheckboxItem({ indicator, checked = false, onCheckedChange, children, onClick, onSelect, textValue, ...props }, ref) {
+    return (
+      <Menu.CheckboxItem
+        ref={ref}
+        label={textValue}
+        checked={checked === true}
+        closeOnClick
+        aria-checked={checked === "indeterminate" ? "mixed" : checked}
+        data-state={checkedState(checked)}
+        onClick={selectOnClick(onClick, onSelect, () => onCheckedChange?.(checked === "indeterminate" || !checked))}
+        {...props}
+      >
+        <span className={indicatorBox}>{checked !== false && <span data-state={checkedState(checked)}>{indicator}</span>}</span>
+        {children}
+      </Menu.CheckboxItem>
+    );
+  },
 );
-MenuCheckboxItem.displayName = "MenuCheckboxItem";
 
-const RadioContext = createContext<{ value?: string; onValueChange?: (value: string) => void }>({});
+const RadioContext = /* @__PURE__ */ createContext<{ value?: string; onValueChange?: (value: string) => void }>({});
 
-export const MenuRadioGroup = forwardRef<
+export const MenuRadioGroup = /* @__PURE__ */ forwardRef<
   HTMLDivElement,
   Omit<ComponentPropsWithoutRef<"div">, "defaultValue"> & {
     value?: string;
     onValueChange?: (value: string) => void;
     asChild?: boolean;
   }
->(({ value, onValueChange, asChild, children, ...props }, ref) => (
-  <RadioContext.Provider value={{ value, onValueChange }}>
-    {/* Kept controlled: Radix's group never changes its own value. */}
-    <Menu.RadioGroup ref={ref} value={value ?? null} {...props} {...slot(asChild, children)} />
-  </RadioContext.Provider>
-));
-MenuRadioGroup.displayName = "MenuRadioGroup";
+>(function MenuRadioGroup({ value, onValueChange, asChild, children, ...props }, ref) {
+    return (
+      <RadioContext.Provider value={{ value, onValueChange }}>
+      {/* Kept controlled: Radix's group never changes its own value. */}
+      <Menu.RadioGroup ref={ref} value={value ?? null} {...props} {...slot(asChild, children)} />
+    </RadioContext.Provider>
+    );
+  });
 
-export const MenuRadioItem = forwardRef<HTMLDivElement, ItemBase & { value: string; indicator: ReactNode }>(
-  ({ indicator, value, children, onClick, onSelect, textValue, ...props }, ref) => {
+export const MenuRadioItem = /* @__PURE__ */ forwardRef<HTMLDivElement, ItemBase & { value: string; indicator: ReactNode }>(
+  function MenuRadioItem({ indicator, value, children, onClick, onSelect, textValue, ...props }, ref) {
     const group = useContext(RadioContext);
     const checked = group.value === value;
     return (
@@ -212,7 +214,6 @@ export const MenuRadioItem = forwardRef<HTMLDivElement, ItemBase & { value: stri
     );
   },
 );
-MenuRadioItem.displayName = "MenuRadioItem";
 
 export function MenuSub({
   open,
@@ -234,30 +235,35 @@ export function MenuSub({
   );
 }
 
-export const MenuSubTrigger = forwardRef<HTMLDivElement, Omit<ItemBase, "onSelect">>(({ textValue, ...props }, ref) => (
-  <Menu.SubmenuTrigger ref={ref} label={textValue} data-state={openState(useMenuOpen())} {...props} />
-));
-MenuSubTrigger.displayName = "MenuSubTrigger";
+export const MenuSubTrigger = /* @__PURE__ */ forwardRef<HTMLDivElement, Omit<ItemBase, "onSelect">>(function MenuSubTrigger({ textValue, ...props }, ref) {
+                                                                                       return (
+                                                                                         <Menu.SubmenuTrigger ref={ref} label={textValue} data-state={openState(useMenuOpen())} {...props} />
+                                                                                       );
+                                                                                     });
 
 type PartProps = ComponentPropsWithoutRef<"div"> & { asChild?: boolean };
 
-export const MenuGroup = forwardRef<HTMLDivElement, PartProps>(({ asChild, children, ...props }, ref) => (
-  <Menu.Group ref={ref} {...props} {...slot(asChild, children)} />
-));
-MenuGroup.displayName = "MenuGroup";
+export const MenuGroup = /* @__PURE__ */ forwardRef<HTMLDivElement, PartProps>(function MenuGroup({ asChild, children, ...props }, ref) {
+                                                                 return (
+                                                                   <Menu.Group ref={ref} {...props} {...slot(asChild, children)} />
+                                                                 );
+                                                               });
 
-export const MenuSeparator = forwardRef<HTMLDivElement, PartProps>(({ asChild, children, ...props }, ref) => (
-  <Menu.Separator ref={ref} {...props} {...slot(asChild, children)} />
-));
-MenuSeparator.displayName = "MenuSeparator";
+export const MenuSeparator = /* @__PURE__ */ forwardRef<HTMLDivElement, PartProps>(function MenuSeparator({ asChild, children, ...props }, ref) {
+                                                                     return (
+                                                                       <Menu.Separator ref={ref} {...props} {...slot(asChild, children)} />
+                                                                     );
+                                                                   });
 
 /** A plain caption like Radix's (Base UI's GroupLabel only works inside a Group). */
-export const MenuLabel = forwardRef<HTMLDivElement, PartProps>(({ asChild, children, ...props }, ref) =>
-  useRender({
-    defaultTagName: "div",
-    render: asChild ? (children as ReactElement) : undefined,
-    ref,
-    props: asChild ? props : { ...props, children },
-  }),
+export const MenuLabel = /* @__PURE__ */ forwardRef<HTMLDivElement, PartProps>(function MenuLabel({ asChild, children, ...props }, ref) {
+                                                                 return (
+                                                                   useRender({
+      defaultTagName: "div",
+      render: asChild ? (children as ReactElement) : undefined,
+      ref,
+      props: asChild ? props : { ...props, children },
+    })
+                                                                 );
+                                                               },
 );
-MenuLabel.displayName = "MenuLabel";

@@ -40,7 +40,7 @@ export const conversationRowLabelsFor = ({ t }: IntegratedI18n): ConversationRow
   status: { active: t("conversationRow.statusActive"), pending: t("conversationRow.statusPending"), closed: t("conversationRow.statusClosed"), spam: t("conversationRow.statusSpam") },
 });
 
-export const defaultConversationRowLabels: ConversationRowLabels = conversationRowLabelsFor(getI18n("en", false));
+export const defaultConversationRowLabels: ConversationRowLabels = /* @__PURE__ */ conversationRowLabelsFor(/* @__PURE__ */ getI18n("en", false));
 
 const STATUS_TONE: Record<ConversationStatus, StatusTone> = {
   active: "success",
@@ -80,8 +80,8 @@ export interface ConversationRowProps extends Omit<HTMLAttributes<HTMLLIElement>
  * it and stay clickable on their own (like `ResultCard`). Renders an `<li>`: put rows in a
  * `ConversationList`. Below `sm` it wraps: customer + time on the first line, then subject/preview, then status/icons/assignee.
  */
-export const ConversationRow = forwardRef<HTMLLIElement, ConversationRowProps>(
-  (
+export const ConversationRow = /* @__PURE__ */ forwardRef<HTMLLIElement, ConversationRowProps>(
+  function ConversationRow(
     {
       subject,
       preview,
@@ -104,7 +104,7 @@ export const ConversationRow = forwardRef<HTMLLIElement, ConversationRowProps>(
       ...props
     },
     ref,
-  ) => {
+  ) {
     const base = useLabels(conversationRowLabelsFor, labels && { ...labels, status: undefined });
     const l = { ...base, status: { ...base.status, ...labels?.status } };
     const title = subject || l.noSubject;
@@ -193,12 +193,12 @@ export const ConversationRow = forwardRef<HTMLLIElement, ConversationRowProps>(
     );
   },
 );
-ConversationRow.displayName = "ConversationRow";
 
 export type ConversationListProps = HTMLAttributes<HTMLUListElement>;
 
 /** `<ul>` for `ConversationRow`s with hairline dividers. Give it an `aria-label`. */
-export const ConversationList = forwardRef<HTMLUListElement, ConversationListProps>(({ className, ...props }, ref) => (
-  <ul ref={ref} className={cn("m-0 list-none divide-y divide-foreground/10 p-0 dark:divide-border", className)} {...props} />
-));
-ConversationList.displayName = "ConversationList";
+export const ConversationList = /* @__PURE__ */ forwardRef<HTMLUListElement, ConversationListProps>(function ConversationList({ className, ...props }, ref) {
+                                                                                      return (
+                                                                                        <ul ref={ref} className={cn("m-0 list-none divide-y divide-foreground/10 p-0 dark:divide-border", className)} {...props} />
+                                                                                      );
+                                                                                    });

@@ -3,7 +3,7 @@ import { ArrowPathIcon } from "@heroicons/react/24/outline";
 import type { HTMLAttributes, ReactElement } from "react";
 import { cn } from "../../lib/utils";
 
-export const loadingSpinnerIconVariants = cva("animate-spin text-muted-foreground", {
+export const loadingSpinnerIconVariants = /* @__PURE__ */ cva("animate-spin text-muted-foreground", {
   variants: {
     size: {
       sm: "h-3.5 w-3.5",

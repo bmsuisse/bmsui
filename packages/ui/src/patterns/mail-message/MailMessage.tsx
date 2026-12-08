@@ -63,7 +63,7 @@ export const mailMessageLabelsFor = ({ t }: IntegratedI18n): MailMessageLabels =
   quoted: {},
 });
 
-export const defaultMailMessageLabels: MailMessageLabels = mailMessageLabelsFor(getI18n("en", false));
+export const defaultMailMessageLabels: MailMessageLabels = /* @__PURE__ */ mailMessageLabelsFor(/* @__PURE__ */ getI18n("en", false));
 
 export interface MailMessageProps extends Omit<HTMLAttributes<HTMLElement>, "title"> {
   direction: MailDirection;
@@ -91,8 +91,8 @@ export interface MailMessageProps extends Omit<HTMLAttributes<HTMLElement>, "tit
 const COLLAPSE_AFTER = 3;
 
 /** One entry of a mail thread: avatar, sender, recipients line, time, body, attachments, folded quote and actions. */
-export const MailMessage = forwardRef<HTMLElement, MailMessageProps>(
-  (
+export const MailMessage = /* @__PURE__ */ forwardRef<HTMLElement, MailMessageProps>(
+  function MailMessage(
     {
       direction,
       sender,
@@ -112,7 +112,7 @@ export const MailMessage = forwardRef<HTMLElement, MailMessageProps>(
       ...props
     },
     ref,
-  ) => {
+  ) {
     const l = useLabels(mailMessageLabelsFor, labels);
     const [allRecipients, setAllRecipients] = useState(false);
     const groups = (["to", "cc", "bcc"] as const)
@@ -209,4 +209,3 @@ export const MailMessage = forwardRef<HTMLElement, MailMessageProps>(
     );
   },
 );
-MailMessage.displayName = "MailMessage";

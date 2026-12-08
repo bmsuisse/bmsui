@@ -4,13 +4,15 @@ import { forwardRef, useRef, type ComponentPropsWithoutRef, type HTMLAttributes,
 import { cn } from "../../lib/utils";
 import { openTrigger } from "./trigger";
 
-export const Dialog = DialogPrimitive.Root;
-export const DialogClose = DialogPrimitive.Close;
+// The pure IIFE lets esbuild-based consumers drop an unused re-export (a bare `Namespace.Member` read is kept as a side effect).
+export const Dialog = /* @__PURE__ */ (() => DialogPrimitive.Root)();
+export const DialogClose = /* @__PURE__ */ (() => DialogPrimitive.Close)();
 
-export const DialogTrigger = forwardRef<HTMLButtonElement, { asChild?: boolean; children?: ReactNode }>(
-  ({ asChild, children }, ref) => <DialogPrimitive.Trigger ref={ref} {...openTrigger(asChild, children)} />,
+export const DialogTrigger = /* @__PURE__ */ forwardRef<HTMLButtonElement, { asChild?: boolean; children?: ReactNode }>(
+  function DialogTrigger({ asChild, children }, ref) {
+    return <DialogPrimitive.Trigger ref={ref} {...openTrigger(asChild, children)} />;
+  },
 );
-DialogTrigger.displayName = "DialogTrigger";
 
 export function DialogContent({
   className,

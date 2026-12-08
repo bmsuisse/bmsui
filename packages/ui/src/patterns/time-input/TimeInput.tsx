@@ -22,7 +22,7 @@ export const timeInputLabelsFor = ({ t }: IntegratedI18n): TimeInputLabels => ({
   outOfRange: t("timeInput.outOfRange"),
 });
 
-export const defaultTimeInputLabels: TimeInputLabels = timeInputLabelsFor(getI18n("en", false));
+export const defaultTimeInputLabels: TimeInputLabels = /* @__PURE__ */ timeInputLabelsFor(/* @__PURE__ */ getI18n("en", false));
 
 export interface TimeInputProps
   extends Omit<InputProps, "value" | "defaultValue" | "onChange" | "type" | "min" | "max" | "step"> {
@@ -80,15 +80,14 @@ const inRange = (time: string, min: string, max: string): boolean => {
  * field's native validity so a surrounding `<form>` refuses to submit. With `name`, a
  * hidden input submits `HH:mm`.
  */
-export const TimeInput = forwardRef<HTMLInputElement, TimeInputProps>((props, ref) => {
+export const TimeInput = /* @__PURE__ */ forwardRef<HTMLInputElement, TimeInputProps>(function TimeInput(props, ref) {
   const coarse = useCoarsePointer();
   const useNative = !props.bare && (props.native === "always" || (props.native !== "never" && coarse));
   return useNative ? <NativeTimeInput ref={ref} {...props} /> : <TypedTimeInput ref={ref} {...props} />;
 });
-TimeInput.displayName = "TimeInput";
 
-const TypedTimeInput = forwardRef<HTMLInputElement, TimeInputProps>(
-  (
+const TypedTimeInput = /* @__PURE__ */ forwardRef<HTMLInputElement, TimeInputProps>(
+  function TypedTimeInput(
     {
       value,
       onValueChange,
@@ -112,7 +111,7 @@ const TypedTimeInput = forwardRef<HTMLInputElement, TimeInputProps>(
       ...props
     },
     ref,
-  ) => {
+  ) {
     const locale = useFormatLocale(localeProp);
     const l = useLabels(timeInputLabelsFor, labels);
     const minTime = toTime(min);
@@ -245,14 +244,13 @@ const TypedTimeInput = forwardRef<HTMLInputElement, TimeInputProps>(
     );
   },
 );
-TypedTimeInput.displayName = "TypedTimeInput";
 
 /**
  * The browser's own `<input type="time">`, used on touch devices where its wheel beats typing.
  * Same contract as the typed field: only real times within `min`/`max` reach `onValueChange`.
  */
-const NativeTimeInput = forwardRef<HTMLInputElement, TimeInputProps>(
-  (
+const NativeTimeInput = /* @__PURE__ */ forwardRef<HTMLInputElement, TimeInputProps>(
+  function NativeTimeInput(
     {
       value,
       onValueChange,
@@ -271,7 +269,7 @@ const NativeTimeInput = forwardRef<HTMLInputElement, TimeInputProps>(
       ...props
     },
     ref,
-  ) => {
+  ) {
     const l = useLabels(timeInputLabelsFor, labels);
     const minTime = toTime(min);
     const maxTime = toTime(max);
@@ -339,4 +337,3 @@ const NativeTimeInput = forwardRef<HTMLInputElement, TimeInputProps>(
     );
   },
 );
-NativeTimeInput.displayName = "NativeTimeInput";

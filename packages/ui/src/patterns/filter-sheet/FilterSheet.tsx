@@ -25,7 +25,7 @@ export const filterSheetLabelsFor = ({ t }: IntegratedI18n): FilterSheetLabels =
   activeCount: (count) => t("filterSheet.activeCount", { count }),
 });
 
-export const defaultFilterSheetLabels: FilterSheetLabels = filterSheetLabelsFor(getI18n("en", false));
+export const defaultFilterSheetLabels: FilterSheetLabels = /* @__PURE__ */ filterSheetLabelsFor(/* @__PURE__ */ getI18n("en", false));
 
 export interface FilterSheetProps {
   open: boolean;

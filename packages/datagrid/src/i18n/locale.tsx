@@ -30,9 +30,9 @@ export function getI18n(locale: string): IntegratedI18n {
 }
 
 /** No provider and no `locale` prop: English, exactly as before locales existed. */
-const DEFAULT_I18N: IntegratedI18n = getI18n("en");
+const DEFAULT_I18N: IntegratedI18n = /* @__PURE__ */ getI18n("en");
 
-const BmsLocaleContext = createContext<IntegratedI18n>(DEFAULT_I18N);
+const BmsLocaleContext = /* @__PURE__ */ createContext<IntegratedI18n>(DEFAULT_I18N);
 
 /**
  * Sets the language of every datagrid text below it, from the built-in

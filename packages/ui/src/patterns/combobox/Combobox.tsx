@@ -1,16 +1,13 @@
-import { CheckIcon, ChevronUpDownIcon, XMarkIcon } from "@heroicons/react/24/outline";
+import { ChevronUpDownIcon, XMarkIcon } from "@heroicons/react/24/outline";
 import type { ComponentProps, KeyboardEvent, ReactElement, ReactNode } from "react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
+import { useIsomorphicLayoutEffect } from "../../lib/useIsomorphicLayoutEffect";
 import { type ErrorInput, toErrorInfo } from "../../lib/errorState";
 import { cn } from "../../lib/utils";
 import { InlineError } from "../error-state/ErrorState";
-import {
-  buildRenderChunks,
-  groupCheckState,
-  groupMembers,
-  type OptionRow as ImportedOptionRow,
-} from "../../lib/optionGrouping";
-import { renderGridOptions, type GridColumn } from "../../lib/optionGrid";
+import { buildRenderChunks, groupMembers } from "../../lib/optionGrouping";
+import { GridOptions, type GridColumn } from "../../lib/optionGrid";
+import { groupCheckStates, OptionChunks, optionDomId, useActiveRow } from "../../lib/optionList";
 import { Button } from "../../primitives/button";
 import { Input } from "../../primitives/input";
 import { Popover, PopoverContent, PopoverTrigger } from "../../primitives/popover";
@@ -133,9 +130,9 @@ export type ComboboxProps = ComboboxSingleProps | ComboboxMultiProps;
 function resolveGroupTriggerLabel(
   options: ComboboxOption[],
   selectedValues: string[],
+  selectedSet: ReadonlySet<string>,
   groupLabel: (group: string) => string,
 ): string | null {
-  const selectedSet = new Set(selectedValues);
   const groupsPresent = Array.from(
     new Set(options.filter((o) => selectedSet.has(o.value) && o.group).map((o) => o.group as string)),
   );
@@ -154,8 +151,6 @@ function resolveGroupTriggerLabel(
   if (fullyCoveredGroups.length === 0 || hasLeftover) return null;
   return fullyCoveredGroups.map(groupLabel).join(", ");
 }
-
-type OptionRow = ImportedOptionRow<ComboboxOption>;
 
 /**
  * A searchable dropdown ("autocomplete box"), single- or multi-select
@@ -200,6 +195,10 @@ export function Combobox(props: ComboboxProps): ReactElement {
   const [search, setSearch] = useState("");
   const [activeIndex, setActiveIndex] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
+  const [listEl, setListEl] = useState<HTMLDivElement | null>(null);
+  // True while the cursor was last moved by the pointer: that row is already on screen, so no scrolling.
+  const pointerMovedActive = useRef(false);
+  const listId = `${useId()}-listbox`;
 
   // Normalize both modes to an array so the rest of the component (rendering,
   // active-index bookkeeping) doesn't need to branch on `multiple` at all —
@@ -209,9 +208,12 @@ export function Combobox(props: ComboboxProps): ReactElement {
     [props.multiple, props.value],
   );
 
+  // A Set, so each of the (up to thousands of) rows checks its selection in O(1).
+  const selectedSet = useMemo(() => new Set(selectedValues), [selectedValues]);
+
   const selectedOptions = useMemo(
-    () => options.filter((option) => selectedValues.includes(option.value)),
-    [options, selectedValues],
+    () => options.filter((option) => selectedSet.has(option.value)),
+    [options, selectedSet],
   );
 
   // In server-driven search mode (`onSearchChange` given), `options` is assumed
@@ -246,6 +248,7 @@ export function Combobox(props: ComboboxProps): ReactElement {
 
   function selectOption(option: ComboboxOption): void {
     if (option.disabled) return;
+    pointerMovedActive.current = false;
     if (props.multiple) {
       const next = props.value.includes(option.value)
         ? props.value.filter((v) => v !== option.value)
@@ -257,14 +260,39 @@ export function Combobox(props: ComboboxProps): ReactElement {
     setOpen(false);
   }
 
+  const groupLabel = useCallback((group: string): string => groupLabels?.[group] ?? group, [groupLabels]);
+
+  // Rows are memoized, so they get callbacks that never change identity and read the latest state from here.
+  const latest = useRef({ visibleOptions, selectOption, toggleGroup });
+  useIsomorphicLayoutEffect(() => {
+    latest.current = { visibleOptions, selectOption, toggleGroup };
+  });
+  const onToggleGroup = useCallback((group: string) => latest.current.toggleGroup(group), []);
+  const selectAllLabel = useCallback(
+    (group: string) => t("combobox.selectAllOfGroup", { group: groupLabel(group) }),
+    [t, groupLabel],
+  );
+  const onSelectIndex = useCallback((index: number) => {
+    const option = latest.current.visibleOptions[index];
+    if (option) latest.current.selectOption(option);
+  }, []);
+  const onHoverIndex = useCallback((index: number) => {
+    pointerMovedActive.current = true;
+    setActiveIndex(index);
+  }, []);
+
+  useActiveRow(listEl, activeIndex, open && !hasError, pointerMovedActive, [visibleOptions, columns]);
+
   function handleKeyDown(event: KeyboardEvent<HTMLInputElement>): void {
     // The list is replaced by the error line, so any option under the cursor is hidden.
     if (hasError) return;
     if (event.key === "ArrowDown") {
       event.preventDefault();
+      pointerMovedActive.current = false;
       setActiveIndex((i) => Math.min(i + 1, visibleOptions.length - 1));
     } else if (event.key === "ArrowUp") {
       event.preventDefault();
+      pointerMovedActive.current = false;
       setActiveIndex((i) => Math.max(i - 1, 0));
     } else if (event.key === "Enter") {
       event.preventDefault();
@@ -273,13 +301,19 @@ export function Combobox(props: ComboboxProps): ReactElement {
     }
   }
 
-  const groupLabel = (group: string): string => groupLabels?.[group] ?? group;
+
+  // Only multi-select has group checkboxes. Over the full `options`, not `visibleOptions`: a group's
+  // checkbox reflects members the search is hiding too.
+  const groupStates = useMemo(
+    () => (props.multiple ? groupCheckStates(options, selectedSet) : new Map<string, "checked">()),
+    [props.multiple, options, selectedSet],
+  );
 
   function toggleGroup(group: string): void {
     if (!props.multiple) return;
     const members = groupMembers(options, group);
     const next =
-      groupCheckState(options, selectedValues, group) === "checked"
+      groupStates.get(group) === "checked"
         ? props.value.filter((v) => !members.includes(v))
         : Array.from(new Set([...props.value, ...members]));
     props.onChange(next);
@@ -288,58 +322,26 @@ export function Combobox(props: ComboboxProps): ReactElement {
   // "N selected" once 2+ are picked (multi-select only — single-select never exceeds
   // 1); the single label at exactly 1; the placeholder at 0; a fully-selected group's
   // own label(s) in place of the count when that applies (see resolveGroupTriggerLabel).
+  const groupTriggerLabel = useMemo(
+    () =>
+      props.multiple && selectedOptions.length > 1
+        ? resolveGroupTriggerLabel(options, selectedValues, selectedSet, groupLabel)
+        : null,
+    [props.multiple, selectedOptions.length, options, selectedValues, selectedSet, groupLabel],
+  );
   const triggerLabel = loading
     ? loadingMessage
     : selectedOptions.length === 0
       ? (selectedValues.length > 0 ? (selectedLabel ?? placeholder) : placeholder)
       : selectedOptions.length === 1
         ? (selectedOptions[0]?.label ?? placeholder)
-        : (props.multiple ? resolveGroupTriggerLabel(options, selectedValues, groupLabel) : null) ??
-          t("combobox.selectedCount", { count: selectedOptions.length });
+        : (groupTriggerLabel ?? t("combobox.selectedCount", { count: selectedOptions.length }));
 
   // Skipped entirely in grid mode (`columns` set) — its result is only ever
   // read from the flat/grouped rendering branch below, so building it there
   // would just re-walk `visibleOptions` on every keystroke for a value
   // nothing then reads.
   const renderChunks = useMemo(() => (columns ? [] : buildRenderChunks(visibleOptions)), [visibleOptions, columns]);
-
-  function renderOption({ option, index }: OptionRow): ReactElement {
-    const isSelected = selectedValues.includes(option.value);
-    const isActive = index === activeIndex;
-    return (
-      <button
-        key={option.value}
-        type="button"
-        role="option"
-        aria-selected={isSelected}
-        disabled={option.disabled}
-        data-testid={testId ? `${testId}-option` : undefined}
-        data-option-value={option.value}
-        onMouseEnter={() => setActiveIndex(index)}
-        onClick={() => selectOption(option)}
-        className={cn(
-          "flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-left text-sm outline-none disabled:pointer-events-none disabled:opacity-50",
-          // Without a search box there is no keyboard cursor, so only hover and focus highlight a row.
-          searchable
-            ? isActive && "bg-accent text-accent-foreground"
-            : "hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground",
-        )}
-      >
-        {props.multiple ? (
-          <input
-            type="checkbox"
-            checked={isSelected}
-            readOnly
-            tabIndex={-1}
-            className="pointer-events-none h-3.5 w-3.5 shrink-0 accent-primary"
-          />
-        ) : (
-          <CheckIcon className={cn("h-4 w-4 shrink-0", isSelected ? "opacity-100" : "opacity-0")} />
-        )}
-        <span className={fitContent ? "break-words" : "truncate"}>{option.label}</span>
-      </button>
-    );
-  }
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
@@ -408,9 +410,23 @@ export function Combobox(props: ComboboxProps): ReactElement {
               onKeyDown={handleKeyDown}
               placeholder={searchPlaceholder}
               aria-label={searchPlaceholder}
+              role="combobox"
+              aria-expanded="true"
+              aria-controls={listId}
+              aria-autocomplete="list"
+              aria-activedescendant={
+                !hasError && visibleOptions[activeIndex] ? optionDomId(listId, activeIndex) : undefined
+              }
             />
           ) : null}
-          <div role={hasError ? undefined : "listbox"} className={cn("max-h-60 overflow-y-auto", !columns && "flex flex-col gap-0.5")}>
+          <div
+            ref={setListEl}
+            id={listId}
+            role={hasError ? undefined : "listbox"}
+            aria-label={hasError ? undefined : placeholder}
+            aria-multiselectable={props.multiple && !hasError ? true : undefined}
+            className={cn("max-h-60 overflow-y-auto", !columns && "flex flex-col gap-0.5")}
+          >
             {hasError ? (
               <div className="flex justify-center py-2">
                 <InlineError error={error} onRetry={onRetry} />
@@ -418,52 +434,33 @@ export function Combobox(props: ComboboxProps): ReactElement {
             ) : visibleOptions.length === 0 ? (
               <p className="py-2 text-center text-sm text-muted-foreground">{emptyMessage}</p>
             ) : columns ? (
-              renderGridOptions({
-                columns,
-                options: visibleOptions,
-                activeIndex,
-                multiple: Boolean(props.multiple),
-                isSelected: (option) => selectedValues.includes(option.value),
-                onSelect: selectOption,
-                onHover: setActiveIndex,
-                testId,
-              })
+              <GridOptions
+                columns={columns}
+                options={visibleOptions}
+                multiple={Boolean(props.multiple)}
+                selected={selectedSet}
+                onSelect={onSelectIndex}
+                onHover={onHoverIndex}
+                listId={listId}
+                testId={testId}
+              />
             ) : (
-              renderChunks.map((chunk) => {
-                if (chunk.kind === "single") return renderOption(chunk.row);
-                const headerState = groupCheckState(options, selectedValues, chunk.group);
-                return (
-                  // The header and every one of its group's rows share this wrapper --
-                  // its bounds are the sticky header's containing block, so `sticky top-0`
-                  // keeps the header pinned for the group's whole scroll extent instead of
-                  // just past its first row (see buildRenderChunks). Spacing above a group
-                  // lives on this wrapper's `pt-1`, not on the header itself -- a margin on
-                  // the sticky element would travel with it once stuck, leaving a gap at the
-                  // scrollport's top that the row behind it shows through.
-                  <div key={`group-${chunk.group}`} className="flex flex-col gap-0.5 pt-1 first:pt-0">
-                    <div
-                      data-group-header
-                      className="sticky top-0 z-10 flex items-center gap-2 rounded-sm bg-muted px-2 py-1.5 text-sm font-semibold text-foreground"
-                    >
-                      {props.multiple ? (
-                        <input
-                          type="checkbox"
-                          checked={headerState === "checked"}
-                          ref={(el) => {
-                            if (el) el.indeterminate = headerState === "indeterminate";
-                          }}
-                          onChange={() => toggleGroup(chunk.group)}
-                          onClick={(event) => event.stopPropagation()}
-                          className="h-3.5 w-3.5 shrink-0 accent-primary"
-                          aria-label={t("combobox.selectAllOfGroup", { group: groupLabel(chunk.group) })}
-                        />
-                      ) : null}
-                      <span className="truncate">{groupLabel(chunk.group)}</span>
-                    </div>
-                    {chunk.rows.map(renderOption)}
-                  </div>
-                );
-              })
+              <OptionChunks
+                chunks={renderChunks}
+                selected={selectedSet}
+                groupStates={groupStates}
+                listId={listId}
+                checkbox={Boolean(props.multiple)}
+                groupCheckbox={Boolean(props.multiple)}
+                hoverHighlight={!searchable}
+                wrap={fitContent}
+                testId={testId}
+                onSelect={onSelectIndex}
+                onHover={onHoverIndex}
+                onToggleGroup={onToggleGroup}
+                groupLabel={groupLabel}
+                selectAllLabel={selectAllLabel}
+              />
             )}
           </div>
         </div>

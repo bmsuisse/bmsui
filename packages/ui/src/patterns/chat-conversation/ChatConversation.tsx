@@ -31,7 +31,7 @@ export const chatConversationLabelsFor = ({ t }: IntegratedI18n): ChatConversati
   loadingHistory: t("chatConversation.loadingHistory"),
 });
 
-export const defaultChatConversationLabels: ChatConversationLabels = chatConversationLabelsFor(getI18n("en", false));
+export const defaultChatConversationLabels: ChatConversationLabels = /* @__PURE__ */ chatConversationLabelsFor(/* @__PURE__ */ getI18n("en", false));
 
 export interface ChatConversationProps extends Omit<HTMLAttributes<HTMLDivElement>, "onScroll"> {
   /** The messages (`ChatMessage`s, tool cards…). */
@@ -66,8 +66,8 @@ const TOP_THRESHOLD = 48;
  * with polite live-region semantics, focusable so keyboard users can scroll it.
  * Pair with `ChatMessage` and `PromptInput`. The `ref` is the scroll container.
  */
-export const ChatConversation = forwardRef<HTMLDivElement, ChatConversationProps>(
-  (
+export const ChatConversation = /* @__PURE__ */ forwardRef<HTMLDivElement, ChatConversationProps>(
+  function ChatConversation(
     {
       children,
       empty,
@@ -81,7 +81,7 @@ export const ChatConversation = forwardRef<HTMLDivElement, ChatConversationProps
       ...props
     },
     ref,
-  ) => {
+  ) {
     const l = useLabels(chatConversationLabelsFor, labels);
     const scroller = useRef<HTMLDivElement>(null);
     const content = useRef<HTMLDivElement>(null);
@@ -185,4 +185,3 @@ export const ChatConversation = forwardRef<HTMLDivElement, ChatConversationProps
     );
   },
 );
-ChatConversation.displayName = "ChatConversation";

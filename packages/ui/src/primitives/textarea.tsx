@@ -33,8 +33,8 @@ function fit(el: HTMLTextAreaElement, maxRows: number | undefined) {
 // `useLayoutEffect` warns during server rendering in React 18.
 const useLayoutEffect = typeof window === "undefined" ? useEffect : useReactLayoutEffect;
 
-export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
-  ({ className, autoResize = false, maxRows, onInput, rows, ...props }, ref) => {
+export const Textarea = /* @__PURE__ */ forwardRef<HTMLTextAreaElement, TextareaProps>(
+  function Textarea({ className, autoResize = false, maxRows, onInput, rows, ...props }, ref) {
     const inner = useRef<HTMLTextAreaElement>(null);
     const merged = useMergedRefs(inner, ref);
     const resize = useCallback(() => {
@@ -76,4 +76,3 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
     );
   },
 );
-Textarea.displayName = "Textarea";

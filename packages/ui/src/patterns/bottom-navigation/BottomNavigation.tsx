@@ -43,7 +43,7 @@ export const bottomNavigationLabelsFor = ({ t }: IntegratedI18n): BottomNavigati
   overflow: (max) => t("bottomNavigation.overflow", { max }),
 });
 
-export const defaultBottomNavigationLabels: BottomNavigationLabels = bottomNavigationLabelsFor(getI18n("en", false));
+export const defaultBottomNavigationLabels: BottomNavigationLabels = /* @__PURE__ */ bottomNavigationLabelsFor(/* @__PURE__ */ getI18n("en", false));
 
 const HIDE_FROM = {
   sm: "sm:hidden",
@@ -92,7 +92,7 @@ function badgeText(badge: number | string | boolean | undefined, max: number, ov
  * padding and 44px+ tap targets. The current item carries `aria-current="page"`. Extracted from
  * OneSales's `MobileTabBar` without its routes, sheets or keyboard-hiding logic.
  */
-export const BottomNavigation = forwardRef<HTMLElement, BottomNavigationProps>(function BottomNavigation(
+export const BottomNavigation = /* @__PURE__ */ forwardRef<HTMLElement, BottomNavigationProps>(function BottomNavigation(
   {
     items,
     value,
@@ -244,7 +244,6 @@ export const BottomNavigation = forwardRef<HTMLElement, BottomNavigationProps>(f
     </nav>
   );
 });
-BottomNavigation.displayName = "BottomNavigation";
 
 export interface BottomNavigationActionProps extends HTMLAttributes<HTMLButtonElement> {
   icon: ComponentType<SVGProps<SVGSVGElement>>;
@@ -255,7 +254,7 @@ export interface BottomNavigationActionProps extends HTMLAttributes<HTMLButtonEl
 }
 
 /** The round primary button for `BottomNavigation`'s centre `action` slot ("+", quick actions). */
-export const BottomNavigationAction = forwardRef<HTMLButtonElement, BottomNavigationActionProps>(function BottomNavigationAction(
+export const BottomNavigationAction = /* @__PURE__ */ forwardRef<HTMLButtonElement, BottomNavigationActionProps>(function BottomNavigationAction(
   { icon: Icon, label, className, ...props },
   ref,
 ) {
@@ -276,4 +275,3 @@ export const BottomNavigationAction = forwardRef<HTMLButtonElement, BottomNaviga
     </button>
   );
 });
-BottomNavigationAction.displayName = "BottomNavigationAction";

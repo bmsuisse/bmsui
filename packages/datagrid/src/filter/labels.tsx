@@ -171,7 +171,7 @@ export function filterLabelsFor({ t, dateLocale }: IntegratedI18n): FilterLabels
 }
 
 /** English defaults — byte-for-byte the strings every widget rendered before `FilterLabels` existed. */
-export const defaultFilterLabels: FilterLabels = filterLabelsFor(getI18n("en"));
+export const defaultFilterLabels: FilterLabels = /* @__PURE__ */ filterLabelsFor(/* @__PURE__ */ getI18n("en"));
 
 const builtInCache = new WeakMap<IntegratedI18n, FilterLabels>();
 
@@ -199,7 +199,7 @@ function mergeDefined<T extends object>(base: T, overrides: Partial<T> | undefin
 }
 
 // The overrides of the enclosing providers, merged; the built-in texts of the active locale sit underneath at read time.
-const FilterLabelsContext = createContext<Partial<FilterLabels> | undefined>(undefined);
+const FilterLabelsContext = /* @__PURE__ */ createContext<Partial<FilterLabels> | undefined>(undefined);
 
 /**
  * Supplies `labels` to every filter widget below it, merged over any

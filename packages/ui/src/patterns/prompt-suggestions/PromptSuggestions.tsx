@@ -20,7 +20,7 @@ export const promptSuggestionsLabelsFor = ({ t }: IntegratedI18n): PromptSuggest
   group: t("promptSuggestions.group"),
 });
 
-export const defaultPromptSuggestionsLabels: PromptSuggestionsLabels = promptSuggestionsLabelsFor(getI18n("en", false));
+export const defaultPromptSuggestionsLabels: PromptSuggestionsLabels = /* @__PURE__ */ promptSuggestionsLabelsFor(/* @__PURE__ */ getI18n("en", false));
 
 export interface PromptSuggestionsProps extends Omit<HTMLAttributes<HTMLDivElement>, "onSelect"> {
   /** Plain strings (id = text) or `{ id, label, prompt? }`. */

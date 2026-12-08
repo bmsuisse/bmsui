@@ -5,7 +5,7 @@ interface SidebarContextValue {
   collapsed: boolean;
 }
 
-const SidebarContext = createContext<SidebarContextValue>({ collapsed: false });
+const SidebarContext = /* @__PURE__ */ createContext<SidebarContextValue>({ collapsed: false });
 
 export const SidebarContextProvider = SidebarContext.Provider;
 

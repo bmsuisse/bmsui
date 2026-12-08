@@ -15,7 +15,7 @@ export const quotedTextLabelsFor = ({ t }: IntegratedI18n): QuotedTextLabels => 
   hide: t("quotedText.hide"),
 });
 
-export const defaultQuotedTextLabels: QuotedTextLabels = quotedTextLabelsFor(getI18n("en", false));
+export const defaultQuotedTextLabels: QuotedTextLabels = /* @__PURE__ */ quotedTextLabelsFor(/* @__PURE__ */ getI18n("en", false));
 
 export interface QuotedTextProps extends Omit<HTMLAttributes<HTMLDivElement>, "children"> {
   /** The quoted reply history. */
@@ -27,8 +27,8 @@ export interface QuotedTextProps extends Omit<HTMLAttributes<HTMLDivElement>, "c
 }
 
 /** Collapsed-by-default quoted reply history behind a small "…" pill; wide tables and code scroll inside. */
-export const QuotedText = forwardRef<HTMLDivElement, QuotedTextProps>(
-  ({ children, defaultOpen = false, open, onOpenChange, labels, className, ...props }, ref) => {
+export const QuotedText = /* @__PURE__ */ forwardRef<HTMLDivElement, QuotedTextProps>(
+  function QuotedText({ children, defaultOpen = false, open, onOpenChange, labels, className, ...props }, ref) {
     const l = useLabels(quotedTextLabelsFor, labels);
     const [inner, setInner] = useState(defaultOpen);
     const isOpen = open ?? inner;
@@ -64,4 +64,3 @@ export const QuotedText = forwardRef<HTMLDivElement, QuotedTextProps>(
     );
   },
 );
-QuotedText.displayName = "QuotedText";

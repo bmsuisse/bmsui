@@ -17,7 +17,7 @@ export const pageHeaderLabelsFor = ({ t }: IntegratedI18n): PageHeaderLabels => 
   back: t("pageHeader.back"),
 });
 
-export const defaultPageHeaderLabels: PageHeaderLabels = pageHeaderLabelsFor(getI18n("en", false));
+export const defaultPageHeaderLabels: PageHeaderLabels = /* @__PURE__ */ pageHeaderLabelsFor(/* @__PURE__ */ getI18n("en", false));
 
 export interface PageHeaderProps extends Omit<HTMLAttributes<HTMLElement>, "title"> {
   title: ReactNode;

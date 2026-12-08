@@ -7,7 +7,7 @@ import { cn } from "../lib/utils";
 /** Exit fade duration; the enter is 150ms. */
 const EXIT_MS = 120;
 
-const HoverCardContext = createContext<{ open: boolean; exiting: boolean; openDelay: number; closeDelay: number }>({
+const HoverCardContext = /* @__PURE__ */ createContext<{ open: boolean; exiting: boolean; openDelay: number; closeDelay: number }>({
   open: false,
   exiting: false,
   openDelay: 300,
@@ -80,10 +80,10 @@ export const HoverCard = ({
   );
 };
 
-export const HoverCardTrigger = forwardRef<
+export const HoverCardTrigger = /* @__PURE__ */ forwardRef<
   HTMLAnchorElement,
   ComponentPropsWithoutRef<"a"> & { asChild?: boolean }
->(({ asChild, children, ...props }, ref) => {
+>(function HoverCardTrigger({ asChild, children, ...props }, ref) {
   const { open, openDelay, closeDelay } = useContext(HoverCardContext);
   return (
     <HoverCardPrimitive.Trigger
@@ -96,9 +96,8 @@ export const HoverCardTrigger = forwardRef<
     />
   );
 });
-HoverCardTrigger.displayName = "HoverCardTrigger";
 
-export const HoverCardContent = forwardRef<
+export const HoverCardContent = /* @__PURE__ */ forwardRef<
   HTMLDivElement,
   ComponentPropsWithoutRef<"div"> &
     RadixPositionProps & {
@@ -106,7 +105,7 @@ export const HoverCardContent = forwardRef<
       container?: HTMLElement | null;
       forceMount?: boolean;
     }
->(({ className, align = "start", sideOffset = 6, collisionPadding = 8, container, forceMount, ...props }, ref) => {
+>(function HoverCardContent({ className, align = "start", sideOffset = 6, collisionPadding = 8, container, forceMount, ...props }, ref) {
   const { open, exiting } = useContext(HoverCardContext);
   const { position, rest } = splitPosition({ align, sideOffset, collisionPadding, ...props });
   return (
@@ -132,4 +131,3 @@ export const HoverCardContent = forwardRef<
     </HoverCardPrimitive.Portal>
   );
 });
-HoverCardContent.displayName = "HoverCardContent";

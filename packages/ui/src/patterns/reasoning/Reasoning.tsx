@@ -24,7 +24,7 @@ export const reasoningLabelsFor = ({ t }: IntegratedI18n): ReasoningLabels => ({
   thought: t("reasoning.thought"),
 });
 
-export const defaultReasoningLabels: ReasoningLabels = reasoningLabelsFor(getI18n("en", false));
+export const defaultReasoningLabels: ReasoningLabels = /* @__PURE__ */ reasoningLabelsFor(/* @__PURE__ */ getI18n("en", false));
 
 export interface ReasoningProps extends Omit<HTMLAttributes<HTMLDivElement>, "children"> {
   /** The model's reasoning text (or any node, e.g. rendered markdown). */
@@ -47,11 +47,11 @@ export interface ReasoningProps extends Omit<HTMLAttributes<HTMLDivElement>, "ch
  * header shimmers and the text stays pinned to the newest line (unless the reader scrolls up);
  * once done it folds to one quiet line "Thought for 4 s" that opens on demand.
  */
-export const Reasoning = forwardRef<HTMLDivElement, ReasoningProps>(
-  (
+export const Reasoning = /* @__PURE__ */ forwardRef<HTMLDivElement, ReasoningProps>(
+  function Reasoning(
     { children, streaming = false, duration, defaultOpen = false, open: openProp, onOpenChange, maxHeight = 256, labels, className, ...props },
     ref,
-  ) => {
+  ) {
     const l = useLabels(reasoningLabelsFor, labels);
     const [userOpen, setUserOpen] = useState<boolean | null>(null);
     const open = openProp ?? userOpen ?? (streaming || defaultOpen);
@@ -145,4 +145,3 @@ export const Reasoning = forwardRef<HTMLDivElement, ReasoningProps>(
     );
   },
 );
-Reasoning.displayName = "Reasoning";

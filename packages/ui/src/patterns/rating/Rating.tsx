@@ -27,7 +27,7 @@ export const ratingLabelsFor = ({ t }: IntegratedI18n): RatingLabels => ({
   ratingValue: (label, valueText) => (label ? t("rating.ratingValue", { label, text: valueText }) : valueText),
 });
 
-export const defaultRatingLabels: RatingLabels = ratingLabelsFor(getI18n("en", false));
+export const defaultRatingLabels: RatingLabels = /* @__PURE__ */ ratingLabelsFor(/* @__PURE__ */ getI18n("en", false));
 
 export interface RatingProps extends Omit<HTMLAttributes<HTMLDivElement>, "onChange" | "defaultValue"> {
   /** Current rating, `0` = none. Half steps (`3.5`) need `allowHalf`. Omit with `defaultValue` for an uncontrolled field. */

@@ -6,7 +6,7 @@ import type {
   Row as TanstackRow,
   RowData,
 } from "@tanstack/react-table";
-import { columnResizingFeature, columnSizingFeature, flexRender, tableFeatures, useTable } from "@tanstack/react-table";
+import { useTable } from "@tanstack/react-table";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import type {
   ClipboardEvent as ReactClipboardEvent,
@@ -17,7 +17,7 @@ import type {
   ReactNode,
 } from "react";
 import { GridErrorState, GridInlineError, LoadingRows, RefreshBar, resolveStatusLabels, toErrorInfo } from "../components/status";
-import { Fragment, useEffect, useId, useMemo, useRef, useState } from "react";
+import { Fragment, useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { parseTsv, rangeToTsv } from "../cell-editing/clipboard";
 import { adaptValueForColumn, type SkippedCell } from "../cell-editing/adaptValue";
 import { canFillSeries, computeFill, previewFillValue, type FillMode } from "../cell-editing/fillHandle";
@@ -44,32 +44,23 @@ import { renderDefaultFilterWidget } from "../filter/registry";
 import type { FilterDescriptor } from "../filter/types";
 import { useDebouncedValue } from "../hooks/useDebouncedValue";
 import { useGroupExpansion } from "../hooks/useGroupExpansion";
+import { useMeasureRowRef, useRowHeightEstimate } from "../hooks/useRowMeasure";
 import { useStickyGroupHeaderTop } from "../hooks/useStickyGroupHeaderTop";
 import { useVisibleColumns } from "../hooks/useVisibleColumns";
 import { useViewportWidthVar } from "../hooks/useViewportWidthVar";
-import { cn, stopRowClick } from "../lib/utils";
+import { cn } from "../lib/utils";
 import { SELECTION_COLUMN_WIDTH } from "../lib/structuralColumns";
-import { ACTIVE_ROW_CLASS, activeRowProps } from "../lib/activeRow";
 import { HeaderCellContent } from "./HeaderCellContent";
 import { ActionsMenu } from "../menu/ActionsMenu";
+import { RowActionsMenuHost, useRowActionsHandle } from "../menu/RowActionsMenu";
 import { groupRows } from "./groupRows";
+import { GridRow } from "./GridRow";
+import { gridTableFeatures, type GridTableFeatures } from "./tableFeatures";
 import { GRID_PAGER_FONT_SIZE, GRID_FONT_SIZE, GRID_COLUMN_DIVIDERS, GRID_HEADER_BG, GRID_HEADER_BORDER_B, GRID_HEADER_BORDER_T, GRID_HEADER_TEXT, GRID_HEADER_WEIGHT, GRID_ROW_BORDER_B } from "../lib/gridTheme";
 import { computeHeaderRuns } from "./headerRuns";
 import { processClientData } from "./processClientData";
 import type { DataGridProps } from "./types";
 import { useGridState } from "./useGridState";
-
-// `<DataGrid>` never uses TanStack's own sorted/filtered/paginated row
-// models — `useGridState`/`processClientData` own all of that (see their
-// module docs) — so no stock row-model features are registered here, only
-// the automatic core row model. `columnSizingFeature`/`columnResizingFeature`
-// are the exception: `enableColumnResizing` (a table-level option, not a
-// stock row model) gates whether they actually do anything, so registering
-// them unconditionally costs nothing when a given <DataGrid> doesn't use
-// resize. Declared once at module scope, per TanStack's own guidance, rather
-// than recreated on every render.
-const gridTableFeatures = tableFeatures({ columnSizingFeature, columnResizingFeature });
-type GridTableFeatures = typeof gridTableFeatures;
 
 // TanStack's own default for any column without an explicit `size` (see
 // `getDefaultColumnSizingColumnDef` in `columnSizingFeature.utils`) — used
@@ -502,6 +493,7 @@ export function DataGrid<TRow extends RowData>({
   const showSelectionColumn =
     Boolean(headerActions?.length) || controlledSelectedIds !== undefined || selectionMode === "single";
   const showRowActionsColumn = Boolean(rowActions?.length);
+  const rowActionsHandle = useRowActionsHandle<TRow>();
   const showDetailColumn = Boolean(renderDetail);
   const totalColumnCount =
     visibleColumns.length +
@@ -653,13 +645,16 @@ export function DataGrid<TRow extends RowData>({
   // each of the several header/body/filter-row call sites below, so the
   // selection column's offset — which depends on whether the detail column
   // renders before it — stays in exactly one place.
-  const detailCellProps = structuralCellProps("left", 0, DETAIL_COLUMN_WIDTH);
-  const selectionCellProps = structuralCellProps(
-    "left",
-    showDetailColumn ? DETAIL_COLUMN_WIDTH : 0,
-    SELECTION_COLUMN_WIDTH,
+  // Memoized so the memoized body rows see the same objects until the layout itself changes.
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- `structuralCellProps` only reads module constants and its arguments.
+  const { detailCellProps, selectionCellProps, rowActionsCellProps } = useMemo(
+    () => ({
+      detailCellProps: structuralCellProps("left", 0, DETAIL_COLUMN_WIDTH),
+      selectionCellProps: structuralCellProps("left", showDetailColumn ? DETAIL_COLUMN_WIDTH : 0, SELECTION_COLUMN_WIDTH),
+      rowActionsCellProps: structuralCellProps("right", 0, ROW_ACTIONS_COLUMN_WIDTH),
+    }),
+    [showDetailColumn],
   );
-  const rowActionsCellProps = structuralCellProps("right", 0, ROW_ACTIONS_COLUMN_WIDTH);
   const detailHeaderCellProps = structuralCellProps("left", 0, DETAIL_COLUMN_WIDTH, "header");
   const selectionHeaderCellProps = structuralCellProps(
     "left",
@@ -823,13 +818,23 @@ export function DataGrid<TRow extends RowData>({
 
   const scrollRef = useRef<HTMLDivElement>(null);
   useViewportWidthVar(scrollRef);
+  const { estimateSize, seedFromRow } = useRowHeightEstimate(virtualize?.estimatedRowHeight);
   const virtualizer = useVirtualizer({
     count: flatItems.length,
     getScrollElement: () => scrollRef.current,
-    estimateSize: () => virtualize?.estimatedRowHeight ?? 40,
+    estimateSize,
     overscan: virtualize?.overscan ?? 10,
     enabled: shouldVirtualize,
   });
+  // A data row's `<tbody>` holds one `<tr>` unless its detail panel is open; only a plain one says what a row weighs.
+  const seedFromDataRow = useCallback(
+    (el: Element): void => {
+      if (el instanceof HTMLTableSectionElement && el.rows.length === 1) seedFromRow(el);
+    },
+    [seedFromRow],
+  );
+  const measureGroupHeaderRef = useMeasureRowRef(virtualizer, flatItems);
+  const measureDataRowRef = useMeasureRowRef(virtualizer, flatItems, seedFromDataRow);
   const virtualItems = shouldVirtualize ? virtualizer.getVirtualItems() : [];
   const paddingTop = virtualItems.length > 0 ? virtualItems[0]!.start : 0;
   const paddingBottom =
@@ -1386,139 +1391,64 @@ export function DataGrid<TRow extends RowData>({
     }
   }
 
+  // Stable handles for the memoized rows: they call whatever this render's closures are at click
+  // time, so a row that didn't re-render never acts on a stale selection or expansion set.
+  const rowHandlersRef = useRef({ toggleRowSelected, toggleRowExpanded, onActiveRowChange });
+  rowHandlersRef.current = { toggleRowSelected, toggleRowExpanded, onActiveRowChange };
+  const onToggleRowSelected = useCallback((id: string): void => rowHandlersRef.current.toggleRowSelected(id), []);
+  const onToggleRowExpanded = useCallback((id: string): void => rowHandlersRef.current.toggleRowExpanded(id), []);
+  const onRowActiveChange = useCallback((id: string | null): void => rowHandlersRef.current.onActiveRowChange?.(id), []);
+
+  /**
+   * `dataIndex` is the row's position within the flattened, virtualized render list (`flatItems`) —
+   * distinct from `row.index` once `groupBy` interleaves header entries: `@tanstack/react-virtual`'s
+   * `measureElement` reads it back from the rendered node, so it MUST match whenever virtualized.
+   * Defaults to `row.index`, correct for every non-grouped call site (and inert when not virtualized).
+   */
   function renderRow(
     row: (typeof tableRows)[number],
     measureRef?: (el: Element | null) => void,
-    // Position within the flattened, virtualized render list (`flatItems`) —
-    // distinct from `row.index` (this row's position within `tableRows`
-    // alone) once `groupBy` interleaves header entries: `@tanstack/react-
-    // virtual`'s `measureElement` reads the rendered node's `data-index`
-    // attribute back to know which measurement slot it just measured (see
-    // `<TreeDataGrid>`'s identical `data-index` doc for the same
-    // requirement), so this MUST match the row's actual `flatItems` index
-    // whenever virtualized. Defaults to `row.index`, which is already
-    // correct for every non-grouped call site (virtualized or not) and for
-    // every non-virtualized call site (the attribute is simply inert then).
     dataIndex: number = row.index,
   ): ReactNode {
-    const isExpanded = expandedIds.has(row.id);
-    // Each row gets its own `<tbody>` (a `<table>` can hold more than one)
-    // instead of every row sharing one big one — a virtualizer's
-    // `measureElement` observes exactly one DOM node per index, and a
-    // `<tbody>`'s own bounding rect already reflects the combined height of
-    // every `<tr>` inside it, INCLUDING an expanded detail row right below
-    // it. Measuring the row's own `<tr>` alone (the alternative) would never
-    // notice the detail panel's height at all once virtualized.
     const rowProps = getRowProps?.(row.original);
-    const rowTestId = getRowTestId?.(row.original) ?? `row-${row.id}`;
-    const isOddRow = zebra && row.index % 2 === 1;
-    const isActive = activeRowId === row.id;
     return (
-      <tbody key={row.id} ref={measureRef} data-index={dataIndex}>
-        <tr
-          {...rowProps}
-          {...activeRowProps(row.id, activeRowId, onActiveRowChange, rowProps)}
-          data-testid={rowTestId}
-          // `cn()` (clsx+twMerge) is only needed here when a caller-supplied
-          // `getRowProps().className` might itself carry a conflicting
-          // `bg-*` utility that needs resolving against the zebra stripe —
-          // the overwhelmingly common case (no `getRowProps` at all) skips
-          // straight to a plain string, avoiding that per-row allocation
-          // for every grid that doesn't use the feature.
-          // The caller's class (then the active wash) comes after the zebra
-          // stripe so twMerge keeps *its* `bg-*` on odd rows too.
-          className={
-            rowProps?.className || isActive
-              ? cn(
-                  dividerX,
-                  isOddRow && "bg-foreground/5",
-                  rowProps?.className as string | undefined,
-                  isActive && ACTIVE_ROW_CLASS,
-                )
-              : isOddRow
-                ? oddRowClass
-                : dividerX
-          }
-        >
-          {showDetailColumn && (
-            <td
-              className={isOddRow ? detailCellProps.classNameOdd : detailCellProps.className}
-              style={detailCellProps.style}
-            >
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon"
-                aria-label={t(isExpanded ? "grid.collapseRow" : "grid.expandRow", { id: row.id })}
-                aria-expanded={isExpanded}
-                onClick={(event) => {
-                  stopRowClick(event);
-                  toggleRowExpanded(row.id);
-                }}
-              >
-                <ChevronRightIcon
-                  className={`h-4 w-4 transition-transform${isExpanded ? " rotate-90" : ""}`}
-                  aria-hidden
-                />
-              </Button>
-            </td>
-          )}
-          {showSelectionColumn && (
-            <td
-              className={isOddRow ? selectionCellProps.classNameOdd : selectionCellProps.className}
-              style={selectionCellProps.style}
-            >
-              <input
-                type={singleSelect ? "radio" : "checkbox"}
-                name={singleSelect ? selectionGroupName : undefined}
-                className="h-4 w-4 accent-primary dark:accent-ring"
-                aria-label={t("grid.selectRow", { id: row.id })}
-                checked={selectedIds.has(row.id)}
-                onClick={stopRowClick}
-                onChange={() => toggleRowSelected(row.id)}
-              />
-            </td>
-          )}
-          {/* getVisibleCells() moved behind columnVisibilityFeature in
-              v9, which isn't registered here — visibility is already
-              resolved above via `visibleColumns`, so every column
-              reaching the table is meant to render; getAllCells() is
-              the core-only equivalent for that already-filtered set. */}
-          {row.getAllCells().map((cell) => {
-            const cellProps = bodyCellPropsByColumn.get(cell.column.id);
-            return (
-              <td
-                key={cell.id}
-                style={cellProps?.style}
-                className={(isOddRow ? cellProps?.classNameOdd : cellProps?.className) ?? BODY_TD_BASE_CLASS}
-                // Only present under `cellEditing` — the anchor `handleCellMouseDown`/
-                // the window drag listener/`SelectionOverlay` all look these up by
-                // attribute selector; see `useCellSelection`'s own doc for why
-                // row-id/column-id (not DOM index) is the addressing scheme.
-                data-cell-row={hasCellEditing ? row.id : undefined}
-                data-cell-col={hasCellEditing ? cell.column.id : undefined}
-              >
-                {flexRender(cell.column.columnDef.cell, cell.getContext())}
-              </td>
-            );
-          })}
-          {showRowActionsColumn && rowActions && (
-            <td
-              className={isOddRow ? rowActionsCellProps.classNameOdd : rowActionsCellProps.className}
-              style={rowActionsCellProps.style}
-            >
-              <ActionsMenu items={rowActions} ctx={{ row: row.original }} triggerLabel={t("grid.rowActionsFor", { id: row.id })} />
-            </td>
-          )}
-        </tr>
-        {showDetailColumn && isExpanded && renderDetail && (
-          <tr data-testid={`${rowTestId}-detail`}>
-            <td colSpan={totalColumnCount} className={`${GRID_ROW_BORDER_B} p-2`}>
-              {renderDetail(row.original)}
-            </td>
-          </tr>
-        )}
-      </tbody>
+      <GridRow
+        key={row.id}
+        row={row}
+        dataIndex={dataIndex}
+        measureRef={measureRef}
+        rowTestId={getRowTestId?.(row.original) ?? `row-${row.id}`}
+        rowProps={rowProps}
+        isOdd={zebra && row.index % 2 === 1}
+        isActive={activeRowId === row.id}
+        hasActiveRowState={activeRowId !== undefined || Boolean(onActiveRowChange)}
+        onActiveRowChange={onActiveRowChange ? onRowActiveChange : undefined}
+        dividerX={dividerX}
+        oddRowClass={oddRowClass}
+        hasCellEditing={hasCellEditing}
+        bodyCellProps={bodyCellPropsByColumn}
+        columnsKey={tanstackColumns}
+        editingCtx={editingCtxRef.current}
+        cellEditingCtx={cellEditingCtxRef.current}
+        atomicGesture={hasCellEditing ? atomicGestureRef.current : undefined}
+        bodyCellBaseClass={BODY_TD_BASE_CLASS}
+        showDetailColumn={showDetailColumn}
+        isExpanded={expandedIds.has(row.id)}
+        renderDetail={expandedIds.has(row.id) ? renderDetail : undefined}
+        totalColumnCount={totalColumnCount}
+        detailCellProps={detailCellProps}
+        onToggleExpanded={onToggleRowExpanded}
+        showSelectionColumn={showSelectionColumn}
+        selected={selectedIds.has(row.id)}
+        singleSelect={singleSelect}
+        selectionGroupName={selectionGroupName}
+        selectionCellProps={selectionCellProps}
+        onToggleSelected={onToggleRowSelected}
+        rowActions={showRowActionsColumn ? rowActions : undefined}
+        rowActionsHandle={rowActionsHandle}
+        rowActionsCellProps={rowActionsCellProps}
+        t={t}
+      />
     );
   }
 
@@ -1683,13 +1613,9 @@ export function DataGrid<TRow extends RowData>({
   // Dispatches one `flatItems` entry to whichever of `renderGroupHeaderTbody`
   // / `renderRow` its `kind` needs — the virtualized render loop's per-item
   // callback, so it can stay a plain one-line `.map()` below.
-  function renderFlatItem(
-    item: FlatItem<TRow>,
-    index: number,
-    measureRef?: (el: Element | null) => void,
-  ): ReactNode {
-    if (item.kind === "header") return renderGroupHeaderTbody(item.key, item.rows, measureRef, index);
-    return renderRow(item.row, measureRef, index);
+  function renderFlatItem(item: FlatItem<TRow>, index: number): ReactNode {
+    if (item.kind === "header") return renderGroupHeaderTbody(item.key, item.rows, measureGroupHeaderRef, index);
+    return renderRow(item.row, measureDataRowRef, index);
   }
 
   const grid = (
@@ -1706,6 +1632,7 @@ export function DataGrid<TRow extends RowData>({
     // `overflow-x-auto` div scrolling horizontally) fighting over which one
     // a sticky header/pinned column is actually stuck relative to.
     <div className="flex h-full min-h-0 flex-col gap-2" data-testid="datagrid">
+      {showRowActionsColumn && rowActions && <RowActionsMenuHost handle={rowActionsHandle} items={rowActions} />}
       {editing && pendingEdits.size > 0 && (
         <EditingBar
           editing={editing}
@@ -2005,11 +1932,7 @@ export function DataGrid<TRow extends RowData>({
                 </tr>
               </tbody>
             )}
-            {virtualItems.map((virtualItem) =>
-              renderFlatItem(flatItems[virtualItem.index]!, virtualItem.index, (el) =>
-                virtualizer.measureElement(el),
-              ),
-            )}
+            {virtualItems.map((virtualItem) => renderFlatItem(flatItems[virtualItem.index]!, virtualItem.index))}
             {paddingBottom > 0 && (
               <tbody>
                 <tr aria-hidden="true">

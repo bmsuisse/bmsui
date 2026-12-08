@@ -46,7 +46,7 @@ export const toolCallLabelsFor = ({ t }: IntegratedI18n): ToolCallLabels => ({
   duration: (ms) => formatToolDuration(ms),
 });
 
-export const defaultToolCallLabels: ToolCallLabels = toolCallLabelsFor(getI18n("en", false));
+export const defaultToolCallLabels: ToolCallLabels = /* @__PURE__ */ toolCallLabelsFor(/* @__PURE__ */ getI18n("en", false));
 
 /** `340 ms`, `1.2 s`, `2 min 5 s`. */
 export function formatToolDuration(ms: number): string {
@@ -123,11 +123,11 @@ export interface ToolCallCardProps extends Omit<HTMLAttributes<HTMLDivElement>, 
  * input/output behind a fold. Open while running or failed, folded once done. Presentational:
  * feed it from whatever runtime you stream with. Several in a row go in a `ToolCallGroup`.
  */
-export const ToolCallCard = forwardRef<HTMLDivElement, ToolCallCardProps>(
-  (
+export const ToolCallCard = /* @__PURE__ */ forwardRef<HTMLDivElement, ToolCallCardProps>(
+  function ToolCallCard(
     { name, status = "done", summary, duration, icon, input, output, error, children, defaultOpen, open: openProp, onOpenChange, labels, className, ...props },
     ref,
-  ) => {
+  ) {
     const l = useLabels(toolCallLabelsFor, labels);
     const [userOpen, setUserOpen] = useState<boolean | null>(null);
     const hasBody = input !== undefined || output !== undefined || error != null || children != null;
@@ -198,7 +198,6 @@ export const ToolCallCard = forwardRef<HTMLDivElement, ToolCallCardProps>(
     );
   },
 );
-ToolCallCard.displayName = "ToolCallCard";
 
 export interface ToolCallGroupProps extends Omit<HTMLAttributes<HTMLDivElement>, "children"> {
   /** The `ToolCallCard`s (or anything else) in order. */
@@ -218,8 +217,8 @@ export interface ToolCallGroupProps extends Omit<HTMLAttributes<HTMLDivElement>,
  * Folds a run of tool calls into one line, "4 steps", so a long agent turn does not bury its
  * answer; open while `active`, folded once done, the steps inside keep their own fold.
  */
-export const ToolCallGroup = forwardRef<HTMLDivElement, ToolCallGroupProps>(
-  ({ children, count, active = false, defaultOpen = false, open: openProp, onOpenChange, labels, className, ...props }, ref) => {
+export const ToolCallGroup = /* @__PURE__ */ forwardRef<HTMLDivElement, ToolCallGroupProps>(
+  function ToolCallGroup({ children, count, active = false, defaultOpen = false, open: openProp, onOpenChange, labels, className, ...props }, ref) {
     const l = useLabels(toolCallLabelsFor, labels);
     const [userOpen, setUserOpen] = useState<boolean | null>(null);
     const open = openProp ?? userOpen ?? (active || defaultOpen);
@@ -257,4 +256,3 @@ export const ToolCallGroup = forwardRef<HTMLDivElement, ToolCallGroupProps>(
     );
   },
 );
-ToolCallGroup.displayName = "ToolCallGroup";
