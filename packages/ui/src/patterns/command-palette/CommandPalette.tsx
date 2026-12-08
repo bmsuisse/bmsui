@@ -242,6 +242,14 @@ function PaletteBody({
     latest.current = { flat, run };
   });
   const onHoverIndex = useCallback((index: number) => setActive(index), []);
+
+  // Enter pressed before the deferred results caught up: run once they have.
+  const runWhenFresh = useRef(false);
+  useEffect(() => {
+    if (!runWhenFresh.current || query !== deferredQuery) return;
+    runWhenFresh.current = false;
+    run(current);
+  });
   const onRunIndex = useCallback((index: number) => latest.current.run(latest.current.flat[index]), []);
 
   const onKeyDown = (event: KeyboardEvent<HTMLInputElement>): void => {
@@ -255,8 +263,10 @@ function PaletteBody({
       setActive(event.key === "PageDown" ? Math.max(count - 1, 0) : 0);
     } else if (event.key === "Enter" && !event.nativeEvent.isComposing) {
       event.preventDefault();
-      // The list still shows the previous query's results: running its highlighted row would run the wrong command.
+      // The list may still show the previous query's results: running its highlighted row would run the wrong
+      // command, so wait for the results to catch up (see the effect below).
       if (query === deferredQuery) run(current);
+      else runWhenFresh.current = true;
     }
   };
 
@@ -285,6 +295,7 @@ function PaletteBody({
           placeholder={l.placeholder}
           onKeyDown={onKeyDown}
           onChange={(event) => {
+            runWhenFresh.current = false;
             setQuery(event.target.value);
             setActive(0);
             onQueryChange?.(event.target.value);

@@ -114,15 +114,16 @@ export function groupCheckStates<T extends GroupableOption>(
  * cursor in a list of thousands re-renders nothing -- the same approach `cmdk` takes with `data-selected`.
  *
  * Pointer hover also moves the cursor, but that row is already under the pointer, so `skipScroll` lets the
- * caller suppress the scroll for it. `rowsKey` must change whenever the rendered rows do (rows keep their
- * element but change index when the list is filtered).
+ * caller suppress the scroll for it. `rowsKeys` must change whenever the rendered rows do: the list is
+ * filtered (rows keep their element but change index) or switches between list and grid (new elements).
+ * Always pass the same number of keys.
  */
 export function useActiveRow(
   list: HTMLElement | null,
   activeIndex: number,
   enabled: boolean,
   skipScroll: RefObject<boolean>,
-  rowsKey: unknown,
+  rowsKeys: readonly unknown[],
 ): void {
   useIsomorphicLayoutEffect(() => {
     if (!list) return;
@@ -132,7 +133,7 @@ export function useActiveRow(
     if (!row) return;
     row.setAttribute("data-active", "");
     if (!skipScroll.current) row.scrollIntoView({ block: "nearest" });
-  }, [list, activeIndex, enabled, skipScroll, rowsKey]);
+  }, [list, activeIndex, enabled, skipScroll, ...rowsKeys]);
 }
 
 interface OptionChunksProps<T extends GroupableOption & { label: string }> {

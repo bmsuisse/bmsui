@@ -234,7 +234,7 @@ export function TagCombobox({
   }, []);
 
   const listShown = open && !loading && !hasError;
-  useActiveRow(listEl, activeIndex, listShown, pointerMovedActive, visibleOptions);
+  useActiveRow(listEl, activeIndex, listShown, pointerMovedActive, [visibleOptions, columns]);
 
   /** Moves focus to the first tab stop after the field, skipping the popup, like Tab would with the list closed. */
   function focusAfterField(): void {

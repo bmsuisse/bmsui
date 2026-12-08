@@ -102,6 +102,16 @@ describe("Combobox ARIA wiring", () => {
     expect(activeId(input)).toBe(first?.id);
     expect(document.querySelectorAll("[data-active]")).toHaveLength(1);
   });
+
+  it("marks the cursor row again when the open list switches to grid mode", async () => {
+    const { rerender } = render(<Combobox options={OPTIONS} value={null} onChange={vi.fn()} />);
+    await userEvent.click(screen.getByRole("combobox"));
+    await screen.findByPlaceholderText("Search…");
+    rerender(<Combobox options={OPTIONS} value={null} onChange={vi.fn()} columns={[{ key: "label", header: "Name" }]} />);
+    const first = screen.getAllByRole("option")[0];
+    expect(first?.tagName).toBe("TR");
+    expect(first).toHaveAttribute("data-active");
+  });
 });
 
 describe("TagCombobox ARIA wiring", () => {

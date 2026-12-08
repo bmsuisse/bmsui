@@ -281,7 +281,7 @@ export function Combobox(props: ComboboxProps): ReactElement {
     setActiveIndex(index);
   }, []);
 
-  useActiveRow(listEl, activeIndex, open && !hasError, pointerMovedActive, visibleOptions);
+  useActiveRow(listEl, activeIndex, open && !hasError, pointerMovedActive, [visibleOptions, columns]);
 
   function handleKeyDown(event: KeyboardEvent<HTMLInputElement>): void {
     // The list is replaced by the error line, so any option under the cursor is hidden.
