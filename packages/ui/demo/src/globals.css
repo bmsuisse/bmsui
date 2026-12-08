@@ -75,7 +75,7 @@
   --font-sans: "Inter Variable", "Inter", system-ui, -apple-system, sans-serif;
   /* Sidebar-only tokens: default to the same values as the panel/brand tokens
      above, so a single-brand app gets a sensible look for free. A multi-brand
-     app (see AGENTS.md's Sidebar entry) overrides just these two per brand,
+     app overrides just these two per brand,
      independently of --background/--primary. */
   --sidebar: var(--background);
   --nav-primary: var(--primary);

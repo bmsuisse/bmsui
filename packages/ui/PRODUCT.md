@@ -32,7 +32,6 @@ Consumed as an npm dependency (peer deps: React 18/19) by React apps, most commo
 
 - `packages/ui/README.md` — install/usage docs.
 - `packages/ui/demo` — runnable example of every component.
-- `AGENTS.md` (repo root) — design rationale referenced from the README.
 
 ## Product Principles
 

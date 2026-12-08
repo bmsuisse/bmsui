@@ -35,14 +35,14 @@ interface Order {
   created_at: string;
 }
 
-// `group` only matters to <ColumnSelector> (see AGENTS.md) — grouped here so
+// `group` only matters to <ColumnSelector> — grouped here so
 // the selector's grouped-sections behavior is actually visible in the demo:
 // "Details" for the order's own identity/lifecycle fields, "Account" for
 // the customer-facing field, "Financial" for money-related fields. Neither
 // "Details" nor "Account" matches one of its own columns' `header` (id's
 // header is "Order", customer_name's is "Customer") — a group named the
 // same as one of its own columns reads as a confusing duplicate in the
-// selector (see AGENTS.md's <ColumnSelector> section).
+// selector.
 const columns: ColumnDef<Order>[] = [
   { id: "id", type: "string", header: "Order", accessorKey: "id", group: "Details" },
   {
@@ -462,7 +462,7 @@ function TreeEditingDemo(): ReactElement {
 // loading — that's already exercised by <OrgTreeDemo> above) department
 // tree, its roots grouped by `division`, driving the same `<ColumnSelector>`
 // used for the flat `<DataGrid>` above — proving `<ColumnSelector>` is
-// grid-agnostic (see AGENTS.md's `<ColumnSelector>` section) and that
+// grid-agnostic and that
 // `<TreeDataGrid>` reads `columnVisibility` the same read-only way
 // `<DataGrid>` does.
 interface DeptRow {
@@ -967,8 +967,8 @@ function HeaderGroupDemo(): ReactElement {
 }
 
 // --- virtualized scrolling demo: the full row set is already in memory
-// (no incremental "load more on scroll" — see AGENTS.md's `virtualize` for
-// that pattern if you need it instead), just rendered through the
+// (no incremental "load more on scroll" — see `virtualize` in the
+// docs for that pattern), just rendered through the
 // virtualizer so scrolling 5,000 rows stays smooth. "server" mode, not
 // "client" — client mode still paginates via GridState.pageSize, which would
 // cap what's rendered to one page regardless of how many rows `data` holds;

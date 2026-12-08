@@ -17,8 +17,7 @@ Meilisearch filter string.
 | [`@bmsuisse/datagrid`](packages/datagrid) | Headless-core React datagrid (TanStack Table v9) with a shared filter/sort contract, built on shadcn/ui primitives. |
 | [`bmsdna-datagrid`](python/datagrid) | Turns that same filter/sort contract into a parameterized SQL statement (via `sqlglot`) or a Meilisearch filter string. |
 
-See [AGENTS.md](AGENTS.md) for the detailed design rationale behind each
-package, and the per-package READMEs for usage.
+See the per-package READMEs for usage and [AGENTS.md](AGENTS.md) for contributor rules.
 
 ## Development
 

@@ -1462,7 +1462,7 @@ export function DataGrid<TRow extends RowData>({
   // `summary` column AND horizontal scroll could see this filler scroll out
   // ahead of a still-pinned data column. Documented as a known gap rather
   // than solved here, same tolerance the module's `groupBy`/`zebra` striping
-  // gap already has (see AGENTS.md's "Known limitations").
+  // gap already has.
   function summaryLeadingCellSpan(): number {
     return (showDetailColumn ? 1 : 0) + (showSelectionColumn ? 1 : 0);
   }

@@ -79,7 +79,7 @@ export interface ColumnSelectorProps<TRow> {
  * new row rather than growing the dialog past a reasonable width. Each named
  * group's header is a plain muted label — no bulk-select affordance of any
  * kind lives there (an earlier version had a tri-state checkbox, then an
- * "All"/"None" link pair, both dropped; see AGENTS.md for why). Purely
+ * "All"/"None" link pair, both dropped). Purely
  * controlled by `visibility`/`onVisibilityChange` — `persistKey`
  * layers an optional localStorage sync on top (restore once on mount, write
  * on every change), it never becomes the source of truth in place of the

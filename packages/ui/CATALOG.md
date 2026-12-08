@@ -6,8 +6,7 @@ component** — if it's listed, import it from `@bmsuisse/ui` instead.
 
 Shipped in the npm package (`node_modules/@bmsuisse/ui/CATALOG.md`). Every
 runtime export of `src/index.ts` must appear here; `tests/catalog.test.ts`
-fails otherwise. Longer docs and examples: `docs-site/docs/ui/` and the
-repo's `AGENTS.md`.
+fails otherwise. Longer docs and examples: `docs-site/docs/ui/`.
 
 ## Primitives (shadcn/ui on Radix)
 
