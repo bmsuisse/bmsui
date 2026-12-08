@@ -35,7 +35,7 @@ wheels = [
 
 [[package]]
 name = "bmsdna-datagrid"
-version = "0.1.1"
+version = "1.0.0"
 source = { editable = "../../python/datagrid" }
 dependencies = [
     { name = "pydantic" },
