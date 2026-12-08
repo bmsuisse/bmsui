@@ -66,6 +66,20 @@ In dark mode point `--nav-primary` at a light accent such as `--ring`
 (`html.dark { --nav-primary: var(--ring); }`), because `--primary` stays navy
 (~2:1 on dark surfaces) and the active-row tint and label would vanish.
 
+### Theme tokens per brand or per instance
+
+Everything below is plain config: set the tokens in a brand block (`html[data-brand="acme"] { ... }`) to theme
+every grid, nav and card at once, or on any ancestor of one component to change just that one:
+
+```tsx
+<div style={{ "--grid-header-bg": "var(--background)", "--grid-column-border": "transparent" } as CSSProperties}>
+  <DataGrid ... />
+</div>
+```
+
+Where a behavior is not a style, it is a prop instead: `columnDividers` and `zebra` on the grids, `layout="inline"`
+on `KpiCard` mini, `active` on `TopNavItem`.
+
 ### Typography tokens
 
 Optional tokens for the places where a brand's type differs from the default. None needs registering; leave them
