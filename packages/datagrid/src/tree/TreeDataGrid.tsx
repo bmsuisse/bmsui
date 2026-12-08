@@ -26,6 +26,7 @@ import { HeaderCellContent } from "../grid/HeaderCellContent";
 import { computeHeaderRuns } from "../grid/headerRuns";
 import { withColumnFilter, withToggledSort } from "../grid/useGridState";
 import { useGroupExpansion } from "../hooks/useGroupExpansion";
+import { useMeasureRowRef, useRowHeightEstimate } from "../hooks/useRowMeasure";
 import { useBottomOffset } from "../hooks/useBottomOffset";
 import { useColumnSizing } from "../hooks/useColumnSizing";
 import { useStickyGroupHeaderTop } from "../hooks/useStickyGroupHeaderTop";
@@ -175,7 +176,7 @@ export function TreeDataGrid<TRow>({
   getRowTestId,
   rowActions,
   virtualizeThreshold = 100,
-  estimatedRowHeight = 40,
+  estimatedRowHeight,
   maxBodyHeight = 480,
   testId,
   selectedIds: controlledSelectedIds,
@@ -501,13 +502,15 @@ export function TreeDataGrid<TRow>({
   // forces virtualization off rather than silently mis-rendering, same as
   // `<DataGrid>`'s own grouped mode.
   const shouldVirtualize = !groupBy && flatRows.length > virtualizeThreshold;
+  const { estimateSize, seedFromRow } = useRowHeightEstimate(estimatedRowHeight);
   const virtualizer = useVirtualizer({
     count: flatRows.length,
     getScrollElement: () => scrollRef.current,
-    estimateSize: () => estimatedRowHeight,
+    estimateSize,
     overscan: 10,
     enabled: shouldVirtualize,
   });
+  const measureRowRef = useMeasureRowRef(virtualizer, flatRows, seedFromRow);
 
   useImperativeHandle(
     apiRef,
@@ -916,7 +919,7 @@ export function TreeDataGrid<TRow>({
                   </tr>
                 )}
                 {virtualItems.map((virtualItem) =>
-                  renderRow(flatRows[virtualItem.index]!, virtualItem.index, (el) => virtualizer.measureElement(el)),
+                  renderRow(flatRows[virtualItem.index]!, virtualItem.index, measureRowRef),
                 )}
                 {paddingBottom > 0 && (
                   <tr aria-hidden="true">

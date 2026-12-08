@@ -17,7 +17,7 @@ import type {
   ReactNode,
 } from "react";
 import { GridErrorState, GridInlineError, LoadingRows, RefreshBar, resolveStatusLabels, toErrorInfo } from "../components/status";
-import { Fragment, useEffect, useId, useMemo, useRef, useState } from "react";
+import { Fragment, useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { parseTsv, rangeToTsv } from "../cell-editing/clipboard";
 import { adaptValueForColumn, type SkippedCell } from "../cell-editing/adaptValue";
 import { canFillSeries, computeFill, previewFillValue, type FillMode } from "../cell-editing/fillHandle";
@@ -43,6 +43,7 @@ import { BmsLocaleProvider, useIntegratedI18n } from "../i18n/locale";
 import { renderDefaultFilterWidget } from "../filter/registry";
 import type { FilterDescriptor } from "../filter/types";
 import { useGroupExpansion } from "../hooks/useGroupExpansion";
+import { useMeasureRowRef, useRowHeightEstimate } from "../hooks/useRowMeasure";
 import { useStickyGroupHeaderTop } from "../hooks/useStickyGroupHeaderTop";
 import { useVisibleColumns } from "../hooks/useVisibleColumns";
 import { useViewportWidthVar } from "../hooks/useViewportWidthVar";
@@ -804,13 +805,23 @@ export function DataGrid<TRow extends RowData>({
 
   const scrollRef = useRef<HTMLDivElement>(null);
   useViewportWidthVar(scrollRef);
+  const { estimateSize, seedFromRow } = useRowHeightEstimate(virtualize?.estimatedRowHeight);
   const virtualizer = useVirtualizer({
     count: flatItems.length,
     getScrollElement: () => scrollRef.current,
-    estimateSize: () => virtualize?.estimatedRowHeight ?? 40,
+    estimateSize,
     overscan: virtualize?.overscan ?? 10,
     enabled: shouldVirtualize,
   });
+  // A data row's `<tbody>` holds one `<tr>` unless its detail panel is open; only a plain one says what a row weighs.
+  const seedFromDataRow = useCallback(
+    (el: Element): void => {
+      if (el instanceof HTMLTableSectionElement && el.rows.length === 1) seedFromRow(el);
+    },
+    [seedFromRow],
+  );
+  const measureGroupHeaderRef = useMeasureRowRef(virtualizer, flatItems);
+  const measureDataRowRef = useMeasureRowRef(virtualizer, flatItems, seedFromDataRow);
   const virtualItems = shouldVirtualize ? virtualizer.getVirtualItems() : [];
   const paddingTop = virtualItems.length > 0 ? virtualItems[0]!.start : 0;
   const paddingBottom =
@@ -1664,13 +1675,9 @@ export function DataGrid<TRow extends RowData>({
   // Dispatches one `flatItems` entry to whichever of `renderGroupHeaderTbody`
   // / `renderRow` its `kind` needs — the virtualized render loop's per-item
   // callback, so it can stay a plain one-line `.map()` below.
-  function renderFlatItem(
-    item: FlatItem<TRow>,
-    index: number,
-    measureRef?: (el: Element | null) => void,
-  ): ReactNode {
-    if (item.kind === "header") return renderGroupHeaderTbody(item.key, item.rows, measureRef, index);
-    return renderRow(item.row, measureRef, index);
+  function renderFlatItem(item: FlatItem<TRow>, index: number): ReactNode {
+    if (item.kind === "header") return renderGroupHeaderTbody(item.key, item.rows, measureGroupHeaderRef, index);
+    return renderRow(item.row, measureDataRowRef, index);
   }
 
   const grid = (
@@ -1986,11 +1993,7 @@ export function DataGrid<TRow extends RowData>({
                 </tr>
               </tbody>
             )}
-            {virtualItems.map((virtualItem) =>
-              renderFlatItem(flatItems[virtualItem.index]!, virtualItem.index, (el) =>
-                virtualizer.measureElement(el),
-              ),
-            )}
+            {virtualItems.map((virtualItem) => renderFlatItem(flatItems[virtualItem.index]!, virtualItem.index))}
             {paddingBottom > 0 && (
               <tbody>
                 <tr aria-hidden="true">
