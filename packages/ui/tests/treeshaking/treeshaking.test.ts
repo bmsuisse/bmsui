@@ -1,4 +1,4 @@
-import { execFileSync } from "node:child_process";
+import { spawnSync } from "node:child_process";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { beforeAll, describe, expect, it } from "vitest";
@@ -19,22 +19,20 @@ const BUDGET_BYTES: Record<string, number> = {
   cn: 27_000,
 };
 
+const SKIP_EXIT_CODE = 3;
 let sizes: Record<string, { bytes: number; hasLocaleTexts: boolean }> | undefined;
 
 beforeAll(() => {
   const here = dirname(fileURLToPath(import.meta.url));
-  try {
-    const stdout = execFileSync(process.execPath, [join(here, "measure.mjs"), JSON.stringify(Object.keys(BUDGET_BYTES))], {
-      encoding: "utf8",
-      cwd: join(here, "../.."),
-      maxBuffer: 16 * 1024 * 1024,
-    });
-    sizes = JSON.parse(stdout);
-  } catch (error) {
-    // Skip rather than fail where tsup/esbuild are not installed (e.g. a consumer running the tests from a tarball).
-    if (error instanceof Error && /Cannot find module/.test(error.message)) sizes = undefined;
-    else throw error;
-  }
+  const result = spawnSync(process.execPath, [join(here, "measure.mjs"), JSON.stringify(Object.keys(BUDGET_BYTES))], {
+    encoding: "utf8",
+    cwd: join(here, "../.."),
+    maxBuffer: 16 * 1024 * 1024,
+  });
+  // Exit code 3: tsup/esbuild are not installed (e.g. tests run from a tarball), so there is nothing to measure.
+  if (result.status === SKIP_EXIT_CODE) return;
+  if (result.status !== 0) throw new Error(`measure.mjs failed (${result.status}): ${result.stderr}`);
+  sizes = JSON.parse(result.stdout);
 }, 120_000);
 
 describe("tree-shaking", () => {

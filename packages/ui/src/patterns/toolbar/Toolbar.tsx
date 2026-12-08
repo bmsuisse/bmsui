@@ -313,8 +313,8 @@ function itemSignature(child: ReturnType<typeof Children.toArray>[number]): stri
     const { label, showLabel, icon } = child.props as ToolbarButtonProps;
     return `button:${String(child.key)}:${label}:${showLabel ? 1 : 0}:${icon ? 1 : 0}`;
   }
-  const type = child.type as string | { displayName?: string; name?: string };
-  return `el:${String(child.key)}:${typeof type === "string" ? type : (type.displayName ?? type.name ?? "")}`;
+  const type = child.type as string | { displayName?: string; name?: string; render?: { name?: string } };
+  return `el:${String(child.key)}:${typeof type === "string" ? type : (type.displayName ?? type.name ?? type.render?.name ?? "")}`;
 }
 
 const toolbarButtonClass =
