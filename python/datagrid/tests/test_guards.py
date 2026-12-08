@@ -165,10 +165,15 @@ class TestAllowlists:
         # "c.secret" as a string is ONE quoted identifier, ["c", "secret"] is c.secret: the
         # allowlist entry "c.secret" must only admit the latter.
         sneaky = FilterDescriptor(field="c.secret", operator="isNull")
-        with pytest.raises(FieldNotAllowedError, match="pre-qualified"):
+        with pytest.raises(FieldNotAllowedError, match="ambiguous"):
             build_select("t", sneaky, [], 0, 10, allowed_columns={"c.secret"})
-        with pytest.raises(FieldNotAllowedError, match="pre-qualified"):
+        with pytest.raises(FieldNotAllowedError, match="ambiguous"):
             build_select("t", None, [SortDescriptor(field="c.secret", dir="asc")], 0, 10, allowed_columns={"c.secret"})
+        for field in (["c.secret"], ["a.b", "c"], ["a", "b.c"]):
+            with pytest.raises(FieldNotAllowedError, match="ambiguous"):
+                build_select(
+                    "t", FilterDescriptor(field=field, operator="isNull"), [], 0, 10, allowed_columns={"c.secret", "a.b.c"}
+                )
         build_select("t", sneaky, [], 0, 10)  # no allowlist: unchanged behavior
 
     def test_meili_dotted_string_is_the_nested_attribute_path(self):

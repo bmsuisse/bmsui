@@ -47,8 +47,9 @@ Meilisearch: `build_search_params(state.filter, state.sort, offset, limit)` retu
 - Filter/sort **values** are always bound parameters. Column **names** are quoted identifiers by sqlglot, so a hostile
   field name cannot break out of the statement, but it can still address any column of the table.
 - Pass `allowed_columns` (dotted keys, e.g. `"c.name"` for the path `["c", "name"]`) to reject filters/sorts on anything
-  else. Without it a client can probe hidden columns through filter results (an oracle). In SQL a plain string field
-  containing a dot is refused under an allowlist (it would be a single quoted identifier, not `c.name`). Same
+  else. Without it a client can probe hidden columns through filter results (an oracle). In SQL a path segment
+  containing a dot (`"c.name"` as a string, `["c.name"]`, `["a.b", "c"]`) is refused under an allowlist: it would be one
+  quoted identifier, not a qualified path. Same
   parameter on the Meilisearch builders, where `"a.b"` and `["a", "b"]` are the same nested attribute.
 - `table` is **trusted, developer-supplied** input: it is parsed, not bound. Never pass client input; if you pick it
   from a request path, pass `allowed_tables`. More than three parts, a trailing alias or a SQL comment in the name are rejected.
@@ -57,7 +58,8 @@ Meilisearch: `build_search_params(state.filter, state.sort, offset, limit)` retu
   `max_filter_depth` (32 nested composites) and `max_sort_fields` (16), the last three raising `FilterTooComplexError`.
   Fields/tables off the allowlist raise `FieldNotAllowedError`. `GridState` enforces `0 <= page <= 100 000` and
   `1 <= pageSize <= 10 000` at parse time (a 422 in FastAPI); only the frontend's "unbounded" `pageSize`
-  (`Number.MAX_SAFE_INTEGER`, sent when `showPagination={false}`) is clamped to 10 000 instead of rejected.
+  (`Number.MAX_SAFE_INTEGER`, sent when `showPagination={false}`) is clamped to 10 000 instead of rejected, so a
+  server-mode grid without pagination controls shows at most 10 000 rows; keep paging on for larger result sets.
 - Meilisearch: non-finite numbers are rejected, and sort fields that are empty or start with `_geo` are refused.
 
 ## Index caveat

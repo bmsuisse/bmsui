@@ -75,15 +75,16 @@ def check_field_allowed(
 ) -> None:
     """Raises `FieldNotAllowedError` unless `allowed` is None or contains the dotted field key.
 
-    `dotted_strings_are_paths=False` is for SQL, where the string `"t.secret"` is a single
-    quoted identifier but `["t", "secret"]` is the qualified column `t.secret`: a plain string
-    containing a dot is then refused outright, so an allowlist entry `"t.secret"` can only
-    ever admit the qualified path.
+    `dotted_strings_are_paths=False` is for SQL, where the string `"t.secret"` is ONE quoted
+    identifier but `["t", "secret"]` is the qualified column `t.secret`. Under an allowlist any
+    path segment containing a dot is then refused, so the dotted key of an allowlist entry
+    can only ever admit the qualified path.
     """
     if allowed is None:
         return
-    if isinstance(field, str) and "." in field and not dotted_strings_are_paths:
-        raise FieldNotAllowedError(f"field {field!r} is not allowed (pass a pre-qualified path as a list)")
+    segments = [field] if isinstance(field, str) else field
+    if not dotted_strings_are_paths and any("." in segment for segment in segments):
+        raise FieldNotAllowedError(f"field {field_key(field)!r} is not allowed (a '.' inside a path segment is ambiguous)")
     if field_key(field) not in allowed:
         raise FieldNotAllowedError(f"field {field_key(field)!r} is not allowed")
 
