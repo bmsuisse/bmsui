@@ -15,10 +15,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: oven-sh/setup-bun@v2
-      - run: bun install --frozen-lockfile
-      - working-directory: packages/ui
-        run: bunx playwright install --with-deps chromium
+      - uses: ./.github/actions/bun-install
+      - uses: ./.github/actions/playwright-browsers
+        with:
+          browsers: chromium
+          working-directory: packages/ui
       - working-directory: packages/ui
         run: bun run build-storybook
       - working-directory: packages/ui

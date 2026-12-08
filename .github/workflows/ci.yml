@@ -5,14 +5,19 @@ on:
     branches: [main]
   workflow_call:
 
+# Only superseded pull_request runs are cancelled. When this workflow is called from
+# release.yml (push to main) the group is unique per run, so it never cancels anything.
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   ts-check:
     name: "TS: typecheck + vitest (@bmsuisse/ui, @bmsuisse/datagrid)"
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: oven-sh/setup-bun@v2
-      - run: bun install --frozen-lockfile
+      - uses: ./.github/actions/bun-install
       - run: bun run check
       - name: "API report is up to date (packages/*/api-report.md)"
         run: |
@@ -29,6 +34,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v3
+        with:
+          enable-cache: true
+          cache-dependency-glob: python/datagrid/uv.lock
       - working-directory: python/datagrid
         run: |
           uv sync --all-extras --all-groups
@@ -37,14 +45,25 @@ jobs:
           uv run pytest
 
   php-check:
-    name: "PHP: phpunit (bmsui-blade)"
+    # The 8.3 leg keeps the original check name, in case a ruleset requires it.
+    name: "${{ matrix.php == '8.3' && 'PHP: phpunit (bmsui-blade)' || format('PHP {0}: phpunit (bmsui-blade)', matrix.php) }}"
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # composer.json requires ^8.2
+        php: ["8.2", "8.3"]
     steps:
       - uses: actions/checkout@v4
       - uses: shivammathur/setup-php@v2
         with:
-          php-version: "8.3"
+          php-version: ${{ matrix.php }}
           tools: composer
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/composer/files
+          key: composer-${{ runner.os }}-${{ matrix.php }}-${{ hashFiles('php/bmsui-blade/composer.json') }}
+          restore-keys: composer-${{ runner.os }}-${{ matrix.php }}-
       - working-directory: php/bmsui-blade
         run: |
           composer install --no-interaction --prefer-dist
@@ -55,13 +74,26 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: oven-sh/setup-bun@v2
+      - uses: ./.github/actions/bun-install
       - uses: astral-sh/setup-uv@v3
-      - run: bun install --frozen-lockfile
+        with:
+          enable-cache: true
+          cache-dependency-glob: |
+            e2e/server/uv.lock
+            python/datagrid/uv.lock
       - working-directory: e2e/server
-        run: uv sync --all-extras --all-groups
-      - working-directory: packages/datagrid
-        run: bunx playwright install --with-deps chromium
+        run: |
+          uv sync --all-extras --all-groups
+          uv run ruff check .
+      - uses: ./.github/actions/playwright-browsers
+        with:
+          browsers: chromium
+          working-directory: packages/datagrid
+      # ~350 MB; keyed on the script, which pins the Meilisearch version.
+      - uses: actions/cache@v4
+        with:
+          path: e2e/server/bin
+          key: meilisearch-${{ runner.os }}-${{ hashFiles('e2e/server/scripts/setup-meilisearch.sh') }}
       - working-directory: packages/datagrid
         run: bun run e2e
         env:
@@ -72,10 +104,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: oven-sh/setup-bun@v2
-      - run: bun install --frozen-lockfile
-      - working-directory: packages/ui
-        run: bunx playwright install --with-deps chromium webkit
+      - uses: ./.github/actions/bun-install
+      - uses: ./.github/actions/playwright-browsers
+        with:
+          browsers: chromium webkit
+          working-directory: packages/ui
       - working-directory: packages/ui
         run: bun run test:e2e
         env:
@@ -94,10 +127,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: oven-sh/setup-bun@v2
-      - run: bun install --frozen-lockfile
-      - working-directory: packages/ui
-        run: bunx playwright install --with-deps chromium
+      - uses: ./.github/actions/bun-install
+      - uses: ./.github/actions/playwright-browsers
+        with:
+          browsers: chromium
+          working-directory: packages/ui
       - working-directory: packages/ui
         run: bun run build-storybook
       - name: Smoke + visual diff (smoke only until baselines are committed)
