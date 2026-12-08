@@ -217,6 +217,16 @@ class TestTableName:
         build_select(table, None, [], 0, 10)
         build_count(table, None)
 
+    def test_table_is_parsed_in_the_target_dialect(self):
+        sql, _ = build_select("[dbo].[Order Details]", None, [], 0, 10, dialect="tsql")
+        assert sql.startswith("SELECT * FROM [dbo].[Order Details]")
+        sql, _ = build_count("`db`.`orders`", None, dialect="mysql")
+        assert sql.endswith("FROM `db`.`orders`")
+
+    def test_unparseable_table_is_a_valueerror(self):
+        with pytest.raises(ValueError, match="invalid table name"):
+            build_select("a..", None, [], 0, 10)
+
     def test_injection_attempt_in_a_table_is_quoted_not_executed(self):
         sql, _ = build_select("t; DROP TABLE x", None, [], 0, 10)
         assert sql.startswith('SELECT * FROM "t; DROP TABLE x"')

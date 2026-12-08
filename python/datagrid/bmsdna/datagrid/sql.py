@@ -29,6 +29,7 @@ from functools import lru_cache
 
 from sqlglot import exp
 from sqlglot.dialects.dialect import Dialect
+from sqlglot.errors import SqlglotError
 
 from bmsdna.datagrid.filters import (
     MAX_OFFSET,
@@ -362,7 +363,7 @@ def _apply_sort(query: exp.Select, sort: list[SortDescriptor]) -> exp.Select:
     return query
 
 
-def _table_expr(table: str, allowed_tables: Collection[str] | None) -> exp.Table:
+def _table_expr(table: str, dialect: str | None, allowed_tables: Collection[str] | None) -> exp.Table:
     """Parses `table` (a trusted, developer-supplied name; never client input).
 
     Rejects what is almost certainly a mistake or an injection attempt that sqlglot would
@@ -371,7 +372,10 @@ def _table_expr(table: str, allowed_tables: Collection[str] | None) -> exp.Table
     """
     if allowed_tables is not None and table not in allowed_tables:
         raise FieldNotAllowedError(f"table {table!r} is not allowed")
-    parsed = exp.to_table(table)
+    try:
+        parsed = exp.to_table(table, dialect=dialect)
+    except SqlglotError as e:
+        raise ValueError(f"invalid table name: {table!r}") from e
     if len(parsed.parts) > 3 or parsed.comments or parsed.alias:
         raise ValueError(f"invalid table name: {table!r}")
     return parsed
@@ -414,7 +418,7 @@ def build_select(
     )
     validate_sort(sort, allowed_columns, max_fields=max_sort_fields, dotted_strings_are_paths=False)
     ctx = _Ctx(dialect)
-    query = exp.select("*").from_(_table_expr(table, allowed_tables))
+    query = exp.select("*").from_(_table_expr(table, dialect, allowed_tables))
     if filter is not None:
         query = query.where(_build_condition(filter, ctx), copy=False)
     query = _apply_sort(query, sort)
@@ -444,7 +448,7 @@ def build_count(
         dotted_strings_are_paths=False,
     )
     ctx = _Ctx(dialect)
-    query = exp.select(exp.Count(this=exp.Star()).as_("cnt")).from_(_table_expr(table, allowed_tables))
+    query = exp.select(exp.Count(this=exp.Star()).as_("cnt")).from_(_table_expr(table, dialect, allowed_tables))
     if filter is not None:
         query = query.where(_build_condition(filter, ctx), copy=False)
     return query.sql(dialect=dialect), ctx.params
