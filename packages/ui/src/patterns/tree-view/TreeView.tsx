@@ -1,6 +1,7 @@
 import { ChevronRightIcon } from "@heroicons/react/24/outline";
-import type { HTMLAttributes, KeyboardEvent, ReactNode } from "react";
-import { forwardRef, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import type { HTMLAttributes, KeyboardEvent, ReactElement, ReactNode } from "react";
+import { forwardRef, memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useIsomorphicLayoutEffect } from "../../lib/useIsomorphicLayoutEffect";
 import { cn } from "../../lib/utils";
 import { Checkbox } from "../../primitives/checkbox";
 import { getI18n, useLabels } from "../../i18n/locale";
@@ -97,6 +98,126 @@ function useControllable<T>(value: T | undefined, defaultValue: T, onChange?: (v
   );
   return [current, set];
 }
+
+interface TreeRowProps {
+  node: TreeViewNode;
+  level: number;
+  setSize: number;
+  posInSet: number;
+  isBranch: boolean;
+  expanded: boolean;
+  selected: boolean;
+  checked: boolean | "indeterminate";
+  checkable: boolean;
+  selectable: boolean;
+  loading: boolean;
+  error: boolean;
+  tabbable: boolean;
+  indent: number;
+  fade: string;
+  animated: boolean;
+  renderNode: TreeViewProps["renderNode"];
+  /** The three callbacks are stable (not recreated per render): rows are memoized on them. */
+  onFocusRow: (id: string) => void;
+  onClickRow: (id: string, target: HTMLElement, currentTarget: HTMLElement) => void;
+  onToggleRow: (id: string) => void;
+}
+
+/** One node row. Memoized so moving focus or toggling one node re-renders that row, not all of them. */
+const TreeRow = memo(function TreeRow({
+  node,
+  level,
+  setSize,
+  posInSet,
+  isBranch,
+  expanded,
+  selected,
+  checked,
+  checkable,
+  selectable,
+  loading,
+  error,
+  tabbable,
+  indent,
+  fade,
+  animated,
+  renderNode,
+  onFocusRow,
+  onClickRow,
+  onToggleRow,
+}: TreeRowProps): ReactElement {
+  const state: TreeViewNodeState = { level, expanded, selected, checked, loading, error, isBranch };
+    return (
+      <div
+        role="treeitem"
+        data-node-id={node.id}
+        data-state={selected ? "selected" : undefined}
+        tabIndex={tabbable ? 0 : -1}
+        aria-level={level}
+        aria-setsize={setSize}
+        aria-posinset={posInSet}
+        aria-expanded={isBranch ? expanded : undefined}
+        aria-selected={checkable || !selectable ? undefined : selected}
+        aria-checked={checkable ? (checked === "indeterminate" ? "mixed" : checked) : undefined}
+        aria-disabled={node.disabled || undefined}
+        aria-busy={loading || undefined}
+        onFocus={(e) => {
+          if (e.target === e.currentTarget) onFocusRow(node.id);
+        }}
+        onClick={(e) => onClickRow(node.id, e.target as HTMLElement, e.currentTarget)}
+        style={{ paddingLeft: `${(level - 1) * indent + 4}px` }}
+        className={cn(
+          "flex min-h-8 min-w-0 cursor-default select-none items-center gap-1 rounded-md pr-2 outline-none pointer-coarse:min-h-11",
+          "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
+          "hover:bg-foreground/6",
+          selected && "bg-primary/15 dark:bg-ring/25",
+          node.disabled && "cursor-not-allowed opacity-50 hover:bg-transparent",
+          fade,
+        )}
+      >
+        <span
+          aria-hidden
+          className={cn("flex size-6 shrink-0 items-center justify-center text-muted-foreground", isBranch && !node.disabled && "cursor-pointer")}
+          onClick={(e) => {
+            if (!isBranch || node.disabled) return;
+            e.stopPropagation();
+            onToggleRow(node.id);
+          }}
+        >
+          {isBranch && (
+            <ChevronRightIcon
+              className={cn("size-4", animated && "transition-transform duration-150 ease-out motion-reduce:transition-none", expanded && "rotate-90")}
+            />
+          )}
+        </span>
+        {checkable && (
+          <Checkbox
+            aria-hidden
+            tabIndex={-1}
+            checked={checked}
+            disabled={node.disabled}
+            className="pointer-events-none mr-1 shrink-0"
+          />
+        )}
+        <span className="flex min-w-0 flex-1 items-center gap-2 py-1">
+          {renderNode ? (
+            renderNode(node, state)
+          ) : (
+            <>
+              {node.icon && (
+                <span aria-hidden className="flex shrink-0 items-center text-muted-foreground [&_svg]:size-4">
+                  {node.icon}
+                </span>
+              )}
+              <span className="min-w-0 break-words" title={node.label}>
+                {node.label}
+              </span>
+            </>
+          )}
+        </span>
+      </div>
+    );
+});
 
 /**
  * Standalone tree following the WAI-ARIA tree pattern: roving tabindex, Up/Down/Left/Right/Home/End,
@@ -376,6 +497,31 @@ export const TreeView = /* @__PURE__ */ forwardRef<HTMLDivElement, TreeViewProps
     else if (ref) ref.current = el;
   };
 
+  // Rows are memoized, so they get callbacks that never change identity and read the latest state from here.
+  const latest = useRef({ rows: nodeRows, mode, select, setOpen, onActivate });
+  useIsomorphicLayoutEffect(() => {
+    latest.current = { rows: nodeRows, mode, select, setOpen, onActivate };
+  });
+  const onFocusRow = useCallback((id: string) => setActiveId(id), []);
+  const onClickRow = useCallback((id: string, target: HTMLElement, currentTarget: HTMLElement) => {
+    // Controls rendered by `renderNode` (buttons, links, menus) handle their own clicks.
+    const inner = target.closest?.("button, a, input, select, textarea, [role=menuitem]");
+    if (inner && inner !== currentTarget && currentTarget.contains(inner)) return;
+    setActiveId(id);
+    const { rows, mode: currentMode, select: pick, setOpen: open, onActivate: activate } = latest.current;
+    const row = rows.find((r) => r.node.id === id);
+    if (!row || row.node.disabled) return;
+    if (currentMode !== "none") pick(row.node);
+    else if (row.isBranch) open(id, !row.expanded);
+    activate?.(row.node);
+  }, []);
+  const onToggleRow = useCallback((id: string) => {
+    const row = latest.current.rows.find((r) => r.node.id === id);
+    if (!row || !row.isBranch || row.node.disabled) return;
+    setActiveId(id);
+    latest.current.setOpen(id, !row.expanded);
+  }, []);
+
   if (nodes.length === 0) {
     return (
       <p className={cn("p-2 text-sm text-muted-foreground", className)} data-slot="tree-view-empty">
@@ -427,95 +573,30 @@ export const TreeView = /* @__PURE__ */ forwardRef<HTMLDivElement, TreeViewProps
         const { node } = row;
         const isChecked = checkable ? checkState(node, selectedSet) : false;
         const isSelected = !checkable && mode !== "none" && selectedSet.has(node.id);
-        const state: TreeViewNodeState = {
-          level: row.level,
-          expanded: row.expanded,
-          selected: isSelected,
-          checked: isChecked,
-          loading: loadingIds.has(node.id),
-          error: errorIds.has(node.id),
-          isBranch: row.isBranch,
-        };
         return (
-          <div
+          <TreeRow
             key={node.id}
-            role="treeitem"
-            data-node-id={node.id}
-            data-state={isSelected ? "selected" : undefined}
-            tabIndex={node.id === effectiveActive ? 0 : -1}
-            aria-level={row.level}
-            aria-setsize={row.setSize}
-            aria-posinset={row.posInSet}
-            aria-expanded={row.isBranch ? row.expanded : undefined}
-            aria-selected={checkable || mode === "none" ? undefined : isSelected}
-            aria-checked={checkable ? (isChecked === "indeterminate" ? "mixed" : isChecked) : undefined}
-            aria-disabled={node.disabled || undefined}
-            aria-busy={state.loading || undefined}
-            onFocus={(e) => {
-              if (e.target === e.currentTarget) setActiveId(node.id);
-            }}
-            onClick={(e) => {
-              // Controls rendered by `renderNode` (buttons, links, menus) handle their own clicks.
-              const inner = (e.target as HTMLElement).closest?.("button, a, input, select, textarea, [role=menuitem]");
-              if (inner && inner !== e.currentTarget && e.currentTarget.contains(inner)) return;
-              setActiveId(node.id);
-              if (node.disabled) return;
-              if (mode !== "none") select(node);
-              else if (row.isBranch) setOpen(node.id, !row.expanded);
-              onActivate?.(node);
-            }}
-            style={{ paddingLeft: `${(row.level - 1) * indent + 4}px` }}
-            className={cn(
-              "flex min-h-8 min-w-0 cursor-default select-none items-center gap-1 rounded-md pr-2 outline-none pointer-coarse:min-h-11",
-              "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
-              "hover:bg-foreground/6",
-              isSelected && "bg-primary/15 dark:bg-ring/25",
-              node.disabled && "cursor-not-allowed opacity-50 hover:bg-transparent",
-              fade,
-            )}
-          >
-            <span
-              aria-hidden
-              className={cn("flex size-6 shrink-0 items-center justify-center text-muted-foreground", row.isBranch && !node.disabled && "cursor-pointer")}
-              onClick={(e) => {
-                if (!row.isBranch || node.disabled) return;
-                e.stopPropagation();
-                setActiveId(node.id);
-                setOpen(node.id, !row.expanded);
-              }}
-            >
-              {row.isBranch && (
-                <ChevronRightIcon
-                  className={cn("size-4", animated && "transition-transform duration-150 ease-out motion-reduce:transition-none", row.expanded && "rotate-90")}
-                />
-              )}
-            </span>
-            {checkable && (
-              <Checkbox
-                aria-hidden
-                tabIndex={-1}
-                checked={isChecked}
-                disabled={node.disabled}
-                className="pointer-events-none mr-1 shrink-0"
-              />
-            )}
-            <span className="flex min-w-0 flex-1 items-center gap-2 py-1">
-              {renderNode ? (
-                renderNode(node, state)
-              ) : (
-                <>
-                  {node.icon && (
-                    <span aria-hidden className="flex shrink-0 items-center text-muted-foreground [&_svg]:size-4">
-                      {node.icon}
-                    </span>
-                  )}
-                  <span className="min-w-0 break-words" title={node.label}>
-                    {node.label}
-                  </span>
-                </>
-              )}
-            </span>
-          </div>
+            node={node}
+            level={row.level}
+            setSize={row.setSize}
+            posInSet={row.posInSet}
+            isBranch={row.isBranch}
+            expanded={row.expanded}
+            selected={isSelected}
+            checked={isChecked}
+            checkable={checkable}
+            selectable={mode !== "none"}
+            loading={loadingIds.has(node.id)}
+            error={errorIds.has(node.id)}
+            tabbable={node.id === effectiveActive}
+            indent={indent}
+            fade={fade}
+            animated={animated}
+            renderNode={renderNode}
+            onFocusRow={onFocusRow}
+            onClickRow={onClickRow}
+            onToggleRow={onToggleRow}
+          />
         );
       })}
     </div>

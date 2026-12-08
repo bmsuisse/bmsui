@@ -1,16 +1,13 @@
 import { XMarkIcon } from "@heroicons/react/24/outline";
 import type { ComponentProps, KeyboardEvent, ReactElement, ReactNode } from "react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
+import { useIsomorphicLayoutEffect } from "../../lib/useIsomorphicLayoutEffect";
 import { type ErrorInput, toErrorInfo } from "../../lib/errorState";
 import { cn } from "../../lib/utils";
 import { InlineError } from "../error-state/ErrorState";
-import {
-  buildRenderChunks,
-  groupCheckState,
-  groupMembers,
-  type OptionRow,
-} from "../../lib/optionGrouping";
-import { renderGridOptions, type GridColumn } from "../../lib/optionGrid";
+import { buildRenderChunks, groupMembers } from "../../lib/optionGrouping";
+import { GridOptions, type GridColumn } from "../../lib/optionGrid";
+import { groupCheckStates, OptionChunks, optionDomId, useActiveRow } from "../../lib/optionList";
 import { Popover, PopoverAnchor, PopoverContent } from "../../primitives/popover";
 import { useIntegratedI18n } from "../../i18n/locale";
 
@@ -123,11 +120,19 @@ export function TagCombobox({
   const inputRef = useRef<HTMLInputElement>(null);
   const fieldRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
+  const [listEl, setListEl] = useState<HTMLDivElement | null>(null);
+  // True while the cursor was last moved by the pointer: that row is already on screen, so no scrolling.
+  const pointerMovedActive = useRef(false);
+  const listId = `${useId()}-listbox`;
 
-  const selectedOptions = useMemo(
-    () => value.map((v) => options.find((o) => o.value === v) ?? { value: v, label: v }),
-    [options, value],
-  );
+  // A Set, so each of the (up to thousands of) rows checks its selection in O(1).
+  const selectedSet = useMemo(() => new Set(value), [value]);
+
+  const selectedOptions = useMemo(() => {
+    const byValue = new Map<string, TagComboboxOption>();
+    for (const o of options) if (!byValue.has(o.value)) byValue.set(o.value, o);
+    return value.map((v) => byValue.get(v) ?? { value: v, label: v });
+  }, [options, value]);
 
   // In server-driven search mode (`onSearchChange` given), `options` is assumed
   // to already be the caller's current result set — filtering it again locally
@@ -172,6 +177,7 @@ export function TagCombobox({
 
   function toggleOption(option: TagComboboxOption): void {
     if (option.disabled) return;
+    pointerMovedActive.current = false;
     const next = value.includes(option.value) ? value.filter((v) => v !== option.value) : [...value, option.value];
     onChange(next);
     updateSearch("");
@@ -187,7 +193,9 @@ export function TagCombobox({
     onChange(value.filter((existing) => existing !== v));
   }
 
-  const groupLabel = (group: string): string => groupLabels?.[group] ?? group;
+
+  // Over the full `options`, not `visibleOptions`: a group's checkbox reflects members the search is hiding too.
+  const groupStates = useMemo(() => groupCheckStates(options, selectedSet), [options, selectedSet]);
 
   // Deliberately uses the full `options` list, not `visibleOptions` -- a
   // group's checkbox/toggle must reflect and act on every member, including
@@ -196,7 +204,7 @@ export function TagCombobox({
   function toggleGroup(group: string): void {
     const members = groupMembers(options, group);
     const next =
-      groupCheckState(options, value, group) === "checked"
+      groupStates.get(group) === "checked"
         ? value.filter((v) => !members.includes(v))
         : Array.from(new Set([...value, ...members]));
     onChange(next);
@@ -204,6 +212,29 @@ export function TagCombobox({
   }
 
   const hasError = toErrorInfo(error) !== undefined;
+
+  // Rows are memoized, so they get callbacks that never change identity and read the latest state from here.
+  const latest = useRef({ visibleOptions, toggleOption, toggleGroup });
+  useIsomorphicLayoutEffect(() => {
+    latest.current = { visibleOptions, toggleOption, toggleGroup };
+  });
+  const onToggleGroup = useCallback((group: string) => latest.current.toggleGroup(group), []);
+  const groupLabel = useCallback((group: string): string => groupLabels?.[group] ?? group, [groupLabels]);
+  const selectAllLabel = useCallback(
+    (group: string) => t("combobox.selectAllOfGroup", { group: groupLabel(group) }),
+    [t, groupLabel],
+  );
+  const onSelectIndex = useCallback((index: number) => {
+    const option = latest.current.visibleOptions[index];
+    if (option) latest.current.toggleOption(option);
+  }, []);
+  const onHoverIndex = useCallback((index: number) => {
+    pointerMovedActive.current = true;
+    setActiveIndex(index);
+  }, []);
+
+  const listShown = open && !loading && !hasError;
+  useActiveRow(listEl, activeIndex, listShown, pointerMovedActive, [visibleOptions, columns]);
 
   /** Moves focus to the first tab stop after the field, skipping the popup, like Tab would with the list closed. */
   function focusAfterField(): void {
@@ -234,10 +265,12 @@ export function TagCombobox({
   function handleKeyDown(event: KeyboardEvent<HTMLInputElement>): void {
     if (event.key === "ArrowDown") {
       event.preventDefault();
+      pointerMovedActive.current = false;
       setOpen(true);
       setActiveIndex((i) => Math.min(i + 1, Math.max(visibleOptions.length - 1, 0)));
     } else if (event.key === "ArrowUp") {
       event.preventDefault();
+      pointerMovedActive.current = false;
       setActiveIndex((i) => Math.max(i - 1, 0));
     } else if (event.key === "Enter") {
       event.preventDefault();
@@ -271,45 +304,18 @@ export function TagCombobox({
     }
   }
 
-  function renderOption({ option, index }: OptionRow<TagComboboxOption>): ReactElement {
-    const isSelected = value.includes(option.value);
-    const isActive = index === activeIndex;
-    return (
-      <button
-        key={option.value}
-        type="button"
-        role="option"
-        aria-selected={isSelected}
-        disabled={option.disabled}
-        data-testid={testId ? `${testId}-option` : undefined}
-        data-option-value={option.value}
-        onMouseEnter={() => setActiveIndex(index)}
-        onClick={() => toggleOption(option)}
-        className={cn(
-          "flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-left text-sm outline-none disabled:pointer-events-none disabled:opacity-50",
-          isActive && "bg-accent text-accent-foreground",
-        )}
-      >
-        <input
-          type="checkbox"
-          checked={isSelected}
-          readOnly
-          tabIndex={-1}
-          className="pointer-events-none h-3.5 w-3.5 shrink-0 accent-primary"
-        />
-        <span className="truncate">{option.label}</span>
-      </button>
-    );
-  }
-
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverAnchor asChild>
         <div
           ref={fieldRef}
           data-testid={testId}
+          // ARIA 1.1 combobox: the field wraps the text input, which keeps its textbox role
+          // (so `getByRole("textbox")` consumers keep working) and carries the active option.
           role="combobox"
+          aria-haspopup="listbox"
           aria-expanded={open}
+          aria-controls={listId}
           aria-disabled={disabled}
           className={cn(
             "flex min-h-9 w-full flex-wrap items-center gap-1.5 rounded-md border border-input bg-transparent px-2 py-1.5 text-sm",
@@ -349,6 +355,11 @@ export function TagCombobox({
             disabled={disabled}
             placeholder={selectedOptions.length === 0 ? placeholder : undefined}
             aria-label={placeholder}
+            aria-controls={listId}
+            aria-autocomplete="list"
+            aria-activedescendant={
+              listShown && visibleOptions[activeIndex] ? optionDomId(listId, activeIndex) : undefined
+            }
             className="min-w-24 flex-1 bg-transparent outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed"
             onFocus={() => setOpen(true)}
             onBlur={(event) => {
@@ -396,7 +407,14 @@ export function TagCombobox({
           if (fieldRef.current?.contains(event.target as Node)) event.preventDefault();
         }}
       >
-        <div role={hasError ? undefined : "listbox"} className={cn("max-h-60 overflow-y-auto", !columns && "flex flex-col gap-0.5")}>
+        <div
+          ref={setListEl}
+          id={listId}
+          role={hasError ? undefined : "listbox"}
+          aria-label={hasError ? undefined : placeholder}
+          aria-multiselectable={hasError ? undefined : true}
+          className={cn("max-h-60 overflow-y-auto", !columns && "flex flex-col gap-0.5")}
+        >
           {loading ? (
             <p className="py-2 text-center text-sm text-muted-foreground">{loadingMessage}</p>
           ) : hasError ? (
@@ -406,49 +424,33 @@ export function TagCombobox({
           ) : visibleOptions.length === 0 ? (
             <p className="py-2 text-center text-sm text-muted-foreground">{emptyMessage}</p>
           ) : columns ? (
-            renderGridOptions({
-              columns,
-              options: visibleOptions,
-              activeIndex,
-              multiple: true,
-              isSelected: (option) => value.includes(option.value),
-              onSelect: toggleOption,
-              onHover: setActiveIndex,
-              testId,
-            })
+            <GridOptions
+              columns={columns}
+              options={visibleOptions}
+              multiple
+              selected={selectedSet}
+              onSelect={onSelectIndex}
+              onHover={onHoverIndex}
+              listId={listId}
+              testId={testId}
+            />
           ) : (
-            renderChunks.map((chunk) => {
-              if (chunk.kind === "single") return renderOption(chunk.row);
-              const headerState = groupCheckState(options, value, chunk.group);
-              return (
-                // The header and every one of its group's rows share this wrapper -- its
-                // bounds are the sticky header's containing block, so `sticky top-0` keeps
-                // the header pinned for the group's whole scroll extent instead of just
-                // past its first row. Spacing above a group lives on this wrapper's
-                // `pt-1`/`first:pt-0`, not on the header itself -- see `Combobox`'s own
-                // identical structure for why both of these matter.
-                <div key={`group-${chunk.group}`} className="flex flex-col gap-0.5 pt-1 first:pt-0">
-                  <div
-                    data-group-header
-                    className="sticky top-0 z-10 flex items-center gap-2 rounded-sm bg-muted px-2 py-1.5 text-sm font-semibold text-foreground"
-                  >
-                    <input
-                      type="checkbox"
-                      checked={headerState === "checked"}
-                      ref={(el) => {
-                        if (el) el.indeterminate = headerState === "indeterminate";
-                      }}
-                      onChange={() => toggleGroup(chunk.group)}
-                      onClick={(event) => event.stopPropagation()}
-                      className="h-3.5 w-3.5 shrink-0 accent-primary"
-                      aria-label={t("combobox.selectAllOfGroup", { group: groupLabel(chunk.group) })}
-                    />
-                    <span className="truncate">{groupLabel(chunk.group)}</span>
-                  </div>
-                  {chunk.rows.map(renderOption)}
-                </div>
-              );
-            })
+            <OptionChunks
+              chunks={renderChunks}
+              selected={selectedSet}
+              groupStates={groupStates}
+              listId={listId}
+              checkbox
+              groupCheckbox
+              hoverHighlight={false}
+              wrap={false}
+              testId={testId}
+              onSelect={onSelectIndex}
+              onHover={onHoverIndex}
+              onToggleGroup={onToggleGroup}
+              groupLabel={groupLabel}
+              selectAllLabel={selectAllLabel}
+            />
           )}
         </div>
       </PopoverContent>
