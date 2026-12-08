@@ -11,14 +11,15 @@ const FALLBACK_ROW_HEIGHT = 40;
  */
 export function useRowHeightEstimate(fixedHeight: number | undefined): {
   estimateSize: () => number;
-  /** Learns the estimate from a mounted, plain (single-line-height) row; a no-op once known or when a fixed height was given. */
+  /** Learns the estimate from a mounted plain row; a no-op once known or when a fixed height was given. */
   seedFromRow: (el: Element) => void;
 } {
   const seedRef = useRef<number | undefined>(undefined);
   const estimateSize = useCallback(() => fixedHeight ?? seedRef.current ?? FALLBACK_ROW_HEIGHT, [fixedHeight]);
   const seedFromRow = useCallback(
     (el: Element): void => {
-      if (fixedHeight !== undefined || seedRef.current !== undefined) return;
+      // The first row of a border-collapsed table is measured half a border shorter than the rest.
+      if (fixedHeight !== undefined || seedRef.current !== undefined || el.getAttribute("data-index") === "0") return;
       const height = el.getBoundingClientRect().height;
       if (height > 0) seedRef.current = height;
     },
