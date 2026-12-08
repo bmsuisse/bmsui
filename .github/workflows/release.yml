@@ -10,11 +10,12 @@ on:
         type: boolean
         default: false
 
-# One release run at a time, never cancelled mid-publish. A run waiting behind another is
-# replaced by a newer one; that is fine because `plan` and the docs deploy work from the
-# state of the commit they run on, not from the individual push.
+# Never cancel a release run. Runs are grouped per commit only, so a manual re-dispatch on the
+# same commit queues behind the push run; runs for different commits are not serialized or
+# dropped (a queued run is replaced by a newer one in the same group, and that would skip the
+# version bump of the dropped commit).
 concurrency:
-  group: release
+  group: release-${{ github.sha }}
   cancel-in-progress: false
 
 jobs:
@@ -232,18 +233,27 @@ jobs:
       - id: pypi
         name: Already on PyPI?
         run: |
-          STATUS=$(curl -s -o /dev/null -w '%{http_code}' "https://pypi.org/pypi/bmsdna-datagrid/${{ needs.plan.outputs.python_version }}/json")
+          STATUS=$(curl -s -o pypi.json -w '%{http_code}' "https://pypi.org/pypi/bmsdna-datagrid/${{ needs.plan.outputs.python_version }}/json")
           case "$STATUS" in
-            200) echo "published=true" >> "$GITHUB_OUTPUT" ;;
+            200)
+              # Skip only when every built file is there; a partial upload is completed below.
+              if [ "$(jq '.urls | length' pypi.json)" -ge "$(ls python/datagrid/dist | wc -l)" ]; then
+                echo "published=true" >> "$GITHUB_OUTPUT"
+              else
+                echo "published=false" >> "$GITHUB_OUTPUT"
+              fi ;;
             404) echo "published=false" >> "$GITHUB_OUTPUT" ;;
             *) echo "::error::Unexpected HTTP $STATUS from PyPI"; exit 1 ;;
           esac
+          rm -f pypi.json
       - name: Publish to PyPI (OIDC trusted publishing)
         if: steps.pypi.outputs.published != 'true'
         # Pinned to the commit of release tag v1.14.3 (was the floating release/v1 branch).
         uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
         with:
           packages-dir: python/datagrid/dist
+          # A first attempt may have uploaded only some of the files (sdist, wheel).
+          skip-existing: true
       - name: Tag release
         run: |
           TAG="bmsdna-datagrid@${{ needs.plan.outputs.python_version }}"
