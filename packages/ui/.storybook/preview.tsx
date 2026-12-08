@@ -49,7 +49,7 @@ const preview: Preview = {
       },
     },
     brand: {
-      description: "Brand theme (OneSales tenants, BME group)",
+      description: "Brand theme (OneSales tenants, BME group, BMN)",
       toolbar: {
         title: "Brand",
         icon: "paintbrush",
@@ -57,6 +57,7 @@ const preview: Preview = {
           { value: "default", title: "None (reference tokens)", icon: "circlehollow" },
           { value: "bms", title: "BMS", left: "🔴" },
           { value: "bme", title: "BME", left: "🟥" },
+          { value: "bmn", title: "BMN", left: "🟧" },
           { value: "proone", title: "ProOne", left: "🔵" },
           { value: "procasa", title: "ProCasa", left: "🟤" },
         ],

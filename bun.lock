@@ -31,7 +31,7 @@
     },
     "packages/datagrid": {
       "name": "@bmsuisse/datagrid",
-      "version": "0.46.0",
+      "version": "0.48.3",
       "dependencies": {
         "@base-ui/react": "1.9.0",
         "@heroicons/react": "^2.2.0",
@@ -86,7 +86,7 @@
     },
     "packages/ui": {
       "name": "@bmsuisse/ui",
-      "version": "0.35.3",
+      "version": "0.38.0",
       "dependencies": {
         "@base-ui/react": "1.9.0",
         "@heroicons/react": "^2.2.0",
@@ -95,6 +95,7 @@
         "tailwind-merge": "^2.6.0",
       },
       "devDependencies": {
+        "@fontsource-variable/public-sans": "^5.3.1",
         "@playwright/test": "^1.49.1",
         "@storybook/addon-a11y": "^10.6.7",
         "@storybook/addon-docs": "^10.6.7",
@@ -641,6 +642,8 @@
     "@floating-ui/utils": ["@floating-ui/utils@0.2.12", "", {}, "sha512-HpCo8tmWzLVad5s2d19EhAz5zqrrQ6s69qd6moPMQvkOuSwDT1YgRfWSVuc4ennqrgv3OHppiOGMQ7oC13yIww=="],
 
     "@fontsource-variable/inter": ["@fontsource-variable/inter@5.3.0", "", {}, "sha512-OupL48va4JNofb97w6NYeF9S7W/kHNKM0Er8Dem5nqi4jeOLrVJDoE8tZEpnMJmtkvNbB1EIPPwHcdkF6b1oUA=="],
+
+    "@fontsource-variable/public-sans": ["@fontsource-variable/public-sans@5.3.1", "", {}, "sha512-CqFfKAccDwwTjSB+8xcAyiCbOcd9V35/Jm/X01OjmAkzTX5+MO78vw09oNfX9qxYcdEf+/wTc0X0SjcEIkMXEQ=="],
 
     "@hapi/hoek": ["@hapi/hoek@9.3.0", "", {}, "sha512-/c6rf4UJlmHlC9b5BaNvzAcFv7HZ2QHaV0D4/HNlBdvFnvQq8RI4kYdhyPCl7Xj+oWvTWQ8ujhqS53LIgAe6KQ=="],
 
