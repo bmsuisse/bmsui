@@ -123,6 +123,7 @@ function Page() {
   const tile = (s: Customer["status"], label: string) => (
     <KpiCard
       variant="mini"
+      layout="inline"
       label={label}
       value={count(s)}
       background="var(--background)"

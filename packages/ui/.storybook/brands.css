@@ -230,7 +230,9 @@ html[data-brand="bmn"] {
   --kpi-label-tracking: 0;
   --kpi-label-transform: none;
   --kpi-value-weight: 600;
+  --kpi-value-size: 1.125rem;
   --grid-font-size: 0.8125rem;
+  --grid-pager-font-size: 0.75rem;
   --grid-header-bg: var(--background);
   --grid-header-foreground: var(--muted-foreground);
   --grid-header-font-weight: 600;

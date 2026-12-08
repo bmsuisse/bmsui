@@ -16,6 +16,8 @@ export const Default: Story = {};
 export const Hero: Story = {
   args: { label: "Revenue", value: "1.2M", variant: "hero", icon: CurrencyDollarIcon, sub: "vs. 1.07M last year", progress: 72, progressLabel: "72% of target", sparkline: undefined },
 };
+/** Value before the label on one row: a compact filter chip. */
+export const MiniInline: Story = { args: { variant: "mini", layout: "inline", label: "At risk", value: "2" } };
 export const Mini: Story = { args: { variant: "mini", label: "Overdue", value: "2", sub: "since 3 days", subTone: "danger", badge: undefined } };
 export const Donut: Story = {
   args: {

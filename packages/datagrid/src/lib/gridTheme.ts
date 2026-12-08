@@ -9,6 +9,7 @@
  * - `--grid-header-font-size` (default: inherited size)
  * - `--grid-header-border` (default `--border`): the line under the header (above the totals row)
  * - `--grid-font-size` (default `0.875rem`): the text size of the whole table
+ * - `--grid-pager-font-size` (default `0.875rem`): the paging / status line under the table
  * - `--grid-border` (default `--border`): the lines between body rows
  * - `--grid-column-border` (default `--border`): the vertical lines between columns (`transparent` hides them
  *   for every grid, `columnDividers={false}` drops them for one)
@@ -24,4 +25,5 @@ export const GRID_HEADER_BORDER_T = "border-t border-t-[color:var(--grid-header-
 export const GRID_COLUMN_DIVIDERS = "divide-x divide-[color:var(--grid-column-border,var(--border))]";
 /** The line height of `text-sm` stays; only the size is themed. */
 export const GRID_FONT_SIZE = "[font-size:var(--grid-font-size,0.875rem)]";
+export const GRID_PAGER_FONT_SIZE = "[font-size:var(--grid-pager-font-size,0.875rem)]";
 export const GRID_ROW_BORDER_B = "border-b border-b-[color:var(--grid-border,var(--border))]";

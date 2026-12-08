@@ -78,7 +78,7 @@ out to keep the default. A brand block can also set Tailwind's own theme variabl
 | `--page-title-size` / `-weight` / `-tracking` / `-transform` | `1.25rem` / `600` / `-0.025em` / `none` | `PageHeader` title |
 | `--nav-item-font-size` / `-font-weight` / `-active-font-weight` | `0.875rem` / `500` / `600` | `TopNavItem` |
 | `--kpi-label-weight` / `-tracking` / `-transform` | `700` / `0.12em` / `uppercase` | `KpiCard` labels (not the hero variant) |
-| `--kpi-value-weight` | `900` | `KpiCard` values (not the hero variant) |
+| `--kpi-value-weight` / `-size` | `900` / `16px` (from `md`) | `KpiCard` mini values; the other variants take only the weight |
 
 ### Data grid tokens
 
@@ -88,6 +88,7 @@ registering in `@theme`; set them on `:root` (or per brand) and leave them out t
 | Token | Default | Affects |
 | --- | --- | --- |
 | `--grid-font-size` | `0.875rem` | text size of the whole table (header size is set separately) |
+| `--grid-pager-font-size` | `0.875rem` | the paging / status line under the table |
 | `--grid-header-bg` | `var(--muted)` | header cells and totals row |
 | `--grid-header-foreground` | inherited text color | header text |
 | `--grid-header-font-weight` | `500` | header text and totals row |

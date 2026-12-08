@@ -1390,6 +1390,7 @@ interface KpiCardProps
   href?: string
   icon?: ComponentType<{ className?: string }>
   label: string
+  layout?: "stacked" | "inline"
   loading?: boolean
   onClick?: () => void
   onRetry?: () => void

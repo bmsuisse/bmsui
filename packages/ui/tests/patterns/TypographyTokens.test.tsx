@@ -30,6 +30,15 @@ describe("typography tokens", () => {
     expect(screen.getByText("3")).toHaveClass("font-[weight:var(--kpi-value-weight,900)]");
   });
 
+  it("KpiCard mini inline puts the value before the label on one row", () => {
+    const { container } = render(<KpiCard variant="mini" layout="inline" label="At risk" value={2} />);
+    const card = container.firstElementChild as HTMLElement;
+    expect(card).toHaveClass("flex-row");
+    expect(screen.getByText("2").parentElement).toHaveClass("order-1");
+    expect(screen.getByText("At risk").parentElement).toHaveClass("order-2");
+    expect(screen.getByText("2")).toHaveClass("md:[font-size:var(--kpi-value-size,16px)]");
+  });
+
   it("cn() treats a themed weight as a weight, so font-bold overrides it", () => {
     expect(cn("font-[weight:var(--x,500)]", "font-bold")).toBe("font-bold");
     expect(cn("font-[weight:var(--x,500)]", "font-sans")).toBe("font-[weight:var(--x,500)] font-sans");

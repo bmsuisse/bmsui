@@ -52,7 +52,7 @@ import { ACTIVE_ROW_CLASS, activeRowProps } from "../lib/activeRow";
 import { HeaderCellContent } from "./HeaderCellContent";
 import { ActionsMenu } from "../menu/ActionsMenu";
 import { groupRows } from "./groupRows";
-import { GRID_FONT_SIZE, GRID_COLUMN_DIVIDERS, GRID_HEADER_BG, GRID_HEADER_BORDER_B, GRID_HEADER_BORDER_T, GRID_HEADER_TEXT, GRID_HEADER_WEIGHT, GRID_ROW_BORDER_B } from "../lib/gridTheme";
+import { GRID_PAGER_FONT_SIZE, GRID_FONT_SIZE, GRID_COLUMN_DIVIDERS, GRID_HEADER_BG, GRID_HEADER_BORDER_B, GRID_HEADER_BORDER_T, GRID_HEADER_TEXT, GRID_HEADER_WEIGHT, GRID_ROW_BORDER_B } from "../lib/gridTheme";
 import { computeHeaderRuns } from "./headerRuns";
 import { processClientData } from "./processClientData";
 import type { DataGridProps } from "./types";
@@ -1697,7 +1697,7 @@ export function DataGrid<TRow extends RowData>({
         />
       )}
       {showSelectionColumn && headerActions && (
-        <div className="flex shrink-0 items-center justify-between gap-3 text-sm">
+        <div className={`flex shrink-0 items-center justify-between gap-3 text-sm ${GRID_PAGER_FONT_SIZE}`}>
           <span>{t("grid.selectedCount", { count: selectedRows.length })}</span>
           <ActionsMenu items={headerActions} ctx={{ selectedRows }} triggerLabel={t("grid.bulkActions")} />
         </div>
@@ -2038,7 +2038,7 @@ export function DataGrid<TRow extends RowData>({
         </div>
       </div>
       {showPagination && (
-        <div className="flex shrink-0 items-center justify-between text-sm">
+        <div className={`flex shrink-0 items-center justify-between text-sm ${GRID_PAGER_FONT_SIZE}`}>
           <span>
             {t("grid.pageSummary", { page: state.page + 1, pageCount, count: rowCount })}
           </span>
