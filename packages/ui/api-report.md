@@ -335,7 +335,7 @@ function resetToasts(): void
 function resolveLanguage(tag: string | undefined): BmsLanguage
 function resolveScoreTone(percent: number, thresholds?: ScoreThreshold[]): StatusTone
 function scoreCommand(query: string, label: string, keywords?: readonly string[]): number
-const sheetVariants: (props?: ({ side?: "top" | "right" | "bottom" | "left" | null | undefined } & class_variance_authority_types.ClassProp) | undefined) => string
+const sheetVariants: (props?: ({ side?: "bottom" | "left" | "right" | "top" | null | undefined } & class_variance_authority_types.ClassProp) | undefined) => string
 function shiftIsoDay(iso: string, by: { days?: number; months?: number }): string
 function shiftTime(value: string, by: number, min?: string, max?: string): string
 function timePlaceholder(locale: string): string
