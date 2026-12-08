@@ -80,6 +80,14 @@ jobs:
         run: bun run test:e2e
         env:
           CI: "true"
+      - name: Upload report and traces on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ui-e2e-report
+          path: |
+            packages/ui/e2e/report
+            packages/ui/test-results
 
   storybook:
     name: "Storybook: every story renders in light + dark, visual diff"

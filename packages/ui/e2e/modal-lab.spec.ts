@@ -473,6 +473,9 @@ test.describe("TagCombobox inside a modal", () => {
     await expect(page.getByRole("option", { name: "Alice" })).toBeHidden();
     // Focus stays inside the modal (not <body>, not the page behind it).
     expect(await page.evaluate(() => document.activeElement?.closest('[role="dialog"]') !== null)).toBe(true);
+    // Only the modal is left: while the list's popup is still unmounting (WebKit takes a moment) it counts as an
+    // open child, and an Escape now would be spent on it instead of reaching the modal.
+    await expect(dialogs(page)).toHaveCount(1);
     await expect(topDialog(page)).toBeVisible();
     await page.keyboard.press("Escape");
     await expectClean(page);

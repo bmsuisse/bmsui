@@ -19,8 +19,20 @@ mkdir -p "$BIN_DIR"
 
 echo "downloading meilisearch into $BIN_DIR ..."
 # Official install script; downloads a `./meilisearch` binary into the
-# current directory for the host OS/arch.
-(cd "$BIN_DIR" && curl -sL https://install.meilisearch.com | sh)
+# current directory for the host OS/arch. It asks the GitHub API for the latest release, which
+# is rate limited on shared CI runners, so a single try fails now and then: retry with a growing
+# pause, and show curl's errors (a silent failure here leaves the e2e web server "unable to start").
+for attempt in 1 2 3 4 5; do
+  if (cd "$BIN_DIR" && curl -fsSL --retry 3 --retry-delay 2 https://install.meilisearch.com | sh) && [ -f "$BIN_PATH" ]; then
+    break
+  fi
+  if [ "$attempt" -eq 5 ]; then
+    echo "could not download meilisearch after $attempt attempts" >&2
+    exit 1
+  fi
+  echo "meilisearch download failed (attempt $attempt), retrying in $((attempt * 10)) s ..." >&2
+  sleep $((attempt * 10))
+done
 
 chmod +x "$BIN_PATH"
 echo "meilisearch installed at $BIN_PATH"
