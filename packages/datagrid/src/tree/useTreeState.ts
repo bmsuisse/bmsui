@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useIntegratedI18n } from "../i18n/locale";
 import type { TreeAccessors } from "./types";
 
@@ -73,11 +73,9 @@ export function useTreeState<TRow>({
   // a controlled update must build on the newest map (the caller's latest prop, or our
   // own last emission it hasn't handed back yet) or concurrent loads overwrite each other.
   const latestControlledMap = useRef(controlledChildrenMap);
-  const lastControlledProp = useRef(controlledChildrenMap);
-  if (lastControlledProp.current !== controlledChildrenMap) {
-    lastControlledProp.current = controlledChildrenMap;
+  useEffect(() => {
     latestControlledMap.current = controlledChildrenMap;
-  }
+  }, [controlledChildrenMap]);
 
   const setChildrenMap = useCallback(
     (updater: (prev: ReadonlyMap<string, TRow[]>) => ReadonlyMap<string, TRow[]>) => {

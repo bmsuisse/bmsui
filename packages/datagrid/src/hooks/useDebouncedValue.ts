@@ -7,6 +7,8 @@ import { useEffect, useState } from "react";
  */
 export function useDebouncedValue<T>(value: T, delayMs: number, enabled = true): T {
   const [settled, setSettled] = useState(value);
+  // While disabled, keep `settled` current so re-enabling never replays an old value.
+  if (!enabled && !Object.is(settled, value)) setSettled(value);
   useEffect(() => {
     if (!enabled || Object.is(settled, value)) return;
     const timer = setTimeout(() => setSettled(value), delayMs);

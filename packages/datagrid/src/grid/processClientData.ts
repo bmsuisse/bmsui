@@ -1,3 +1,4 @@
+import type { SortKey } from "../filter/evaluate";
 import { compareSortKeys, evaluateFilter, getPathValue, makeSortKey } from "../filter/evaluate";
 import type { GridState, SortDescriptor } from "../filter/types";
 import { fieldKey } from "../filter/types";
@@ -8,18 +9,23 @@ import { fieldKey } from "../filter/types";
  * then a stable index sort orders the rows; `compareSortKeys` keeps `compareValues`' semantics.
  */
 function sortRows<TRow>(rows: readonly TRow[], sort: readonly SortDescriptor[]): TRow[] {
-  const keysByField = sort.map(({ field }) => {
-    const segments = fieldKey(field).split(".");
-    return rows.map((row) => {
-      const value = getPathValue(row, segments);
-      return value === null || value === undefined ? null : makeSortKey(value);
-    });
-  });
+  const segmentsByField = sort.map(({ field }) => fieldKey(field).split("."));
+  // Built on first comparison of a row (not up front), so a value is only ever
+  // normalized when the comparator would have looked at it.
+  const keysByField: (SortKey | null | undefined)[][] = sort.map(() => new Array(rows.length));
+  const keyOf = (f: number, i: number): SortKey | null => {
+    const cached = keysByField[f]![i];
+    if (cached !== undefined) return cached;
+    const value = getPathValue(rows[i], segmentsByField[f]!);
+    const key = value === null || value === undefined ? null : makeSortKey(value);
+    keysByField[f]![i] = key;
+    return key;
+  };
   const order = Array.from(rows, (_, i) => i);
   order.sort((i, j) => {
     for (let f = 0; f < sort.length; f++) {
-      const a = keysByField[f]![i]!;
-      const b = keysByField[f]![j]!;
+      const a = keyOf(f, i);
+      const b = keyOf(f, j);
       if (a === null) {
         if (b === null) continue;
         return 1;

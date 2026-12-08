@@ -125,6 +125,13 @@ describe("processClientData sorting", () => {
     expect(out.rows.map((r) => r.v)).toEqual([15, 16, 17, 18, 19, 20, 21, 22, 23, 24]);
   });
 
+  it("never normalizes a secondary value the comparator would not have looked at", () => {
+    const opaque = () => Object.create(null) as unknown;
+    const data: Row[] = [{ id: 1, v: 1, w: opaque() }, { id: 2, v: 2, w: opaque() }];
+    const s = state([{ field: "v", dir: "desc" }, { field: "w", dir: "asc" }]);
+    expect(ids(processClientData(data, s).rows)).toEqual([2, 1]);
+  });
+
   it("does not mutate the input array", () => {
     const data: Row[] = [{ id: 1, v: 2 }, { id: 2, v: 1 }];
     const copy = [...data];
