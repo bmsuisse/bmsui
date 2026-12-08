@@ -1,0 +1,40 @@
+version: 2
+
+# Weekly, one grouped PR per ecosystem (minor/patch together; majors stay separate PRs).
+updates:
+  - package-ecosystem: github-actions
+    directories:
+      - "/"
+      - "/.github/actions/*"
+    schedule:
+      interval: weekly
+    groups:
+      github-actions:
+        patterns: ["*"]
+
+  # Bun workspace (bun.lock at the root covers packages/*, their demos and docs-site)
+  - package-ecosystem: bun
+    directory: "/"
+    schedule:
+      interval: weekly
+    groups:
+      npm-minor-patch:
+        update-types: [minor, patch]
+
+  - package-ecosystem: uv
+    directories:
+      - "/python/datagrid"
+      - "/e2e/server"
+    schedule:
+      interval: weekly
+    groups:
+      python-minor-patch:
+        update-types: [minor, patch]
+
+  - package-ecosystem: composer
+    directory: "/php/bmsui-blade"
+    schedule:
+      interval: weekly
+    groups:
+      composer-minor-patch:
+        update-types: [minor, patch]
