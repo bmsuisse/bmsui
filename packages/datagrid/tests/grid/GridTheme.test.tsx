@@ -19,8 +19,8 @@ const columns: ColumnDef<Row>[] = [
 
 const HEADER_BG = "bg-[color:var(--grid-header-bg,var(--muted))]";
 const HEADER_WEIGHT = "font-[weight:var(--grid-header-font-weight,500)]";
-const HEADER_BORDER = "border-[color:var(--grid-header-border,var(--border))]";
-const ROW_BORDER = "border-[color:var(--grid-border,var(--border))]";
+const HEADER_BORDER = "border-b-[color:var(--grid-header-border,var(--border))]";
+const ROW_BORDER = "border-b-[color:var(--grid-border,var(--border))]";
 
 describe("grid theme tokens", () => {
   it("DataGrid header, totals and body read the tokens, with fallbacks to the previous look", () => {

@@ -211,7 +211,7 @@ export function TreeDataGrid<TRow>({
 }: TreeDataGridProps<TRow>): ReactElement {
   const dividerX = columnDividers ? GRID_COLUMN_DIVIDERS : undefined;
   // Built once per render, so the common row (no `getRowProps` class, not active) stays a plain string.
-  const bodyRowClass = cn("border-b border-[color:var(--grid-border,var(--border))]", dividerX);
+  const bodyRowClass = cn("border-b border-b-[color:var(--grid-border,var(--border))]", dividerX);
   const oddBodyRowClass = `${bodyRowClass} bg-foreground/5`;
   const i18n = useIntegratedI18n(locale);
   const { t } = i18n;
@@ -870,7 +870,7 @@ export function TreeDataGrid<TRow>({
                   {hasColumnSummary && (
                     <tr
                       data-testid={`group-summary-${bucket.key}`}
-                      className={cn("border-b border-[color:var(--grid-border,var(--border))]", dividerX)}
+                      className={cn("border-b border-b-[color:var(--grid-border,var(--border))]", dividerX)}
                     >
                       {showSelectionColumn && (
                         <td

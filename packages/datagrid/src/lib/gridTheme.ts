@@ -18,7 +18,7 @@ export const GRID_HEADER_BG = "bg-[color:var(--grid-header-bg,var(--muted))]";
 export const GRID_HEADER_TEXT =
   "text-[color:var(--grid-header-foreground,inherit)] text-[length:var(--grid-header-font-size,inherit)]";
 export const GRID_HEADER_WEIGHT = "font-[weight:var(--grid-header-font-weight,500)]";
-export const GRID_HEADER_BORDER_B = "border-b border-[color:var(--grid-header-border,var(--border))]";
-export const GRID_HEADER_BORDER_T = "border-t border-[color:var(--grid-header-border,var(--border))]";
+export const GRID_HEADER_BORDER_B = "border-b border-b-[color:var(--grid-header-border,var(--border))]";
+export const GRID_HEADER_BORDER_T = "border-t border-t-[color:var(--grid-header-border,var(--border))]";
 export const GRID_COLUMN_DIVIDERS = "divide-x divide-[color:var(--grid-column-border,var(--border))]";
-export const GRID_ROW_BORDER_B = "border-b border-[color:var(--grid-border,var(--border))]";
+export const GRID_ROW_BORDER_B = "border-b border-b-[color:var(--grid-border,var(--border))]";
