@@ -190,7 +190,7 @@ export interface TreeDataGridProps<TRow> extends TreeAccessors<TRow> {
    * `Infinity` to never.
    */
   virtualizeThreshold?: number;
-  /** Fixed row height estimate in pixels, used by the virtualizer. Defaults to 40. */
+  /** Row height estimate in pixels, used by the virtualizer for rows not measured yet. Defaults to the height of the first measured row (40 before that). */
   estimatedRowHeight?: number;
   /**
    * Max height of the scroll container: pixels, or any CSS length (`"65vh"`,
