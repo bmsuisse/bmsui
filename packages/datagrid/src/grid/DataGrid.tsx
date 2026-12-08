@@ -1494,7 +1494,7 @@ export function DataGrid<TRow extends RowData>({
         </tr>
         {showDetailColumn && isExpanded && renderDetail && (
           <tr data-testid={`${rowTestId}-detail`}>
-            <td colSpan={totalColumnCount} className="border-b border-border p-2">
+            <td colSpan={totalColumnCount} className={`${GRID_ROW_BORDER_B} p-2`}>
               {renderDetail(row.original)}
             </td>
           </tr>
@@ -1616,7 +1616,7 @@ export function DataGrid<TRow extends RowData>({
             // 1px overlap under the column header, z-[19] so the header paints over it: a fractional
             // header height (52.5px) plus per-layer pixel snapping otherwise leaves a sliver where
             // the rows below show through (same fix as `<TreeDataGrid>`'s group header).
-            className={cn("sticky z-[19] border-b p-2 font-medium", zebra ? "bg-muted" : "bg-background")}
+            className={cn(`sticky z-[19] ${GRID_ROW_BORDER_B} p-2 font-medium`, zebra ? "bg-muted" : "bg-background")}
             style={{ top: Math.max(0, groupHeaderTop - 1) }}
           >
             <button

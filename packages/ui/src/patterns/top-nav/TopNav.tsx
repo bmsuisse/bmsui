@@ -24,7 +24,7 @@ export function TopNav({ start, end, children, className, "aria-label": ariaLabe
   return (
     <div className={cn("flex min-w-0 items-center gap-3 border-b bg-sidebar px-3", className)}>
       {start}
-      <nav aria-label={ariaLabel} className="min-w-0 flex-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <nav aria-label={ariaLabel} className="min-w-0 flex-1 overflow-x-auto [scrollbar-width:thin]">
         <ul className="flex w-max items-stretch gap-0.5">{children}</ul>
       </nav>
       {end}

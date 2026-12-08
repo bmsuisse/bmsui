@@ -1,5 +1,5 @@
 import { GridErrorState, GridInlineError, LoadingRows, resolveStatusLabels, toErrorInfo, type GridStatusLabels } from "../components/status";
-import { GRID_COLUMN_DIVIDERS, GRID_HEADER_BG, GRID_HEADER_BORDER_T, GRID_HEADER_TEXT, GRID_HEADER_WEIGHT } from "../lib/gridTheme";
+import { GRID_ROW_BORDER_B, GRID_COLUMN_DIVIDERS, GRID_HEADER_BG, GRID_HEADER_BORDER_T, GRID_HEADER_TEXT, GRID_HEADER_WEIGHT } from "../lib/gridTheme";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import {
   ArrowPathIcon,
@@ -844,7 +844,7 @@ export function TreeDataGrid<TRow>({
                   >
                     <td
                       colSpan={totalColumnCount}
-                      className={cn("border-b p-2 font-medium", zebra ? "bg-muted" : "bg-background")}
+                      className={cn(`${GRID_ROW_BORDER_B} p-2 font-medium`, zebra ? "bg-muted" : "bg-background")}
                     >
                       <button
                         type="button"
