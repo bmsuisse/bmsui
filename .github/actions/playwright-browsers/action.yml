@@ -1,0 +1,31 @@
+name: Playwright browsers
+description: >
+  Install Playwright browsers (plus OS dependencies), caching the browser download.
+  Run after `bun install` (uses the workspace's pinned Playwright version).
+
+inputs:
+  browsers:
+    description: Space-separated browser names, e.g. "chromium webkit".
+    required: true
+  working-directory:
+    description: Package whose Playwright install to use.
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - id: cache
+      uses: actions/cache@v4
+      with:
+        path: ~/.cache/ms-playwright
+        key: playwright-${{ runner.os }}-${{ inputs.browsers }}-${{ hashFiles('bun.lock') }}
+    # The browser download is cached, the apt packages it needs are not: on a hit only the
+    # OS dependencies are installed, on a miss browsers and dependencies together.
+    - if: steps.cache.outputs.cache-hit != 'true'
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      run: bunx playwright install --with-deps ${{ inputs.browsers }}
+    - if: steps.cache.outputs.cache-hit == 'true'
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      run: bunx playwright install-deps ${{ inputs.browsers }}

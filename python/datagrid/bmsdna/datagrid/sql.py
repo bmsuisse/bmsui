@@ -23,15 +23,41 @@ their connection (see e2e/server/main.py's lifespan for an example).
 from __future__ import annotations
 
 import itertools
+from collections.abc import Collection
+from dataclasses import dataclass, field
+from functools import lru_cache
 
 from sqlglot import exp
+from sqlglot.dialects.dialect import Dialect
+from sqlglot.errors import SqlglotError
 
 from bmsdna.datagrid.filters import (
+    MAX_OFFSET,
+    MAX_PAGE_SIZE,
     CompositeFilterDescriptor,
     FilterDescriptor,
     FilterNode,
     SortDescriptor,
 )
+from bmsdna.datagrid.guards import (
+    DEFAULT_MAX_FILTER_DEPTH,
+    DEFAULT_MAX_FILTER_NODES,
+    DEFAULT_MAX_SORT_FIELDS,
+    FieldNotAllowedError,
+    validate_filter,
+    validate_page,
+    validate_sort,
+)
+
+# Dialects with a native `ILIKE`. Everything else (SQLite, MySQL, T-SQL, Oracle, BigQuery,
+# unknown/generic dialects, ...) gets the portable `LOWER(col) LIKE LOWER(:p)` form — sqlglot
+# renders `ILIKE` verbatim for T-SQL, which does not have it.
+_NATIVE_ILIKE_DIALECTS = frozenset(
+    ["postgres", "redshift", "duckdb", "snowflake", "databricks", "spark", "clickhouse", "risingwave", "materialize"]
+)
+
+# T-SQL treats `[` as a LIKE wildcard (character class) in addition to `%` and `_`.
+_BRACKET_WILDCARD_DIALECTS = frozenset(["tsql", "fabric"])
 
 
 class _ParamNamer:
@@ -42,6 +68,26 @@ class _ParamNamer:
 
     def next(self) -> str:
         return f"p{next(self._counter)}"
+
+
+@dataclass
+class _Ctx:
+    """Per-query state: bound parameters, their name generator and the target dialect."""
+
+    dialect: str | None
+    params: dict[str, object] = field(default_factory=dict)
+    namer: _ParamNamer = field(default_factory=_ParamNamer)
+
+    @property
+    def dialect_name(self) -> str:
+        return _dialect_name(self.dialect)
+
+
+@lru_cache(maxsize=64)
+def _dialect_name(dialect: str | None) -> str:
+    """Lowercased sqlglot dialect class name ("postgres", "tsql", ...); "" for the generic dialect."""
+    name = type(Dialect.get_or_raise(dialect)).__name__.lower()
+    return "" if name == "dialect" else name
 
 
 def _field_expr(field: str | list[str]) -> exp.Column:
@@ -57,42 +103,54 @@ def _field_expr(field: str | list[str]) -> exp.Column:
     raise ValueError(f"field path too deep (max 3 segments: db.table.column): {field!r}")
 
 
-def _bind(value: object, params: dict[str, object], namer: _ParamNamer) -> exp.Placeholder:
+def _bind(value: object, ctx: _Ctx) -> exp.Placeholder:
     """Registers `value` as a query parameter and returns a placeholder referencing it.
 
     This is the one and only path a `FilterDescriptor.value` takes into the
     generated SQL — it is never interpolated into the SQL string itself.
     """
-    name = namer.next()
-    params[name] = value
+    name = ctx.namer.next()
+    ctx.params[name] = value
     return exp.Placeholder(this=name)
 
 
 _LIKE_ESCAPE_CHAR = "\\"
 
 
-def _escape_like_metacharacters(value: str) -> str:
+def _escape_like_metacharacters(value: str, dialect_name: str = "") -> str:
     """Escapes `%`/`_`/the escape character itself so a literal substring search
-    doesn't accidentally use `%`/`_` as LIKE wildcards. Paired with the
-    `ESCAPE '\\'` clause `_like()` below appends to every LIKE/ILIKE it builds.
+    doesn't accidentally use `%`/`_` as LIKE wildcards (and `[` on T-SQL, where it
+    opens a character class). Paired with the `ESCAPE '\\'` clause `_like()` below
+    appends to every LIKE/ILIKE it builds.
     """
-    return (
+    escaped = (
         value.replace(_LIKE_ESCAPE_CHAR, _LIKE_ESCAPE_CHAR * 2)
         .replace("%", f"{_LIKE_ESCAPE_CHAR}%")
         .replace("_", f"{_LIKE_ESCAPE_CHAR}_")
     )
+    if dialect_name in _BRACKET_WILDCARD_DIALECTS:
+        escaped = escaped.replace("[", f"{_LIKE_ESCAPE_CHAR}[")
+    return escaped
 
 
 def _like(
     column: exp.Column,
     pattern: str,
     ignore_case: bool,
-    params: dict[str, object],
-    namer: _ParamNamer,
+    ctx: _Ctx,
 ) -> exp.Condition:
-    """Builds a LIKE/ILIKE predicate with its wildcard-metacharacter escaping declared explicitly."""
-    like_cls = exp.ILike if ignore_case else exp.Like
-    like = like_cls(this=column, expression=_bind(pattern, params, namer))
+    """Builds a LIKE/ILIKE predicate with its wildcard-metacharacter escaping declared explicitly.
+
+    Case-insensitive matching uses a native `ILIKE` only where the dialect has one, and
+    `LOWER(col) LIKE LOWER(:p)` otherwise.
+    """
+    bound = _bind(pattern, ctx)
+    if ignore_case and ctx.dialect_name in _NATIVE_ILIKE_DIALECTS:
+        like: exp.Expression = exp.ILike(this=column, expression=bound)
+    elif ignore_case:
+        like = exp.Like(this=exp.Lower(this=column), expression=exp.Lower(this=bound))
+    else:
+        like = exp.Like(this=column, expression=bound)
     return exp.Escape(this=like, expression=exp.Literal.string(_LIKE_ESCAPE_CHAR))
 
 
@@ -123,32 +181,31 @@ def _comparable_key(value: object) -> object:
 
 def _build_condition(
     node: FilterNode,
-    params: dict[str, object],
-    namer: _ParamNamer,
+    ctx: _Ctx,
 ) -> exp.Condition:
     if isinstance(node, CompositeFilterDescriptor):
-        return _build_composite(node, params, namer)
-    return _build_leaf(node, params, namer)
+        return _build_composite(node, ctx)
+    return _build_leaf(node, ctx)
 
 
 def _build_composite(
     node: CompositeFilterDescriptor,
-    params: dict[str, object],
-    namer: _ParamNamer,
+    ctx: _Ctx,
 ) -> exp.Condition:
-    parts = [_build_condition(child, params, namer) for child in node.filters]
+    parts = [_build_condition(child, ctx) for child in node.filters]
     if not parts:
         # An empty AND is vacuously true, an empty OR is vacuously false —
         # mirrors evaluateFilter's treatment of an empty `filters` array.
         return exp.true() if node.logic == "and" else exp.false()
+    if len(parts) == 1:
+        return parts[0]
+    # One flat call: folding pairwise re-copies/re-parenthesizes the growing tree on every step,
+    # which is quadratic in the number of terms and hits the recursion limit at a few hundred.
     combine = exp.and_ if node.logic == "and" else exp.or_
-    result = parts[0]
-    for part in parts[1:]:
-        result = combine(result, part)
-    return result
+    return combine(*parts, copy=False)
 
 
-def _build_leaf(node: FilterDescriptor, params: dict[str, object], namer: _ParamNamer) -> exp.Condition:
+def _build_leaf(node: FilterDescriptor, ctx: _Ctx) -> exp.Condition:
     column = _field_expr(node.field)
     op = node.operator
     ignore_case = node.ignore_case
@@ -183,27 +240,27 @@ def _build_leaf(node: FilterDescriptor, params: dict[str, object], namer: _Param
         # like the OR isEmpty produces above. exp.Not(this=...) does not, and
         # `NOT x IS NULL OR x = ''` means something entirely different from
         # `NOT (x IS NULL OR x = '')` — NOT binds tighter than OR in SQL.
-        return exp.not_(_build_leaf(node.model_copy(update={"operator": "isEmpty"}), params, namer))
+        return exp.not_(_build_leaf(node.model_copy(update={"operator": "isEmpty"}), ctx))
 
     if op == "eq":
         return exp.EQ(
             this=_maybe_lower(column, ignore_case_str),
-            expression=_maybe_lower(_bind(node.value, params, namer), ignore_case_str),
+            expression=_maybe_lower(_bind(node.value, ctx), ignore_case_str),
         )
     if op == "neq":
         return exp.NEQ(
             this=_maybe_lower(column, ignore_case_str),
-            expression=_maybe_lower(_bind(node.value, params, namer), ignore_case_str),
+            expression=_maybe_lower(_bind(node.value, ctx), ignore_case_str),
         )
 
     if op == "lt":
-        return exp.LT(this=column, expression=_bind(node.value, params, namer))
+        return exp.LT(this=column, expression=_bind(node.value, ctx))
     if op == "lte":
-        return exp.LTE(this=column, expression=_bind(node.value, params, namer))
+        return exp.LTE(this=column, expression=_bind(node.value, ctx))
     if op == "gt":
-        return exp.GT(this=column, expression=_bind(node.value, params, namer))
+        return exp.GT(this=column, expression=_bind(node.value, ctx))
     if op == "gte":
-        return exp.GTE(this=column, expression=_bind(node.value, params, namer))
+        return exp.GTE(this=column, expression=_bind(node.value, ctx))
 
     if op == "between":
         if not (isinstance(node.value, list) and len(node.value) == 2):
@@ -225,8 +282,8 @@ def _build_leaf(node: FilterDescriptor, params: dict[str, object], namer: _Param
             pass  # genuinely incomparable even after coercion — leave order as given
         return exp.Between(
             this=column,
-            low=_bind(low, params, namer),
-            high=_bind(high, params, namer),
+            low=_bind(low, ctx),
+            high=_bind(high, ctx),
         )
 
     if op == "in":
@@ -251,7 +308,7 @@ def _build_leaf(node: FilterDescriptor, params: dict[str, object], namer: _Param
         ignore_case_list = ignore_case and all(isinstance(v, str) for v in values)
         return exp.In(
             this=_maybe_lower(column, ignore_case_list),
-            expressions=[_maybe_lower(_bind(v, params, namer), ignore_case_list) for v in values],
+            expressions=[_maybe_lower(_bind(v, ctx), ignore_case_list) for v in values],
         )
     if op == "notIn":
         if not isinstance(node.value, list):
@@ -272,7 +329,7 @@ def _build_leaf(node: FilterDescriptor, params: dict[str, object], namer: _Param
         return exp.not_(
             exp.In(
                 this=_maybe_lower(column, ignore_case_list),
-                expressions=[_maybe_lower(_bind(v, params, namer), ignore_case_list) for v in values],
+                expressions=[_maybe_lower(_bind(v, ctx), ignore_case_list) for v in values],
             )
         )
 
@@ -286,14 +343,14 @@ def _build_leaf(node: FilterDescriptor, params: dict[str, object], namer: _Param
             if op == "doesNotContain":
                 return exp.not_(exp.Is(this=column, expression=exp.Null()))
             return exp.false()
-        escaped = _escape_like_metacharacters(node.value)
+        escaped = _escape_like_metacharacters(node.value, ctx.dialect_name)
         if op == "contains":
-            return _like(column, f"%{escaped}%", ignore_case, params, namer)
+            return _like(column, f"%{escaped}%", ignore_case, ctx)
         if op == "doesNotContain":
-            return exp.not_(_like(column, f"%{escaped}%", ignore_case, params, namer))
+            return exp.not_(_like(column, f"%{escaped}%", ignore_case, ctx))
         if op == "startsWith":
-            return _like(column, f"{escaped}%", ignore_case, params, namer)
-        return _like(column, f"%{escaped}", ignore_case, params, namer)
+            return _like(column, f"{escaped}%", ignore_case, ctx)
+        return _like(column, f"%{escaped}", ignore_case, ctx)
 
     raise ValueError(f"unknown filter operator: {op!r}")  # pragma: no cover - FilterOperator is exhaustive
 
@@ -301,9 +358,27 @@ def _build_leaf(node: FilterDescriptor, params: dict[str, object], namer: _Param
 def _apply_sort(query: exp.Select, sort: list[SortDescriptor]) -> exp.Select:
     for descriptor in sort:
         query = query.order_by(
-            exp.Ordered(this=_field_expr(descriptor.field), desc=descriptor.dir == "desc")
+            exp.Ordered(this=_field_expr(descriptor.field), desc=descriptor.dir == "desc"), copy=False
         )
     return query
+
+
+def _table_expr(table: str, dialect: str | None, allowed_tables: Collection[str] | None) -> exp.Table:
+    """Parses `table` (a trusted, developer-supplied name; never client input).
+
+    Rejects what is almost certainly a mistake or an injection attempt that sqlglot would
+    otherwise accept: more than `db.schema.table` parts, or a name carrying a SQL comment
+    (`t--x`). With `allowed_tables`, the string must be one of the allowed names.
+    """
+    if allowed_tables is not None and table not in allowed_tables:
+        raise FieldNotAllowedError(f"table {table!r} is not allowed")
+    try:
+        parsed = exp.to_table(table, dialect=dialect)
+    except SqlglotError as e:
+        raise ValueError(f"invalid table name: {table!r}") from e
+    if len(parsed.parts) > 3 or parsed.comments or parsed.alias:
+        raise ValueError(f"invalid table name: {table!r}")
+    return parsed
 
 
 def build_select(
@@ -313,31 +388,67 @@ def build_select(
     offset: int,
     limit: int,
     dialect: str = "postgres",
+    *,
+    max_limit: int = MAX_PAGE_SIZE,
+    max_offset: int = MAX_OFFSET,
+    max_sort_fields: int = DEFAULT_MAX_SORT_FIELDS,
+    max_filter_nodes: int = DEFAULT_MAX_FILTER_NODES,
+    max_filter_depth: int = DEFAULT_MAX_FILTER_DEPTH,
+    allowed_columns: Collection[str] | None = None,
+    allowed_tables: Collection[str] | None = None,
 ) -> tuple[str, dict]:
     """Builds a paginated, filtered, sorted `SELECT * FROM {table}` statement.
 
     Returns `(sql, params)`; `params` is meant to be passed straight to the
     driver's own parameter-binding (e.g. `cursor.execute(sql, params)`).
+
+    `table` must be trusted: it is parsed, not bound, so never pass client input
+    (use `allowed_tables` if it is chosen from a request path). `offset` must be in `0..max_offset`
+    and `limit` in `1..max_limit`, with at most `max_sort_fields` sort fields. `allowed_columns` (dotted keys, e.g. `"c.name"` for the path `["c", "name"]`; a path segment containing a dot is refused)
+    restricts which columns a client may filter and sort on. The filter is rejected with
+    `FilterTooComplexError` beyond `max_filter_nodes` nodes / `max_filter_depth` levels.
     """
-    params: dict[str, object] = {}
-    namer = _ParamNamer()
-    query = exp.select("*").from_(exp.to_table(table))
+    validate_page(offset, limit, max_limit, max_offset)
+    validate_filter(
+        filter,
+        max_nodes=max_filter_nodes,
+        max_depth=max_filter_depth,
+        allowed_columns=allowed_columns,
+        dotted_strings_are_paths=False,
+    )
+    validate_sort(sort, allowed_columns, max_fields=max_sort_fields, dotted_strings_are_paths=False)
+    ctx = _Ctx(dialect)
+    query = exp.select("*").from_(_table_expr(table, dialect, allowed_tables))
     if filter is not None:
-        query = query.where(_build_condition(filter, params, namer))
+        query = query.where(_build_condition(filter, ctx), copy=False)
     query = _apply_sort(query, sort)
-    query = query.offset(offset).limit(limit)
-    return query.sql(dialect=dialect), params
+    query = query.offset(offset, copy=False).limit(limit, copy=False)
+    return query.sql(dialect=dialect), ctx.params
 
 
 def build_count(
     table: str,
     filter: FilterNode | None,
     dialect: str = "postgres",
+    *,
+    max_filter_nodes: int = DEFAULT_MAX_FILTER_NODES,
+    max_filter_depth: int = DEFAULT_MAX_FILTER_DEPTH,
+    allowed_columns: Collection[str] | None = None,
+    allowed_tables: Collection[str] | None = None,
 ) -> tuple[str, dict]:
-    """Builds a `SELECT COUNT(*) FROM {table}` statement with the same filter, for total-row-count pagination."""
-    params: dict[str, object] = {}
-    namer = _ParamNamer()
-    query = exp.select(exp.Count(this=exp.Star()).as_("cnt")).from_(exp.to_table(table))
+    """Builds a `SELECT COUNT(*) FROM {table}` statement with the same filter, for total-row-count pagination.
+
+    Same trust model and guards as `build_select`.
+    """
+    validate_filter(
+        filter,
+        max_nodes=max_filter_nodes,
+        max_depth=max_filter_depth,
+        allowed_columns=allowed_columns,
+        dotted_strings_are_paths=False,
+    )
+    ctx = _Ctx(dialect)
+    query = exp.select(exp.Count(this=exp.Star()).as_("cnt")).from_(_table_expr(table, dialect, allowed_tables))
     if filter is not None:
-        query = query.where(_build_condition(filter, params, namer))
-    return query.sql(dialect=dialect), params
+        query = query.where(_build_condition(filter, ctx), copy=False)
+    return query.sql(dialect=dialect), ctx.params
