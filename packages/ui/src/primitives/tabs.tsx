@@ -9,6 +9,7 @@ import {
   isValidElement,
   useContext,
   useEffect,
+  useMemo,
   useRef,
 } from "react";
 import { useMergedRefs } from "../hooks/useMergedRefs";
@@ -111,8 +112,12 @@ export const Tabs = forwardRef<HTMLDivElement, TabsProps>(
     ref,
   ) => {
     const [value, setValue] = useControllable<string | undefined>(valueProp, defaultValue, onValueChange as (v?: string) => void);
+    const context = useMemo(
+      () => ({ value, setValue, activationMode, variant, overflow }),
+      [value, setValue, activationMode, variant, overflow],
+    );
     return (
-      <TabsContext.Provider value={{ value, setValue: (next) => setValue(next), activationMode, variant, overflow }}>
+      <TabsContext.Provider value={context}>
         <TabsPrimitive.Root
           ref={ref}
           // Always controlled: Base UI's own fallback would select the first tab where Radix selects none.

@@ -1,7 +1,7 @@
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
 import { XMarkIcon } from "@heroicons/react/24/outline";
 import type { ComponentPropsWithoutRef, HTMLAttributes, ReactElement, ReactNode, RefObject } from "react";
-import { createContext, forwardRef, useCallback, useContext, useEffect, useLayoutEffect, useRef } from "react";
+import { createContext, forwardRef, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import {
   DismissProvider,
   useAutoFocus,
@@ -69,11 +69,12 @@ export function Dialog({
     }, STUCK_CLOSE_MS);
     return () => clearTimeout(timer);
   }, [open]);
+  const context = useMemo(() => ({ open, modal }), [open, modal]);
   return (
     <DialogPrimitive.Root actionsRef={actionsRef} open={open} onOpenChange={dismiss.onOpenChange} modal={modal}>
       <DismissProvider value={dismiss.ref}>
         <PopupRegistry.Provider value={registerPopup}>
-          <DialogContext.Provider value={{ open, modal }}>{children}</DialogContext.Provider>
+          <DialogContext.Provider value={context}>{children}</DialogContext.Provider>
         </PopupRegistry.Provider>
       </DismissProvider>
     </DialogPrimitive.Root>

@@ -12,6 +12,7 @@ import {
   useContext,
   useEffect,
   useId,
+  useMemo,
   useRef,
   useState,
 } from "react";
@@ -87,8 +88,9 @@ export const Timeline = ({
   const locale = useFormatLocale(localeProp);
   const text = useLabels(timelineLabelsFor, labels);
   const pendingNode = pending === true ? text.pending : pending;
+  const context = useMemo(() => ({ size, timeFormat, locale, animated }), [size, timeFormat, locale, animated]);
   return (
-    <TimelineContext.Provider value={{ size, timeFormat, locale, animated }}>
+    <TimelineContext.Provider value={context}>
       <ol data-slot="timeline" data-size={size} className={cn("m-0 list-none p-0", className)} {...props}>
         {children}
         {pendingNode ? (
