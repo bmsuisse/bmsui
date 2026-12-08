@@ -72,8 +72,13 @@ describe("useMediaQuery", () => {
   });
 
   it("is false when matchMedia is missing", () => {
-    vi.spyOn(window, "matchMedia", "get").mockReturnValue(undefined as unknown as typeof window.matchMedia);
-    expect(renderHook(() => useMediaQuery("(min-width: 1024px)")).result.current).toBe(false);
+    const original = window.matchMedia;
+    Object.defineProperty(window, "matchMedia", { configurable: true, writable: true, value: undefined });
+    try {
+      expect(renderHook(() => useMediaQuery("(min-width: 1024px)")).result.current).toBe(false);
+    } finally {
+      Object.defineProperty(window, "matchMedia", { configurable: true, writable: true, value: original });
+    }
   });
 
   it("server-renders false even where the client matches, and hydrates without a mismatch", async () => {

@@ -1,4 +1,4 @@
-import { type RefObject, useEffect, useLayoutEffect, useRef } from "react";
+import { type RefObject, useEffect, useInsertionEffect, useLayoutEffect, useRef } from "react";
 import { EASE_IN, prefersReducedMotion } from "./motion";
 
 export type SheetSide = "top" | "right" | "bottom" | "left";
@@ -66,7 +66,9 @@ const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayout
  */
 export function usePresenceMotion(ref: RefObject<HTMLElement | null>, open: boolean, motion: PresenceMotion): void {
   const motionRef = useRef(motion);
-  motionRef.current = motion;
+  useInsertionEffect(() => {
+    motionRef.current = motion;
+  });
   const exitRef = useRef<Animation | null>(null);
   const enterRef = useRef<Animation | null>(null);
   const watchdogRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);

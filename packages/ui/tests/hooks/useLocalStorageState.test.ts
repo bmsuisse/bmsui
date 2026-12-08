@@ -115,4 +115,13 @@ describe("useLocalStorageState", () => {
     rerender({ id: "b" });
     expect(result.current[0]).toEqual({ owner: "b" });
   });
+
+  it("uses the default of the render when the key and its default change together", () => {
+    const { result, rerender } = renderHook(({ k, d }) => useLocalStorageState(k, d), {
+      initialProps: { k: "lsk-a", d: "A" },
+    });
+    expect(result.current[0]).toBe("A");
+    rerender({ k: "lsk-b", d: "B" });
+    expect(result.current[0]).toBe("B");
+  });
 });

@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useInsertionEffect, useRef } from "react";
 
 /**
  * One keyboard shortcut.
@@ -159,7 +159,10 @@ export function isTypingTarget(target: EventTarget | null): boolean {
  */
 export function useHotkeys(hotkeys: Hotkey[], options: UseHotkeysOptions = {}): void {
   const latest = useRef({ hotkeys, options });
-  latest.current = { hotkeys, options };
+  // Not written during render: a render React discards must not become what the key handler sees.
+  useInsertionEffect(() => {
+    latest.current = { hotkeys, options };
+  });
   const enabled = options.enabled ?? true;
 
   useEffect(() => {

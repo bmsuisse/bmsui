@@ -1,5 +1,5 @@
 import type { MouseEvent as ReactMouseEvent, PointerEvent as ReactPointerEvent } from "react";
-import { useCallback, useEffect, useMemo, useRef } from "react";
+import { useCallback, useEffect, useInsertionEffect, useMemo, useRef } from "react";
 
 export interface UseLongPressOptions {
   /** Hold time before the long press fires, in ms. Default `500`. */
@@ -41,7 +41,9 @@ export function useLongPress(
   options: UseLongPressOptions = {},
 ): LongPressHandlers {
   const latest = useRef({ callback, options });
-  latest.current = { callback, options };
+  useInsertionEffect(() => {
+    latest.current = { callback, options };
+  });
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const press = useRef<{ x: number; y: number; pointerId: number } | null>(null);
   const fired = useRef(false);

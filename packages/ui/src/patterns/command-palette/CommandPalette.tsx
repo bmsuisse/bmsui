@@ -1,6 +1,6 @@
 import { MagnifyingGlassIcon } from "@heroicons/react/24/outline";
 import type { ButtonHTMLAttributes, KeyboardEvent, ReactElement, ReactNode } from "react";
-import { forwardRef, useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
+import { forwardRef, useCallback, useEffect, useId, useInsertionEffect, useMemo, useRef, useState } from "react";
 import { useHydrated } from "../../lib/useHydrated";
 import { useIsomorphicLayoutEffect } from "../../lib/useIsomorphicLayoutEffect";
 import { slidingIndicatorClass, useSlidingIndicator } from "../../lib/useSlidingIndicator";
@@ -466,7 +466,9 @@ export interface UseCommandPaletteHotkeyOptions {
 export function useCommandPaletteHotkey(handler: () => void, options: UseCommandPaletteHotkeyOptions = {}): void {
   const { key = "k", enabled = true } = options;
   const handlerRef = useRef(handler);
-  handlerRef.current = handler;
+  useInsertionEffect(() => {
+    handlerRef.current = handler;
+  });
   useEffect(() => {
     if (!enabled) return undefined;
     const onKeyDown = (event: globalThis.KeyboardEvent): void => {

@@ -1,5 +1,5 @@
 import type { ReactElement, ReactNode } from "react";
-import { createContext, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { createContext, useContext, useEffect, useInsertionEffect, useMemo, useRef, useState } from "react";
 import type { CommandItem } from "./types";
 
 interface RegistryActions {
@@ -77,7 +77,9 @@ export function useRegisterCommands(commands: CommandItem[]): void {
   const actions = useContext(RegistryActionsContext);
   const [key] = useState(() => Symbol("commands"));
   const latest = useRef(commands);
-  latest.current = commands;
+  useInsertionEffect(() => {
+    latest.current = commands;
+  });
   const cache = useRef<{ source: CommandItem[]; wrapped: CommandItem[] } | null>(null);
   if (!cache.current || !sameCommands(cache.current.source, commands)) {
     cache.current = {

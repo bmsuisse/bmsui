@@ -1,4 +1,4 @@
-import { type RefCallback, type RefObject, useEffect, useRef, useState } from "react";
+import { type RefCallback, type RefObject, useEffect, useInsertionEffect, useRef, useState } from "react";
 
 export interface UseFocusTrapOptions {
   /** Trap only while `true` (e.g. while a panel is open). Default `true`. */
@@ -73,9 +73,12 @@ export function useFocusTrap<T extends HTMLElement = HTMLElement>(
   const { enabled = true, restoreFocus = true } = options;
   const [container, setContainer] = useState<T | null>(null);
   const initialFocus = useRef(options.initialFocus);
-  initialFocus.current = options.initialFocus;
+  const initialFocusOption = options.initialFocus;
   const restore = useRef(restoreFocus);
-  restore.current = restoreFocus;
+  useInsertionEffect(() => {
+    initialFocus.current = initialFocusOption;
+    restore.current = restoreFocus;
+  });
 
   useEffect(() => {
     if (!enabled || !container) return;
