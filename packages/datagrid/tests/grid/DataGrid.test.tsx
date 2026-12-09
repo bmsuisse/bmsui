@@ -23,16 +23,19 @@ const columns: ColumnDef<Row>[] = [
   { id: "age", type: "number", header: "Age", accessorKey: "age", sortable: true, filterable: true },
 ];
 
-// @tanstack/react-virtual reads the scroll element's `offsetHeight` (a live
-// DOM property), not `getBoundingClientRect()` — jsdom has no real layout
-// engine, so both default to 0 unless overridden directly.
+// @tanstack/react-virtual reads the scroll element's `clientHeight` and each row's `offsetHeight` (live DOM
+// properties), not `getBoundingClientRect()` — jsdom has no real layout engine, so all of them default to 0
+// unless overridden directly.
 async function withMockedOffsetHeight(height: number, run: () => void | Promise<void>): Promise<void> {
-  const original = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "offsetHeight");
+  const offsetOriginal = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "offsetHeight");
+  const clientOriginal = Object.getOwnPropertyDescriptor(Element.prototype, "clientHeight");
   Object.defineProperty(HTMLElement.prototype, "offsetHeight", { configurable: true, value: height });
+  Object.defineProperty(Element.prototype, "clientHeight", { configurable: true, value: height });
   try {
     await run();
   } finally {
-    if (original) Object.defineProperty(HTMLElement.prototype, "offsetHeight", original);
+    if (offsetOriginal) Object.defineProperty(HTMLElement.prototype, "offsetHeight", offsetOriginal);
+    if (clientOriginal) Object.defineProperty(Element.prototype, "clientHeight", clientOriginal);
   }
 }
 
