@@ -49,17 +49,30 @@ export interface ProgressBarProps extends Omit<HTMLAttributes<HTMLDivElement>, "
   showValue?: boolean;
   /** Formats the value text and `aria-valuetext`. @default percent, e.g. `"42%"` */
   formatValue?: (value: number, max: number) => string;
-  /** @default "default" */
+  /**
+   * Fill color. Left unset it is `default`, except with a `marker`: then `success` when the value is at or above the
+   * marker and `warning` below it. An explicit tone always wins.
+   * @default "default"
+   */
   tone?: ProgressTone;
   /** Bar height: `sm` 4px, `md` 8px (default), `lg` 12px. */
   size?: "sm" | "md" | "lg";
+  /**
+   * A benchmark drawn as a vertical line across the bar, on the same `0`..`max` scale as `value`: a target, a quota,
+   * the team average. Ignored while indeterminate. Give it a `markerLabel` so it is named for everyone.
+   */
+  marker?: number | null;
+  /** Text under the bar, pinned to the marker line, e.g. `"Team avg 62%"`. Also the bar's accessible description. */
+  markerLabel?: ReactNode;
 }
 
 /**
  * Horizontal progress bar (`role="progressbar"`). Use it for a task with a
  * known end (upload, import, quota used) — pass `value` — or an unknown one
- * (omit `value`). For a short spinner-sized indicator use `CircularProgress`;
- * for a refetch hint at the top of a panel use `RefreshBar`.
+ * (omit `value`). Set `marker` (and `markerLabel`) to compare the value with a
+ * benchmark such as a target or a team average; the bar then turns green at or
+ * above it and amber below it. For a short spinner-sized indicator use
+ * `CircularProgress`; for a refetch hint at the top of a panel use `RefreshBar`.
  */
 export const ProgressBar = ({
   value,
@@ -67,8 +80,10 @@ export const ProgressBar = ({
   label,
   showValue,
   formatValue = defaultFormat,
-  tone = "default",
+  tone,
   size = "md",
+  marker,
+  markerLabel,
   className,
   "aria-label": ariaLabel,
   ...props
@@ -78,7 +93,12 @@ export const ProgressBar = ({
   const valueText = indeterminate ? undefined : formatValue(value, max);
   const withValue = (showValue ?? label != null) && !indeterminate;
   const labelId = useId();
+  const markerId = useId();
   const slider = useRef<HTMLDivElement>(null);
+  const markerAt = !indeterminate && marker != null && Number.isFinite(marker) ? marker : null;
+  const markerPercent = markerAt == null ? 0 : clampPercent(markerAt, max);
+  const resolvedTone: ProgressTone = tone ?? (markerAt == null || value == null ? "default" : value >= markerAt ? "success" : "warning");
+  const withMarkerLabel = markerAt != null && markerLabel != null;
 
   // Indeterminate: slide a 40% segment across with the Web Animations API, so no keyframes CSS is needed.
   useEffect(() => {
@@ -102,30 +122,55 @@ export const ProgressBar = ({
           {withValue ? <span className="shrink-0 tabular-nums text-muted-foreground">{valueText}</span> : null}
         </div>
       ) : null}
-      <div
-        role="progressbar"
-        aria-label={ariaLabel}
-        aria-labelledby={label != null && !ariaLabel ? labelId : undefined}
-        aria-valuemin={0}
-        aria-valuemax={max}
-        aria-valuenow={indeterminate ? undefined : Math.min(max, Math.max(0, value))}
-        aria-valuetext={valueText}
-        aria-busy={indeterminate || undefined}
-        data-state={indeterminate ? "indeterminate" : percent >= 100 ? "complete" : "loading"}
-        className={cn("relative w-full overflow-hidden rounded-[var(--radius-pill,9999px)] bg-foreground/10", HEIGHT[size])}
-      >
-        {indeterminate ? (
-          <div ref={slider} className={cn("h-full w-2/5 rounded-[var(--radius-pill,9999px)] motion-reduce:opacity-60", FILL[tone])} />
-        ) : (
-          <div
-            className={cn(
-              "h-full rounded-[var(--radius-pill,9999px)] transition-[width,background-color] duration-300 ease-out motion-reduce:transition-none",
-              FILL[tone],
-            )}
-            style={{ width: `${percent}%` }}
+      <div className="relative">
+        <div
+          role="progressbar"
+          aria-label={ariaLabel}
+          aria-labelledby={label != null && !ariaLabel ? labelId : undefined}
+          aria-describedby={withMarkerLabel ? markerId : undefined}
+          aria-valuemin={0}
+          aria-valuemax={max}
+          aria-valuenow={indeterminate ? undefined : Math.min(max, Math.max(0, value))}
+          aria-valuetext={valueText}
+          aria-busy={indeterminate || undefined}
+          data-state={indeterminate ? "indeterminate" : percent >= 100 ? "complete" : "loading"}
+          className={cn("relative w-full overflow-hidden rounded-[var(--radius-pill,9999px)] bg-foreground/10", HEIGHT[size])}
+        >
+          {indeterminate ? (
+            <div ref={slider} className={cn("h-full w-2/5 rounded-[var(--radius-pill,9999px)] motion-reduce:opacity-60", FILL[resolvedTone])} />
+          ) : (
+            <div
+              className={cn(
+                "h-full rounded-[var(--radius-pill,9999px)] transition-[width,background-color] duration-300 ease-out motion-reduce:transition-none",
+                FILL[resolvedTone],
+              )}
+              style={{ width: `${percent}%` }}
+            />
+          )}
+        </div>
+        {markerAt != null ? (
+          <span
+            aria-hidden="true"
+            data-testid="progress-marker"
+            // The ring in the page color keeps the line visible where it crosses the fill.
+            className="pointer-events-none absolute -top-0.5 -bottom-0.5 w-0.5 -translate-x-1/2 rounded-full bg-foreground ring-1 ring-background"
+            style={{ left: `${markerPercent}%` }}
           />
-        )}
+        ) : null}
       </div>
+      {withMarkerLabel ? (
+        // Pinned to the marker, but shifted by the same share of its own width so it never leaves the bar's edges.
+        <div className="relative h-4 text-[11px] text-muted-foreground">
+          <span
+            id={markerId}
+            data-testid="progress-marker-label"
+            className="absolute top-0 whitespace-nowrap tabular-nums"
+            style={{ left: `${markerPercent}%`, transform: `translateX(-${markerPercent}%)` }}
+          >
+            {markerLabel}
+          </span>
+        </div>
+      ) : null}
     </div>
   );
 };

@@ -132,6 +132,13 @@ export type { ResponsivePanelProps, ResponsivePanelSize } from "./patterns/modal
 export { ResponsivePanel } from "./patterns/modal/ResponsivePanel";
 export type { QuestionDialogAction, QuestionDialogProps } from "./patterns/modal/QuestionDialog";
 export { QuestionDialog } from "./patterns/modal/QuestionDialog";
+export type {
+  ReasonDialogLabels,
+  ReasonDialogProps,
+  ReasonDialogResult,
+  ReasonOption,
+} from "./patterns/reason-dialog/ReasonDialog";
+export { defaultReasonDialogLabels, ReasonDialog } from "./patterns/reason-dialog/ReasonDialog";
 
 export type { FormFieldProps } from "./patterns/form-field/FormField";
 export { FormField } from "./patterns/form-field/FormField";
@@ -185,7 +192,7 @@ export { AsyncBoundary } from "./patterns/async-boundary/AsyncBoundary";
 export type { SearchBarProps } from "./patterns/search-bar/SearchBar";
 export { SearchBar } from "./patterns/search-bar/SearchBar";
 
-export type { DonutSegment, KpiCardProps } from "./patterns/kpi-card/KpiCard";
+export type { DonutSegment, KpiCardProps, KpiTone } from "./patterns/kpi-card/KpiCard";
 export { DonutChart, KpiCard, Sparkline } from "./patterns/kpi-card/KpiCard";
 
 export type { SearchPanelMode, SearchPanelProps } from "./patterns/search-panel/SearchPanel";

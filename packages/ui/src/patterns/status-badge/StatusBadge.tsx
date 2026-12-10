@@ -93,6 +93,13 @@ export interface StatusBadgeProps extends Omit<HTMLAttributes<HTMLDivElement>, "
   tone?: StatusTone;
   /** Caller-supplied status-to-tone mapping (case-insensitive keys), checked before the built-in default map. */
   toneMap?: Record<string, StatusTone>;
+  /** `sm` is a compact pill (10.5px text) for table cells and list rows. @default "md" */
+  size?: "sm" | "md";
+  /**
+   * Renders the label in capitals with wider letter-spacing (CSS only, the text itself is untouched), the look
+   * of a tiny source or channel tag such as `ENGINE` / `ONETRADE` / `FROM 1:1`. @default false
+   */
+  uppercase?: boolean;
 }
 
 /**
@@ -102,13 +109,35 @@ export interface StatusBadgeProps extends Omit<HTMLAttributes<HTMLDivElement>, "
  * per app: callers can rely on the built-in English status vocabulary, supply
  * their own `toneMap` for domain-specific statuses, or force a `tone`
  * outright.
+ *
+ * It also serves as a "where does this come from" tag: pass the origin as
+ * `status`, map origins to tones with `toneMap`, and set `size="sm"` and
+ * `uppercase` for the compact capitalised pill (`<StatusBadge status="engine" toneMap={{ engine: "info" }} size="sm" uppercase />`).
  */
-export const StatusBadge = ({ status, label, tone, toneMap, className, ...props }: StatusBadgeProps): ReactElement => {
+export const StatusBadge = ({
+  status,
+  label,
+  tone,
+  toneMap,
+  size = "md",
+  uppercase = false,
+  className,
+  ...props
+}: StatusBadgeProps): ReactElement => {
   const resolvedTone = resolveStatusTone(status, tone, toneMap);
   const displayLabel = label ?? deriveStatusLabel(status);
 
   return (
-    <Badge variant="outline" className={cn(STATUS_TONE_CLASSES[resolvedTone], className)} {...props}>
+    <Badge
+      variant="outline"
+      className={cn(
+        STATUS_TONE_CLASSES[resolvedTone],
+        size === "sm" && "px-2 py-0 text-[10.5px]",
+        uppercase && "font-semibold tracking-wide uppercase",
+        className,
+      )}
+      {...props}
+    >
       {displayLabel}
     </Badge>
   );
