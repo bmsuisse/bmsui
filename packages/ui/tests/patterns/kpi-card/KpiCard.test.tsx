@@ -34,6 +34,59 @@ describe("KpiCard", () => {
     expect(screen.getByText("—")).toBeInTheDocument();
   });
 
+  it.each(["hero", "mini", "default", "donut"] as const)("renders an en dash for a missing value in the %s variant", (variant) => {
+    const { rerender } = render(<KpiCard variant={variant} label="Revenue" value={null} />);
+    expect(screen.getByText("—")).toBeInTheDocument();
+    rerender(<KpiCard variant={variant} label="Revenue" />);
+    expect(screen.getByText("—")).toBeInTheDocument();
+  });
+
+  it.each(["mini", "default"] as const)("colors the value of the %s variant by valueTone", (variant) => {
+    const { rerender } = render(<KpiCard variant={variant} label="Overdue" value="7" />);
+    expect(screen.getByText("7").className).toContain("text-foreground");
+    rerender(<KpiCard variant={variant} label="Overdue" value="7" valueTone="danger" />);
+    expect(screen.getByText("7").className).toContain("text-red-700");
+    rerender(<KpiCard variant={variant} label="Overdue" value="7" valueTone="warn" />);
+    expect(screen.getByText("7").className).toContain("text-amber-700");
+    rerender(<KpiCard variant={variant} label="Overdue" value="7" valueTone="success" />);
+    expect(screen.getByText("7").className).toContain("text-emerald-700");
+    expect(screen.getByText("7").className).not.toContain("text-foreground");
+  });
+
+  it("keeps the dash muted-neutral when a toned card has no value", () => {
+    render(<KpiCard variant="mini" label="Overdue" value={null} valueTone="danger" />);
+    expect(screen.getByText("—").className).not.toContain("text-red-700");
+  });
+
+  it("accepts success as a subTone", () => {
+    render(<KpiCard variant="mini" label="Won" value="3" sub="on track" subTone="success" />);
+    expect(screen.getByText("on track").className).toContain("text-emerald-700");
+  });
+
+  it.each(["mini", "default"] as const)("renders a toned, named progress bar in the %s variant", (variant) => {
+    const { rerender } = render(<KpiCard variant={variant} label="Quota" value="62" progress={62} progressLabel="62% of target" />);
+    const bar = screen.getByRole("progressbar", { name: "Quota" });
+    expect(bar).toHaveAttribute("aria-valuenow", "62");
+    expect(screen.getByText("62% of target")).toBeInTheDocument();
+    expect((bar.firstChild as HTMLElement).className).toContain("bg-primary");
+    rerender(<KpiCard variant={variant} label="Quota" value="62" progress={62} progressTone="warn" progressAriaLabel="Quota reached" />);
+    const warn = screen.getByRole("progressbar", { name: "Quota reached" });
+    expect((warn.firstChild as HTMLElement).className).toContain("bg-amber-500");
+    rerender(<KpiCard variant={variant} label="Quota" value="62" progress={100} progressTone="success" />);
+    expect((screen.getByRole("progressbar").firstChild as HTMLElement).className).toContain("bg-emerald-500");
+    rerender(<KpiCard variant={variant} label="Quota" value="62" progress={10} progressTone="danger" />);
+    expect((screen.getByRole("progressbar").firstChild as HTMLElement).className).toContain("bg-red-500");
+  });
+
+  it("shows no progress bar without progress, while loading, or in the inline mini layout", () => {
+    const { rerender } = render(<KpiCard variant="default" label="Quota" value="62" />);
+    expect(screen.queryByRole("progressbar")).toBeNull();
+    rerender(<KpiCard variant="default" label="Quota" value="62" progress={50} loading />);
+    expect(screen.queryByRole("progressbar")).toBeNull();
+    rerender(<KpiCard variant="mini" layout="inline" label="Quota" value="62" progress={50} />);
+    expect(screen.queryByRole("progressbar")).toBeNull();
+  });
+
   it("shows a skeleton instead of the value while loading", () => {
     render(<KpiCard label="Revenue" value="42" loading />);
     expect(screen.queryByText("42")).not.toBeInTheDocument();

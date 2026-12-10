@@ -60,4 +60,19 @@ describe("StatusBadge", () => {
     render(<StatusBadge status="in_review" />);
     expect(screen.getByText("In Review")).toBeInTheDocument();
   });
+
+  it("renders a compact capitalised source tag with size sm and uppercase, keeping the text as is", () => {
+    render(<StatusBadge status="onetrade" toneMap={{ onetrade: "success" }} size="sm" uppercase />);
+    const badge = screen.getByText("Onetrade");
+    expect(badge.className).toContain("uppercase");
+    expect(badge.className).toContain("text-[10.5px]");
+    expect(badge.className).toContain("bg-emerald-500/15");
+  });
+
+  it("stays the regular pill without size and uppercase", () => {
+    render(<StatusBadge status="approved" />);
+    const badge = screen.getByText("Approved");
+    expect(badge.className).not.toContain("uppercase");
+    expect(badge.className).not.toContain("text-[10.5px]");
+  });
 });

@@ -17,6 +17,18 @@ export const Tones: Story = {
     </div>
   ),
 };
+/** A benchmark line (target, team average): green at or above it, amber below. */
+export const WithMarker: Story = {
+  render: () => (
+    <div className="flex w-80 max-w-full flex-col gap-5">
+      <ProgressBar value={74} marker={62} markerLabel="Team avg 62%" label="Win rate" />
+      <ProgressBar value={41} marker={62} markerLabel="Team avg 62%" label="Win rate" />
+      <ProgressBar value={18} max={24} marker={20} markerLabel="Target 20" label="Visits" formatValue={(v, m) => `${v} / ${m}`} />
+      <ProgressBar value={55} marker={90} markerLabel="Target 90%" tone="default" label="Explicit tone wins" />
+      <ProgressBar value={96} marker={98} markerLabel="98%" size="lg" aria-label="Marker near the edge" />
+    </div>
+  ),
+};
 export const Sizes: Story = {
   render: () => (
     <div className="flex w-80 max-w-full flex-col gap-4">

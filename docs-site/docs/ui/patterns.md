@@ -16,6 +16,36 @@ the failure) if the confirm action rejects; `FormModal` wraps a `<form>` and
 deliberately does **not** auto-close after submit — that decision is left to
 the caller, unlike `ConfirmDialog`.
 
+### `ReasonDialog`
+
+A modal that asks *why* before something is rejected, dismissed or marked as
+lost: preset reasons as single-choice pills plus a free-text note. Confirm stays
+disabled until a reason is chosen, and, for a reason with `requiresNote` (your
+"Other" preset), until the note has text. Built from `FormModal`, `chipClass`
+and `FormField`; like `ConfirmDialog` it closes itself after a successful
+`onConfirm` and stays open (logging the failure) if that rejects.
+
+```tsx
+<ReasonDialog
+  open={open}
+  onOpenChange={setOpen}
+  title="Why is this a lost deal?"
+  description="Muster AG, offer 2026-0412"
+  reasons={[
+    { value: "price", label: "Price too high" },
+    { value: "competitor", label: "Chose a competitor" },
+    { value: "other", label: "Other", requiresNote: true },
+  ]}
+  onConfirm={({ reason, note }) => api.markLost(id, reason, note)}   // note is trimmed, "" when empty
+/>
+```
+
+The pills are one radio group (one tab stop, arrow keys move and select). The
+state is cleared every time the dialog closes; `defaultReason` pre-selects one.
+Texts come from the active locale or `labels` (`reason`, `noteOptional`,
+`noteRequired`, `notePlaceholder`, `confirm`, `cancel`). For a plain yes/no use
+`ConfirmDialog`, for an in-page confirmation `ConfirmPopover`.
+
 ### `ResponsivePanel`
 
 Like `Modal`, but sized wider on desktop and rendered as a native
@@ -85,6 +115,17 @@ Maps a status string to a colored `Badge`. Resolves a tone in this order:
 an explicit `tone` prop → your own `toneMap` → a small built-in English
 status vocabulary (`approved`/`pending`/`rejected`/etc.) → a neutral
 fallback.
+
+`size="sm"` gives a compact pill and `uppercase` capitalises the label with
+wider tracking, which makes it a source tag ("where does this come from") with
+no extra component: your `toneMap` maps each origin to a tone.
+
+```tsx
+const SOURCE_TONES = { engine: "info", onetrade: "success", "from 1:1": "warning" } as const;
+
+<StatusBadge status="engine" toneMap={SOURCE_TONES} size="sm" uppercase />            {/* ENGINE */}
+<StatusBadge status="from_one_to_one" label="From 1:1" toneMap={{ from_one_to_one: "warning" }} size="sm" uppercase />
+```
 
 ### `EmptyState` / `FilteredEmptyState`
 
@@ -156,6 +197,17 @@ node. `labels` translates the placeholder and the copy button.
 (`aria-busy`, sliding segment via the Web Animations API, static under reduced
 motion). Tones `default` `success` `warning` `error`; sizes `sm` `md` `lg`.
 Without a visible `label`, pass `aria-label`.
+
+`marker` draws a benchmark line (a target, a quota, the team average) on the
+same `0`..`max` scale, and `markerLabel` names it under the bar, pinned to the
+line. With a `marker` and no explicit `tone` the fill is `success` at or above
+the marker and `warning` below it; an explicit `tone` wins. The marker label is
+the bar's accessible description, and the line itself is decorative.
+
+```tsx
+<ProgressBar value={74} marker={62} markerLabel="Team avg 62%" label="Win rate" />   {/* green */}
+<ProgressBar value={41} marker={62} markerLabel="Team avg 62%" label="Win rate" />   {/* amber */}
+```
 
 ### `Timestamp`
 
@@ -627,8 +679,8 @@ Dashboard metric tile in four variants: `hero` (large, primary-colored, for
 the single headline metric on a page), `default` (bordered card for a KPI
 grid), `mini` (compact, for dense grids of secondary metrics), and `donut`
 (a proportion breakdown). All optionally show a `badge`, a trend `sparkline`,
-and a `loading` skeleton state; `hero` additionally supports a `progress` bar
-for a target-achievement readout.
+and a `loading` skeleton state. All but `donut` support a `progress` bar for a
+target-achievement readout.
 
 ```tsx
 <KpiCard
@@ -647,10 +699,21 @@ for a target-achievement readout.
 or locale opinion, so format it (CHF, percentages, thousands separators)
 before passing it in. The `default` variant additionally splits a
 space-separated value like `"42 %"` into a large number plus a small
-prefix/suffix unit. `subTone` (`default`/`warn`/`danger`) colors the `mini`
-variant's `sub` text for at-a-glance status (e.g. an overdue count). The
+prefix/suffix unit. `subTone` (`default`/`success`/`warn`/`danger`) colors the
+`mini` variant's `sub` text for at-a-glance status (e.g. an overdue count). The
 `Sparkline` mini line-chart is also exported on its own for reuse outside a
 `KpiCard`.
+
+A missing `value` (`null`/`undefined`) renders an en dash in every variant.
+`valueTone` (same four tones) colors the number on `mini` and `default`, and
+`progress` (0-100, with `progressLabel`) adds a bar there too, colored by
+`progressTone` and named for screen readers by `label` or `progressAriaLabel`
+(not in the `mini` inline layout). The `hero` stays white on its brand surface.
+
+```tsx
+<KpiCard label="Quota reached" value="94 %" valueTone="success" progress={94} progressTone="success" progressLabel="of 100 %" />
+<KpiCard variant="mini" label="Overdue" value={12} valueTone="danger" sub="since 3 days" subTone="danger" />
+```
 
 The `donut` variant renders a `segments` breakdown (`{ label, value, color? }[]`)
 as a ring chart with a legend showing each segment's share, and an optional

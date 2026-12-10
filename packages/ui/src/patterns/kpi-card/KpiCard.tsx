@@ -3,7 +3,48 @@ import { ExclamationTriangleIcon } from "@heroicons/react/24/outline";
 import { type ErrorInput, toErrorInfo } from "../../lib/errorState";
 import { cn } from "../../lib/utils";
 import { Skeleton } from "../../primitives/skeleton";
+import { ProgressBar, type ProgressTone } from "../progress/ProgressBar";
 import { useIntegratedI18n } from "../../i18n/locale";
+
+/** Color intent of a KPI value, sub text or progress bar: `warn` and `danger` flag something worth acting on, `success` something on track. */
+export type KpiTone = "default" | "success" | "warn" | "danger";
+
+/** Text colors per tone, tuned to stay readable on the card surface in light and dark. `default` keeps the card's own text color. */
+const TONE_TEXT: Record<KpiTone, string> = {
+  default: "",
+  success: "text-emerald-700 dark:text-emerald-300",
+  warn: "text-amber-700 dark:text-amber-300",
+  danger: "text-red-700 dark:text-red-300",
+};
+
+const PROGRESS_TONE: Record<KpiTone, ProgressTone> = {
+  default: "default",
+  success: "success",
+  warn: "warning",
+  danger: "error",
+};
+
+/** The `mini` / `default` target bar: a small `ProgressBar` with its text beside it. */
+function KpiProgress({
+  progress,
+  label,
+  ariaLabel,
+  tone,
+  className,
+}: {
+  progress: number;
+  label?: string;
+  ariaLabel: string;
+  tone: KpiTone;
+  className?: string;
+}): ReactElement {
+  return (
+    <div className={cn("flex items-center gap-2", className)}>
+      <ProgressBar value={progress} size="sm" tone={PROGRESS_TONE[tone]} aria-label={ariaLabel} className="flex-1" />
+      {label ? <span className="shrink-0 text-[11px] font-semibold text-muted-foreground tabular-nums">{label}</span> : null}
+    </div>
+  );
+}
 
 export interface KpiCardProps {
   label: string;
@@ -19,8 +60,10 @@ export interface KpiCardProps {
   /** Shows a Retry link under the error marker. */
   onRetry?: () => void;
   sub?: string;
-  /** Colors `sub` on the mini variant — "warn"/"danger" flag something worth acting on (overdue, at-risk), "default" stays muted. */
-  subTone?: "default" | "warn" | "danger";
+  /** Colors `sub` on the mini variant — "warn"/"danger" flag something worth acting on (overdue, at-risk), "success" something on track, "default" stays muted. */
+  subTone?: KpiTone;
+  /** Colors the value on the `mini` and `default` variants (the `hero` is white on its brand surface, the `donut` shows no single value). A missing value keeps its muted dash. @default "default" */
+  valueTone?: KpiTone;
   /** Mini variant: `"inline"` puts the value before the label on one row (a compact filter chip), `"stacked"` the label above the value. @default "stacked" */
   layout?: "stacked" | "inline";
   /** Makes the icon (mini variant) or the whole card clickable. */
@@ -32,9 +75,14 @@ export interface KpiCardProps {
   sparkline?: number[];
   /** Any CSS color. @default currentColor, i.e. `text-primary` in light mode and `text-ring` in dark (the dark `--primary` is too dark for a thin line) */
   sparklineColor?: string;
-  /** Hero variant only: 0-100 achievement-vs-target bar rendered under `sub`. */
+  /** 0-100 achievement-vs-target bar under the value. On `hero` it is white on the brand surface; on `mini` (stacked layout) and `default` it is a `role="progressbar"` named by `label` (or `progressAriaLabel`) and colored by `progressTone`. */
   progress?: number;
+  /** Short text next to the bar, e.g. "72% of target". */
   progressLabel?: string;
+  /** Fill color of the `mini` and `default` bar (a `hero` bar stays white). @default "default" */
+  progressTone?: KpiTone;
+  /** Accessible name of the `mini` / `default` progress bar. @default `label` */
+  progressAriaLabel?: string;
   /** Donut variant only: the proportions to render as a ring chart, with a legend listing each segment's share. */
   segments?: DonutSegment[];
   /** Donut variant only: big label centered in the ring. Defaults to the sum of `segments`' values. */
@@ -170,8 +218,10 @@ const rowBetween = "flex items-center justify-between gap-2";
  * Dashboard KPI tile in three variants — `hero` (large, primary-colored,
  * for the single headline metric), `default` (bordered card for a KPI
  * grid), and `mini` (compact, for dense grids of secondary metrics).
- * Optionally shows a badge, a trend sparkline, and (hero only) a
- * progress-vs-target bar.
+ * Optionally shows a badge, a trend sparkline, and a progress-vs-target bar.
+ * `valueTone`, `subTone` and `progressTone` color the number, the sub line and
+ * the bar by intent (`success` / `warn` / `danger`); a missing `value` renders
+ * an en dash in every variant.
  */
 function pressProps(onClick: (() => void) | undefined, selected: boolean | undefined) {
   if (!onClick) return {};
@@ -206,6 +256,7 @@ export const KpiCard = /* @__PURE__ */ memo(function KpiCard({
   onRetry,
   sub,
   subTone = "default",
+  valueTone = "default",
   href,
   onClick,
   selected,
@@ -213,6 +264,8 @@ export const KpiCard = /* @__PURE__ */ memo(function KpiCard({
   sparklineColor,
   progress,
   progressLabel,
+  progressTone = "default",
+  progressAriaLabel,
   segments,
   centerValue,
   background,
@@ -358,7 +411,12 @@ export const KpiCard = /* @__PURE__ */ memo(function KpiCard({
             <Skeleton className="h-6 w-16" />
           ) : (
             <>
-              <p className="min-w-0 animate-in truncate text-[20px] leading-none font-[weight:var(--kpi-value-weight,900)] tracking-tight text-foreground duration-200 fade-in-0 tabular-nums motion-reduce:animate-none md:[font-size:var(--kpi-value-size,16px)]">
+              <p
+                className={cn(
+                  "min-w-0 animate-in truncate text-[20px] leading-none font-[weight:var(--kpi-value-weight,900)] tracking-tight duration-200 fade-in-0 tabular-nums motion-reduce:animate-none md:[font-size:var(--kpi-value-size,16px)]",
+                  value == null || valueTone === "default" ? "text-foreground" : TONE_TEXT[valueTone],
+                )}
+              >
                 {value ?? "—"}
               </p>
               {badge && (
@@ -383,11 +441,7 @@ export const KpiCard = /* @__PURE__ */ memo(function KpiCard({
               <p
                 className={cn(
                   "text-[11px]",
-                  subTone === "danger"
-                    ? "font-semibold text-red-700 dark:text-red-300"
-                    : subTone === "warn"
-                      ? "font-semibold text-amber-700 dark:text-amber-300"
-                      : "text-muted-foreground",
+                  subTone === "default" ? "text-muted-foreground" : cn("font-semibold", TONE_TEXT[subTone]),
                 )}
               >
                 {sub}
@@ -395,6 +449,10 @@ export const KpiCard = /* @__PURE__ */ memo(function KpiCard({
             )}
             {sparkline && <Sparkline data={sparkline} color={sparklineColor} />}
           </div>
+        )}
+
+        {progress != null && !loading && layout === "stacked" && (
+          <KpiProgress progress={progress} label={progressLabel} ariaLabel={progressAriaLabel ?? label} tone={progressTone} />
         )}
       </div>
     );
@@ -469,6 +527,7 @@ export const KpiCard = /* @__PURE__ */ memo(function KpiCard({
   const prefix = isSuffix ? null : parts?.[0];
   const number = isSuffix ? parts![0] : (parts?.[1] ?? parts?.[0]);
   const suffix = isSuffix ? parts![1] : null;
+  const valueColor = valueTone === "default" ? "text-foreground" : TONE_TEXT[valueTone];
 
   return (
     <div
@@ -496,11 +555,11 @@ export const KpiCard = /* @__PURE__ */ memo(function KpiCard({
         ) : value == null ? (
           <span className="text-2xl font-black text-muted-foreground/40">—</span>
         ) : plain ? (
-          <span className="animate-in text-2xl font-[weight:var(--kpi-value-weight,900)] tracking-tight text-foreground duration-200 fade-in-0 tabular-nums motion-reduce:animate-none">
+          <span className={cn("animate-in text-2xl font-[weight:var(--kpi-value-weight,900)] tracking-tight duration-200 fade-in-0 tabular-nums motion-reduce:animate-none", valueColor)}>
             {strValue}
           </span>
         ) : (
-          <span className="animate-in font-[weight:var(--kpi-value-weight,900)] tracking-tight text-foreground duration-200 fade-in-0 tabular-nums motion-reduce:animate-none">
+          <span className={cn("animate-in font-[weight:var(--kpi-value-weight,900)] tracking-tight duration-200 fade-in-0 tabular-nums motion-reduce:animate-none", valueColor)}>
             {prefix && <span className="text-sm text-muted-foreground">{prefix} </span>}
             <span className="text-2xl">{number}</span>
             {suffix && <span className="text-sm text-muted-foreground"> {suffix}</span>}
@@ -528,6 +587,10 @@ export const KpiCard = /* @__PURE__ */ memo(function KpiCard({
           </div>
           {sparkline && <Sparkline data={sparkline} color={sparklineColor} />}
         </div>
+      )}
+
+      {progress != null && !loading && (
+        <KpiProgress progress={progress} label={progressLabel} ariaLabel={progressAriaLabel ?? label} tone={progressTone} className="mt-2.5" />
       )}
     </div>
   );

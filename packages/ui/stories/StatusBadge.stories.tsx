@@ -23,3 +23,16 @@ export const AllTones: Story = {
 export const CustomToneMap: Story = {
   args: { status: "shipped", toneMap: { shipped: "info" } },
 };
+
+const SOURCE_TONES = { engine: "info", onetrade: "success", "from 1:1": "warning" } as const;
+
+/** Where an item comes from: a compact capitalised pill, tone from your own `toneMap`. */
+export const SourceTag: Story = {
+  render: () => (
+    <div className="flex flex-wrap gap-2">
+      {["engine", "onetrade", "from 1:1", "manual"].map((source) => (
+        <StatusBadge key={source} status={source} toneMap={SOURCE_TONES} size="sm" uppercase />
+      ))}
+    </div>
+  ),
+};

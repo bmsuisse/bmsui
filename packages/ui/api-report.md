@@ -7,7 +7,7 @@ Every public export with its kind and signature. Interfaces and object types
 list their own members one per line (inherited members come from the `extends`
 clause), so the diff of this file shows exactly what changed in the public API.
 
-## Components (249)
+## Components (250)
 
 ```text
 const Accordion: react.ForwardRefExoticComponent<AccordionProps & react.RefAttributes<HTMLDivElement>>
@@ -169,6 +169,7 @@ function RadioList<T extends string = string>(props: RadioListProps<T>): ReactEl
 function RangeSlider(props: RangeSliderProps): ReactElement
 const RankBadge: (props: RankBadgeProps) => ReactElement
 function Rating(props: RatingProps): ReactElement
+function ReasonDialog(props: ReasonDialogProps): ReactElement
 const Reasoning: react.ForwardRefExoticComponent<ReasoningProps & react.RefAttributes<HTMLDivElement>>
 const RefreshBar: (props: { active: boolean; className?: string }) => ReactElement | null
 const ResponsivePanel: (props: ResponsivePanelProps) => ReactElement
@@ -346,7 +347,7 @@ function toTime(value: string | undefined): string
 const toast: typeof show & { info: (message: string, options?: ToneOptions) => number; success: (message: string, options?: ToneOptions) => number; warning: (message: string, options?: ToneOptions) => number; error: (message: string, options?: ToneOptions) => number; dismiss: typeof dismissToast }
 ```
 
-## Constants (57)
+## Constants (58)
 
 ```text
 const BRAND_ANIMATIONS: readonly [{ readonly id: "bounce"; readonly label: "Bounce home" }, { readonly id: "orbit"; readonly label: "Orbit and settle" }, { readonly id: "impact"; readonly label: "Shot in, boom" }, { readonly id: "liquid"; readonly label: "Liquid split" }, { readonly id: "signature"; readonly label: "Solid to signature" }, { readonly id: "burst"; readonly label: "Big bang, small dot" }, { readonly id: "gravity"; readonly label: "Gravity press" }]
@@ -394,6 +395,7 @@ const defaultPromptInputLabels: PromptInputLabels
 const defaultQuotedTextLabels: QuotedTextLabels
 const defaultRangeSliderLabels: RangeSliderLabels
 const defaultRatingLabels: RatingLabels
+const defaultReasonDialogLabels: ReasonDialogLabels
 const defaultReasoningLabels: ReasoningLabels
 const defaultScoreThresholds: ScoreThreshold[]
 const defaultShortcutSheetLabels: ShortcutSheetLabels
@@ -408,7 +410,7 @@ const defaultTreeViewLabels: TreeViewLabels
 const defaultUpdatePromptLabels: UpdatePromptLabels
 ```
 
-## Interfaces (260)
+## Interfaces (264)
 
 ```text
 interface AccordionTriggerProps extends ComponentPropsWithoutRef<"button">
@@ -1395,15 +1397,18 @@ interface KpiCardProps
   onClick?: () => void
   onRetry?: () => void
   progress?: number
+  progressAriaLabel?: string
   progressLabel?: string
+  progressTone?: KpiTone
   segments?: DonutSegment[]
   selected?: boolean
   sparkline?: number[]
   sparklineColor?: string
   sub?: string
-  subTone?: "default" | "warn" | "danger"
+  subTone?: KpiTone
   testId?: string
   value?: string | number | null
+  valueTone?: KpiTone
   variant?: "hero" | "mini" | "default" | "donut"
 interface LinkLabels
   newTab: string
@@ -1604,6 +1609,8 @@ interface PhoneInputProps extends Omit<InputProps, "value" | "defaultValue" | "o
 interface ProgressBarProps extends Omit<HTMLAttributes<HTMLDivElement>, "children">
   formatValue?: (value: number, max: number) => string
   label?: ReactNode
+  marker?: number | null
+  markerLabel?: ReactNode
   max?: number
   showValue?: boolean
   size?: "sm" | "md" | "lg"
@@ -1722,6 +1729,31 @@ interface RatingProps extends Omit<HTMLAttributes<HTMLDivElement>, "onChange" | 
   readOnly?: boolean
   size?: "sm" | "md" | "lg"
   value?: number
+interface ReasonDialogLabels
+  cancel: string
+  confirm: string
+  noteOptional: string
+  notePlaceholder: string
+  noteRequired: string
+  reason: string
+interface ReasonDialogProps
+  className?: string
+  defaultReason?: string
+  description?: string
+  labels?: Partial<ReasonDialogLabels>
+  onConfirm: (result: ReasonDialogResult) => void | Promise<void>
+  onOpenChange: (open: boolean) => void
+  open: boolean
+  reasons: ReadonlyArray<ReasonOption>
+  title: string
+interface ReasonDialogResult
+  note: string
+  reason: string
+interface ReasonOption
+  disabled?: boolean
+  label: string
+  requiresNote?: boolean
+  value: string
 interface ReasoningLabels
   thinking: string
   thought: string
@@ -1975,9 +2007,11 @@ interface StatStripProps extends HTMLAttributes<HTMLUListElement>
   children: ReactNode
 interface StatusBadgeProps extends Omit<HTMLAttributes<HTMLDivElement>, "children">
   label?: string
+  size?: "sm" | "md"
   status: string
   tone?: StatusTone
   toneMap?: Record<string, StatusTone>
+  uppercase?: boolean
 interface StatusDotProps extends Omit<HTMLAttributes<HTMLSpanElement>, "children">
   hideLabel?: boolean
   label?: ReactNode
@@ -2383,7 +2417,7 @@ interface VoiceTranscriptProps extends Omit<HTMLAttributes<HTMLDivElement>, "onC
   value: string
 ```
 
-## Types (59)
+## Types (60)
 
 ```text
 type AccordionContentProps = ComponentPropsWithoutRef<"div"> & {…}
@@ -2420,6 +2454,7 @@ type FacetFilterValue = Record<string, string[]>
 type InputProps = InputHTMLAttributes<HTMLInputElement>
 type InstallOutcome = "accepted" | "dismissed" | "unavailable"
 type InstallPlatform = "native" | "ios" | "none"
+type KpiTone = "default" | "success" | "warn" | "danger"
 type MailDirection = "inbound" | "outbound" | "note"
 type MailEventTone = "neutral" | "success" | "warning" | "danger"
 type MailMessageStatus = "sent" | "sending" | "failed" | "bounced" | "draft"
