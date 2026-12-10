@@ -668,6 +668,90 @@ logic above, which already had its own extraction). Structure:
     + `Thumbnail` (falls back to an icon on error, no stale failure on `src`
     change); `SearchBar` `actions` slot (border and focus ring live on a
     wrapper, so `TableSearch` sizes the wrapper, not the input).
+- Liquid glass theme (unreleased): `packages/ui/themes/liquid-glass.css`,
+  shipped as plain CSS (`files` += `themes`, `exports["./liquid-glass.css"]`,
+  `sideEffects: ["**/*.css"]`); no React export, so `api-report.md` and
+  `CATALOG.md`'s export check are untouched (the catalog has a "Themes" line).
+  Activation is the `liquid-glass` class on `<html>` — portaled surfaces
+  (dialog, menus, select, tooltip, toast) live under `<body>`, so a wrapper
+  class can't reach them; per-element escape hatches are `data-glass="off"`
+  and `data-glass="clear"`. **Rules are unlayered and prefixed with
+  `:where(.liquid-glass)`**: Tailwind v4 emits component utilities
+  (`bg-background`, `border`, `shadow-*`) in `@layer utilities`, and unlayered
+  CSS beats any layer regardless of specificity, so a Tailwind utility on a
+  glass surface **loses** to the theme. Only an unlayered rule placed after
+  the theme, a Tailwind `!` utility, or `data-glass="off"` overrides it (the
+  `:where()` prefix just keeps the theme at (0,1,0) so an unlayered consumer
+  rule of equal weight wins on source order). Invalid controls
+  (`aria-invalid="true"`, and an `InputGroup` containing one) are excluded
+  from the border-colour rule on purpose, so `border-destructive` still
+  shows. Dark mode is a second token block on
+  `:where(.liquid-glass:is(.dark, .dark *), .liquid-glass .dark)` (the
+  `<html class="liquid-glass dark">` case and a nested `.dark` wrapper). The
+  theme defines only its own `--glass-*` tokens (alpha/thick/clear/control/
+  button, blur, saturate, border, rim, shadow, sheen/sheen-thick, scrim) and
+  derives fills with
+  `color-mix` from `--background`/`--popover`/`--sidebar`; it deliberately
+  does **not** redefine those shadcn tokens as translucent, because alpha
+  would stack on every nested `bg-background`. **The `data-slot` attributes
+  are the contract**: each primitive sets one before `{...props}` (so a
+  caller's own `data-slot` wins), `Button` also sets
+  `data-variant={variant ?? "default"}`; `tests/primitives/data-slots.test.tsx`
+  and `tests/themes/liquid-glass.test.ts` pin them against the CSS — add the
+  attribute here and the selector there together. `InputGroup` sets
+  `data-slot="input-group"` on its wrapper (the glass box: control tint, rim,
+  border) and `InputGroupInput` (and the bare `DateInput`s inside
+  `DateRangePicker`) set `data-slot="input-group-control"`, **not** `input`,
+  so the borderless inner field is not boxed a second time. Only container
+  surfaces
+  (card, dialog/sheet content, popover, menus, select content, tooltip,
+  hover-card, toast, sidebar) get `backdrop-filter`; controls (Input,
+  Textarea, Select trigger, InputGroup, `outline`/`secondary`/`swiss-secondary`
+  buttons) get a tint + rim and no blur. Fields use `--glass-alpha-control`
+  (55% light, 40% dark); the three glass buttons use `--glass-alpha-button`
+  (80% both modes, hover +15%), and `secondary` moves its label to
+  `--foreground`, so the label holds 4.5:1 over any backdrop. The `box-shadow`
+  on every surface must be composed as `var(--glass-rim),
+  var(--tw-inset-shadow, 0 0 #0000), var(--tw-inset-ring-shadow, 0 0 #0000),
+  var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000),
+  var(--glass-shadow)`: Tailwind v4 focus rings are box-shadows, and a plain
+  `box-shadow:` override would delete them on Input/Button/SelectTrigger. The
+  composition deliberately drops Tailwind's `--tw-shadow`, so a `shadow-*`
+  utility is replaced by `--glass-shadow`: the drag-lift `shadow-2xl` on a
+  resizing Sheet/ResponsivePanel does not show on glass (use
+  `data-glass="off"` to keep it). No `transition` is set on surfaces (Sheet's
+  `transition-[transform,box-shadow]` must survive), and unlayered glass
+  buttons replace `hover:bg-accent`, so the theme ships its own `:hover`
+  (no `:disabled` rule: the primitive's `disabled:opacity-50` already dims
+  them). `Table`, `TableShell`, `@bmsuisse/datagrid`, `Tabs`,
+  `SegmentedControl`, menu items and Combobox's sticky group header stay
+  opaque on purpose (dense/scrolling data). Fallbacks: `@supports not
+  (backdrop-filter …)` makes alphas 96%; `prefers-reduced-transparency` and
+  `prefers-contrast: more` make them 100% with no blur (stronger border
+  under `more`); their token declarations are `!important`, so a consumer's
+  `html { --glass-alpha-thick: 80% }` cannot defeat them; `forced-colors:
+  active` reverts background/box-shadow/backdrop (including the button
+  `:hover` tint). The thick alphas (86% light, 94% dark) are chosen so
+  `--muted-foreground` keeps 4.5:1 even over pure black/white, with the sheen
+  composited in: that is why the dark thick tier has `--glass-sheen-thick:
+  none` (an 8% white highlight dropped it to ~3.6:1). The regular tier (70%
+  light, 72% dark) only guarantees `--foreground`, buttons guarantee their
+  `--foreground` label, the `clear` tier guarantees nothing.
+  v1 has **no refraction (SVG displacement) filter**; the seam for one is
+  that every surface uses `backdrop-filter: var(--glass-backdrop)` (+
+  `-webkit-`), so a later version only has to redefine that one token.
+  `backdrop-filter` makes Card/Sidebar a containing block for `position:
+  fixed` children and creates a stacking context, and a popover portaled
+  into a dialog blurs only the dialog's content. **Vite alias gotcha**: this
+  repo's Storybook/demo alias `@bmsuisse/ui` to `src/index.ts`, and Vite
+  aliases are prefix matches, so `@bmsuisse/ui/liquid-glass.css` resolves to
+  `src/index.ts/liquid-glass.css` — `.storybook/storybook.css` imports
+  `../themes/liquid-glass.css` by relative path. Storybook has a `glass`
+  toolbar global (toggles `.liquid-glass` on `<html>`, wrapper goes
+  transparent) and `stories/LiquidGlass.stories.tsx` (`Themes/Liquid Glass`:
+  Surfaces, DialogOpen, Menus, SheetOpen); `liquid-glass-*` screenshots come
+  from `scripts/storybook-screenshots.ts` (`glass: true` adds `;glass:on` to
+  the globals query). Docs: `docs-site/docs/ui/getting-started.md`.
 - `packages/ui/.storybook` + `packages/ui/stories/` — Storybook 10
   (`react-vite`, a11y + docs addons, light/dark toolbar toggle that sets `.dark`
   on `<html>`). `bun run storybook` / `bun run build-storybook` in

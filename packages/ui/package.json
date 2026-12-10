@@ -14,7 +14,9 @@
   "publishConfig": {
     "access": "public"
   },
-  "sideEffects": false,
+  "sideEffects": [
+    "**/*.css"
+  ],
   "main": "./dist/index.js",
   "module": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -22,10 +24,12 @@
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
-    }
+    },
+    "./liquid-glass.css": "./themes/liquid-glass.css"
   },
   "files": [
     "dist",
+    "themes",
     "CATALOG.md",
     "LICENSE"
   ],

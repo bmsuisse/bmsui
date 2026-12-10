@@ -1,2 +1,36 @@
 /* Same theme tokens + @source scan as the demo app, so stories look identical. */
 @import "../demo/src/globals.css";
+/* Relative on purpose: the `@bmsuisse/ui` Vite alias is a prefix match, so a
+   package-style `@bmsuisse/ui/liquid-glass.css` would resolve under src/. */
+@import "../themes/liquid-glass.css";
+
+/*
+ * Backdrop for the `glass` toolbar toggle (`.liquid-glass` on <html>). Glass
+ * only reads as glass over something busy, so the page gets vivid radial blobs
+ * on a gradient; `fixed` keeps it still behind scrolling content and portaled
+ * surfaces (dialogs, menus). Unlayered + higher specificity than the demo's
+ * plain `body { background }`.
+ */
+html.liquid-glass body {
+  background-color: #6d7cf0;
+  background-image:
+    radial-gradient(40rem 32rem at 12% 18%, rgb(255 94 98 / 0.85), transparent 60%),
+    radial-gradient(36rem 30rem at 88% 12%, rgb(255 214 10 / 0.8), transparent 60%),
+    radial-gradient(42rem 34rem at 78% 90%, rgb(0 214 143 / 0.8), transparent 60%),
+    radial-gradient(34rem 30rem at 8% 92%, rgb(255 0 200 / 0.7), transparent 60%),
+    linear-gradient(135deg, #4f46e5 0%, #06b6d4 50%, #a855f7 100%);
+  background-attachment: fixed;
+  background-repeat: no-repeat;
+}
+
+html.liquid-glass.dark body {
+  background-color: #0b1020;
+  background-image:
+    radial-gradient(40rem 32rem at 12% 18%, rgb(236 72 153 / 0.65), transparent 60%),
+    radial-gradient(36rem 30rem at 88% 12%, rgb(56 189 248 / 0.6), transparent 60%),
+    radial-gradient(42rem 34rem at 78% 90%, rgb(52 211 153 / 0.55), transparent 60%),
+    radial-gradient(34rem 30rem at 8% 92%, rgb(250 204 21 / 0.5), transparent 60%),
+    linear-gradient(135deg, #1e1b4b 0%, #0c4a6e 50%, #581c87 100%);
+  background-attachment: fixed;
+  background-repeat: no-repeat;
+}
