@@ -119,6 +119,7 @@ export const DialogOverlay = /* @__PURE__ */ forwardRef<HTMLDivElement, Componen
         ref={ref}
         forceRender
         data-state={openState(open)}
+        data-slot="dialog-overlay"
         className={cn("fixed inset-0 z-50 bg-black/50", className)}
         {...props}
       />
@@ -177,6 +178,7 @@ export const DialogCenteredContent = /* @__PURE__ */ forwardRef<
       <DialogOverlay />
       <DialogPopup
         ref={ref}
+        data-slot="dialog-content"
         className={cn(
           "fixed left-1/2 top-1/2 z-50 flex max-h-[85dvh] [--dialog-divider:color-mix(in_oklab,var(--color-foreground)_12%,transparent)] dark:[--dialog-divider:var(--color-border)] w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-lg border bg-background shadow-lg",
           className,

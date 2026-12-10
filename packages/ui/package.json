@@ -1,6 +1,6 @@
 {
   "name": "@bmsuisse/ui",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Shared shadcn/ui-based React primitives, composed UI patterns (dialogs, forms, inputs, date picking, feedback, page layout, command palette) and hooks.",
   "type": "module",
   "license": "MIT",
@@ -14,7 +14,9 @@
   "publishConfig": {
     "access": "public"
   },
-  "sideEffects": false,
+  "sideEffects": [
+    "**/*.css"
+  ],
   "engines": {
     "node": ">=18"
   },
@@ -26,10 +28,12 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
+    "./liquid-glass.css": "./themes/liquid-glass.css",
     "./package.json": "./package.json"
   },
   "files": [
     "dist",
+    "themes",
     "LICENSE"
   ],
   "scripts": {

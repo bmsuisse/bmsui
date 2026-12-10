@@ -209,6 +209,7 @@ export function DateRangePicker({
           <InputGroup size={size} data-testid={testId ?? "date-range-picker"}>
             <DateInput
               bare
+              data-slot="input-group-control"
               ref={fromRef}
               aria-label={l.from}
               aria-describedby={describedBy}
@@ -230,6 +231,7 @@ export function DateRangePicker({
             </span>
             <DateInput
               bare
+              data-slot="input-group-control"
               aria-label={l.to}
               aria-describedby={describedBy}
               value={value.to}

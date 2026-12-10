@@ -31,7 +31,7 @@ export const SheetOverlay = /* @__PURE__ */ forwardRef<HTMLDivElement, Component
     const { open } = useDialog();
     const ref = useRef<HTMLDivElement | null>(null);
     usePresenceMotion(ref, open, fadeMotion);
-    return <DialogOverlay ref={useMergedRefs(ref, forwardedRef)} className={className} {...props} />;
+    return <DialogOverlay ref={useMergedRefs(ref, forwardedRef)} data-slot="sheet-overlay" className={className} {...props} />;
   },
 );
 
@@ -210,6 +210,8 @@ export const SheetHeader = ({
 );
 
 // The one scrolling region -- see sheetVariants' own comment above for why.
+// `-m-1 p-1`: overflow-y-auto also clips x, so a field flush against the body's edge lost the
+// top/left/right of its 1px focus ring; the pair gives it room with no net layout change.
 // `min-h-0` overrides flexbox's default `min-height: auto`, which otherwise
 // refuses to shrink a flex item below its content's natural height and
 // silently defeats `overflow-y-auto` (same DialogBody needs this for).
@@ -217,7 +219,7 @@ export const SheetBody = ({
   className,
   ...props
 }: HTMLAttributes<HTMLDivElement>): ReactElement => (
-  <div className={cn("min-h-0 flex-1 overflow-y-auto", className)} {...props} />
+  <div className={cn("-m-1 min-h-0 flex-1 overflow-y-auto p-1", className)} {...props} />
 );
 
 export const SheetFooter = ({
