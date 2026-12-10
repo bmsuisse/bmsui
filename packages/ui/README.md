@@ -27,6 +27,10 @@ function Example() {
 }
 ```
 
+Optional frosted-glass look: `import "@bmsuisse/ui/liquid-glass.css"` and add the
+`liquid-glass` class to `<html>` (see the
+[getting-started guide](../../docs-site/docs/ui/getting-started.md#liquid-glass-theme)).
+
 See [AGENTS.md](../../AGENTS.md) for the full design rationale, and
 `packages/ui/demo` for a runnable example of every component.
 

@@ -14,6 +14,12 @@ interface Shot {
   id: string;
   /** Click this button first (for stories that open a sheet). */
   open?: string;
+  /** Selectors that must be visible before shooting (stories that open portaled content on mount). */
+  waitFor?: string[];
+  /** Turn on the liquid-glass theme (`glass:on` global) -> adds `.liquid-glass` on <html>. */
+  glass?: boolean;
+  /** Override the full-page default (full page unless `open` is set). */
+  fullPage?: boolean;
   width?: number;
   height?: number;
 }
@@ -35,6 +41,36 @@ const SHOTS: Shot[] = [
   { name: "search-bar-actions", id: "patterns-searchbar--with-actions", width: 520, height: 140 },
   { name: "filter-sheet", id: "patterns-filtersheet--with-apply", open: "Filters", width: 900, height: 640 },
   { name: "filter-sheet-mobile", id: "patterns-filtersheet--with-apply", open: "Filters", width: 390, height: 720 },
+  // Liquid glass theme (themes/liquid-glass.css). Fixed backdrop, so viewport-sized shots
+  // for the stories that open overlays on mount.
+  { name: "liquid-glass-surfaces", id: "themes-liquid-glass--surfaces", glass: true, fullPage: false, width: 1100, height: 500 },
+  {
+    name: "liquid-glass-dialog",
+    id: "themes-liquid-glass--dialog-open",
+    glass: true,
+    fullPage: false,
+    waitFor: ["[role=dialog]"],
+    width: 900,
+    height: 640,
+  },
+  {
+    name: "liquid-glass-menus",
+    id: "themes-liquid-glass--menus",
+    glass: true,
+    fullPage: false,
+    waitFor: ["[role=listbox]", "[role=menu]"],
+    width: 900,
+    height: 560,
+  },
+  {
+    name: "liquid-glass-sheet",
+    id: "themes-liquid-glass--sheet-open",
+    glass: true,
+    fullPage: false,
+    waitFor: ["[role=dialog]"],
+    width: 900,
+    height: 640,
+  },
 ];
 
 const server = Bun.serve({
@@ -56,15 +92,22 @@ try {
         deviceScaleFactor: 2,
       });
       await page.goto(
-        `http://localhost:${server.port}/iframe.html?id=${shot.id}&viewMode=story&globals=theme:${theme}`,
+        `http://localhost:${server.port}/iframe.html?id=${shot.id}&viewMode=story&globals=theme:${theme}${shot.glass ? ";glass:on" : ""}`,
       );
       await page.waitForSelector("#storybook-root > *", { timeout: 15_000 });
       if (shot.open) {
         await page.getByRole("button", { name: new RegExp(shot.open) }).click();
         await page.getByRole("dialog").waitFor();
       }
-      await page.waitForTimeout(400);
-      await page.screenshot({ path: path.join(OUT_DIR, `${shot.name}-${theme}.png`), fullPage: !shot.open });
+      for (const selector of shot.waitFor ?? []) {
+        await page.locator(selector).first().waitFor({ state: "visible", timeout: 15_000 });
+      }
+      // Glass stories open Radix layers on mount (portal, then position + fade/slide in).
+      await page.waitForTimeout(shot.glass ? 900 : 400);
+      await page.screenshot({
+        path: path.join(OUT_DIR, `${shot.name}-${theme}.png`),
+        fullPage: shot.fullPage ?? !shot.open,
+      });
       await page.close();
     }
   }

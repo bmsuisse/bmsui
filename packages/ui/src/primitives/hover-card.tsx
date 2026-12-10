@@ -89,6 +89,7 @@ export const HoverCardContent = forwardRef<
         ref={ref}
         align={align}
         sideOffset={sideOffset}
+        data-slot="hover-card-content"
         data-testid="hover-card"
         data-exiting={exiting || undefined}
         className={cn(

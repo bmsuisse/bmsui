@@ -22,6 +22,7 @@ export const PopoverContent = forwardRef<
   <PopoverPrimitive.Portal container={container}>
     <PopoverPrimitive.Content
       ref={ref}
+      data-slot="popover-content"
       align={align}
       sideOffset={sideOffset}
       className={cn(

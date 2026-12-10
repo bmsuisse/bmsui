@@ -134,6 +134,12 @@ repo's `AGENTS.md`.
 | `getConfirmButtonPlacement`, `isWindowsPlatform` | Platform-dependent button order. |
 | `isMacPlatform` | Apple platform check (⌘ vs Ctrl spelling). |
 
+## Themes
+
+| Export | Use for |
+| --- | --- |
+| `@bmsuisse/ui/liquid-glass.css` (CSS, not a JS export) | Frosted "liquid glass" look for cards, dialogs, sheets, menus, popovers, tooltips, toasts, the sidebar and the outline/secondary buttons and inputs. `import "@bmsuisse/ui/liquid-glass.css"` once after your Tailwind stylesheet, then put the `liquid-glass` class on `<html>` (portaled menus/dialogs need it there; `.dark` still works). Opt a subtree out with `data-glass="off"` or to a lighter tier with `data-glass="clear"`. Don't hand-roll `backdrop-blur` classes. |
+
 ## Hooks
 
 | Export | Use for |

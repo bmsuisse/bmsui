@@ -82,6 +82,8 @@ export const VoiceInputButton = forwardRef<HTMLButtonElement, VoiceInputButtonPr
           aria-label={label ? undefined : supported ? (listening ? stopLabel : startLabel) : unsupportedTitle}
           aria-pressed={supported ? listening : undefined}
           className={cn(
+            // Listening is signalled by aria-pressed + these classes; the liquid glass theme
+            // skips `[aria-pressed="true"]` buttons so the fill and border below still show.
             listening &&
               "border-destructive bg-destructive/10 text-red-800 hover:bg-destructive/15 hover:text-red-800 dark:text-red-300 dark:hover:text-red-300",
             className,

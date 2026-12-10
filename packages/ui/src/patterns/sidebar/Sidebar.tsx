@@ -103,6 +103,7 @@ export function Sidebar({
     <SidebarContextProvider value={{ collapsed }}>
       <TooltipProvider delayDuration={200}>
         <aside
+          data-slot="sidebar"
           style={{ width: collapsed ? railWidth : currentWidth }}
           className={cn(
             "relative flex h-full shrink-0 flex-col border-r border-border bg-sidebar",

@@ -1,0 +1,271 @@
+import { act, render, screen } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { Button } from "../../src/primitives/button";
+import { Card } from "../../src/primitives/card";
+import { Dialog, DialogContent, DialogTitle } from "../../src/primitives/dialog";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
+  DropdownMenuTrigger,
+} from "../../src/primitives/dropdown-menu";
+import { HoverCard, HoverCardContent, HoverCardTrigger } from "../../src/primitives/hover-card";
+import { Input } from "../../src/primitives/input";
+import { Popover, PopoverContent, PopoverTrigger } from "../../src/primitives/popover";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../../src/primitives/select";
+import { Sheet, SheetContent, SheetTitle } from "../../src/primitives/sheet";
+import { Textarea } from "../../src/primitives/textarea";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "../../src/primitives/tooltip";
+import { InputGroup, InputGroupInput } from "../../src/patterns/input-group/InputGroup";
+import { DateRangePicker } from "../../src/patterns/date-range-picker/DateRangePicker";
+import { Sidebar } from "../../src/patterns/sidebar/Sidebar";
+import { Toaster } from "../../src/patterns/toast/Toaster";
+import { resetToasts, toast } from "../../src/patterns/toast/toastStore";
+
+// The liquid-glass theme (themes/liquid-glass.css) selects on these attributes.
+// Names are a frozen contract: renaming one silently un-themes a surface.
+
+const slot = (name: string): HTMLElement | null => document.querySelector(`[data-slot="${name}"]`);
+
+describe("data-slot contract", () => {
+  it("Card", () => {
+    render(<Card data-testid="c" />);
+    expect(screen.getByTestId("c")).toHaveAttribute("data-slot", "card");
+  });
+
+  it("Input and Textarea", () => {
+    render(
+      <>
+        <Input data-testid="i" />
+        <Textarea data-testid="t" />
+      </>,
+    );
+    expect(screen.getByTestId("i")).toHaveAttribute("data-slot", "input");
+    expect(screen.getByTestId("t")).toHaveAttribute("data-slot", "textarea");
+  });
+
+  it("InputGroup is the glass box; its Input is input-group-control, not input", () => {
+    render(
+      <InputGroup data-testid="g">
+        <InputGroupInput data-testid="gi" />
+      </InputGroup>,
+    );
+    expect(screen.getByTestId("g")).toHaveAttribute("data-slot", "input-group");
+    expect(screen.getByTestId("gi")).toHaveAttribute("data-slot", "input-group-control");
+  });
+
+  it("InputGroupInput lets a caller's own data-slot win", () => {
+    render(
+      <InputGroup>
+        <InputGroupInput data-testid="gi" data-slot="mine" />
+      </InputGroup>,
+    );
+    expect(screen.getByTestId("gi")).toHaveAttribute("data-slot", "mine");
+  });
+
+  it("DateRangePicker fields are input-group-control, never input", () => {
+    render(<DateRangePicker value={{ from: "", to: "" }} onValueChange={() => {}} />);
+    expect(document.querySelector('[data-slot="input-group"]')).toBeInTheDocument();
+    expect(document.querySelectorAll('[data-slot="input-group-control"]')).toHaveLength(2);
+    expect(slot("input")).toBeNull();
+  });
+
+  it("Dialog content and overlay", () => {
+    render(
+      <Dialog open>
+        <DialogContent>
+          <DialogTitle>T</DialogTitle>
+        </DialogContent>
+      </Dialog>,
+    );
+    expect(slot("dialog-content")).toHaveAttribute("role", "dialog");
+    expect(slot("dialog-overlay")).toBeInTheDocument();
+  });
+
+  it("Sheet content and overlay", () => {
+    render(
+      <Sheet open>
+        <SheetContent>
+          <SheetTitle>T</SheetTitle>
+        </SheetContent>
+      </Sheet>,
+    );
+    expect(slot("sheet-content")).toHaveAttribute("role", "dialog");
+    expect(slot("sheet-overlay")).toBeInTheDocument();
+  });
+
+  it("Popover content", () => {
+    render(
+      <Popover open>
+        <PopoverTrigger>t</PopoverTrigger>
+        <PopoverContent>body</PopoverContent>
+      </Popover>,
+    );
+    expect(slot("popover-content")).toHaveTextContent("body");
+  });
+
+  it("DropdownMenu content and sub content", () => {
+    render(
+      <DropdownMenu open>
+        <DropdownMenuTrigger>t</DropdownMenuTrigger>
+        <DropdownMenuContent>
+          <DropdownMenuSub open>
+            <DropdownMenuSubTrigger>more</DropdownMenuSubTrigger>
+            <DropdownMenuSubContent>sub body</DropdownMenuSubContent>
+          </DropdownMenuSub>
+        </DropdownMenuContent>
+      </DropdownMenu>,
+    );
+    expect(slot("dropdown-menu-content")).toHaveAttribute("role", "menu");
+    expect(slot("dropdown-menu-sub-content")).toHaveTextContent("sub body");
+  });
+
+  it("Select trigger and content", () => {
+    render(
+      <Select open value="a">
+        <SelectTrigger>
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="a">A</SelectItem>
+        </SelectContent>
+      </Select>,
+    );
+    expect(slot("select-trigger")).toHaveAttribute("role", "combobox");
+    expect(slot("select-content")).toBeInTheDocument();
+  });
+
+  it("Tooltip content", () => {
+    render(
+      <TooltipProvider>
+        <Tooltip open>
+          <TooltipTrigger>t</TooltipTrigger>
+          <TooltipContent>hint</TooltipContent>
+        </Tooltip>
+      </TooltipProvider>,
+    );
+    expect(slot("tooltip-content")).toHaveTextContent("hint");
+  });
+
+  it("HoverCard content", () => {
+    render(
+      <HoverCard defaultOpen>
+        <HoverCardTrigger href="#">t</HoverCardTrigger>
+        <HoverCardContent>card</HoverCardContent>
+      </HoverCard>,
+    );
+    expect(slot("hover-card-content")).toBe(screen.getByTestId("hover-card"));
+  });
+
+  it("Sidebar is the aside", () => {
+    render(<Sidebar>nav</Sidebar>);
+    const el = slot("sidebar");
+    expect(el?.tagName).toBe("ASIDE");
+  });
+
+  describe("Toaster", () => {
+    beforeEach(() => resetToasts());
+    afterEach(() => act(() => resetToasts()));
+
+    it("marks the toast surface (the element carrying data-tone)", () => {
+      render(<Toaster />);
+      act(() => {
+        toast("Saved");
+      });
+      const surface = screen.getByTestId("toast");
+      expect(surface).toHaveAttribute("data-slot", "toast");
+      expect(surface).toHaveAttribute("data-tone");
+    });
+  });
+});
+
+describe("Button data-slot / data-variant", () => {
+  it("defaults to data-variant=default", () => {
+    render(<Button>go</Button>);
+    const button = screen.getByRole("button");
+    expect(button).toHaveAttribute("data-slot", "button");
+    expect(button).toHaveAttribute("data-variant", "default");
+  });
+
+  it("reflects the variant", () => {
+    render(<Button variant="outline">go</Button>);
+    expect(screen.getByRole("button")).toHaveAttribute("data-variant", "outline");
+  });
+
+  it("is applied to the child with asChild", () => {
+    render(
+      <Button asChild variant="secondary">
+        <a href="#x">link</a>
+      </Button>,
+    );
+    const link = screen.getByRole("link");
+    expect(link).toHaveAttribute("data-slot", "button");
+    expect(link).toHaveAttribute("data-variant", "secondary");
+  });
+
+  it("asChild defaults data-variant too", () => {
+    render(
+      <Button asChild>
+        <a href="#x">link</a>
+      </Button>,
+    );
+    expect(screen.getByRole("link")).toHaveAttribute("data-variant", "default");
+  });
+});
+
+describe("a caller's own data-slot wins", () => {
+  it("on Card, Input, Textarea and Button", () => {
+    render(
+      <>
+        <Card data-testid="card" data-slot="mine" />
+        <Input data-testid="input" data-slot="mine" />
+        <Textarea data-testid="textarea" data-slot="mine" />
+        <Button data-testid="button" data-slot="mine">
+          x
+        </Button>
+      </>,
+    );
+    for (const id of ["card", "input", "textarea", "button"]) {
+      expect(screen.getByTestId(id)).toHaveAttribute("data-slot", "mine");
+    }
+  });
+
+  it("on portaled content (Dialog, Popover, DropdownMenu, Select, Tooltip)", () => {
+    render(
+      <TooltipProvider>
+        <Dialog open>
+          <DialogContent data-slot="mine-dialog">
+            <DialogTitle>T</DialogTitle>
+          </DialogContent>
+        </Dialog>
+        <Popover open>
+          <PopoverTrigger>p</PopoverTrigger>
+          <PopoverContent data-slot="mine-popover">x</PopoverContent>
+        </Popover>
+        <DropdownMenu open>
+          <DropdownMenuTrigger>d</DropdownMenuTrigger>
+          <DropdownMenuContent data-slot="mine-menu">x</DropdownMenuContent>
+        </DropdownMenu>
+        <Select open value="a">
+          <SelectTrigger data-slot="mine-trigger">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent data-slot="mine-select">
+            <SelectItem value="a">A</SelectItem>
+          </SelectContent>
+        </Select>
+        <Tooltip open>
+          <TooltipTrigger>t</TooltipTrigger>
+          <TooltipContent data-slot="mine-tooltip">x</TooltipContent>
+        </Tooltip>
+      </TooltipProvider>,
+    );
+    for (const name of ["mine-dialog", "mine-popover", "mine-menu", "mine-trigger", "mine-select", "mine-tooltip"]) {
+      expect(slot(name), name).toBeInTheDocument();
+    }
+    expect(slot("dialog-content")).toBeNull();
+    expect(slot("select-content")).toBeNull();
+  });
+});

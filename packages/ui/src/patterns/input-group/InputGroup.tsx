@@ -33,6 +33,7 @@ export const InputGroup = forwardRef<HTMLDivElement, InputGroupProps>(({ size = 
     <div
       ref={ref}
       role="group"
+      data-slot="input-group"
       data-testid="input-group"
       data-size={size}
       className={cn(
@@ -79,6 +80,9 @@ export const InputGroupInput = forwardRef<HTMLInputElement, InputProps>(({ class
   return (
     <Input
       ref={ref}
+      // Not the plain "input" slot: the liquid-glass theme tints the group (the box),
+      // not the borderless input inside it. Caller's own data-slot still wins.
+      data-slot="input-group-control"
       className={cn(
         "h-full flex-1 rounded-none border-0 bg-transparent shadow-none focus-visible:ring-0",
         // 1px more at the bottom lifts the text half a pixel so it shares a baseline with

@@ -29,3 +29,18 @@ copy-pasted into your repo.
 See the [interactive demo](https://bmsuisse.github.io/bmsui/demo/ui/) for every one of these rendered
 together, or the exported TypeScript types (`import type { ... } from
 "@bmsuisse/ui"`) for exact prop signatures.
+
+## `data-slot` attributes
+
+The primitives the liquid glass theme skins (`Button`, `Card`, `Dialog`,
+`DropdownMenu`, `HoverCard`, `Input`, `Popover`, `Select`, `Sheet`,
+`Textarea`, `Tooltip`) and a few patterns (`Toaster` toasts, `Sidebar`,
+`InputGroup`) carry a stable `data-slot` attribute on their root element, for
+example `card`, `dialog-content`, `dialog-overlay`, `popover-content`,
+`select-trigger`, `button` (with `data-variant`), `input`. Other primitives
+(`Badge`, `Tabs`, `Skeleton`, ...) have none. They are the styling contract for
+the [liquid glass theme](/ui/getting-started#liquid-glass-theme), which
+targets them with attribute selectors, and you can use them the same way for
+your own app-wide overrides. The attribute is set before your props are
+spread, so passing your own `data-slot` replaces it (and opts that element
+out of any theme rule keyed on it).
