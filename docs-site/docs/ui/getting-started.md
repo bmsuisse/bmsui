@@ -152,13 +152,24 @@ controls (`aria-invalid="true"`) keep their `border-destructive` border.
 everything inside as normal opaque components, or `data-glass="clear"` for
 the more transparent tier (decorative surfaces only; no contrast guarantee).
 
-**What stays opaque.** Controls (the `outline`/`secondary`/`swiss-secondary`
-`Button`s, `Input`, `Textarea`, `Select` trigger, `InputGroup`) get a tint and
-rim but no blur of their own. Buttons are tinted more opaquely
-(`--glass-alpha-button`, 80%) than fields (`--glass-alpha-control`) so their
-labels stay readable over any backdrop. `Table`, `TableShell`,
-`@bmsuisse/datagrid`, `Tabs`, `SegmentedControl` and menu items are left
-alone on purpose: dense, scrolling data needs a solid surface.
+**No blur (tinted controls).** The `outline`/`secondary`/`swiss-secondary`
+`Button`s, `Input`, `Textarea`, `Select` trigger and `InputGroup` get a tint
+and rim but no blur of their own. Buttons are tinted more opaquely
+(`--glass-alpha-button`, 80%) than fields (`--glass-alpha-control`, 75%) so
+their labels stay readable over any backdrop.
+
+**Untouched (opaque).** `Table`, `TableShell`, `@bmsuisse/datagrid`, `Tabs`,
+`SegmentedControl` and menu items are left alone on purpose: dense, scrolling
+data needs a solid surface. `SearchBar`, `TagCombobox`, `SearchPanel` and the
+`CommandPalette` input use a raw `<input>` or their own surface and are not
+themed either.
+
+**Toggle buttons with their own state styling.** The glass fill, border and
+hover tint skip buttons with `aria-pressed="true"`, so a toggle that signals
+its state with its own `bg-*`/`border-*` classes (`VoiceInputButton` while
+listening) keeps them. A consumer `outline`/`secondary` button with its own
+state background or border classes should use `aria-pressed`, or
+`data-glass="off"`, otherwise the glass rules win over those classes.
 
 **Accessibility fallbacks.** Built in, no setup:
 
@@ -167,7 +178,9 @@ alone on purpose: dense, scrolling data needs a solid surface.
   the fills to fully opaque and remove the blur; with more contrast the
   borders also get stronger. These fallbacks (and the `backdrop-filter` one)
   set their tokens with `!important`, so an app's own `--glass-alpha-*`
-  override cannot defeat them.
+  override on `<html>` (or the `.liquid-glass` element) cannot defeat them. A
+  token re-declared on a descendant element (`.panel { --glass-alpha-thick:
+  60% }`) still wins for that subtree.
 - `forced-colors: active` drops the theme's backgrounds, shadows and blur so
   system colours apply.
 - Floating, text-heavy surfaces (dialogs, menus, popovers, tooltips, toasts)
@@ -175,7 +188,14 @@ alone on purpose: dense, scrolling data needs a solid surface.
   (4.5:1) contrast even over a pure black or white backdrop (in dark mode
   these have no sheen highlight, which would lower it). Cards and the sidebar
   use a lighter tier that only guarantees `--foreground` text; glass buttons
-  guarantee their `--foreground` label.
+  guarantee their `--foreground` label, hover included.
+- Fields (`Input`, `Textarea`, `Select` trigger, `InputGroup`) have no blur, so
+  they use a more opaque tint (`--glass-alpha-control`, 75%) that guarantees
+  typed text (`--foreground`) 4.5:1 over any backdrop. The placeholder
+  (`--muted-foreground`) is only guaranteed 4.5:1 when the field sits inside a
+  thick surface (dialog, sheet, popover); directly over a hostile backdrop it
+  can fall below that, because guaranteeing it would need a nearly opaque
+  field.
 
 **Limits.**
 

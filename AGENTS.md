@@ -708,9 +708,21 @@ logic above, which already had its own extraction). Structure:
   hover-card, toast, sidebar) get `backdrop-filter`; controls (Input,
   Textarea, Select trigger, InputGroup, `outline`/`secondary`/`swiss-secondary`
   buttons) get a tint + rim and no blur. Fields use `--glass-alpha-control`
-  (55% light, 40% dark); the three glass buttons use `--glass-alpha-button`
+  (75% both modes: typed text `--foreground` holds 4.5:1 over any backdrop;
+  the placeholder `--muted-foreground` would need ~86% light / ~92% dark
+  straight over a hostile backdrop, so it is only guaranteed inside a thick
+  surface, which tests pin); the three glass buttons use `--glass-alpha-button`
   (80% both modes, hover +15%), and `secondary` moves its label to
-  `--foreground`, so the label holds 4.5:1 over any backdrop. The `box-shadow`
+  `--foreground`, and the `:hover` rule pins every glass button label to
+  `--foreground` (outline's layered `hover:text-accent-foreground` would
+  otherwise be white on the near-opaque hover fill), so the label holds 4.5:1
+  over any backdrop. Buttons with `aria-pressed="true"` are excluded from the
+  glass fill, border and hover rules so a toggle styled by its own state
+  classes (`VoiceInputButton` while listening) keeps them; consumer
+  outline/secondary buttons with their own state `bg-*`/`border-*` classes
+  should use `aria-pressed` or `data-glass="off"`. `SearchBar`, `TagCombobox`,
+  `SearchPanel` and the `CommandPalette` input use a raw `<input>` or their own
+  surface (no `data-slot="input"`), so the theme does not touch them. The `box-shadow`
   on every surface must be composed as `var(--glass-rim),
   var(--tw-inset-shadow, 0 0 #0000), var(--tw-inset-ring-shadow, 0 0 #0000),
   var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000),
@@ -729,7 +741,9 @@ logic above, which already had its own extraction). Structure:
   (backdrop-filter …)` makes alphas 96%; `prefers-reduced-transparency` and
   `prefers-contrast: more` make them 100% with no blur (stronger border
   under `more`); their token declarations are `!important`, so a consumer's
-  `html { --glass-alpha-thick: 80% }` cannot defeat them; `forced-colors:
+  `html { --glass-alpha-thick: 80% }` (an override on `<html>` / the
+  `.liquid-glass` element) cannot defeat them — a token re-declared on a
+  descendant still wins on that subtree; `forced-colors:
   active` reverts background/box-shadow/backdrop (including the button
   `:hover` tint). The thick alphas (86% light, 94% dark) are chosen so
   `--muted-foreground` keeps 4.5:1 even over pure black/white, with the sheen

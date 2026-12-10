@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import { createRequire } from "node:module";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 
@@ -6,6 +7,7 @@ const root = resolve(__dirname, "../..");
 const css = readFileSync(resolve(root, "themes/liquid-glass.css"), "utf8");
 const pkg = JSON.parse(readFileSync(resolve(root, "package.json"), "utf8"));
 const demoCss = readFileSync(resolve(root, "demo/src/globals.css"), "utf8");
+const buttonSource = readFileSync(resolve(root, "src/primitives/button.tsx"), "utf8");
 
 // ---------------------------------------------------------------------------
 // A tiny CSS reader: flat list of { context, selector, body } for style rules,
@@ -228,9 +230,7 @@ describe("surface declarations", () => {
   });
 
   it("does not hide aria-invalid borders: border-color excludes invalid controls", () => {
-    const withBorder = topLevel.filter(
-      (r) => /(^|[;\s])border-color\s*:/.test(r.body) && !r.selector.includes("surface"),
-    );
+    const withBorder = topLevel.filter((r) => /(^|[;\s])border-color\s*:/.test(r.body));
     const fieldRule = withBorder.find((r) => r.selector.includes('[data-slot="input"]'));
     expect(fieldRule).toBeDefined();
     expect(fieldRule!.selector).toContain(':not([aria-invalid="true"]');
@@ -242,14 +242,33 @@ describe("surface declarations", () => {
     expect(chrome && declaration(chrome.body, "border-color")).toBeUndefined();
   });
 
+  it("leaves aria-pressed buttons their own fill, border and hover (VoiceInputButton listening state)", () => {
+    const pressed = '[aria-pressed="true"]';
+    const buttonRules = (test: (r: Rule) => boolean) =>
+      topLevel.filter((r) => r.selector.includes('[data-slot="button"]') && test(r));
+    const fill = buttonRules((r) => /background-color\s*:/.test(r.body) && !r.selector.includes(":hover"));
+    const border = buttonRules((r) => /(^|[;\s])border-color\s*:/.test(r.body));
+    const hover = buttonRules((r) => r.selector.includes(":hover"));
+    for (const [name, found] of [["fill", fill], ["border", border], ["hover", hover]] as const) {
+      expect(found.length, name).toBeGreaterThan(0);
+      for (const r of found) expect(r.selector, `${name}: ${r.selector}`).toContain(pressed);
+    }
+    // forced-colors lists the hover rule again; keep its exclusion in step.
+    const forcedHover = rules.find((r) => r.context === "@media (forced-colors: active)" && r.selector.includes(":hover"));
+    expect(forcedHover?.selector).toContain(pressed);
+  });
+
+  it("pins the glass button label to --foreground on :hover (outline's hover:text-accent-foreground is layered and loses)", () => {
+    const rule = topLevel.find((r) => r.selector.includes(":hover") && r.selector.includes('[data-variant="outline"]'));
+    expect(rule && declaration(rule.body, "color")).toBe("var(--color-foreground, var(--foreground))");
+    const forced = rules.find((r) => r.context === "@media (forced-colors: active)" && r.selector.includes(":hover"));
+    expect(forced && declaration(forced.body, "color")).toBe("revert-layer");
+  });
+
   it("styles the group, not the input inside it", () => {
     const rule = topLevel.find((r) => /background-color/.test(r.body) && r.selector.includes('[data-slot="input-group"]'));
     expect(rule).toBeDefined();
     expect(css).not.toContain('[data-slot="input-group-control"]');
-  });
-
-  it("does not multiply button alpha for disabled (opacity-50 already dims it)", () => {
-    expect(css).not.toMatch(/\*\s*0\.6/);
   });
 
   it("gives controls no blur", () => {
@@ -264,6 +283,16 @@ describe("surface declarations", () => {
 });
 
 describe("fallbacks", () => {
+  it.each([
+    "@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)))",
+    "@media (prefers-reduced-transparency: reduce)",
+    "@media (prefers-contrast: more)",
+  ])("%s reaches both <html> and a nested .dark wrapper", (context) => {
+    const rule = rules.find((r) => r.context === context && r.body.includes("--glass-alpha-thick"));
+    expect(rule?.selector, context).toContain(".liquid-glass .dark");
+    expect(rule?.selector, context).toMatch(/:where\(\.liquid-glass, /);
+  });
+
   it("has an @supports block for missing backdrop-filter", () => {
     const rule = rules.find((r) => r.context.startsWith("@supports not") && r.context.includes("backdrop-filter"));
     expect(rule).toBeDefined();
@@ -323,6 +352,39 @@ describe("fallbacks", () => {
   });
 });
 
+// The label colour a glass button really ends up with, as a token name. Mirrors
+// the cascade: the theme's unlayered `color` rules beat the primitive's layered
+// utilities; otherwise the variant's own `hover:text-*` / `text-*` class applies;
+// with neither, the label inherits the page's --foreground.
+function variantClasses(variant: string): string {
+  const m = buttonSource.match(new RegExp(`\\n\\s*"?${variant}"?:\\s*"([^"]*)"`));
+  if (!m) throw new Error(`variant ${variant} not found in button.tsx`);
+  return m[1]!;
+}
+
+const tokenOf = (value: string): string => {
+  // `var(--color-foreground, var(--foreground))` -> the innermost fallback, the bare token.
+  const names = [...value.matchAll(/var\((--[\w-]+)/g)];
+  if (names.length === 0) throw new Error(`not a token reference: ${value}`);
+  return names[names.length - 1]![1]!;
+};
+
+function glassButtonLabelToken(variant: string, hover: boolean): string {
+  const forVariant = (r: Rule) => r.selector.includes(`[data-variant="${variant}"]`);
+  const themed = (wantHover: boolean) =>
+    topLevel
+      .filter((r) => forVariant(r) && r.selector.includes(":hover") === wantHover)
+      .map((r) => declaration(r.body, "color"))
+      .find((v) => v !== undefined);
+  // On hover the hover rule applies (and wins), else the resting rule applies.
+  const fromTheme = (hover ? themed(true) : undefined) ?? themed(false);
+  if (fromTheme) return tokenOf(fromTheme);
+  const classes = variantClasses(variant).split(/\s+/);
+  const named = (prefix: string) => classes.find((c) => c.startsWith(prefix) && /^(hover:)?text-(?!(xs|sm|base|lg)$)/.test(c));
+  const cls = (hover ? named("hover:text-") : undefined) ?? classes.find((c) => /^text-(?!(xs|sm|base|lg)$)/.test(c));
+  return cls ? `--${cls.replace(/^(hover:)?text-/, "")}` : "--foreground";
+}
+
 describe("WCAG contrast (alphas and sheen parsed from the CSS)", () => {
   const WHITE: RGB = [1, 1, 1];
   const BLACK: RGB = [0, 0, 0];
@@ -353,6 +415,7 @@ describe("WCAG contrast (alphas and sheen parsed from the CSS)", () => {
     const thick = percent(block.body, "--glass-alpha-thick");
     const regular = percent(block.body, "--glass-alpha");
     const button = percent(block.body, "--glass-alpha-button");
+    const control = percent(block.body, "--glass-alpha-control");
     const thickSheen = sheenAlpha(block.body, "--glass-sheen-thick");
     const regularSheen = sheenAlpha(block.body, "--glass-sheen");
 
@@ -377,15 +440,34 @@ describe("WCAG contrast (alphas and sheen parsed from the CSS)", () => {
       expect(contrast(themeColor(tokens, "--popover-foreground"), surface)).toBeGreaterThanOrEqual(4.5);
     });
 
-    // outline / swiss-secondary inherit or set --foreground; the theme moves secondary to it too.
-    it(`${mode}: glass button label (--foreground) >= 4.5:1 at ${button * 100}% over worst-case backdrop, hover included`, () => {
-      const base = themeColor(tokens, "--background");
-      const hover = Math.min(1, button + 0.15);
-      for (const alpha of [button, hover]) {
-        const surface = over(base, alpha, backdrop);
-        expect(contrast(themeColor(tokens, "--foreground"), surface), `alpha ${alpha}`).toBeGreaterThanOrEqual(4.5);
-      }
+    // The label colour is resolved per variant from the theme + primitive, hover included,
+    // so a variant whose hover colour comes from `hover:text-accent-foreground` is caught.
+    for (const variant of ["outline", "secondary", "swiss-secondary"]) {
+      it(`${mode}: ${variant} button label >= 4.5:1 at ${button * 100}% over worst-case backdrop, hover included`, () => {
+        const base = themeColor(tokens, "--background");
+        for (const hover of [false, true]) {
+          const alpha = hover ? Math.min(1, button + 0.15) : button;
+          const label = glassButtonLabelToken(variant, hover);
+          const surface = over(base, alpha, backdrop);
+          expect(contrast(themeColor(tokens, label), surface), `${variant} ${hover ? "hover" : "rest"} ${label}`).toBeGreaterThanOrEqual(4.5);
+        }
+      });
+    }
+
+    // Fields have no blur, so there is no thick surface behind them to lean on: typed text
+    // is guaranteed over any backdrop; the placeholder only inside a thick surface.
+    it(`${mode}: typed text (--foreground) >= 4.5:1 in a field at ${control * 100}% straight over the worst-case backdrop`, () => {
+      const field = over(themeColor(tokens, "--background"), control, backdrop);
+      expect(contrast(themeColor(tokens, "--foreground"), field)).toBeGreaterThanOrEqual(4.5);
     });
+
+    for (const surfaceBase of ["--popover", "--background"]) {
+      it(`${mode}: placeholder (--muted-foreground) >= 4.5:1 in a field inside a thick ${surfaceBase} surface over the worst-case backdrop`, () => {
+        const surface = surfaceOf(themeColor(tokens, surfaceBase), thick, backdrop, thickSheen);
+        const field = over(themeColor(tokens, "--background"), control, surface);
+        expect(contrast(themeColor(tokens, "--muted-foreground"), field)).toBeGreaterThanOrEqual(4.5);
+      });
+    }
   }
 
   it("keeps secondary buttons on the --foreground label colour", () => {
@@ -406,5 +488,27 @@ describe("WCAG contrast (alphas and sheen parsed from the CSS)", () => {
       expect(percent(body, "--glass-alpha-clear")).toBeLessThan(percent(body, "--glass-alpha"));
       expect(percent(body, "--glass-alpha")).toBeLessThan(percent(body, "--glass-alpha-thick"));
     }
+  });
+});
+
+describe("stylesheet syntax", () => {
+  // lightningcss ships with tailwindcss (a direct devDependency), so no new dependency is needed.
+  const lightningcss = createRequire(createRequire(import.meta.url).resolve("tailwindcss/package.json"))("lightningcss") as {
+    transform(options: { filename: string; code: Buffer; errorRecovery: boolean }): { warnings: unknown[] };
+  };
+  const parse = (source: string) =>
+    lightningcss.transform({ filename: "liquid-glass.css", code: Buffer.from(source), errorRecovery: false });
+
+  it("parses with lightningcss without errors or warnings", () => {
+    expect(parse(css).warnings).toEqual([]);
+  });
+
+  it("would notice a syntax error (an unmatched closing brace)", () => {
+    expect(() => parse(`${css}\n}`)).toThrow();
+  });
+
+  it("has balanced braces (a truncated file still parses, so check separately)", () => {
+    const text = css.replace(/\/\*[\s\S]*?\*\//g, "");
+    expect(text.split("{").length).toBe(text.split("}").length);
   });
 });

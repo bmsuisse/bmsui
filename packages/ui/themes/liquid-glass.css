@@ -27,8 +27,11 @@
  *   - Override the `--glass-*` tokens below on <html> (or the wrapper) to tune
  *     the look; the theme never touches your --background / --popover / ...
  *     tokens, it only reads them. The accessibility fallbacks at the bottom
- *     set their tokens with `!important` so a consumer override cannot defeat
- *     them.
+ *     set their tokens with `!important` on the `.liquid-glass` element (and a
+ *     nested `.dark` one), so an override on <html> / that element cannot
+ *     defeat them. A token re-declared on a descendant
+ *     (`.panel { --glass-alpha-thick: 60% }`) still wins on that subtree: the
+ *     fallbacks do not reach inside it.
  *     --glass-blur / --glass-saturate only feed --glass-backdrop on the
  *     element that declares them (the `.liquid-glass` element itself); to
  *     tune blur below that, set --glass-backdrop directly.
@@ -52,9 +55,14 @@
  *   - Because every rule is unlayered, a Tailwind utility on a glass surface
  *     (`bg-*`, `border-*`, `shadow-*`, in `@layer utilities`) LOSES to it. To
  *     override one, write an unlayered rule after this file, use Tailwind's
- *     `!` important modifier, or set data-glass="off". Exception: invalid
+ *     `!` important modifier, or set data-glass="off". Exceptions: invalid
  *     controls (aria-invalid="true") are excluded from the border-colour rule
- *     so `border-destructive` still shows.
+ *     so `border-destructive` still shows, and glass buttons with
+ *     aria-pressed="true" are excluded from the fill, border and hover rules
+ *     so a toggle that signals its state with its own `bg-*` / `border-*`
+ *     classes (VoiceInputButton while listening) keeps them. A consumer
+ *     outline/secondary button with its own state classes should use
+ *     aria-pressed, or data-glass="off".
  *   - No `transition` is set on any surface (Sheet relies on its own
  *     `transition-[transform,box-shadow]`).
  *   - Notes: backdrop-filter makes Card/Sidebar a containing block for
@@ -67,8 +75,12 @@
  *   toast) keep --muted-foreground at >= 4.5:1 even over a pure-black (light)
  *   or pure-white (dark) backdrop; regular surfaces (card, sidebar) guarantee
  *   --foreground; glass buttons (outline, secondary, swiss-secondary) keep
- *   --foreground (their label colour) at >= 4.5:1. The sheen highlight is
- *   composited into those checks. tests/themes/liquid-glass.test.ts checks
+ *   their label at >= 4.5:1 (hover included); fields (input, textarea, select
+ *   trigger, input group) guarantee typed text (--foreground) at >= 4.5:1 over
+ *   any backdrop, and the placeholder (--muted-foreground) only inside a thick
+ *   surface (a dialog, sheet or popover): fields have no blur, and a
+ *   placeholder would need a ~90% fill to hold 4.5:1 straight over a hostile
+ *   backdrop. The sheen highlight is composited into those checks. tests/themes/liquid-glass.test.ts checks
  *   this numerically from the values below.
  *   `@supports`, `prefers-reduced-transparency`, `prefers-contrast: more` and
  *   `forced-colors` fall back to opaque surfaces at the bottom of this file.
@@ -83,7 +95,7 @@
   --glass-alpha: 70%; /* regular: card, sidebar (guarantees --foreground) */
   --glass-alpha-thick: 86%; /* floating, text-dense (guarantees --muted-foreground) */
   --glass-alpha-clear: 40%; /* opt-in via data-glass="clear" (decorative) */
-  --glass-alpha-control: 55%; /* inputs, textarea, select trigger, input group */
+  --glass-alpha-control: 75%; /* inputs, textarea, select trigger, input group (typed text >= 4.5:1, no blur) */
   --glass-alpha-button: 80%; /* outline/secondary/swiss-secondary buttons (label contrast) */
   --glass-blur: 20px;
   --glass-saturate: 180%;
@@ -104,7 +116,7 @@
   --glass-alpha: 72%;
   --glass-alpha-thick: 94%;
   --glass-alpha-clear: 40%;
-  --glass-alpha-control: 40%;
+  --glass-alpha-control: 75%;
   --glass-alpha-button: 80%;
   --glass-blur: 24px;
   --glass-saturate: 160%;
@@ -281,7 +293,7 @@
     [data-slot="button"][data-variant="outline"],
     [data-slot="button"][data-variant="secondary"],
     [data-slot="button"][data-variant="swiss-secondary"]
-  ):not([aria-invalid="true"], [data-glass="off"], [data-glass="off"] *) {
+  ):not([aria-invalid="true"], [aria-pressed="true"], [data-glass="off"], [data-glass="off"] *) {
   border-color: var(--glass-border);
 }
 /* InputGroup marks itself invalid with `has-[[aria-invalid=true]]`. */
@@ -305,7 +317,7 @@
     [data-slot="button"][data-variant="outline"],
     [data-slot="button"][data-variant="secondary"],
     [data-slot="button"][data-variant="swiss-secondary"]
-  ):not([data-glass="off"], [data-glass="off"] *) {
+  ):not([aria-pressed="true"], [data-glass="off"], [data-glass="off"] *) {
   background-color: color-mix(in oklab, var(--glass-base) var(--glass-alpha-button), transparent);
 }
 
@@ -316,14 +328,19 @@
 }
 
 /* Glass buttons lose Tailwind's hover:bg-accent (unlayered wins), so the
-   theme supplies its own hover. Disabled needs nothing: the primitive's
+   theme supplies its own hover. The outline variant also sets
+   `hover:text-accent-foreground`, which stays layered and would paint an
+   (often white) label on the near-opaque hover fill, so the hover rule pins
+   the label to --foreground. Pressed toggles keep their own state classes
+   (see the fill rule above). Disabled needs nothing: the primitive's
    `disabled:opacity-50` dims the whole button. */
 :where(.liquid-glass)
   :where(
     [data-slot="button"][data-variant="outline"],
     [data-slot="button"][data-variant="secondary"],
     [data-slot="button"][data-variant="swiss-secondary"]
-  ):hover:not(:disabled, [aria-disabled="true"], [data-glass="off"], [data-glass="off"] *) {
+  ):hover:not(:disabled, [aria-disabled="true"], [aria-pressed="true"], [data-glass="off"], [data-glass="off"] *) {
+  color: var(--color-foreground, var(--foreground));
   background-color: color-mix(
     in oklab,
     var(--glass-base) min(100%, calc(var(--glass-alpha-button) + 15%)),
@@ -335,7 +352,9 @@
 /* Fallbacks. Same selector lists as the token blocks above, declared  */
 /* later. Token declarations are `!important` so a consumer's own      */
 /* `html { --glass-alpha-thick: 80% }` (which beats :where() on        */
-/* specificity) cannot defeat them.                                    */
+/* specificity) cannot defeat them. That holds for overrides on the    */
+/* `.liquid-glass` element itself; a token re-declared on a descendant */
+/* still wins on that subtree.                                         */
 /* ------------------------------------------------------------------ */
 
 /* No backdrop-filter at all: nothing to blur with, so be near-opaque. */
@@ -422,7 +441,8 @@
       [data-slot="button"][data-variant="outline"],
       [data-slot="button"][data-variant="secondary"],
       [data-slot="button"][data-variant="swiss-secondary"]
-    ):hover:not(:disabled, [aria-disabled="true"], [data-glass="off"], [data-glass="off"] *) {
+    ):hover:not(:disabled, [aria-disabled="true"], [aria-pressed="true"], [data-glass="off"], [data-glass="off"] *) {
+    color: revert-layer;
     background-color: revert-layer;
   }
 }

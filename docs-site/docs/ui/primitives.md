@@ -32,10 +32,13 @@ together, or the exported TypeScript types (`import type { ... } from
 
 ## `data-slot` attributes
 
-Primitives (and a few patterns: `Toaster` toasts, `Sidebar`) carry a stable
-`data-slot` attribute on their root element, for example `card`,
-`dialog-content`, `dialog-overlay`, `popover-content`, `select-trigger`,
-`button` (with `data-variant`), `input`. They are the styling contract for
+The primitives the liquid glass theme skins (`Button`, `Card`, `Dialog`,
+`DropdownMenu`, `HoverCard`, `Input`, `Popover`, `Select`, `Sheet`,
+`Textarea`, `Tooltip`) and a few patterns (`Toaster` toasts, `Sidebar`,
+`InputGroup`) carry a stable `data-slot` attribute on their root element, for
+example `card`, `dialog-content`, `dialog-overlay`, `popover-content`,
+`select-trigger`, `button` (with `data-variant`), `input`. Other primitives
+(`Badge`, `Tabs`, `Skeleton`, ...) have none. They are the styling contract for
 the [liquid glass theme](/ui/getting-started#liquid-glass-theme), which
 targets them with attribute selectors, and you can use them the same way for
 your own app-wide overrides. The attribute is set before your props are

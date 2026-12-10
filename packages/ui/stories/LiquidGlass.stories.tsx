@@ -98,7 +98,7 @@ export const Surfaces: Story = {
           <Card>
             <CardHeader>
               <CardTitle>Order 4711</CardTitle>
-              <CardDescription>Regular tier: translucent, blurred, text stays readable.</CardDescription>
+              <CardDescription>Regular tier: translucent and blurred; only --foreground text is guaranteed contrast.</CardDescription>
             </CardHeader>
             <CardContent className="flex flex-col gap-3">
               <Input placeholder="Search customers" />
