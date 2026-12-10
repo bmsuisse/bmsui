@@ -199,7 +199,10 @@ export const SheetBody = ({
   className,
   ...props
 }: HTMLAttributes<HTMLDivElement>): ReactElement => (
-  <div className={cn("min-h-0 flex-1 overflow-y-auto", className)} {...props} />
+  // `-m-1 p-1` (net zero layout): `overflow-y-auto` also clips x, so a field flush
+  // against the body's edge had its 1px focus ring cut off on the top/right/left
+  // (DialogBody keeps its ring in view the same way, via its own pt-1/pb-1).
+  <div className={cn("-m-1 min-h-0 flex-1 overflow-y-auto p-1", className)} {...props} />
 );
 
 export const SheetFooter = ({
