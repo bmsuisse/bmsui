@@ -34,8 +34,9 @@ together, or the exported TypeScript types (`import type { ... } from
 
 The primitives the liquid glass theme skins (`Button`, `Card`, `Dialog`,
 `DropdownMenu`, `HoverCard`, `Input`, `Popover`, `Select`, `Sheet`,
-`Textarea`, `Tooltip`) and a few patterns (`Toaster` toasts, `Sidebar`,
-`InputGroup`) carry a stable `data-slot` attribute on their root element, for
+`Textarea`, `Tooltip`, `ContextMenu`) and a few patterns (`Toaster` toasts,
+`Sidebar`, `InputGroup`, `ApprovalCard`, `ToolCallCard`, `PromptInput`,
+`InstallPrompt`, `BottomNavigation`) carry a stable `data-slot` attribute on their root element, for
 example `card`, `dialog-content`, `dialog-overlay`, `popover-content`,
 `select-trigger`, `button` (with `data-variant`), `input`. Other primitives
 (`Badge`, `Tabs`, `Skeleton`, ...) have none. They are the styling contract for

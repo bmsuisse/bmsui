@@ -98,6 +98,7 @@ export const ApprovalCard = /* @__PURE__ */ forwardRef<HTMLElement, ApprovalCard
       <section
         ref={ref}
         aria-labelledby={titleId}
+        data-slot="approval-card"
         data-status={status}
         className={cn(
           "min-w-0 max-w-full overflow-hidden rounded-xl border border-foreground/10 bg-background text-sm dark:border-border",

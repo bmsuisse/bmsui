@@ -160,6 +160,7 @@ export function InstallPrompt({
           role="region"
           aria-labelledby={titleId}
           data-testid={testId}
+          data-slot="install-prompt"
           className={cn(
             "flex items-start gap-3 rounded-xl border border-foreground/10 bg-popover p-4 text-popover-foreground shadow-lg dark:border-border",
             position === "fixed" &&

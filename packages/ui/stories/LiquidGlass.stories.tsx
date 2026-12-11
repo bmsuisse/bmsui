@@ -1,7 +1,10 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { CalendarDaysIcon, HomeIcon, UsersIcon } from "@heroicons/react/24/outline";
 import type { ReactNode } from "react";
 import {
+  ApprovalCard,
   Badge,
+  BottomNavigation,
   Button,
   Card,
   CardContent,
@@ -28,6 +31,7 @@ import {
   Popover,
   PopoverContent,
   PopoverTrigger,
+  PromptInput,
   Select,
   SelectContent,
   SelectItem,
@@ -46,6 +50,7 @@ import {
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
+  ToolCallCard,
 } from "@bmsuisse/ui";
 
 // The liquid-glass theme (themes/liquid-glass.css) is activated by `.liquid-glass`
@@ -133,6 +138,34 @@ export const Surfaces: Story = {
             </CardContent>
           </Card>
         </div>
+      </div>
+    </BehindGlass>
+  ),
+};
+
+/** Pattern-level boxes: ApprovalCard, ToolCallCard (regular tier), PromptInput (thick), BottomNavigation. */
+export const Patterns: Story = {
+  render: () => (
+    <BehindGlass>
+      <div className="flex max-w-xl flex-col gap-4">
+        <ApprovalCard
+          title="Send email to Anna Muster"
+          description="Nothing has been sent yet. Review the exact action below."
+          onApprove={() => {}}
+          onReject={() => {}}
+        />
+        <ToolCallCard name="run_query" input={{ sql: "select 1" }} output="1 row" duration={1500} />
+        <PromptInput onSubmit={() => {}} placeholder="Ask anything" />
+        <BottomNavigation
+          aria-label="Main"
+          position="static"
+          value="home"
+          items={[
+            { id: "home", label: "Home", icon: HomeIcon },
+            { id: "customers", label: "Customers", icon: UsersIcon },
+            { id: "calendar", label: "Calendar", icon: CalendarDaysIcon },
+          ]}
+        />
       </div>
     </BehindGlass>
   ),

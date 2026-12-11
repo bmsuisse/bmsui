@@ -698,8 +698,16 @@ php/bmsui-blade/     the BMS design as Blade components for PHP/Laravel
   `DateRangePicker`) set `data-slot="input-group-control"`, **not** `input`,
   so the borderless inner field is not boxed a second time. Only container
   surfaces
-  (card, dialog/sheet content, popover, menus, select content, tooltip,
-  hover-card, toast, sidebar) get `backdrop-filter`; controls (Input,
+  (card, dialog/sheet content, popover, menus incl. context menu, select content, tooltip,
+  hover-card, toast, sidebar, and the pattern boxes `approval-card`,
+  `tool-call-card`, `prompt-input`, `install-prompt`, `bottom-navigation`) get
+  `backdrop-filter`; `prompt-input` and `install-prompt` use the thick tier (a
+  placeholder sits on them), the rest of the pattern boxes the regular one,
+  `PromptInput`'s own field is `data-slot="prompt-input-field"` so it is not boxed
+  twice, and a failed `tool-call-card` keeps its red border via `revert-layer`.
+  Patterns whose fill/border *is* state (`GuidedChoice` checked, `KpiCard`
+  variants, `MailMessage`, `SearchPanel`'s attached list) and dense rows
+  (`ResultCard`, `StatStrip`) stay opaque; controls (Input,
   Textarea, Select trigger, InputGroup, `outline`/`secondary`/`swiss-secondary`
   buttons) get a tint + rim and no blur. Fields use `--glass-alpha-control`
   (75% both modes: typed text `--foreground` holds 4.5:1 over any backdrop;
