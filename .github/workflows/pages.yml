@@ -93,6 +93,9 @@ jobs:
   deploy:
     name: Deploy to GitHub Pages
     needs: build
+    # Explicit, not the implicit `success()`: that also fails when an ancestor job was skipped, and
+    # `test` is skipped whenever release.yml calls this with `tests_done: true`, so the deploy never ran.
+    if: ${{ !cancelled() && needs.build.result == 'success' }}
     runs-on: ubuntu-latest
     environment:
       name: github-pages
