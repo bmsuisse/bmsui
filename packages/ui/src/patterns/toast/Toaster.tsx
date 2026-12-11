@@ -195,6 +195,7 @@ const ToastCard = ({
         <div className="py-1">
           <div
             role={toast.tone === "error" ? "alert" : undefined}
+            data-slot="toast"
             data-testid="toast"
             data-tone={toast.tone}
             data-state={toast.leaving ? "closed" : "open"}

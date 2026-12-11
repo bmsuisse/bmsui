@@ -115,6 +115,7 @@ export const HoverCardContent = /* @__PURE__ */ forwardRef<
         ref={ref}
         data-state={openState(open)}
         data-testid="hover-card"
+        data-slot="hover-card-content"
         data-exiting={exiting || undefined}
         className={cn(
           // 10% foreground hairline in light: --border is near-invisible on the light surface.

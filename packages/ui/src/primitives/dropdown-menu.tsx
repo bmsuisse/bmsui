@@ -71,6 +71,7 @@ export const DropdownMenuContent = /* @__PURE__ */ forwardRef<HTMLDivElement, Me
       <MenuContent
         ref={ref}
         cssPrefix="dropdown-menu"
+        data-slot="dropdown-menu-content"
         sideOffset={sideOffset}
         collisionPadding={collisionPadding}
         className={cn(
@@ -181,6 +182,7 @@ export const DropdownMenuSubContent = /* @__PURE__ */ forwardRef<
       <MenuContent
       ref={ref}
       cssPrefix="dropdown-menu"
+      data-slot="dropdown-menu-sub-content"
       className={cn(
         "z-50 min-w-[8rem] overflow-hidden rounded-md border bg-popover p-1 text-popover-foreground shadow-md",
         className,

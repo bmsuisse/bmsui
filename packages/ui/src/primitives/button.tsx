@@ -71,7 +71,7 @@ export const Button = /* @__PURE__ */ forwardRef<HTMLButtonElement, ButtonProps>
       useRender({
         render: asChild ? (children as ReactElement) : <button />,
         ref,
-        props: { className: cn(buttonVariants({ variant, size, className })), ...props, ...(asChild ? {} : { children }) },
+        props: { "data-slot": "button", "data-variant": variant ?? "default", className: cn(buttonVariants({ variant, size, className })), ...props, ...(asChild ? {} : { children }) },
       })
     );
   },
