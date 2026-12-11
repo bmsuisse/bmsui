@@ -1,6 +1,5 @@
-import { act, render, screen } from "@testing-library/react";
 import { HomeIcon } from "@heroicons/react/24/outline";
-import { fireEvent } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { Button } from "../../src/primitives/button";
 import { Card } from "../../src/primitives/card";
@@ -25,6 +24,7 @@ import { DateRangePicker } from "../../src/patterns/date-range-picker/DateRangeP
 import { ApprovalCard } from "../../src/patterns/approval-card/ApprovalCard";
 import { BottomNavigation } from "../../src/patterns/bottom-navigation/BottomNavigation";
 import { PromptInput } from "../../src/patterns/prompt-input/PromptInput";
+import { InstallPrompt } from "../../src/patterns/pwa/InstallPrompt";
 import { ToolCallCard } from "../../src/patterns/tool-call/ToolCall";
 import { ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuTrigger } from "../../src/primitives/context-menu";
 import { Sidebar } from "../../src/patterns/sidebar/Sidebar";
@@ -296,10 +296,11 @@ describe("a caller's own data-slot wins", () => {
         <ApprovalCard title="t" />
         <ToolCallCard name="n" input="x" />
         <PromptInput onSubmit={() => {}} />
+        <InstallPrompt appName="App" platform="native" open />
         <BottomNavigation aria-label="Main" items={[{ id: "h", label: "Home", icon: HomeIcon }]} />
       </>,
     );
-    for (const name of ["approval-card", "tool-call-card", "prompt-input", "bottom-navigation"]) {
+    for (const name of ["approval-card", "tool-call-card", "prompt-input", "bottom-navigation", "install-prompt"]) {
       expect(slot(name), name).toBeInTheDocument();
     }
     // The borderless field inside the prompt surface is not a themed `textarea` (no double box).

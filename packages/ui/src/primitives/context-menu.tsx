@@ -172,6 +172,7 @@ export const ContextMenuSubContent = /* @__PURE__ */ forwardRef<HTMLDivElement, 
       <MenuContent
         ref={ref}
         cssPrefix="context-menu"
+        data-slot="context-menu-sub-content"
         collisionPadding={collisionPadding}
         className={cn(SURFACE, className)}
         {...props}

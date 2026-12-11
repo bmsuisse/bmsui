@@ -185,6 +185,7 @@
     [data-slot="tooltip-content"],
     [data-slot="hover-card-content"],
     [data-slot="context-menu-content"],
+    [data-slot="context-menu-sub-content"],
     [data-slot="install-prompt"],
     [data-slot="toast"]
   ):not([data-glass="off"], [data-glass="off"] *) {
@@ -206,6 +207,7 @@
     [data-slot="bottom-navigation"],
     [data-slot="install-prompt"],
     [data-slot="context-menu-content"],
+    [data-slot="context-menu-sub-content"],
     [data-slot="sidebar"],
     [data-slot="dialog-content"],
     [data-slot="sheet-content"],
@@ -231,6 +233,17 @@
     var(--glass-shadow);
 }
 
+/* BottomNavigation is a full-width bar pinned to the viewport edge with only a top border:
+   the all-sides rim and the drop shadow would draw hairlines on the screen edges, so only
+   the Tailwind ring/inset variables are kept. */
+:where(.liquid-glass) :where([data-slot="bottom-navigation"]):not([data-glass="off"], [data-glass="off"] *) {
+  box-shadow:
+    var(--tw-inset-shadow, 0 0 #0000),
+    var(--tw-inset-ring-shadow, 0 0 #0000),
+    var(--tw-ring-offset-shadow, 0 0 #0000),
+    var(--tw-ring-shadow, 0 0 #0000);
+}
+
 /* A failed tool call keeps its own red border: the primitive sets it through a state utility,
    and the border-colour above would otherwise replace it. `revert-layer` drops this sheet's
    border-colour for the element and falls back to the layered (Tailwind) value. */
@@ -253,6 +266,7 @@
     [data-slot="tooltip-content"],
     [data-slot="hover-card-content"],
     [data-slot="context-menu-content"],
+    [data-slot="context-menu-sub-content"],
     [data-slot="toast"]
   ):not([data-glass="off"], [data-glass="off"] *) {
   border-radius: calc(var(--radius, 0.625rem) + 2px);
@@ -436,6 +450,7 @@
       [data-slot="bottom-navigation"],
       [data-slot="install-prompt"],
       [data-slot="context-menu-content"],
+      [data-slot="context-menu-sub-content"],
       [data-slot="sidebar"],
       [data-slot="dialog-content"],
       [data-slot="sheet-content"],
