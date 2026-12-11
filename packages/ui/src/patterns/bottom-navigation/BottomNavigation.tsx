@@ -121,7 +121,7 @@ export const BottomNavigation = /* @__PURE__ */ forwardRef<HTMLElement, BottomNa
     const text = badgeText(item.badge, maxBadge, l.overflow);
     const Icon = item.icon;
     const cls = cn(
-      "group flex h-full min-w-0 flex-1 touch-manipulation flex-col items-center justify-center gap-1 rounded-md px-0.5 outline-none",
+      "group flex min-w-0 flex-1 touch-manipulation flex-col items-center justify-center gap-1 rounded-md px-0.5 outline-none",
       "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
       "active:opacity-60 aria-disabled:pointer-events-none aria-disabled:opacity-50 disabled:pointer-events-none disabled:opacity-50",
     );
@@ -189,7 +189,7 @@ export const BottomNavigation = /* @__PURE__ */ forwardRef<HTMLElement, BottomNa
         onClick: select,
       };
       return (
-        <li key={item.id} className="flex h-full min-w-0 flex-1">
+        <li key={item.id} className="flex min-w-0 flex-1">
           {renderLink ? (
             renderLink(linkProps)
           ) : (
@@ -209,7 +209,7 @@ export const BottomNavigation = /* @__PURE__ */ forwardRef<HTMLElement, BottomNa
       );
     }
     return (
-      <li key={item.id} className="flex h-full min-w-0 flex-1">
+      <li key={item.id} className="flex min-w-0 flex-1">
         <button
           type="button"
           className={cls}
@@ -236,6 +236,8 @@ export const BottomNavigation = /* @__PURE__ */ forwardRef<HTMLElement, BottomNa
       )}
       {...props}
     >
+      {/* No `h-full` on the items: a percentage height under this `min-h` is indefinite, which also
+          stops `items-stretch` from stretching them, and the icons and labels sat at the top of the bar. */}
       <ul className="m-0 flex min-h-[72px] list-none items-stretch p-0">
         {items.slice(0, half).map(renderItem)}
         {action && <li className="flex shrink-0 items-center justify-center px-2">{action}</li>}
