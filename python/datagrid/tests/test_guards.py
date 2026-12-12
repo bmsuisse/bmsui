@@ -66,12 +66,12 @@ class TestPaginationModel:
 class TestPaginationBuilders:
     @pytest.mark.parametrize(("offset", "limit"), [(-5, 10), (0, 0), (0, -1), (0, MAX_PAGE_SIZE + 1)])
     def test_sql_rejects_bad_offset_or_limit(self, offset, limit):
-        with pytest.raises(ValueError, match="offset|limit"):
+        with pytest.raises(ValueError, match=r"offset|limit"):
             build_select("t", None, [], offset, limit)
 
     @pytest.mark.parametrize(("offset", "limit"), [(-5, 10), (0, 0), (0, MAX_PAGE_SIZE + 1)])
     def test_meili_rejects_bad_offset_or_limit(self, offset, limit):
-        with pytest.raises(ValueError, match="offset|limit"):
+        with pytest.raises(ValueError, match=r"offset|limit"):
             build_search_params(None, [], offset, limit)
 
     def test_offset_has_an_upper_bound_too(self):
@@ -159,9 +159,9 @@ class TestAllowlists:
     )
 
     def test_sql_rejects_filter_on_unlisted_column(self):
-        with pytest.raises(FieldNotAllowedError, match="c.secret"):
+        with pytest.raises(FieldNotAllowedError, match=r"c\.secret"):
             build_select("t", self.FILTER, [], 0, 10, allowed_columns={"name"})
-        with pytest.raises(FieldNotAllowedError, match="c.secret"):
+        with pytest.raises(FieldNotAllowedError, match=r"c\.secret"):
             build_count("t", self.FILTER, allowed_columns=["name"])
 
     def test_dotted_key_matches_prequalified_path(self):

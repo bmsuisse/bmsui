@@ -404,7 +404,8 @@ def build_select(
 
     `table` must be trusted: it is parsed, not bound, so never pass client input
     (use `allowed_tables` if it is chosen from a request path). `offset` must be in `0..max_offset`
-    and `limit` in `1..max_limit`, with at most `max_sort_fields` sort fields. `allowed_columns` (dotted keys, e.g. `"c.name"` for the path `["c", "name"]`; a path segment containing a dot is refused)
+    and `limit` in `1..max_limit`, with at most `max_sort_fields` sort fields. `allowed_columns` (dotted
+    keys, e.g. `"c.name"` for the path `["c", "name"]`; a path segment containing a dot is refused)
     restricts which columns a client may filter and sort on. The filter is rejected with
     `FilterTooComplexError` beyond `max_filter_nodes` nodes / `max_filter_depth` levels.
     """

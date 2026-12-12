@@ -48,16 +48,18 @@ line-ending = "auto"
 
 [tool.ruff.lint]
 select = [
-    "F", "I",        # pyflakes, isort
+    "E", "F", "I",   # pycodestyle, pyflakes, isort
     "UP",            # pyupgrade - X | None, modern syntax
     "B",             # bugbear - mutable defaults etc.
-    "C4",            # needless comprehensions/casts
+    "SIM", "C4",     # simplifiable code, needless comprehensions/casts
     "PERF", "FURB",  # needless loops, manual list/dict building
     "ASYNC",         # blocking calls inside async def
+    "RUF",
     "N",             # PEP 8 naming
     "PTH",           # pathlib instead of os.path
     "TID",           # absolute imports only, banned APIs
     "RET", "PIE",    # consistent returns, misc simplifications
+    "A",             # no shadowing builtins
     "T20",           # no print()
     "LOG",           # logging API misuse
     "DTZ",           # timezone-aware datetimes
@@ -67,3 +69,8 @@ select = [
 
 [tool.ruff.lint.flake8-tidy-imports]
 ban-relative-imports = "all"
+
+[tool.ruff.lint.per-file-ignores]
+# `filter` is the public keyword argument of the query builders (callers pass `filter=`): renaming it would break the API.
+"bmsdna/datagrid/sql.py" = ["A002"]
+"bmsdna/datagrid/meili.py" = ["A002"]

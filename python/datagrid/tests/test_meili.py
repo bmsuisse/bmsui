@@ -43,7 +43,7 @@ _HANDLED_OR_REJECTED_OPERATORS = {
 
 
 def test_every_filteroperator_is_handled():
-    assert _HANDLED_OR_REJECTED_OPERATORS == set(get_args(FilterOperator))
+    assert set(get_args(FilterOperator)) == _HANDLED_OR_REJECTED_OPERATORS
 
 
 class TestQuote:
