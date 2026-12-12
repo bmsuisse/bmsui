@@ -210,9 +210,25 @@ describe("selector contract", () => {
     expect(css).toContain(`[data-variant="${variant}"]`);
   });
 
-  it("supports the data-glass escape hatches", () => {
+  it("supports the data-glass and data-sidebar-edge escape hatches", () => {
     expect(css).toContain('[data-glass="off"]');
     expect(css).toContain('[data-glass="clear"]');
+    expect(css).toContain("[data-sidebar-edge]");
+  });
+
+  it("floats and rounds the desktop sidebar under @media (min-width: 768px)", () => {
+    const tokens = tokenBlock(false);
+    expect(declaration(tokens.body, "--glass-sidebar-inset")).toBeDefined();
+    expect(declaration(tokens.body, "--glass-sidebar-radius")).toBeDefined();
+    const sidebarRule = rules.find(
+      (r) =>
+        r.context === "@media (min-width: 768px)" &&
+        r.selector.includes('[data-slot="sidebar"]') &&
+        r.selector.includes("[data-sidebar-edge]"),
+    );
+    expect(sidebarRule).toBeDefined();
+    expect(declaration(sidebarRule!.body, "border-radius")).toBe("var(--glass-sidebar-radius)");
+    expect(declaration(sidebarRule!.body, "margin")).toContain("var(--glass-sidebar-inset)");
   });
 
   it("keeps every rule unlayered and prefixed with :where(.liquid-glass", () => {
