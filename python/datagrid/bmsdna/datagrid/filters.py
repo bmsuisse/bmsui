@@ -50,9 +50,7 @@ MAX_OFFSET = MAX_PAGE * MAX_PAGE_SIZE
 _JS_MAX_SAFE_INTEGER = 2**53 - 1
 
 # Operators that never carry a `value` (unary presence/absence checks).
-UNARY_OPERATORS: frozenset[FilterOperator] = frozenset(
-    ["isEmpty", "isNotEmpty", "isNull", "isNotNull"]
-)
+UNARY_OPERATORS: frozenset[FilterOperator] = frozenset(["isEmpty", "isNotEmpty", "isNull", "isNotNull"])
 
 
 class FilterDescriptor(BaseModel):

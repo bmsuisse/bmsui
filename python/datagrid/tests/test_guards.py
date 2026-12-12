@@ -35,7 +35,14 @@ def _nested(depth: int) -> CompositeFilterDescriptor:
 class TestPaginationModel:
     @pytest.mark.parametrize(
         "payload",
-        [{"page": -5}, {"page": MAX_PAGE + 1}, {"pageSize": 0}, {"pageSize": -1}, {"pageSize": 10**9}, {"pageSize": 2**53}],
+        [
+            {"page": -5},
+            {"page": MAX_PAGE + 1},
+            {"pageSize": 0},
+            {"pageSize": -1},
+            {"pageSize": 10**9},
+            {"pageSize": 2**53},
+        ],
     )
     def test_out_of_range_is_rejected(self, payload):
         with pytest.raises(ValidationError):
@@ -172,7 +179,12 @@ class TestAllowlists:
         for field in (["c.secret"], ["a.b", "c"], ["a", "b.c"]):
             with pytest.raises(FieldNotAllowedError, match="ambiguous"):
                 build_select(
-                    "t", FilterDescriptor(field=field, operator="isNull"), [], 0, 10, allowed_columns={"c.secret", "a.b.c"}
+                    "t",
+                    FilterDescriptor(field=field, operator="isNull"),
+                    [],
+                    0,
+                    10,
+                    allowed_columns={"c.secret", "a.b.c"},
                 )
         build_select("t", sneaky, [], 0, 10)  # no allowlist: unchanged behavior
 

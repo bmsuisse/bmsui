@@ -56,7 +56,9 @@ def test_tsql_escapes_the_bracket_wildcard():
 
 def test_databricks_escape_clause_is_a_double_backslash_literal():
     # Spark SQL string literals treat `\` as an escape character themselves.
-    sql, _ = build_select("t", FilterDescriptor(field="name", operator="contains", value="x"), [], 0, 10, dialect="databricks")
+    sql, _ = build_select(
+        "t", FilterDescriptor(field="name", operator="contains", value="x"), [], 0, 10, dialect="databricks"
+    )
     assert "ESCAPE '\\\\'" in sql
 
 
