@@ -51,6 +51,7 @@ select = [
     "E", "F", "I",   # pycodestyle, pyflakes, isort
     "UP",            # pyupgrade - X | None, modern syntax
     "B",             # bugbear - mutable defaults etc.
+    "ANN",           # full type annotations
     "SIM", "C4",     # simplifiable code, needless comprehensions/casts
     "PERF", "FURB",  # needless loops, manual list/dict building
     "ASYNC",         # blocking calls inside async def

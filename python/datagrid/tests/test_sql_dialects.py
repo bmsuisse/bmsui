@@ -1,6 +1,7 @@
 """Dialect-specific rendering, plus real execution of the generated SQL against DuckDB and SQLite."""
 
 import sqlite3
+from collections.abc import Iterator
 
 import duckdb
 import pytest
@@ -8,6 +9,8 @@ import pytest
 from bmsdna.datagrid.filters import (
     CompositeFilterDescriptor,
     FilterDescriptor,
+    FilterNode,
+    FilterOperator,
     SortDescriptor,
 )
 from bmsdna.datagrid.sql import build_count, build_select
@@ -21,7 +24,7 @@ def _contains_ci(value: str = "a_b") -> FilterDescriptor:
 
 
 @pytest.mark.parametrize("dialect", NATIVE_ILIKE)
-def test_native_ilike_dialects_keep_ilike(dialect):
+def test_native_ilike_dialects_keep_ilike(dialect: str) -> None:
     sql, params = build_select("t", _contains_ci(), [], 0, 10, dialect=dialect)
     assert " ILIKE " in sql
     assert "LOWER(" not in sql
@@ -29,7 +32,7 @@ def test_native_ilike_dialects_keep_ilike(dialect):
 
 
 @pytest.mark.parametrize("dialect", LOWER_LIKE)
-def test_dialects_without_ilike_use_lower_like(dialect):
+def test_dialects_without_ilike_use_lower_like(dialect: str) -> None:
     sql, params = build_select("t", _contains_ci(), [], 0, 10, dialect=dialect)
     assert "ILIKE" not in sql
     assert "LOWER(name) LIKE LOWER(" in sql
@@ -37,7 +40,7 @@ def test_dialects_without_ilike_use_lower_like(dialect):
     assert list(params.values()) == ["%a\\_b%"]
 
 
-def test_tsql_exact_output():
+def test_tsql_exact_output() -> None:
     sql, params = build_select("t", _contains_ci(), [], 20, 10, dialect="tsql")
     assert sql == (
         "SELECT * FROM t WHERE LOWER(name) LIKE LOWER(:p0) ESCAPE '\\' "
@@ -46,7 +49,7 @@ def test_tsql_exact_output():
     assert params == {"p0": "%a\\_b%"}
 
 
-def test_tsql_escapes_the_bracket_wildcard():
+def test_tsql_escapes_the_bracket_wildcard() -> None:
     f = FilterDescriptor(field="name", operator="startsWith", value="[abc]_")
     _, tsql_params = build_select("t", f, [], 0, 10, dialect="tsql")
     _, pg_params = build_select("t", f, [], 0, 10, dialect="postgres")
@@ -54,7 +57,7 @@ def test_tsql_escapes_the_bracket_wildcard():
     assert pg_params == {"p0": "[abc]\\_%"}
 
 
-def test_databricks_escape_clause_is_a_double_backslash_literal():
+def test_databricks_escape_clause_is_a_double_backslash_literal() -> None:
     # Spark SQL string literals treat `\` as an escape character themselves.
     sql, _ = build_select(
         "t", FilterDescriptor(field="name", operator="contains", value="x"), [], 0, 10, dialect="databricks"
@@ -62,7 +65,7 @@ def test_databricks_escape_clause_is_a_double_backslash_literal():
     assert "ESCAPE '\\\\'" in sql
 
 
-def test_unknown_dialect_is_still_an_error_from_sqlglot():
+def test_unknown_dialect_is_still_an_error_from_sqlglot() -> None:
     with pytest.raises(ValueError, match="Unknown dialect"):
         build_select("t", _contains_ci(), [], 0, 10, dialect="nope")
 
@@ -104,20 +107,24 @@ class _Engine:
 
 
 @pytest.fixture(params=["duckdb", "sqlite"])
-def con(request):
+def con(request: pytest.FixtureRequest) -> Iterator[_Engine]:
     engine = _Engine(request.param)
     yield engine
     engine._con.close()
 
 
-def _ids(con, filter_, sort=None, dialect=None):
+def _ids(
+    con: _Engine, filter_: FilterNode, sort: list[SortDescriptor] | None = None, dialect: str | None = None
+) -> list[int]:
     sql, params = build_select(
         "t", filter_, sort or [SortDescriptor(field="id", dir="asc")], 0, 100, dialect=dialect or con.dialect
     )
     return [r[0] for r in con.fetch(sql, params)]
 
 
-def _leaf(operator, value=None, ignore_case=False, field="name"):
+def _leaf(
+    operator: FilterOperator, value: object = None, ignore_case: bool = False, field: str = "name"
+) -> FilterDescriptor:
     return FilterDescriptor(field=field, operator=operator, value=value, ignoreCase=ignore_case)
 
 
@@ -151,11 +158,11 @@ def _leaf(operator, value=None, ignore_case=False, field="name"):
         (_leaf("in", [], field="n"), []),
     ],
 )
-def test_expected_rows_on_a_real_engine(con, leaf, expected):
+def test_expected_rows_on_a_real_engine(con: _Engine, leaf: FilterDescriptor, expected: list[int]) -> None:
     assert _ids(con, leaf) == expected
 
 
-def test_lower_like_form_selects_the_same_rows_as_native_ilike():
+def test_lower_like_form_selects_the_same_rows_as_native_ilike() -> None:
     """The portable LOWER(..) LIKE LOWER(..) form (what T-SQL gets) agrees with native ILIKE:
     run the SQLite rendering (LOWER/LIKE) and the DuckDB rendering (ILIKE) on the same data."""
     duck, lite = _Engine("duckdb"), _Engine("sqlite")
@@ -164,7 +171,7 @@ def test_lower_like_form_selects_the_same_rows_as_native_ilike():
         assert _ids(duck, leaf) == _ids(lite, leaf)
 
 
-def test_nested_composite_count_and_paging(con):
+def test_nested_composite_count_and_paging(con: _Engine) -> None:
     filter_ = CompositeFilterDescriptor(
         logic="or",
         filters=[
@@ -182,7 +189,7 @@ def test_nested_composite_count_and_paging(con):
     assert [r[0] for r in con.fetch(sql, params)] == [3]
 
 
-def test_wide_or_executes(con):
+def test_wide_or_executes(con: _Engine) -> None:
     # SQLite refuses expression trees deeper than 1000 (SQLITE_MAX_EXPR_DEPTH), hence not 2000 here.
     filters = [_leaf("eq", f"nope{i}") for i in range(499)] + [_leaf("eq", "a_b")]
     assert _ids(con, CompositeFilterDescriptor(logic="or", filters=filters)) == [4]
