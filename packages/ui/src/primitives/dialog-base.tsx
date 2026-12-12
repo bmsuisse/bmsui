@@ -14,6 +14,7 @@ import {
   useDismissCallbacks,
 } from "../lib/radixCompat";
 import { useMergedRefs } from "../hooks/useMergedRefs";
+import { MOTION_DIALOG_ENTER, MOTION_OVERLAY_ENTER } from "../lib/motion";
 import { cn } from "../lib/utils";
 import { I18nText } from "../i18n/locale";
 
@@ -120,7 +121,7 @@ export const DialogOverlay = /* @__PURE__ */ forwardRef<HTMLDivElement, Componen
         forceRender
         data-state={openState(open)}
         data-slot="dialog-overlay"
-        className={cn("fixed inset-0 z-50 bg-black/50", className)}
+        className={cn("fixed inset-0 z-50 bg-black/50", MOTION_OVERLAY_ENTER, className)}
         {...props}
       />
     );
@@ -181,6 +182,7 @@ export const DialogCenteredContent = /* @__PURE__ */ forwardRef<
         data-slot="dialog-content"
         className={cn(
           "fixed left-1/2 top-1/2 z-50 flex max-h-[85dvh] [--dialog-divider:color-mix(in_oklab,var(--color-foreground)_12%,transparent)] dark:[--dialog-divider:var(--color-border)] w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-lg border bg-background shadow-lg",
+          MOTION_DIALOG_ENTER,
           className,
         )}
         {...props}
@@ -189,7 +191,7 @@ export const DialogCenteredContent = /* @__PURE__ */ forwardRef<
         {showCloseButton ? (
           <DialogClose
             data-testid={closeButtonTestId}
-            className="absolute right-4 top-4 z-20 -m-2 rounded-md p-2 opacity-70 hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring max-md:-m-2.5 max-md:p-2.5"
+            className="absolute right-4 top-4 z-20 -m-2 rounded-md p-2 opacity-70 transition-opacity duration-150 hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none max-md:-m-2.5 max-md:p-2.5"
           >
             <XMarkIcon className="h-4 w-4 max-md:h-6 max-md:w-6" />
             <span className="sr-only"><I18nText k="common.close" /></span>
@@ -216,7 +218,7 @@ export const DialogHeader = ({
   <div
     data-slot="dialog-header"
     className={cn(
-      "flex shrink-0 flex-col gap-1.5 bg-background px-6 pb-3 pt-6 transition-shadow [[data-slot=sheet-content]_&]:pt-3 [&:has(+[data-overflow-top])]:shadow-[inset_0_-1px_0_var(--dialog-divider)]",
+      "flex shrink-0 flex-col gap-1.5 bg-background pb-3 pl-6 pr-12 pt-6 transition-shadow [[data-slot=sheet-content]_&]:pt-3 [&:has(+[data-overflow-top])]:shadow-[inset_0_-1px_0_var(--dialog-divider)]",
       className,
     )}
     {...props}

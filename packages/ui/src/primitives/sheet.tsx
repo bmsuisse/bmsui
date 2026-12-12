@@ -179,7 +179,7 @@ const SheetPopup = /* @__PURE__ */ forwardRef<HTMLDivElement, Omit<SheetContentP
           <SheetClose
             data-slot="sheet-close"
             data-testid={closeButtonTestId}
-            className="absolute right-4 top-4 z-20 -m-2 rounded-md p-2 opacity-70 hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring max-md:-m-2.5 max-md:p-2.5"
+            className="absolute right-4 top-4 z-20 -m-2 rounded-md p-2 opacity-70 transition-opacity duration-150 hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none max-md:-m-2.5 max-md:p-2.5"
           >
             <XMarkIcon className="h-4 w-4 max-md:h-6 max-md:w-6" />
             <span className="sr-only"><I18nText k="common.close" /></span>
@@ -206,7 +206,7 @@ export const SheetHeader = ({
   className,
   ...props
 }: HTMLAttributes<HTMLDivElement>): ReactElement => (
-  <div className={cn("flex shrink-0 flex-col gap-1.5", className)} {...props} />
+  <div className={cn("flex shrink-0 flex-col gap-1.5 pr-8", className)} {...props} />
 );
 
 // The one scrolling region -- see sheetVariants' own comment above for why.

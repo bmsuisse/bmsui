@@ -3,6 +3,7 @@ import type { ComponentProps, KeyboardEvent, ReactElement, ReactNode } from "rea
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { useIsomorphicLayoutEffect } from "../../lib/useIsomorphicLayoutEffect";
 import { type ErrorInput, toErrorInfo } from "../../lib/errorState";
+import { MOTION_CHIP_ENTER } from "../../lib/motion";
 import { cn } from "../../lib/utils";
 import { InlineError } from "../error-state/ErrorState";
 import { buildRenderChunks, groupMembers } from "../../lib/optionGrouping";
@@ -318,7 +319,7 @@ export function TagCombobox({
           aria-controls={listId}
           aria-disabled={disabled}
           className={cn(
-            "flex min-h-9 w-full flex-wrap items-center gap-1.5 rounded-md border border-input bg-transparent px-2 py-1.5 text-sm",
+            "flex min-h-9 w-full flex-wrap items-center gap-1.5 rounded-md border border-input bg-transparent px-2 py-1.5 text-sm transition-[border-color,box-shadow] duration-150 motion-reduce:transition-none",
             "focus-within:outline-none focus-within:ring-2 focus-within:ring-ring",
             disabled && "cursor-not-allowed opacity-50",
             className,
@@ -330,14 +331,17 @@ export function TagCombobox({
           {selectedOptions.map((option) => (
             <span
               key={option.value}
-              className="inline-flex items-center gap-1 rounded-[var(--radius-pill,9999px)] bg-muted py-0.5 pr-1 pl-2.5 text-xs font-medium text-muted-foreground"
+              className={cn(
+                "inline-flex items-center gap-1 rounded-[var(--radius-pill,9999px)] bg-muted py-0.5 pr-1 pl-2.5 text-xs font-medium text-muted-foreground",
+                MOTION_CHIP_ENTER,
+              )}
             >
               <span className="max-w-48 truncate">{option.label}</span>
               {!disabled && (
                 <button
                   type="button"
                   aria-label={t("tagCombobox.remove", { label: option.label })}
-                  className="rounded-[var(--radius-pill,9999px)] p-0.5 hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="rounded-[var(--radius-pill,9999px)] p-0.5 transition-colors duration-100 hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none"
                   onClick={(event) => {
                     event.stopPropagation();
                     removeValue(option.value);

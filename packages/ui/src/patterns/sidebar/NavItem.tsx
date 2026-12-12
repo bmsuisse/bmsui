@@ -44,7 +44,7 @@ export function NavItem<T extends ElementType = "a">({
   const row = (
     <Comp
       className={cn(
-        "group relative flex items-center rounded-lg px-2.5 py-2 text-[13px] font-medium transition-colors",
+        "group relative flex items-center rounded-lg px-2.5 py-2 text-[13px] font-medium transition-colors duration-150 motion-reduce:transition-none",
         "focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset focus-visible:outline-none",
         collapsed ? "justify-center gap-0" : "gap-2.5",
         active
@@ -63,7 +63,7 @@ export function NavItem<T extends ElementType = "a">({
       )}
       <span
         className={cn(
-          "truncate transition-[opacity,max-width] duration-150",
+          "truncate transition-[opacity,max-width] duration-150 ease-out motion-reduce:transition-none",
           collapsed ? "max-w-0 opacity-0" : "max-w-[10rem] opacity-100",
         )}
       >

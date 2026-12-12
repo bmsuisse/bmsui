@@ -231,7 +231,7 @@ function TableShell(props: TableShellProps): ReactElement
 function TableToolbar(props: TableToolbarProps): ReactElement
 const Tabs: react.ForwardRefExoticComponent<TabsProps & react.RefAttributes<HTMLDivElement>>
 const TabsContent: react.ForwardRefExoticComponent<Omit<react.DetailedHTMLProps<react.HTMLAttributes<HTMLDivElement>, HTMLDivElement>, "ref"> & { value: string; forceMount?: boolean; asChild?: boolean } & react.RefAttributes<HTMLDivElement>>
-const TabsList: react.ForwardRefExoticComponent<Omit<react.DetailedHTMLProps<react.HTMLAttributes<HTMLDivElement>, HTMLDivElement>, "ref"> & { loop?: boolean; asChild?: boolean } & react.RefAttributes<HTMLDivElement>>
+const TabsList: react.ForwardRefExoticComponent<TabsListProps & react.RefAttributes<HTMLDivElement>>
 const TabsTrigger: react.ForwardRefExoticComponent<Omit<Omit<react.DetailedHTMLProps<react.ButtonHTMLAttributes<HTMLButtonElement>, HTMLButtonElement>, "ref">, "value"> & { value: string; count?: number; countTone?: TabsCountTone; asChild?: boolean } & react.RefAttributes<HTMLButtonElement>>
 function TagCombobox(props: TagComboboxProps): ReactElement
 const Textarea: react.ForwardRefExoticComponent<TextareaProps & react.RefAttributes<HTMLTextAreaElement>>
@@ -410,7 +410,7 @@ const defaultTreeViewLabels: TreeViewLabels
 const defaultUpdatePromptLabels: UpdatePromptLabels
 ```
 
-## Interfaces (264)
+## Interfaces (265)
 
 ```text
 interface AccordionTriggerProps extends ComponentPropsWithoutRef<"button">
@@ -2082,6 +2082,10 @@ interface TableToolbarProps extends Omit<HTMLAttributes<HTMLDivElement>, "title"
   search?: ReactNode
   testId?: string
   title?: ReactNode
+interface TabsListProps extends ComponentPropsWithoutRef<"div">
+  animated?: boolean
+  asChild?: boolean
+  loop?: boolean
 interface TagComboboxOption
   data?: Record<string, ReactNode>
   disabled?: boolean

@@ -111,7 +111,7 @@ export function Sidebar({
           style={{ width: collapsed ? railWidth : currentWidth }}
           className={cn(
             "relative flex h-full shrink-0 flex-col border-r border-border bg-sidebar",
-            !isDragging && "transition-[width] duration-150",
+            !isDragging && "transition-[width] duration-150 ease-out motion-reduce:transition-none",
             className,
           )}
         >
@@ -130,12 +130,12 @@ export function Sidebar({
                   className="group relative flex h-9 w-9 shrink-0 items-center justify-center"
                 >
                   {header && (
-                    <span className="transition-opacity group-hover:opacity-0">
+                    <span className="transition-opacity duration-150 group-hover:opacity-0 motion-reduce:transition-none">
                       {resolve(header, collapsed)}
                     </span>
                   )}
                   <ChevronDoubleRightIcon
-                    className="absolute h-4 w-4 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100"
+                    className="absolute h-4 w-4 text-muted-foreground opacity-0 transition-opacity duration-150 group-hover:opacity-100 motion-reduce:transition-none"
                     aria-hidden
                   />
                 </button>
@@ -147,7 +147,7 @@ export function Sidebar({
                       type="button"
                       onClick={() => onCollapsedChange(!collapsed)}
                       aria-label={t("sidebar.collapse")}
-                      className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground"
+                      className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors duration-150 hover:bg-muted hover:text-foreground motion-reduce:transition-none"
                     >
                       <ChevronDoubleLeftIcon className="h-4 w-4" aria-hidden />
                     </button>
@@ -167,7 +167,7 @@ export function Sidebar({
               onPointerMove={handlePointerMove}
               onPointerUp={endDrag}
               onDoubleClick={() => setWidth(defaultWidth)}
-              className="absolute top-0 right-0 h-full w-1.5 cursor-col-resize touch-none hover:bg-primary/40 dark:hover:bg-ring/50"
+              className="absolute top-0 right-0 h-full w-1.5 cursor-col-resize touch-none transition-colors duration-150 hover:bg-primary/40 dark:hover:bg-ring/50 motion-reduce:transition-none"
             />
           )}
         </aside>

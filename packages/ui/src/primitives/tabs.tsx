@@ -15,6 +15,7 @@ import {
 import { useMergedRefs } from "../hooks/useMergedRefs";
 import { slot, useControllable } from "../lib/radixCompat";
 import { useScrollFade } from "../lib/scrollFade";
+import { slidingIndicatorClass, useSlidingIndicator } from "../lib/useSlidingIndicator";
 import { cn } from "../lib/utils";
 import { TabsOverflowMenu, useTabsOverflow } from "./tabs-overflow";
 
@@ -65,7 +66,7 @@ export interface TabsProps extends Omit<ComponentPropsWithoutRef<"div">, "defaul
 }
 
 const listClass: Record<TabsVariant, string> = {
-  pill: "inline-flex h-9 w-fit items-center justify-center rounded-lg bg-muted p-[3px] text-muted-foreground",
+  pill: "relative inline-flex h-9 w-fit max-w-full items-center justify-start overflow-x-auto rounded-lg bg-muted p-[3px] text-muted-foreground [&_[role=tab]]:relative [&[data-indicator]_[role=tab][data-state=active]]:bg-transparent [&[data-indicator]_[role=tab][data-state=active]]:shadow-none",
   // Scrolls sideways when the tabs do not fit; the scrollbar stays out of the way.
   underline:
     "flex w-full min-w-0 items-end justify-start gap-1 overflow-x-auto border-b border-border text-muted-foreground [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
@@ -74,12 +75,12 @@ const listClass: Record<TabsVariant, string> = {
 };
 
 const triggerClass: Record<TabsVariant, string> = {
-  pill: "inline-flex h-[calc(100%-1px)] flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-md border border-transparent px-2 py-1 text-sm font-medium text-foreground/60 transition-all hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 data-[disabled]:pointer-events-none data-[disabled]:opacity-50 data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm",
+  pill: "inline-flex h-[calc(100%-1px)] flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-md border border-transparent px-2 py-1 text-sm font-medium text-foreground/60 transition-colors duration-150 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 data-[disabled]:pointer-events-none data-[disabled]:opacity-50 data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm motion-reduce:transition-none",
   // `-mb-px` lets the active underline sit on the list's hairline instead of above it.
   underline:
-    "-mb-px inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap border-b-2 border-transparent px-3 py-2.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 data-[disabled]:pointer-events-none data-[disabled]:opacity-50 data-[state=active]:border-primary data-[state=active]:text-foreground max-md:min-h-11",
+    "-mb-px inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap border-b-2 border-transparent px-3 py-2.5 text-sm font-medium text-muted-foreground transition-colors duration-150 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 data-[disabled]:pointer-events-none data-[disabled]:opacity-50 data-[state=active]:border-primary data-[state=active]:text-foreground motion-reduce:transition-none max-md:min-h-11",
   chips:
-    "inline-flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-muted px-3.5 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 data-[disabled]:pointer-events-none data-[disabled]:opacity-50 data-[state=active]:bg-foreground data-[state=active]:text-background max-md:h-11 md:h-8 md:rounded-lg md:px-3 md:text-xs",
+    "inline-flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-muted px-3.5 text-sm font-semibold text-muted-foreground transition-colors duration-150 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 data-[disabled]:pointer-events-none data-[disabled]:opacity-50 data-[state=active]:bg-foreground data-[state=active]:text-background motion-reduce:transition-none max-md:h-11 md:h-8 md:rounded-lg md:px-3 md:text-xs",
 };
 
 const countClass: Record<TabsVariant, string> = {
@@ -136,17 +137,27 @@ type TriggerElement = ReactElement<{ value: string; className?: string; count?: 
 const isTrigger = (node: unknown): node is TriggerElement =>
   isValidElement(node) && node.type === TabsTrigger && typeof (node.props as { value?: unknown }).value === "string";
 
-export const TabsList = /* @__PURE__ */ forwardRef<
-  HTMLDivElement,
-  ComponentPropsWithoutRef<"div"> & { loop?: boolean; asChild?: boolean }
->(function TabsList({ className, loop = true, asChild, children, style, ...props }, forwardedRef) {
+export interface TabsListProps extends ComponentPropsWithoutRef<"div"> {
+  loop?: boolean;
+  asChild?: boolean;
+  /** Slide one shared highlight pill between `pill` tabs instead of jumping. @default true */
+  animated?: boolean;
+}
+
+export const TabsList = /* @__PURE__ */ forwardRef<HTMLDivElement, TabsListProps>(function TabsList(
+  { className, loop = true, asChild, animated = true, children, style, ...props },
+  forwardedRef,
+) {
   const { value, setValue, activationMode, variant, overflow } = useContext(TabsContext);
   const menuMode = overflow === "menu" && variant !== "pill" && !asChild;
   const wrapRef = useRef<HTMLDivElement | null>(null);
   const listRef = useRef<HTMLDivElement | null>(null);
+  const pillRef = useRef<HTMLSpanElement | null>(null);
   const moreRef = useRef<HTMLButtonElement | null>(null);
   const fade = useScrollFade<HTMLDivElement>();
   const ref = useMergedRefs(listRef, fade.ref, forwardedRef);
+  const showSlidingPill = variant === "pill" && !asChild;
+  useSlidingIndicator(listRef, pillRef, '[role="tab"][data-state="active"]', showSlidingPill && animated, [value]);
 
   const nodes = menuMode ? Children.toArray(children) : [];
   const triggers = nodes.filter(isTrigger);
@@ -174,6 +185,22 @@ export const TabsList = /* @__PURE__ */ forwardRef<
   }, [value, menuMode]);
 
   if (!menuMode) {
+    const content = showSlidingPill ? (
+      <>
+        <span
+          ref={pillRef}
+          data-tabs-indicator=""
+          aria-hidden="true"
+          className={cn(
+            slidingIndicatorClass,
+            "rounded-md bg-background shadow-sm [[data-tabs-static]_&]:transition-none",
+          )}
+        />
+        {children}
+      </>
+    ) : (
+      children
+    );
     return (
       <TabsPrimitive.List
         ref={ref}
@@ -183,7 +210,7 @@ export const TabsList = /* @__PURE__ */ forwardRef<
         className={cn(listClass[variant], className)}
         style={variant === "pill" ? style : { ...fade.style, ...style }}
         {...props}
-        {...slot(asChild, children)}
+        {...slot(asChild, content)}
       />
     );
   }

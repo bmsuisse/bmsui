@@ -61,7 +61,7 @@ export const OptionButton = memo(function OptionButton({
       onMouseEnter={() => onHover(index)}
       onClick={() => onSelect(index)}
       className={cn(
-        "flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-left text-sm outline-none disabled:pointer-events-none disabled:opacity-50",
+        "flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-left text-sm outline-none transition-colors duration-100 disabled:pointer-events-none disabled:opacity-50 motion-reduce:transition-none",
         underStickyHeader && "scroll-mt-9",
         hoverHighlight
           ? "hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground"

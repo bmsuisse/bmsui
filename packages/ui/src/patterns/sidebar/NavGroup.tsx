@@ -1,5 +1,6 @@
 import { ChevronDownIcon } from "@heroicons/react/24/outline";
 import { useState, type ReactElement, type ReactNode } from "react";
+import { MOTION_REVEAL_ENTER } from "../../lib/motion";
 import { cn } from "../../lib/utils";
 import { useSidebarCollapsed } from "./context";
 
@@ -50,19 +51,21 @@ export function NavGroup({
             type="button"
             onClick={() => setGroupCollapsed(!groupCollapsed)}
             aria-expanded={!groupCollapsed}
-            className="group flex w-full items-center justify-between px-2.5 py-0.5 text-[11px] font-medium text-muted-foreground hover:text-foreground"
+            className="group flex w-full items-center justify-between px-2.5 py-0.5 text-[11px] font-medium text-muted-foreground transition-colors duration-150 hover:text-foreground motion-reduce:transition-none"
           >
             <span>{label}</span>
             <ChevronDownIcon
               className={cn(
-                "h-4 w-4 opacity-60 transition-transform group-hover:opacity-100",
+                "h-4 w-4 opacity-60 transition-[rotate,opacity] duration-150 ease-out group-hover:opacity-100 motion-reduce:transition-none",
                 groupCollapsed && "-rotate-90",
               )}
               aria-hidden
             />
           </button>
         ))}
-      {!groupCollapsed && <div className="flex flex-col gap-0.5">{children}</div>}
+      {!groupCollapsed && (
+        <div className={cn("flex flex-col gap-0.5", label && MOTION_REVEAL_ENTER)}>{children}</div>
+      )}
     </div>
   );
 }

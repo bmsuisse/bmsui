@@ -157,16 +157,20 @@ export function PageHeader({
         <div
           ref={tabsRef}
           data-testid="page-header-tabs"
+          data-tabs-static={!animated || undefined}
           className={cn(
             "relative -mx-1 min-w-0 overflow-x-auto px-1 pb-px",
-            // While the sliding pill is placed, triggers sit above it and drop their own active surface.
-            "[&_[role=tab]]:relative [&[data-indicator]_[role=tab][data-state=active]]:bg-transparent [&[data-indicator]_[role=tab][data-state=active]]:shadow-none",
-            // The underline variant marks its active tab itself: no sliding pill behind it.
+            // While the sliding pill is placed (and TabsList isn't already painting its own),
+            // triggers sit above it and drop their own active surface.
+            "[&_[role=tab]]:relative [&[data-indicator]:not(:has([data-tabs-indicator]))_[role=tab][data-state=active]]:bg-transparent [&[data-indicator]:not(:has([data-tabs-indicator]))_[role=tab][data-state=active]]:shadow-none",
+            // The underline variant marks its active tab itself, and pill TabsList renders its own indicator.
             "[&:has([role=tablist][data-variant=underline])>span[aria-hidden=true]]:hidden",
+            "[&:has([data-tabs-indicator])>[data-page-header-pill]]:hidden",
           )}
         >
           <span
             ref={pillRef}
+            data-page-header-pill=""
             aria-hidden="true"
             className={cn(slidingIndicatorClass, "rounded-md bg-background shadow-sm")}
           />
