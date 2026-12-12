@@ -1,14 +1,20 @@
 /*
  * @bmsuisse/ui — liquid glass theme
  *
- * An opt-in, plain-CSS skin that turns the container surfaces (Card, Dialog,
+ * An opt-in, plain-CSS skin that turns container surfaces (Card, Dialog,
  * Sheet, Popover, menus, Select, Tooltip, HoverCard, toasts, Sidebar, and the
  * pattern boxes ApprovalCard, ToolCallCard, PromptInput, InstallPrompt,
- * BottomNavigation) into translucent, blurred "glass" and gives Button (outline / secondary /
- * swiss-secondary), Input, Textarea and SelectTrigger a light tint + rim.
- * Nothing is exported from the JS bundle; import the stylesheet once:
+ * BottomNavigation) into luminous, bevel-lit "liquid glass", skins controls
+ * (Button, Input, Textarea, SelectTrigger, InputGroup, Badge) with specular
+ * rims and tinted gloss, and upgrades Switch, Slider, SegmentedControl and
+ * pill Tabs into liquid-glass lens controls.
+ *
+ * Nothing is required from the JS bundle; import the stylesheet once:
  *
  *   @import "@bmsuisse/ui/liquid-glass.css";      (in your Tailwind entry CSS)
+ *
+ * Optional: mount `<LiquidGlassOptics />` once near the root to add cursor-
+ * tracking specular sheen and (in Chromium) live SVG edge refraction.
  *
  * USAGE
  *   - Activate it with the `liquid-glass` class on <html>. It has to sit on
@@ -17,13 +23,14 @@
  *   - It composes with dark mode: `<html class="liquid-glass dark">` switches to
  *     the dark token set. A nested `.dark` wrapper inside `.liquid-glass` works
  *     too (portaled surfaces follow whatever <html> carries).
- *   - Glass needs something behind it to blur. On a flat page background it
- *     looks like a faintly tinted card; give <body> an image or gradient.
+ *   - Glass needs something behind it to refract/blur. On a flat page background
+ *     it looks like a softly tinted card; give <body> an image or gradient.
  *   - Opt out per element with `data-glass="off"` (the element, or any
- *     ancestor, keeps its normal opaque look) or make one surface more
+ *     ancestor, keeps its normal opaque look), make one surface more
  *     see-through with `data-glass="clear"` (decorative only: clear surfaces
- *     guarantee no text contrast). Put the attribute on the surface itself,
- *     e.g. <Card data-glass="off">; a surface portaled out of an opted-out
+ *     guarantee no text contrast), or give a coloured element specular tinted
+ *     glass chrome with `data-glass="tinted"`. Put the attribute on the surface
+ *     itself, e.g. <Card data-glass="off">; a surface portaled out of an opted-out
  *     wrapper is no longer inside it, so set the attribute on the surface.
  *   - Override the `--glass-*` tokens below on <html> (or the wrapper) to tune
  *     the look; the theme never touches your --background / --popover / ...
@@ -33,9 +40,9 @@
  *     defeat them. A token re-declared on a descendant
  *     (`.panel { --glass-alpha-thick: 60% }`) still wins on that subtree: the
  *     fallbacks do not reach inside it.
- *     --glass-blur / --glass-saturate only feed --glass-backdrop on the
- *     element that declares them (the `.liquid-glass` element itself); to
- *     tune blur below that, set --glass-backdrop directly.
+ *     --glass-blur / --glass-saturate / --glass-brightness only feed
+ *     --glass-backdrop on the element that declares them (the `.liquid-glass`
+ *     element itself); to tune blur below that, set --glass-backdrop directly.
  *
  * HOW IT IS BUILT
  *   - Surfaces are matched by `data-slot` attributes (set by the primitives),
@@ -44,7 +51,8 @@
  *     Unlayered styles beat Tailwind v4's `@layer utilities` regardless of
  *     specificity, while `:where()` keeps the specificity at (0,1,0) so a
  *     consumer's own rule of equal weight placed after this file still wins.
- *   - Only containers get `backdrop-filter`; controls get tint + rim only.
+ *   - Only containers (and glass lens tracks/active thumbs) get
+ *     `backdrop-filter`; text inputs and buttons get tint + specular rim only.
  *   - box-shadow is composed as rim + Tailwind inset/ring vars + drop shadow.
  *     Tailwind v4 focus rings are box-shadows (`--tw-ring-shadow`); replacing
  *     box-shadow without re-listing them would delete every focus ring.
@@ -81,8 +89,9 @@
  *   any backdrop, and the placeholder (--muted-foreground) only inside a thick
  *   surface (a dialog, sheet or popover): fields have no blur, and a
  *   placeholder would need a ~90% fill to hold 4.5:1 straight over a hostile
- *   backdrop. The sheen highlight is composited into those checks. tests/themes/liquid-glass.test.ts checks
- *   this numerically from the values below.
+ *   backdrop. The sheen highlight is composited into those checks.
+ *   tests/themes/liquid-glass.test.ts checks this numerically from the values
+ *   below.
  *   `@supports`, `prefers-reduced-transparency`, `prefers-contrast: more` and
  *   `forced-colors` fall back to opaque surfaces at the bottom of this file.
  */
@@ -95,18 +104,105 @@
   /* Fill opacity per tier. Surface fill = base colour at this alpha. */
   --glass-alpha: 70%; /* regular: card, sidebar (guarantees --foreground) */
   --glass-alpha-thick: 86%; /* floating, text-dense (guarantees --muted-foreground) */
-  --glass-alpha-clear: 40%; /* opt-in via data-glass="clear" (decorative) */
+  --glass-alpha-clear: 36%; /* opt-in via data-glass="clear" (decorative) */
   --glass-alpha-control: 75%; /* inputs, textarea, select trigger, input group (typed text >= 4.5:1, no blur) */
   --glass-alpha-button: 80%; /* outline/secondary/swiss-secondary buttons (label contrast) */
-  --glass-blur: 20px;
-  --glass-saturate: 180%;
-  --glass-backdrop: blur(var(--glass-blur)) saturate(var(--glass-saturate));
-  --glass-border: color-mix(in oklab, var(--color-foreground, var(--foreground)) 10%, transparent);
-  --glass-rim: inset 0 1px 0 rgb(255 255 255 / 0.7), inset 0 0 0 1px rgb(255 255 255 / 0.18);
-  --glass-shadow: 0 8px 32px -8px rgb(15 23 42 / 0.18), 0 1px 2px rgb(15 23 42 / 0.06);
-  --glass-sheen: linear-gradient(135deg, rgb(255 255 255 / 0.35), transparent 40%);
-  --glass-sheen-thick: linear-gradient(135deg, rgb(255 255 255 / 0.35), transparent 40%);
+
+  /* Crisper, brighter optical backdrop than classic fog-heavy glassmorphism. */
+  --glass-blur: 14px;
+  --glass-saturate: 195%;
+  --glass-brightness: 1.05;
+  --glass-backdrop: blur(var(--glass-blur)) saturate(var(--glass-saturate)) brightness(var(--glass-brightness));
+  --glass-backdrop-lens: blur(6px) saturate(210%) brightness(1.08);
+
+  /* Directional bezel: upper-left lit rim, softer lower-right echo, subtle warm bottom caustic. */
+  --glass-border: color-mix(in oklab, var(--color-foreground, var(--foreground)) 11%, transparent);
+  --glass-border-lit: rgb(255 255 255 / 0.78);
+  --glass-rim:
+    inset 1px 1px 0 0 rgb(255 255 255 / 0.88),
+    inset -1px -1px 0 0 rgb(255 255 255 / 0.42),
+    inset 0 1px 3px 0 rgb(255 255 255 / 0.45),
+    inset 0 -1px 2px 0 rgb(255 244 232 / 0.26),
+    inset 0 0 0 1px rgb(255 255 255 / 0.16);
+  --glass-rim-control:
+    inset 1px 1px 0 0 rgb(255 255 255 / 0.85),
+    inset -1px -1px 0 0 rgb(255 255 255 / 0.34),
+    inset 0 0 0 1px rgb(255 255 255 / 0.14);
+  --glass-rim-tinted:
+    inset 0 1px 0 0 rgb(255 255 255 / 0.40),
+    inset 1px 0 0 0 rgb(255 255 255 / 0.16),
+    inset -1px -1px 0 0 rgb(255 255 255 / 0.12),
+    inset 0 -1px 0 0 rgb(0 0 0 / 0.18);
+
+  /* Two-layer optical lift shadow (near contact + wide ambient). */
+  --glass-shadow:
+    0 1px 2px rgb(15 23 42 / 0.06),
+    0 12px 32px -6px rgb(15 23 42 / 0.15),
+    0 24px 54px -12px rgb(15 23 42 / 0.10);
+  --glass-shadow-control:
+    0 1px 2px rgb(15 23 42 / 0.08),
+    0 4px 12px -2px rgb(15 23 42 / 0.10);
+  --glass-shadow-well:
+    inset 0 1px 2px rgb(15 23 42 / 0.12),
+    inset 0 0 0 1px rgb(15 23 42 / 0.07),
+    0 1px 0 rgb(255 255 255 / 0.55);
+
+  /* Studio diagonal sheen (upper-left reflection + clear centre + soft lower-right bounce). */
+  --glass-sheen: linear-gradient(
+    135deg,
+    rgb(255 255 255 / 0.42) 0%,
+    rgb(255 255 255 / 0.12) 26%,
+    transparent 52%,
+    rgb(255 255 255 / 0.08) 84%,
+    rgb(255 255 255 / 0.22) 100%
+  );
+  --glass-sheen-thick: linear-gradient(
+    135deg,
+    rgb(255 255 255 / 0.38) 0%,
+    rgb(255 255 255 / 0.10) 26%,
+    transparent 52%,
+    rgb(255 255 255 / 0.06) 84%,
+    rgb(255 255 255 / 0.18) 100%
+  );
+  --glass-tinted-sheen: linear-gradient(
+    180deg,
+    rgb(255 255 255 / 0.22) 0%,
+    rgb(255 255 255 / 0.04) 48%,
+    rgb(0 0 0 / 0.08) 100%
+  );
+  /* Pointer-tracking spotlight (only visible when <LiquidGlassOptics /> sets --glass-px/--glass-py). */
+  --glass-pointer-alpha: 0.28;
+  --glass-pointer-sheen: radial-gradient(
+    240px circle at var(--glass-px, -9999px) var(--glass-py, -9999px),
+    rgb(255 255 255 / var(--glass-pointer-alpha)),
+    transparent 65%
+  );
   --glass-scrim: rgb(0 0 0 / 0.28);
+
+  /* Sampled damped spring curve (omega 16, zeta 0.6) for popup/dialog entrances. */
+  --glass-spring: linear(
+    0,
+    0.094,
+    0.303,
+    0.54,
+    0.752,
+    0.914,
+    1.02,
+    1.076,
+    1.094,
+    1.089,
+    1.07,
+    1.048,
+    1.027,
+    1.011,
+    1,
+    0.993,
+    0.991,
+    0.991,
+    0.993,
+    0.995,
+    1
+  );
 }
 
 /* Dark. The first selector is the `.liquid-glass` element when it is (or sits
@@ -116,28 +212,82 @@
 :where(.liquid-glass:is(.dark, .dark *), .liquid-glass .dark) {
   --glass-alpha: 72%;
   --glass-alpha-thick: 94%;
-  --glass-alpha-clear: 40%;
+  --glass-alpha-clear: 38%;
   --glass-alpha-control: 75%;
   --glass-alpha-button: 80%;
-  --glass-blur: 24px;
-  --glass-saturate: 160%;
-  --glass-backdrop: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  --glass-blur: 18px;
+  --glass-saturate: 175%;
+  --glass-brightness: 1.04;
+  --glass-backdrop: blur(var(--glass-blur)) saturate(var(--glass-saturate)) brightness(var(--glass-brightness));
+  --glass-backdrop-lens: blur(8px) saturate(190%) brightness(1.12);
+
+  /* Dark glass uses a crisper bright inner rim paired with a hairline dark outer edge in --glass-shadow. */
   --glass-border: rgb(255 255 255 / 0.14);
-  --glass-rim: inset 0 1px 0 rgb(255 255 255 / 0.16), inset 0 0 0 1px rgb(255 255 255 / 0.05);
-  --glass-shadow: 0 12px 40px -8px rgb(0 0 0 / 0.6);
-  --glass-sheen: linear-gradient(135deg, rgb(255 255 255 / 0.08), transparent 40%);
+  --glass-border-lit: rgb(255 255 255 / 0.30);
+  --glass-rim:
+    inset 1px 1px 0 0 rgb(255 255 255 / 0.32),
+    inset -1px -1px 0 0 rgb(255 255 255 / 0.13),
+    inset 0 1px 3px 0 rgb(255 255 255 / 0.08),
+    inset 0 -1px 2px 0 rgb(255 232 214 / 0.06),
+    inset 0 0 0 1px rgb(255 255 255 / 0.06);
+  --glass-rim-control:
+    inset 1px 1px 0 0 rgb(255 255 255 / 0.28),
+    inset -1px -1px 0 0 rgb(255 255 255 / 0.10),
+    inset 0 0 0 1px rgb(255 255 255 / 0.05);
+  --glass-rim-tinted:
+    inset 0 1px 0 0 rgb(255 255 255 / 0.34),
+    inset 1px 0 0 0 rgb(255 255 255 / 0.14),
+    inset -1px -1px 0 0 rgb(255 255 255 / 0.10),
+    inset 0 -1px 0 0 rgb(0 0 0 / 0.28);
+  --glass-shadow:
+    0 0 0 0.5px rgb(0 0 0 / 0.48),
+    0 12px 36px -6px rgb(0 0 0 / 0.54),
+    0 26px 58px -12px rgb(0 0 0 / 0.42);
+  --glass-shadow-control:
+    0 0 0 0.5px rgb(0 0 0 / 0.42),
+    0 4px 14px -2px rgb(0 0 0 / 0.40);
+  --glass-shadow-well:
+    inset 0 1px 3px rgb(0 0 0 / 0.42),
+    inset 0 0 0 1px rgb(255 255 255 / 0.08),
+    0 1px 0 rgb(255 255 255 / 0.06);
+
+  --glass-sheen: linear-gradient(
+    135deg,
+    rgb(255 255 255 / 0.09) 0%,
+    rgb(255 255 255 / 0.03) 26%,
+    transparent 54%,
+    rgb(255 255 255 / 0.04) 100%
+  );
   /* No highlight on the thick tier: white over the dark fill costs muted text its 4.5:1. */
   --glass-sheen-thick: none;
+  --glass-tinted-sheen: linear-gradient(
+    180deg,
+    rgb(255 255 255 / 0.18) 0%,
+    rgb(255 255 255 / 0.03) 48%,
+    rgb(0 0 0 / 0.12) 100%
+  );
+  --glass-pointer-alpha: 0.12;
   --glass-scrim: rgb(0 0 0 / 0.45);
 }
 
+/* Optional Chromium live SVG edge refraction enabled by <LiquidGlassOptics />. */
+:where(.liquid-glass[data-glass-refract="on"]) {
+  --glass-backdrop: var(--glass-refract-url) blur(var(--glass-blur)) saturate(var(--glass-saturate))
+    brightness(var(--glass-brightness));
+}
+
 /* ------------------------------------------------------------------ */
-/* data-glass="clear": a more transparent tier, set on the surface    */
+/* data-glass="clear": a more transparent, crisper tier               */
 /* ------------------------------------------------------------------ */
 
 :where(.liquid-glass) [data-glass="clear"] {
   --glass-alpha: var(--glass-alpha-clear);
   --glass-alpha-thick: var(--glass-alpha-clear);
+  --glass-backdrop: blur(8px) saturate(210%) brightness(var(--glass-brightness));
+}
+
+:where(.liquid-glass[data-glass-refract="on"]) [data-glass="clear"] {
+  --glass-backdrop: var(--glass-refract-url) blur(8px) saturate(210%) brightness(var(--glass-brightness));
 }
 
 /* ------------------------------------------------------------------ */
@@ -195,7 +345,7 @@
 }
 
 /* ------------------------------------------------------------------ */
-/* Container surfaces: fill, sheen, blur, rim, ring-safe shadow       */
+/* Container surfaces: fill, sheen, blur, bevel rim, ring-safe shadow */
 /* ------------------------------------------------------------------ */
 
 :where(.liquid-glass)
@@ -220,10 +370,12 @@
     [data-slot="toast"]
   ):not([data-glass="off"], [data-glass="off"] *) {
   background-color: color-mix(in oklab, var(--glass-base) var(--glass-a), transparent);
-  background-image: var(--glass-sheen-applied, none);
+  background-image: var(--glass-pointer-sheen), var(--glass-sheen-applied, none);
   -webkit-backdrop-filter: var(--glass-backdrop);
   backdrop-filter: var(--glass-backdrop);
   border-color: var(--glass-border);
+  border-top-color: var(--glass-border-lit);
+  border-left-color: var(--glass-border-lit);
   box-shadow:
     var(--glass-rim),
     var(--tw-inset-shadow, 0 0 #0000),
@@ -235,8 +387,9 @@
 
 /* BottomNavigation is a full-width bar pinned to the viewport edge with only a top border:
    the all-sides rim and the drop shadow would draw hairlines on the screen edges, so only
-   the Tailwind ring/inset variables are kept. */
+   the top specular highlight and Tailwind ring/inset variables are kept. */
 :where(.liquid-glass) :where([data-slot="bottom-navigation"]):not([data-glass="off"], [data-glass="off"] *) {
+  border-left-color: var(--glass-border);
   box-shadow:
     var(--tw-inset-shadow, 0 0 #0000),
     var(--tw-inset-ring-shadow, 0 0 #0000),
@@ -250,12 +403,32 @@
 :where(.liquid-glass)
   :where([data-slot="tool-call-card"][data-status="error"]):not([data-glass="off"], [data-glass="off"] *) {
   border-color: revert-layer;
+  border-top-color: revert-layer;
+  border-left-color: revert-layer;
 }
 
-/* Radius: dialogs are a little rounder, floating surfaces slightly. Sheet
-   stays edge-attached and Card/Sidebar keep their own radius. */
+/* Opt-in tinted glass (`data-glass="tinted"`): lets a consumer's layered `bg-*`
+   colour shine through via `revert-layer` while layering glossy specular sheen
+   and a directional bevel rim on top (and keeping backdrop blur on containers). */
+:where(.liquid-glass) [data-glass="tinted"]:not([data-glass="off"], [data-glass="off"] *) {
+  background-color: revert-layer;
+  background-image: var(--glass-pointer-sheen), var(--glass-tinted-sheen);
+  border-color: rgb(255 255 255 / 0.22);
+  border-top-color: rgb(255 255 255 / 0.48);
+  border-left-color: rgb(255 255 255 / 0.34);
+  box-shadow:
+    var(--glass-rim-tinted),
+    var(--tw-inset-shadow, 0 0 #0000),
+    var(--tw-inset-ring-shadow, 0 0 #0000),
+    var(--tw-ring-offset-shadow, 0 0 #0000),
+    var(--tw-ring-shadow, 0 0 #0000),
+    var(--glass-shadow);
+}
+
+/* Concentric radii: dialogs get smoother Apple-like curvature, floating popups slightly rounder.
+   Sheet stays edge-attached and Card/Sidebar keep their own radius. */
 :where(.liquid-glass) :where([data-slot="dialog-content"]):not([data-glass="off"], [data-glass="off"] *) {
-  border-radius: calc(var(--radius, 0.625rem) + 6px);
+  border-radius: calc(var(--radius, 0.625rem) + 10px);
 }
 :where(.liquid-glass)
   :where(
@@ -269,7 +442,7 @@
     [data-slot="context-menu-sub-content"],
     [data-slot="toast"]
   ):not([data-glass="off"], [data-glass="off"] *) {
-  border-radius: calc(var(--radius, 0.625rem) + 2px);
+  border-radius: calc(var(--radius, 0.625rem) + 4px);
 }
 
 /* Dialog header/footer are opaque `bg-background` strips in the primitive;
@@ -293,7 +466,7 @@
 }
 
 /* ------------------------------------------------------------------ */
-/* Controls: tint + rim, no blur                                      */
+/* Controls: tint + directional specular rim, no blur                 */
 /* Fields (select trigger, input, textarea, input group) use          */
 /* --glass-alpha-control; buttons use the more opaque                 */
 /* --glass-alpha-button so their label stays readable.                */
@@ -314,11 +487,46 @@
   ):not([data-glass="off"], [data-glass="off"] *) {
   --glass-base: var(--color-background, var(--background));
   box-shadow:
-    var(--glass-rim),
+    var(--glass-rim-control),
     var(--tw-inset-shadow, 0 0 #0000),
     var(--tw-inset-ring-shadow, 0 0 #0000),
     var(--tw-ring-offset-shadow, 0 0 #0000),
     var(--tw-ring-shadow, 0 0 #0000);
+}
+
+/* Glass buttons also get a subtle contact lift shadow and pointer spotlight. */
+:where(.liquid-glass)
+  :where(
+    [data-slot="button"][data-variant="outline"],
+    [data-slot="button"][data-variant="secondary"],
+    [data-slot="button"][data-variant="swiss-secondary"]
+  ):not([aria-pressed="true"], [data-glass="off"], [data-glass="off"] *) {
+  background-image: var(--glass-pointer-sheen), var(--glass-sheen);
+  box-shadow:
+    var(--glass-rim-control),
+    var(--tw-inset-shadow, 0 0 #0000),
+    var(--tw-inset-ring-shadow, 0 0 #0000),
+    var(--tw-ring-offset-shadow, 0 0 #0000),
+    var(--tw-ring-shadow, 0 0 #0000),
+    var(--glass-shadow-control);
+}
+
+/* Tinted solid buttons (default, destructive, swiss-primary) keep their full semantic fill
+   for 4.5:1 contrast, and pick up specular gloss + directional bevel rim so they belong on glass. */
+:where(.liquid-glass)
+  :where(
+    [data-slot="button"][data-variant="default"],
+    [data-slot="button"][data-variant="destructive"],
+    [data-slot="button"][data-variant="swiss-primary"]
+  ):not([aria-pressed="true"], [data-glass="off"], [data-glass="off"] *) {
+  background-image: var(--glass-pointer-sheen), var(--glass-tinted-sheen);
+  box-shadow:
+    var(--glass-rim-tinted),
+    var(--tw-inset-shadow, 0 0 #0000),
+    var(--tw-inset-ring-shadow, 0 0 #0000),
+    var(--tw-ring-offset-shadow, 0 0 #0000),
+    var(--tw-ring-shadow, 0 0 #0000),
+    var(--glass-shadow-control);
 }
 
 /* Border colour lives in its own rules so an invalid control keeps the
@@ -334,11 +542,13 @@
     [data-slot="button"][data-variant="swiss-secondary"]
   ):not([aria-invalid="true"], [aria-pressed="true"], [data-glass="off"], [data-glass="off"] *) {
   border-color: var(--glass-border);
+  border-top-color: var(--glass-border-lit);
 }
 /* InputGroup marks itself invalid with `has-[[aria-invalid=true]]`. */
 :where(.liquid-glass)
   :where([data-slot="input-group"]):not(:has([aria-invalid="true"]), [data-glass="off"], [data-glass="off"] *) {
   border-color: var(--glass-border);
+  border-top-color: var(--glass-border-lit);
 }
 
 :where(.liquid-glass)
@@ -388,6 +598,221 @@
 }
 
 /* ------------------------------------------------------------------ */
+/* Badges: glossy tinted pills and frosted outline/secondary chips    */
+/* ------------------------------------------------------------------ */
+
+:where(.liquid-glass)
+  :where([data-slot="badge"][data-variant="outline"], [data-slot="badge"][data-variant="secondary"]):not(
+    [data-glass="off"],
+    [data-glass="off"] *
+  ) {
+  --glass-base: var(--color-background, var(--background));
+  color: var(--color-foreground, var(--foreground));
+  background-color: color-mix(in oklab, var(--glass-base) var(--glass-alpha-button), transparent);
+  background-image: var(--glass-sheen);
+  border-color: var(--glass-border);
+  border-top-color: var(--glass-border-lit);
+  box-shadow:
+    var(--glass-rim-control),
+    var(--tw-inset-shadow, 0 0 #0000),
+    var(--tw-inset-ring-shadow, 0 0 #0000),
+    var(--tw-ring-offset-shadow, 0 0 #0000),
+    var(--tw-ring-shadow, 0 0 #0000);
+}
+
+:where(.liquid-glass)
+  :where([data-slot="badge"][data-variant="default"], [data-slot="badge"][data-variant="destructive"]):not(
+    [data-glass="off"],
+    [data-glass="off"] *
+  ) {
+  background-image: var(--glass-tinted-sheen);
+  box-shadow:
+    var(--glass-rim-tinted),
+    var(--tw-inset-shadow, 0 0 #0000),
+    var(--tw-inset-ring-shadow, 0 0 #0000),
+    var(--tw-ring-offset-shadow, 0 0 #0000),
+    var(--tw-ring-shadow, 0 0 #0000);
+}
+
+/* ------------------------------------------------------------------ */
+/* Glass lens controls: Switch, Slider, SegmentedControl, pill Tabs   */
+/* ------------------------------------------------------------------ */
+
+/* Switch: recessed glass track + glossy knob that swells into clear glass when held. */
+:where(.liquid-glass) :where([data-slot="switch"]):not([data-glass="off"], [data-glass="off"] *) {
+  box-shadow:
+    var(--glass-shadow-well),
+    var(--tw-inset-shadow, 0 0 #0000),
+    var(--tw-inset-ring-shadow, 0 0 #0000),
+    var(--tw-ring-offset-shadow, 0 0 #0000),
+    var(--tw-ring-shadow, 0 0 #0000);
+}
+:where(.liquid-glass) :where([data-slot="switch"][data-state="unchecked"]):not([data-glass="off"], [data-glass="off"] *) {
+  background-color: color-mix(in oklab, var(--color-foreground, var(--foreground)) 18%, transparent);
+}
+:where(.liquid-glass) :where([data-slot="switch"][data-state="checked"]):not([data-glass="off"], [data-glass="off"] *) {
+  background-image: var(--glass-tinted-sheen);
+}
+:where(.liquid-glass) :where([data-slot="switch-thumb"]):not([data-glass="off"], [data-glass="off"] *) {
+  background-color: rgb(255 255 255 / 0.94);
+  background-image: linear-gradient(180deg, rgb(255 255 255 / 0.8), rgb(255 255 255 / 0.1));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.95),
+    inset 0 -1px 1px rgb(15 23 42 / 0.12),
+    var(--tw-inset-shadow, 0 0 #0000),
+    var(--tw-inset-ring-shadow, 0 0 #0000),
+    var(--tw-ring-offset-shadow, 0 0 #0000),
+    var(--tw-ring-shadow, 0 0 #0000),
+    0 2px 6px rgb(15 23 42 / 0.28);
+}
+:where(.liquid-glass)
+  :where([data-slot="switch"]:active:not(:disabled))
+  :where([data-slot="switch-thumb"]):not([data-glass="off"], [data-glass="off"] *) {
+  background-color: rgb(255 255 255 / 0.42);
+  -webkit-backdrop-filter: var(--glass-backdrop);
+  backdrop-filter: var(--glass-backdrop);
+  box-shadow:
+    inset 1px 1px 0 rgb(255 255 255 / 0.95),
+    inset -1px -1px 0 rgb(255 255 255 / 0.55),
+    var(--tw-inset-shadow, 0 0 #0000),
+    var(--tw-inset-ring-shadow, 0 0 #0000),
+    var(--tw-ring-offset-shadow, 0 0 #0000),
+    var(--tw-ring-shadow, 0 0 #0000),
+    0 4px 12px rgb(15 23 42 / 0.25);
+}
+
+/* Slider: recessed translucent channel, glossy fill, and clear-glass lens thumb on press. */
+:where(.liquid-glass) :where([data-slot="slider-track"]):not([data-glass="off"], [data-glass="off"] *) {
+  --tw-inset-ring-color: transparent;
+  background-color: color-mix(in oklab, var(--color-foreground, var(--foreground)) 16%, transparent);
+  box-shadow:
+    var(--glass-shadow-well),
+    var(--tw-inset-shadow, 0 0 #0000),
+    var(--tw-inset-ring-shadow, 0 0 #0000),
+    var(--tw-ring-offset-shadow, 0 0 #0000),
+    var(--tw-ring-shadow, 0 0 #0000);
+}
+:where(.liquid-glass) :where([data-slot="slider-indicator"]):not([data-glass="off"], [data-glass="off"] *) {
+  background-image: var(--glass-tinted-sheen);
+}
+:where(.liquid-glass) :where([data-slot="slider-thumb"]):not([data-glass="off"], [data-glass="off"] *) {
+  background-color: rgb(255 255 255 / 0.92);
+  border-color: rgb(255 255 255 / 0.85);
+  box-shadow:
+    inset 1px 1px 0 rgb(255 255 255 / 0.95),
+    inset -1px -1px 0 rgb(15 23 42 / 0.10),
+    var(--tw-inset-shadow, 0 0 #0000),
+    var(--tw-inset-ring-shadow, 0 0 #0000),
+    var(--tw-ring-offset-shadow, 0 0 #0000),
+    var(--tw-ring-shadow, 0 0 #0000),
+    0 2px 8px rgb(15 23 42 / 0.26);
+}
+:where(.liquid-glass)
+  :where([data-slot="slider-thumb"]:active, [data-slot="slider"]:active [data-slot="slider-thumb"]):not(
+    [data-glass="off"],
+    [data-glass="off"] *
+  ) {
+  background-color: rgb(255 255 255 / 0.36);
+  border-color: rgb(255 255 255 / 0.92);
+  -webkit-backdrop-filter: var(--glass-backdrop);
+  backdrop-filter: var(--glass-backdrop);
+  box-shadow:
+    inset 1px 1px 0 rgb(255 255 255 / 0.95),
+    inset -1px -1px 0 rgb(255 255 255 / 0.55),
+    var(--tw-inset-shadow, 0 0 #0000),
+    var(--tw-inset-ring-shadow, 0 0 #0000),
+    var(--tw-ring-offset-shadow, 0 0 #0000),
+    var(--tw-ring-shadow, 0 0 #0000),
+    0 6px 18px rgb(15 23 42 / 0.28);
+}
+
+/* SegmentedControl & pill Tabs: recessed glass track + elevated glossy sliding glass lens. */
+:where(.liquid-glass)
+  :where([data-slot="segmented-control"], [data-slot="tabs-list"][data-variant="pill"]):not(
+    [data-glass="off"],
+    [data-glass="off"] *
+  ) {
+  background-color: color-mix(in oklab, var(--color-foreground, var(--foreground)) 8%, transparent);
+  -webkit-backdrop-filter: var(--glass-backdrop);
+  backdrop-filter: var(--glass-backdrop);
+  border-radius: calc(var(--radius, 0.625rem) + 2px);
+  box-shadow:
+    var(--glass-shadow-well),
+    var(--tw-inset-shadow, 0 0 #0000),
+    var(--tw-inset-ring-shadow, 0 0 #0000),
+    var(--tw-ring-offset-shadow, 0 0 #0000),
+    var(--tw-ring-shadow, 0 0 #0000);
+}
+:where(.liquid-glass)
+  :where([data-slot="segmented-control-thumb"], [data-slot="tabs-indicator"]):not(
+    [data-glass="off"],
+    [data-glass="off"] *
+  ) {
+  --glass-base: var(--color-background, var(--background));
+  background-color: color-mix(in oklab, var(--glass-base) var(--glass-alpha-button), transparent);
+  background-image: var(--glass-sheen);
+  border-radius: calc(var(--radius, 0.625rem) - 1px);
+  box-shadow:
+    var(--glass-rim-control),
+    var(--tw-inset-shadow, 0 0 #0000),
+    var(--tw-inset-ring-shadow, 0 0 #0000),
+    var(--tw-ring-offset-shadow, 0 0 #0000),
+    var(--tw-ring-shadow, 0 0 #0000),
+    var(--glass-shadow-control);
+}
+
+/* ------------------------------------------------------------------ */
+/* Motion: damped CSS spring entrance for glass dialogs and popups    */
+/* Uses @keyframes (never touches `transition` so Sheet's own         */
+/* transition-shadow and Web Animations slide stay intact).           */
+/* ------------------------------------------------------------------ */
+
+@keyframes bms-glass-dialog-in {
+  from {
+    scale: 0.93;
+  }
+  to {
+    scale: 1;
+  }
+}
+
+@keyframes bms-glass-popup-in {
+  from {
+    scale: 0.94;
+  }
+  to {
+    scale: 1;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :where(.liquid-glass) :where([data-slot="dialog-content"]):not([data-glass="off"], [data-glass="off"] *) {
+    animation: bms-glass-dialog-in 520ms var(--glass-spring);
+  }
+  :where(.liquid-glass)
+    :where(
+      [data-slot="popover-content"],
+      [data-slot="dropdown-menu-content"],
+      [data-slot="select-content"],
+      [data-slot="context-menu-content"]
+    ):not([data-glass="off"], [data-glass="off"] *) {
+    animation: bms-glass-popup-in 420ms var(--glass-spring);
+  }
+  :where(.liquid-glass)
+    :where([data-slot="switch"]:active:not(:disabled))
+    :where([data-slot="switch-thumb"]):not([data-glass="off"], [data-glass="off"] *) {
+    scale: 1.24 1.12;
+  }
+  :where(.liquid-glass)
+    :where([data-slot="slider-thumb"]:active, [data-slot="slider"]:active [data-slot="slider-thumb"]):not(
+      [data-glass="off"],
+      [data-glass="off"] *
+    ) {
+    scale: 1.32 1.15;
+  }
+}
+
+/* ------------------------------------------------------------------ */
 /* Fallbacks. Same selector lists as the token blocks above, declared  */
 /* later. Token declarations are `!important` so a consumer's own      */
 /* `html { --glass-alpha-thick: 80% }` (which beats :where() on        */
@@ -398,7 +823,7 @@
 
 /* No backdrop-filter at all: nothing to blur with, so be near-opaque. */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  :where(.liquid-glass, .liquid-glass .dark) {
+  :where(.liquid-glass, .liquid-glass .dark, .liquid-glass [data-glass="clear"]) {
     --glass-alpha: 96% !important;
     --glass-alpha-thick: 96% !important;
     --glass-alpha-clear: 96% !important;
@@ -410,7 +835,7 @@
 
 /* The user asked for less transparency or more contrast: opaque, no blur. */
 @media (prefers-reduced-transparency: reduce) {
-  :where(.liquid-glass, .liquid-glass .dark) {
+  :where(.liquid-glass, .liquid-glass .dark, .liquid-glass [data-glass="clear"]) {
     --glass-alpha: 100% !important;
     --glass-alpha-thick: 100% !important;
     --glass-alpha-clear: 100% !important;
@@ -419,11 +844,12 @@
     --glass-backdrop: none !important;
     --glass-sheen: none !important;
     --glass-sheen-thick: none !important;
+    --glass-pointer-sheen: none !important;
   }
 }
 
 @media (prefers-contrast: more) {
-  :where(.liquid-glass, .liquid-glass .dark) {
+  :where(.liquid-glass, .liquid-glass .dark, .liquid-glass [data-glass="clear"]) {
     --glass-alpha: 100% !important;
     --glass-alpha-thick: 100% !important;
     --glass-alpha-clear: 100% !important;
@@ -432,7 +858,9 @@
     --glass-backdrop: none !important;
     --glass-sheen: none !important;
     --glass-sheen-thick: none !important;
+    --glass-pointer-sheen: none !important;
     --glass-border: color-mix(in oklab, var(--color-foreground, var(--foreground)) 40%, transparent) !important;
+    --glass-border-lit: color-mix(in oklab, var(--color-foreground, var(--foreground)) 40%, transparent) !important;
   }
 }
 
@@ -471,11 +899,27 @@
       [data-slot="input-group"],
       [data-slot="button"][data-variant="outline"],
       [data-slot="button"][data-variant="secondary"],
-      [data-slot="button"][data-variant="swiss-secondary"]
+      [data-slot="button"][data-variant="swiss-secondary"],
+      [data-slot="button"][data-variant="default"],
+      [data-slot="button"][data-variant="destructive"],
+      [data-slot="button"][data-variant="swiss-primary"],
+      [data-slot="badge"],
+      [data-slot="switch"],
+      [data-slot="switch-thumb"],
+      [data-slot="slider-track"],
+      [data-slot="slider-indicator"],
+      [data-slot="slider-thumb"],
+      [data-slot="segmented-control"],
+      [data-slot="segmented-control-thumb"],
+      [data-slot="tabs-list"][data-variant="pill"],
+      [data-slot="tabs-indicator"],
+      [data-glass="tinted"]
     ):not([data-glass="off"], [data-glass="off"] *) {
     background-color: revert-layer;
     background-image: revert-layer;
     border-color: revert-layer;
+    border-top-color: revert-layer;
+    border-left-color: revert-layer;
     border-radius: revert-layer;
     box-shadow: revert-layer;
     -webkit-backdrop-filter: none;

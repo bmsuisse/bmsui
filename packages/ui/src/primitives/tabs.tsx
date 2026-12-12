@@ -189,6 +189,7 @@ export const TabsList = /* @__PURE__ */ forwardRef<HTMLDivElement, TabsListProps
       <>
         <span
           ref={pillRef}
+          data-slot="tabs-indicator"
           data-tabs-indicator=""
           aria-hidden="true"
           className={cn(
@@ -204,6 +205,7 @@ export const TabsList = /* @__PURE__ */ forwardRef<HTMLDivElement, TabsListProps
     return (
       <TabsPrimitive.List
         ref={ref}
+        data-slot="tabs-list"
         loopFocus={loop}
         activateOnFocus={activationMode === "automatic"}
         data-variant={variant}
@@ -249,6 +251,7 @@ export const TabsList = /* @__PURE__ */ forwardRef<HTMLDivElement, TabsListProps
     >
       <TabsPrimitive.List
         ref={ref}
+        data-slot="tabs-list"
         loopFocus={loop}
         activateOnFocus={activationMode === "automatic"}
         data-variant={variant}

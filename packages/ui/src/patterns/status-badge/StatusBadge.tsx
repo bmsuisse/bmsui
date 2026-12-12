@@ -129,6 +129,7 @@ export const StatusBadge = ({
 
   return (
     <Badge
+      data-slot="status-badge"
       variant="outline"
       className={cn(
         STATUS_TONE_CLASSES[resolvedTone],

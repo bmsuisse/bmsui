@@ -240,19 +240,32 @@ these tokens aren't registered, so `donut` still renders sensibly either way.
 
 ## Liquid glass theme
 
-An optional, CSS-only theme that turns the container surfaces (`Card`,
+An optional, CSS-first theme that turns the container surfaces (`Card`,
 `Dialog`, `Sheet`, `Popover`, `DropdownMenu`, `Select`, `Tooltip`, `HoverCard`,
 context menus, toasts, `Sidebar`, and the pattern boxes `ApprovalCard`,
 `ToolCallCard`, `PromptInput`, `InstallPrompt` and `BottomNavigation`) into
-translucent, blurred glass with a bright rim, and
-gives `Input`, `Textarea`, the `Select` trigger, `InputGroup` and the
-`outline`/`secondary`/`swiss-secondary` buttons a light tint.
-There is no React API: it is one stylesheet that targets the components'
-`data-slot` attributes.
+luminous, bevel-lit glass with a directional specular rim, skins `Input`,
+`Textarea`, the `Select` trigger, `InputGroup`, `Badge`, and `Button` (both
+translucent `outline`/`secondary`/`swiss-secondary` and specular tinted
+`default`/`destructive`/`swiss-primary`), and upgrades `Switch`, `Slider`,
+`SegmentedControl` and `Tabs` (`variant="pill"`) into liquid-glass lens
+controls.
+
+It works with zero JS — just import the stylesheet once:
 
 ```ts
 // once, after your Tailwind stylesheet
 import "@bmsuisse/ui/liquid-glass.css";
+```
+
+Optionally mount `<LiquidGlassOptics />` once near the root of your app (like
+`<Toaster />`) to add a cursor-tracking specular spotlight and (in Chromium)
+live SVG `<feDisplacementMap>` edge refraction along glass bezels:
+
+```tsx
+import { LiquidGlassOptics } from "@bmsuisse/ui";
+
+<LiquidGlassOptics />
 ```
 
 Activate it by adding the class to `<html>`:
@@ -295,25 +308,31 @@ unlayered rule after the theme, use Tailwind's `!` modifier, or set
 resizing `Sheet`/`ResponsivePanel` shows `--glass-shadow` instead. Invalid
 controls (`aria-invalid="true"`) keep their `border-destructive` border.
 
-**Escape hatches.** Put `data-glass="off"` on any element to render it and
-everything inside as normal opaque components, or `data-glass="clear"` for
-the more transparent tier (decorative surfaces only; no contrast guarantee).
+**Escape hatches & variants.** Put `data-glass="off"` on any element to render
+it and everything inside as normal opaque components, `data-glass="clear"` for
+the crisper, more transparent tier (decorative surfaces only; no contrast
+guarantee), or `data-glass="tinted"` on a coloured element/card to keep its
+own `bg-*` fill while adding specular gloss and a bevel rim.
 
-**No blur (tinted controls).** The `outline`/`secondary`/`swiss-secondary`
-`Button`s, `Input`, `Textarea`, `Select` trigger and `InputGroup` get a tint
-and rim but no blur of their own. Buttons are tinted more opaquely
-(`--glass-alpha-button`, 80%) than fields (`--glass-alpha-control`, 75%) so
-their labels stay readable over any backdrop.
+**Controls & lenses.** The `outline`/`secondary`/`swiss-secondary` `Button`s,
+`Input`, `Textarea`, `Select` trigger and `InputGroup` get a tint and
+directional specular rim without blur of their own; solid `default`/
+`destructive`/`swiss-primary` buttons keep their full semantic fill with
+specular gloss. `Switch`, `Slider`, `SegmentedControl` and pill `Tabs` use
+recessed translucent tracks and glossy glass thumbs (`Switch` and `Slider`
+thumbs swell into clear glass lenses while pressed). Buttons are tinted more
+opaquely (`--glass-alpha-button`, 80%) than fields (`--glass-alpha-control`,
+75%) so their labels stay readable over any backdrop.
 
-**Untouched (opaque).** `Table`, `TableShell`, `@bmsuisse/datagrid`, `Tabs`,
-`SegmentedControl`, `StatStrip`, `ResultCard` and menu items are left alone on
-purpose: dense, scrolling data needs a solid surface. `KpiCard` (its colour
-variants), `GuidedChoice` (its checked state), `MailMessage` (inbound/outbound
-tints) and `SearchPanel` (attached results list) style their own fill or border
-as state, which a glass fill would replace. `SearchBar`, `TagCombobox` and the
-`CommandPalette` input use a raw `<input>` or their own surface and are not
-themed either. Any element can opt in or out: `data-glass="off"` turns the
-theme off for it and its children.
+**Untouched (opaque).** `Table`, `TableShell`, `@bmsuisse/datagrid`,
+`Tabs` (`underline`/`chips`), `StatStrip`, `ResultCard` and menu items are
+left alone on purpose: dense, scrolling data needs a solid surface. `KpiCard`
+(its colour variants), `GuidedChoice` (its checked state), `MailMessage`
+(inbound/outbound tints) and `SearchPanel` (attached results list) style their
+own fill or border as state, which a glass fill would replace. `SearchBar`,
+`TagCombobox` and the `CommandPalette` input use a raw `<input>` or their own
+surface and are not themed either. Any element can opt in or out:
+`data-glass="off"` turns the theme off for it and its children.
 
 **Toggle buttons with their own state styling.** The glass fill, border and
 hover tint skip buttons with `aria-pressed="true"`, so a toggle that signals
@@ -358,9 +377,10 @@ state background or border classes should use `aria-pressed`, or
   dialog.
 - Many large blurred surfaces on screen at once cost GPU time. Prefer a few
   big panels over many small blurred ones.
-- This version does not refract (no SVG displacement filter). Every surface
-  reads its blur from `--glass-backdrop`, so an app can set that token to its
-  own `backdrop-filter` value to experiment.
+- Pure CSS does not refract on its own; mount `<LiquidGlassOptics />` once near
+  the root for optional live SVG edge refraction in Chromium (and pointer-tracking
+  specular highlights). Non-Chromium browsers automatically stay on the standard
+  `backdrop-filter` blur/saturate/brightness stack.
 
 **Bundler note.** Import the CSS by its package path in an app. Inside this
 repo's Storybook and demo, `@bmsuisse/ui` is a Vite alias for `src/index.ts`

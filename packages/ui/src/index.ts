@@ -601,3 +601,9 @@ export type {
   ConversationStatus,
 } from "./patterns/conversation-row/ConversationRow";
 export { ConversationList, ConversationRow, defaultConversationRowLabels } from "./patterns/conversation-row/ConversationRow";
+
+// Liquid glass runtime enhancer (optional companion to @bmsuisse/ui/liquid-glass.css)
+export type { LiquidGlassOpticsProps } from "./patterns/liquid-glass/LiquidGlassOptics";
+export { LiquidGlassOptics } from "./patterns/liquid-glass/LiquidGlassOptics";
+export type { RefractionMap } from "./patterns/liquid-glass/refractionMap";
+export { createRefractionMap } from "./patterns/liquid-glass/refractionMap";

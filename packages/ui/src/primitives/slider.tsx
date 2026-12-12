@@ -56,6 +56,7 @@ export const Slider = /* @__PURE__ */ forwardRef<HTMLDivElement, SliderProps>(
     return (
       <SliderPrimitive.Root
         ref={ref}
+        data-slot="slider"
         value={value}
         // Radix always worked in arrays; Base UI switches to a plain number without one.
         defaultValue={value === undefined ? (defaultValue ?? [props.min ?? 0]) : undefined}
@@ -73,8 +74,9 @@ export const Slider = /* @__PURE__ */ forwardRef<HTMLDivElement, SliderProps>(
         {...props}
       >
         <SliderPrimitive.Control className="relative flex w-full grow items-center data-[orientation=vertical]:h-full data-[orientation=vertical]:w-auto data-[orientation=vertical]:flex-col">
-          <SliderPrimitive.Track className="relative h-1.5 w-full grow overflow-hidden rounded-[var(--radius-pill,9999px)] bg-muted-foreground/20 ring-1 ring-inset ring-muted-foreground/70 data-[orientation=vertical]:h-full data-[orientation=vertical]:w-1.5">
+          <SliderPrimitive.Track data-slot="slider-track" className="relative h-1.5 w-full grow overflow-hidden rounded-[var(--radius-pill,9999px)] bg-muted-foreground/20 ring-1 ring-inset ring-muted-foreground/70 data-[orientation=vertical]:h-full data-[orientation=vertical]:w-1.5">
             <SliderPrimitive.Indicator
+              data-slot="slider-indicator"
               className={cn(
                 "h-full bg-primary data-[orientation=vertical]:w-full dark:bg-accent",
                 animated &&
@@ -89,6 +91,7 @@ export const Slider = /* @__PURE__ */ forwardRef<HTMLDivElement, SliderProps>(
               <SliderPrimitive.Thumb
                 key={i}
                 index={i}
+                data-slot="slider-thumb"
                 aria-label={Array.isArray(thumbLabels) ? thumbLabels[i] : thumbLabels}
                 aria-valuetext={getValueText && value?.[i] != null ? getValueText(value[i] as number, i) : undefined}
                 className={cn(

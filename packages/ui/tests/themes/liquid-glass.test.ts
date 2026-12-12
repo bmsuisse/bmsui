@@ -36,7 +36,9 @@ function parseRules(source: string, context = ""): Rule[] {
       j++;
     }
     const body = text.slice(open + 1, j - 1);
-    if (prelude.startsWith("@")) {
+    if (prelude.startsWith("@keyframes")) {
+      // Keyframe blocks hold `from`/`to` stops, not CSS selectors.
+    } else if (prelude.startsWith("@")) {
       rules.push(...parseRules(body, context ? `${context} > ${prelude}` : prelude));
     } else {
       rules.push({ context, selector: prelude, body });
@@ -197,6 +199,16 @@ describe("selector contract", () => {
     "context-menu-sub-content",
     "sidebar",
     "button",
+    "badge",
+    "switch",
+    "switch-thumb",
+    "slider-track",
+    "slider-indicator",
+    "slider-thumb",
+    "segmented-control",
+    "segmented-control-thumb",
+    "tabs-list",
+    "tabs-indicator",
     "input",
     "input-group",
     "textarea",
@@ -206,13 +218,22 @@ describe("selector contract", () => {
     expect(css).toContain(`[data-slot="${slot}"]`);
   });
 
-  it.each(["outline", "secondary", "swiss-secondary"])("targets button variant %s", (variant) => {
+  it.each(["outline", "secondary", "swiss-secondary", "default", "destructive", "swiss-primary"])("targets button variant %s", (variant) => {
     expect(css).toContain(`[data-variant="${variant}"]`);
   });
 
   it("supports the data-glass escape hatches", () => {
     expect(css).toContain('[data-glass="off"]');
     expect(css).toContain('[data-glass="clear"]');
+    expect(css).toContain('[data-glass="tinted"]');
+  });
+
+  it("gates spring entrance animations behind prefers-reduced-motion: no-preference", () => {
+    const animated = rules.filter((r) => /(^|[;\s])animation\s*:/.test(r.body));
+    expect(animated.length).toBeGreaterThan(0);
+    for (const rule of animated) {
+      expect(rule.context).toContain("prefers-reduced-motion: no-preference");
+    }
   });
 
   it("keeps every rule unlayered and prefixed with :where(.liquid-glass", () => {

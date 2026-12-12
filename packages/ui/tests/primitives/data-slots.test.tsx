@@ -27,6 +27,12 @@ import { PromptInput } from "../../src/patterns/prompt-input/PromptInput";
 import { InstallPrompt } from "../../src/patterns/pwa/InstallPrompt";
 import { ToolCallCard } from "../../src/patterns/tool-call/ToolCall";
 import { ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuTrigger } from "../../src/primitives/context-menu";
+import { Badge } from "../../src/primitives/badge";
+import { StatusBadge } from "../../src/patterns/status-badge/StatusBadge";
+import { Slider } from "../../src/primitives/slider";
+import { Switch } from "../../src/primitives/switch";
+import { Tabs, TabsList, TabsTrigger } from "../../src/primitives/tabs";
+import { SegmentedControl } from "../../src/patterns/segmented-control/SegmentedControl";
 import { Sidebar } from "../../src/patterns/sidebar/Sidebar";
 import { Toaster } from "../../src/patterns/toast/Toaster";
 import { resetToasts, toast } from "../../src/patterns/toast/toastStore";
@@ -319,5 +325,53 @@ describe("a caller's own data-slot wins", () => {
     );
     fireEvent.contextMenu(screen.getByText("Area"));
     expect(slot("context-menu-content")).toBe(screen.getByRole("menu"));
+  });
+
+  it("glass lens controls and Badge carry their data-slot contracts", () => {
+    render(
+      <>
+        <Badge data-testid="b" variant="outline">
+          Tag
+        </Badge>
+        <Switch aria-label="Toggle" />
+        <Slider defaultValue={[40]} thumbLabels="Level" />
+        <SegmentedControl
+          aria-label="Period"
+          value="day"
+          onValueChange={() => {}}
+          options={[
+            { value: "day", label: "Day" },
+            { value: "week", label: "Week" },
+          ]}
+        />
+        <Tabs defaultValue="a" variant="pill">
+          <TabsList>
+            <TabsTrigger value="a">A</TabsTrigger>
+            <TabsTrigger value="b">B</TabsTrigger>
+          </TabsList>
+        </Tabs>
+      </>,
+    );
+    expect(screen.getByTestId("b")).toHaveAttribute("data-slot", "badge");
+    expect(screen.getByTestId("b")).toHaveAttribute("data-variant", "outline");
+    for (const name of [
+      "switch",
+      "switch-thumb",
+      "slider",
+      "slider-track",
+      "slider-indicator",
+      "slider-thumb",
+      "segmented-control",
+      "tabs-list",
+      "tabs-indicator",
+    ]) {
+      expect(slot(name), name).toBeInTheDocument();
+    }
+  });
+
+  it("StatusBadge uses status-badge slot so semantic tones are not overridden by neutral glass Badge rules", () => {
+    render(<StatusBadge data-testid="sb" status="pending" />);
+    expect(screen.getByTestId("sb")).toHaveAttribute("data-slot", "status-badge");
+    expect(slot("badge")).toBeNull();
   });
 });

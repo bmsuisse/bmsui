@@ -56,6 +56,7 @@ const SHOTS: Shot[] = [
   // for the stories that open overlays on mount.
   { name: "liquid-glass-patterns", id: "themes-liquid-glass--patterns", glass: true, fullPage: false, width: 900, height: 560 },
   { name: "liquid-glass-surfaces", id: "themes-liquid-glass--surfaces", glass: true, fullPage: false, width: 1100, height: 500 },
+  { name: "liquid-glass-controls", id: "themes-liquid-glass--controls", glass: true, fullPage: false, width: 1100, height: 520 },
   {
     name: "liquid-glass-dialog",
     id: "themes-liquid-glass--dialog-open",

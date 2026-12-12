@@ -7,7 +7,7 @@ Every public export with its kind and signature. Interfaces and object types
 list their own members one per line (inherited members come from the `extends`
 clause), so the diff of this file shows exactly what changed in the public API.
 
-## Components (250)
+## Components (251)
 
 ```text
 const Accordion: react.ForwardRefExoticComponent<AccordionProps & react.RefAttributes<HTMLDivElement>>
@@ -137,6 +137,7 @@ const KeyCombo: (props: KeyComboProps) => ReactElement
 const KpiCard: react.NamedExoticComponent<KpiCardProps>
 const Label: react.ForwardRefExoticComponent<LabelHTMLAttributes<HTMLLabelElement> & react.RefAttributes<HTMLLabelElement>>
 const Link: react.ForwardRefExoticComponent<LinkProps & react.RefAttributes<HTMLAnchorElement>>
+function LiquidGlassOptics(props: LiquidGlassOpticsProps): ReactElement | null
 const LiveIndicator: (props: LiveIndicatorProps) => ReactElement
 const LoadingOverlay: (props: LoadingOverlayProps) => ReactElement
 const LoadingSpinner: (props: LoadingSpinnerProps) => ReactElement
@@ -291,7 +292,7 @@ function useStandaloneMode(): boolean
 function useVisualViewportHeight(): number | null
 ```
 
-## Functions (51)
+## Functions (52)
 
 ```text
 function announce(message: string, options?: AnnounceOptions): void
@@ -302,6 +303,7 @@ function captureInstallPrompt(): () => void
 function chipClass(props?: ChipClassOptions): string
 function cn(...inputs: ClassValue[]): string
 function countActiveFacets(value: FacetFilterValue): number
+function createRefractionMap(size?: number, radius?: number, strength?: number, falloff?: number): RefractionMap | null
 function datePlaceholder(locale: string): string
 function describeSpeechError(code: string, t?: Translate): string | null
 function formatCommandPaletteShortcut(key?: string): string
@@ -410,7 +412,7 @@ const defaultTreeViewLabels: TreeViewLabels
 const defaultUpdatePromptLabels: UpdatePromptLabels
 ```
 
-## Interfaces (265)
+## Interfaces (267)
 
 ```text
 interface AccordionTriggerProps extends ComponentPropsWithoutRef<"button">
@@ -1416,6 +1418,10 @@ interface LinkProps extends AnchorHTMLAttributes<HTMLAnchorElement>, VariantProp
   asChild?: boolean
   external?: boolean
   labels?: Partial<LinkLabels>
+interface LiquidGlassOpticsProps
+  pointerLight?: boolean
+  refraction?: boolean
+  refractionStrength?: number
 interface LiveIndicatorLabels
   paused: string
   refreshEvery: (seconds: number) => string
@@ -1767,6 +1773,9 @@ interface ReasoningProps extends Omit<HTMLAttributes<HTMLDivElement>, "children"
   onOpenChange?: (open: boolean) => void
   open?: boolean
   streaming?: boolean
+interface RefractionMap
+  href: string
+  scale: number
 interface ResponsivePanelProps
   breakpoint?: string
   children: ReactNode

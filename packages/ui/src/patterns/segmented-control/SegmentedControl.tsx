@@ -98,6 +98,7 @@ export function SegmentedControl<T extends string = string>({
   return (
     <div
       ref={trackRef}
+      data-slot="segmented-control"
       role="radiogroup"
       aria-label={props["aria-label"]}
       aria-disabled={disabled || undefined}
@@ -113,6 +114,7 @@ export function SegmentedControl<T extends string = string>({
     >
       {thumb ? (
         <span
+          data-slot="segmented-control-thumb"
           aria-hidden="true"
           className={cn(
             "absolute inset-y-0.5 left-0 -z-10 rounded-[calc(var(--radius-md,0.375rem)-2px)] bg-background shadow-sm ring-1 ring-black/5 dark:bg-muted-foreground/25 dark:ring-white/10",

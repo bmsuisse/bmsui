@@ -24,6 +24,7 @@ export const Switch = /* @__PURE__ */ forwardRef<HTMLButtonElement, SwitchProps>
     return (
       <SwitchPrimitive.Root
         ref={ref}
+        data-slot="switch"
         render={rootRender}
         nativeButton
         onCheckedChange={onCheckedChange && ((checked) => onCheckedChange(checked))}
@@ -35,6 +36,7 @@ export const Switch = /* @__PURE__ */ forwardRef<HTMLButtonElement, SwitchProps>
         {...(props as ComponentPropsWithoutRef<typeof SwitchPrimitive.Root>)}
       >
         <SwitchPrimitive.Thumb
+          data-slot="switch-thumb"
           render={thumbRender}
           className={cn(
             "pointer-events-none block rounded-[var(--radius-pill,9999px)] bg-background shadow-lg ring-0 transition-[translate,scale] duration-150 ease-out data-[state=unchecked]:translate-x-0 group-active:scale-x-110 motion-reduce:transition-none motion-reduce:group-active:scale-x-100",

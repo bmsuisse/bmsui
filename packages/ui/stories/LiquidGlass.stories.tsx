@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { CalendarDaysIcon, HomeIcon, UsersIcon } from "@heroicons/react/24/outline";
-import type { ReactNode } from "react";
+import { type ReactNode, useState } from "react";
 import {
   ApprovalCard,
   Badge,
@@ -26,12 +26,14 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
   Input,
+  LiquidGlassOptics,
   NavGroup,
   NavItem,
   Popover,
   PopoverContent,
   PopoverTrigger,
   PromptInput,
+  SegmentedControl,
   Select,
   SelectContent,
   SelectItem,
@@ -45,6 +47,11 @@ import {
   SheetHeader,
   SheetTitle,
   Sidebar,
+  Slider,
+  Switch,
+  Tabs,
+  TabsList,
+  TabsTrigger,
   Textarea,
   Tooltip,
   TooltipContent,
@@ -70,6 +77,7 @@ type Story = StoryObj<typeof meta>;
 function BehindGlass({ children }: { children?: ReactNode }) {
   return (
     <div className="relative min-h-[560px] overflow-hidden p-8">
+      <LiquidGlassOptics />
       <div aria-hidden className="pointer-events-none absolute inset-0 select-none">
         <div className="absolute left-[6%] top-[10%] h-48 w-48 rounded-full bg-rose-500" />
         <div className="absolute right-[8%] top-[6%] h-40 w-72 rotate-12 rounded-3xl bg-amber-400" />
@@ -278,4 +286,102 @@ export const SheetOpen: Story = {
       </Sheet>
     </BehindGlass>
   ),
+};
+
+function GlassControlsShowcase() {
+  const [range, setRange] = useState("week");
+  const [sliderVal, setSliderVal] = useState([62]);
+  const [dualVal, setDualVal] = useState([24, 78]);
+  const [notifications, setNotifications] = useState(true);
+  const [autoSave, setAutoSave] = useState(false);
+
+  return (
+    <BehindGlass>
+      <div className="grid max-w-5xl grid-cols-1 gap-6 md:grid-cols-2">
+        <Card>
+          <CardHeader>
+            <CardTitle>Glass Lens Controls</CardTitle>
+            <CardDescription>
+              Switch, Slider, SegmentedControl and pill Tabs adapt to liquid glass with recessed wells and glossy thumbs.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="flex flex-col gap-5">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <SegmentedControl
+                aria-label="Period"
+                value={range}
+                onValueChange={setRange}
+                options={[
+                  { value: "day", label: "Day" },
+                  { value: "week", label: "Week" },
+                  { value: "month", label: "Month" },
+                ]}
+              />
+              <Tabs defaultValue="overview" variant="pill">
+                <TabsList>
+                  <TabsTrigger value="overview">Overview</TabsTrigger>
+                  <TabsTrigger value="activity">Activity</TabsTrigger>
+                </TabsList>
+              </Tabs>
+            </div>
+            <div className="flex flex-col gap-3">
+              <div className="flex items-center justify-between text-sm">
+                <span>Refraction intensity</span>
+                <span className="tabular-nums text-muted-foreground">{sliderVal[0]}%</span>
+              </div>
+              <Slider value={sliderVal} onValueChange={setSliderVal} thumbLabels="Intensity" />
+              <Slider value={dualVal} onValueChange={setDualVal} thumbLabels={["Min", "Max"]} />
+            </div>
+            <div className="flex items-center justify-between gap-4">
+              <label className="flex items-center gap-2.5 text-sm">
+                <Switch checked={notifications} onCheckedChange={setNotifications} />
+                <span>Notifications</span>
+              </label>
+              <label className="flex items-center gap-2.5 text-sm">
+                <Switch checked={autoSave} onCheckedChange={setAutoSave} />
+                <span>Auto-save</span>
+              </label>
+            </div>
+          </CardContent>
+        </Card>
+
+        <div className="flex flex-col gap-5">
+          <Card data-glass="clear">
+            <CardHeader>
+              <CardTitle>Clear Tier (data-glass=&quot;clear&quot;)</CardTitle>
+              <CardDescription className="text-foreground/85">
+                Crisper 8 px blur + diagonal specular rim for decorative hero panes.
+              </CardDescription>
+            </CardHeader>
+            <CardFooter className="flex flex-wrap gap-2">
+              <Button>Primary</Button>
+              <Button variant="destructive">Delete</Button>
+              <Button variant="outline">Outline</Button>
+              <Button variant="secondary">Secondary</Button>
+            </CardFooter>
+          </Card>
+
+          <Card data-glass="tinted" className="bg-sky-600/85 text-white">
+            <CardHeader>
+              <CardTitle>Tinted Glass (data-glass=&quot;tinted&quot;)</CardTitle>
+              <CardDescription className="text-white/85">
+                Semantic accent fill with top specular gloss and bevel highlight.
+              </CardDescription>
+            </CardHeader>
+            <CardFooter className="flex flex-wrap gap-2">
+              <Badge>Default</Badge>
+              <Badge variant="secondary">Secondary</Badge>
+              <Badge variant="outline">Outline</Badge>
+              <Badge variant="destructive">Error</Badge>
+            </CardFooter>
+          </Card>
+        </div>
+      </div>
+    </BehindGlass>
+  );
+}
+
+/** Glass lens controls (Switch, Slider, SegmentedControl, pill Tabs) plus clear and tinted tiers. */
+export const Controls: Story = {
+  render: () => <GlassControlsShowcase />,
 };

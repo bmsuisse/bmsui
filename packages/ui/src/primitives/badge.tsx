@@ -25,5 +25,5 @@ export const badgeVariants = /* @__PURE__ */ cva(
 export interface BadgeProps extends HTMLAttributes<HTMLDivElement>, VariantProps<typeof badgeVariants> {}
 
 export const Badge = ({ className, variant, ...props }: BadgeProps): ReactElement => (
-  <div className={cn(badgeVariants({ variant }), className)} {...props} />
+  <div data-slot="badge" data-variant={variant ?? "default"} className={cn(badgeVariants({ variant }), className)} {...props} />
 );
