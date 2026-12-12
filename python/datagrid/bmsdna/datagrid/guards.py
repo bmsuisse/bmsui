@@ -84,7 +84,9 @@ def check_field_allowed(
         return
     segments = [field] if isinstance(field, str) else field
     if not dotted_strings_are_paths and any("." in segment for segment in segments):
-        raise FieldNotAllowedError(f"field {field_key(field)!r} is not allowed (a '.' inside a path segment is ambiguous)")
+        raise FieldNotAllowedError(
+            f"field {field_key(field)!r} is not allowed (a '.' inside a path segment is ambiguous)"
+        )
     if field_key(field) not in allowed:
         raise FieldNotAllowedError(f"field {field_key(field)!r} is not allowed")
 
