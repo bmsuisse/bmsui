@@ -189,7 +189,7 @@ export type SidebarNavProps = {
  * forward to the scrollable element itself — e.g. `onClick` to close a
  * mobile drawer when any nav link inside is tapped.
  */
-export function SidebarNav({ children, className, ...rest }: SidebarNavProps): ReactElement {
+export function SidebarNav({ children, className, style, ...rest }: SidebarNavProps): ReactElement {
   const ref = useRef<HTMLDivElement>(null);
   const [showFade, setShowFade] = useState(false);
 
@@ -207,21 +207,18 @@ export function SidebarNav({ children, className, ...rest }: SidebarNavProps): R
     };
   }, []);
 
+  const fadeMask = showFade ? "linear-gradient(to bottom, #000 calc(100% - 24px), transparent)" : undefined;
+
   return (
     <div className="relative flex min-h-0 flex-1 flex-col">
       <div
         ref={ref}
         className={cn("flex flex-1 flex-col gap-3 overflow-y-auto px-2 py-2", className)}
+        style={fadeMask ? { WebkitMaskImage: fadeMask, maskImage: fadeMask, ...style } : style}
         {...rest}
       >
         {children}
       </div>
-      {showFade && (
-        <div
-          className="pointer-events-none absolute right-0 bottom-0 left-0 h-6 bg-gradient-to-t from-sidebar to-transparent"
-          aria-hidden
-        />
-      )}
     </div>
   );
 }

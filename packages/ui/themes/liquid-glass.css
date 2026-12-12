@@ -25,6 +25,9 @@
  *     guarantee no text contrast). Put the attribute on the surface itself,
  *     e.g. <Card data-glass="off">; a surface portaled out of an opted-out
  *     wrapper is no longer inside it, so set the attribute on the surface.
+ *   - On desktop (>= 768px), `[data-slot="sidebar"]` floats with rounded corners
+ *     (`--glass-sidebar-inset`, `--glass-sidebar-radius`). Set `data-sidebar-edge`
+ *     on the sidebar to keep it flush with the viewport edge instead.
  *   - Override the `--glass-*` tokens below on <html> (or the wrapper) to tune
  *     the look; the theme never touches your --background / --popover / ...
  *     tokens, it only reads them. The accessibility fallbacks at the bottom
@@ -107,6 +110,8 @@
   --glass-sheen: linear-gradient(135deg, rgb(255 255 255 / 0.35), transparent 40%);
   --glass-sheen-thick: linear-gradient(135deg, rgb(255 255 255 / 0.35), transparent 40%);
   --glass-scrim: rgb(0 0 0 / 0.28);
+  --glass-sidebar-inset: 12px;
+  --glass-sidebar-radius: calc(var(--radius, 0.625rem) + 10px);
 }
 
 /* Dark. The first selector is the `.liquid-glass` element when it is (or sits
@@ -252,8 +257,9 @@
   border-color: revert-layer;
 }
 
-/* Radius: dialogs are a little rounder, floating surfaces slightly. Sheet
-   stays edge-attached and Card/Sidebar keep their own radius. */
+/* Radius: dialogs are a little rounder, floating surfaces slightly, and on
+   desktop (`>= 768px`) the sidebar floats inside a rounded glass shell unless
+   the app opts out with `data-sidebar-edge`. Card and Sheet keep their own radius. */
 :where(.liquid-glass) :where([data-slot="dialog-content"]):not([data-glass="off"], [data-glass="off"] *) {
   border-radius: calc(var(--radius, 0.625rem) + 6px);
 }
@@ -270,6 +276,16 @@
     [data-slot="toast"]
   ):not([data-glass="off"], [data-glass="off"] *) {
   border-radius: calc(var(--radius, 0.625rem) + 2px);
+}
+@media (min-width: 768px) {
+  :where(.liquid-glass)
+    :where([data-slot="sidebar"]):not([data-glass="off"], [data-glass="off"] *, [data-sidebar-edge]) {
+    margin: var(--glass-sidebar-inset) 0 var(--glass-sidebar-inset) var(--glass-sidebar-inset);
+    height: calc(100% - 2 * var(--glass-sidebar-inset));
+    border-width: 1px;
+    border-style: solid;
+    border-radius: var(--glass-sidebar-radius);
+  }
 }
 
 /* Dialog header/footer are opaque `bg-background` strips in the primitive;
@@ -490,5 +506,13 @@
     ):hover:not(:disabled, [aria-disabled="true"], [aria-pressed="true"], [data-glass="off"], [data-glass="off"] *) {
     color: revert-layer;
     background-color: revert-layer;
+  }
+
+  :where(.liquid-glass)
+    :where([data-slot="sidebar"]):not([data-glass="off"], [data-glass="off"] *, [data-sidebar-edge]) {
+    margin: revert-layer;
+    height: revert-layer;
+    border-width: revert-layer;
+    border-style: revert-layer;
   }
 }
