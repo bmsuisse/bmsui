@@ -1,5 +1,6 @@
 import { XMarkIcon } from "@heroicons/react/20/solid";
 import type { ReactElement } from "react";
+import { MOTION_CHIP_ENTER, MOTION_PRESS } from "../../lib/motion";
 import { cn } from "../../lib/utils";
 import type { FacetDefinition, FacetFilterValue } from "./FacetFilter";
 import { parseFacetRange } from "./rangeFacets";
@@ -75,7 +76,11 @@ export function ActiveFacets({
             type="button"
             aria-label={labels.remove(text)}
             onClick={() => remove(facet.key, selected)}
-            className="inline-flex h-7 items-center gap-1 rounded-[var(--radius-pill,9999px)] border border-foreground/15 bg-background pr-1.5 pl-2.5 text-xs hover:bg-foreground/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none dark:border-border"
+            className={cn(
+              "inline-flex h-7 items-center gap-1 rounded-[var(--radius-pill,9999px)] border border-foreground/15 bg-background pr-1.5 pl-2.5 text-xs hover:bg-foreground/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:border-border",
+              MOTION_CHIP_ENTER,
+              MOTION_PRESS,
+            )}
           >
             {text}
             <XMarkIcon aria-hidden="true" className="size-3.5 text-muted-foreground" />
@@ -86,7 +91,7 @@ export function ActiveFacets({
         <button
           type="button"
           onClick={() => onValueChange({})}
-          className="rounded-[min(4px,var(--radius,0.625rem))] px-1 font-medium text-foreground/80 text-xs underline underline-offset-2 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="rounded-[min(4px,var(--radius,0.625rem))] px-1 font-medium text-foreground/80 text-xs underline underline-offset-2 transition-colors duration-150 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none"
         >
           {labels.clearAll}
         </button>

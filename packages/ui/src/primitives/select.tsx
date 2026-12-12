@@ -11,6 +11,7 @@ import {
   useState,
 } from "react";
 import { createPortal } from "react-dom";
+import { MOTION_CHECK_ENTER, popupEnterMotion } from "../lib/motion";
 import { checkedState, openState, type RadixPositionProps, radixVars, slot, splitPosition, useControllable } from "../lib/radixCompat";
 import { cn } from "../lib/utils";
 
@@ -110,7 +111,7 @@ export const SelectTrigger = /* @__PURE__ */ forwardRef<HTMLButtonElement, Selec
         data-state={openState(open)}
         data-slot="select-trigger"
         className={cn(
-          "flex w-full items-center justify-between whitespace-nowrap rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm focus:outline-none focus:ring-1 focus:ring-ring aria-invalid:border-destructive aria-invalid:focus:ring-destructive disabled:cursor-not-allowed disabled:opacity-50",
+          "group flex w-full items-center justify-between whitespace-nowrap rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm transition-[color,background-color,border-color,box-shadow] duration-150 focus:outline-none focus:ring-1 focus:ring-ring aria-invalid:border-destructive aria-invalid:focus:ring-destructive disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none",
           size === "sm" ? "h-8" : "h-9",
           className,
         )}
@@ -121,7 +122,11 @@ export const SelectTrigger = /* @__PURE__ */ forwardRef<HTMLButtonElement, Selec
               children: (
                 <>
                   {children}
-                  <SelectPrimitive.Icon render={<ChevronDownIcon className="h-4 w-4 opacity-50" />} />
+                  <SelectPrimitive.Icon
+                    render={
+                      <ChevronDownIcon className="h-4 w-4 opacity-50 transition-transform duration-150 ease-out group-data-[state=open]:rotate-180 motion-reduce:transition-none" />
+                    }
+                  />
                 </>
               ),
             })}
@@ -156,6 +161,7 @@ export const SelectContent = /* @__PURE__ */ forwardRef<
             className={cn(
               "relative z-50 flex max-h-96 min-w-[8rem] flex-col overflow-hidden rounded-md border bg-popover text-popover-foreground shadow-md",
               position === "popper" && "translate-y-1",
+              popupEnterMotion("--radix-select-content-transform-origin"),
               className,
             )}
             {...rest}
@@ -221,14 +227,14 @@ const SelectItemView = /* @__PURE__ */ forwardRef<HTMLDivElement, SelectItemProp
       label={textValue}
       data-state={checkedState(value === props.value)}
       className={cn(
-        "relative flex w-full cursor-default select-none items-center rounded-sm py-1.5 pl-8 pr-2 text-sm outline-none focus:bg-accent focus:text-accent-foreground data-[highlighted]:bg-accent data-[highlighted]:text-accent-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
+        "relative flex w-full cursor-default select-none items-center rounded-sm py-1.5 pl-8 pr-2 text-sm outline-none transition-colors duration-100 focus:bg-accent focus:text-accent-foreground data-[highlighted]:bg-accent data-[highlighted]:text-accent-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50 motion-reduce:transition-none",
         className,
       )}
       {...props}
     >
       <span className="absolute left-2 flex h-3.5 w-3.5 items-center justify-center">
         <SelectPrimitive.ItemIndicator>
-          <CheckIcon className="h-4 w-4" />
+          <CheckIcon className={cn("h-4 w-4", MOTION_CHECK_ENTER)} />
         </SelectPrimitive.ItemIndicator>
       </span>
       <SelectPrimitive.ItemText>{children}</SelectPrimitive.ItemText>

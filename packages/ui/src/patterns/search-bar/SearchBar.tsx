@@ -59,7 +59,7 @@ export function SearchBar({
     <div className={className}>
       <div
         className={cn(
-          "relative flex h-11 w-full items-center gap-1 rounded-[var(--radius-pill,9999px)] border bg-background pr-2 has-[input:focus-visible]:ring-1 has-[input:focus-visible]:ring-ring",
+          "relative flex h-11 w-full items-center gap-1 rounded-[var(--radius-pill,9999px)] border bg-background pr-2 transition-[border-color,box-shadow] duration-150 has-[input:focus-visible]:ring-1 has-[input:focus-visible]:ring-ring motion-reduce:transition-none",
           hasError ? "border-destructive" : "border-input",
         )}
       >
@@ -92,7 +92,7 @@ export function SearchBar({
             type="button"
             onClick={() => (onClear ? onClear() : onChange(""))}
             aria-label={clearLabel}
-            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[var(--radius-pill,9999px)] text-muted-foreground hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[var(--radius-pill,9999px)] text-muted-foreground transition-[color,background-color,opacity,scale] duration-150 ease-out starting:scale-75 starting:opacity-0 hover:bg-accent hover:text-accent-foreground active:scale-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:starting:scale-100 motion-reduce:active:scale-100 motion-reduce:transition-none"
           >
             <XMarkIcon className="h-4 w-4" aria-hidden="true" />
           </button>

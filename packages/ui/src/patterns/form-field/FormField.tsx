@@ -1,5 +1,6 @@
 import type { ReactElement } from "react";
 import { cloneElement, isValidElement, useId } from "react";
+import { MOTION_REVEAL_ENTER } from "../../lib/motion";
 import { cn } from "../../lib/utils";
 import { Label } from "../../primitives/label";
 
@@ -78,7 +79,7 @@ export function FormField({
       </Label>
       {child}
       {error ? (
-        <p id={messageId} className="text-sm text-red-700 dark:text-red-300">
+        <p id={messageId} className={cn("text-sm text-red-700 dark:text-red-300", MOTION_REVEAL_ENTER)}>
           {error}
         </p>
       ) : description ? (

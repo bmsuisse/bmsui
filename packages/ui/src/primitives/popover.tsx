@@ -26,6 +26,7 @@ import {
   useDismissBridge,
   useDismissCallbacks,
 } from "../lib/radixCompat";
+import { popupEnterMotion } from "../lib/motion";
 import { cn } from "../lib/utils";
 
 /** What Radix calls a `Measurable`: an element, or a virtual box like a table row's rectangle. */
@@ -165,6 +166,7 @@ export const PopoverContent = /* @__PURE__ */ forwardRef<
             {...autoFocus}
             className={cn(
               "w-72 max-w-[calc(100vw-1rem)] rounded-md border bg-popover p-4 text-popover-foreground shadow-md outline-none",
+              popupEnterMotion("--radix-popover-content-transform-origin"),
               className,
             )}
             {...rest}

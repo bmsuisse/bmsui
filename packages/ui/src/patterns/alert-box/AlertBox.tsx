@@ -5,6 +5,7 @@ import {
   InformationCircleIcon,
 } from "@heroicons/react/24/outline";
 import type { ReactElement, ReactNode } from "react";
+import { MOTION_REVEAL_ENTER } from "../../lib/motion";
 import { cn } from "../../lib/utils";
 
 export type AlertBoxVariant = "error" | "warning" | "info" | "success";
@@ -50,7 +51,7 @@ export const AlertBox = ({ variant, title, children, className, icon }: AlertBox
   const resolvedIcon = icon === undefined ? defaultIcons[variant] : icon;
 
   return (
-    <div className={cn("rounded-md border p-3 text-sm", variantStyles[variant], className)}>
+    <div className={cn("rounded-md border p-3 text-sm", variantStyles[variant], MOTION_REVEAL_ENTER, className)}>
       <div className="flex flex-row items-start gap-2">
         {resolvedIcon != null && <span className="mt-0.5 shrink-0">{resolvedIcon}</span>}
         <div className="flex flex-col gap-1">

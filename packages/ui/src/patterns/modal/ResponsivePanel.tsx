@@ -274,7 +274,7 @@ export const ResponsivePanel = ({
           onInteractOutside={onInteractOutside}
           style={resizable || draggable ? geometry.style : undefined}
           className={cn(
-            "max-h-[85vh] transition-shadow duration-150 ease-out",
+            "max-h-[85vh]",
             geometry.isDragging && "shadow-2xl ring-2 ring-primary/30 dark:ring-ring/30",
             desktopSizeClasses[size],
             className,

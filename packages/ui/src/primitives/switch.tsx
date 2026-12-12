@@ -28,7 +28,7 @@ export const Switch = /* @__PURE__ */ forwardRef<HTMLButtonElement, SwitchProps>
         nativeButton
         onCheckedChange={onCheckedChange && ((checked) => onCheckedChange(checked))}
         className={cn(
-          "peer inline-flex shrink-0 cursor-pointer items-center rounded-[var(--radius-pill,9999px)] border-2 border-transparent transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-50 data-[state=checked]:bg-primary dark:data-[state=checked]:bg-accent data-[state=unchecked]:bg-muted-foreground/70",
+          "group peer inline-flex shrink-0 cursor-pointer items-center rounded-[var(--radius-pill,9999px)] border-2 border-transparent transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-50 data-[state=checked]:bg-primary dark:data-[state=checked]:bg-accent data-[state=unchecked]:bg-muted-foreground/70 motion-reduce:transition-none",
           size === "sm" ? "h-3.5 w-6" : "h-5 w-9",
           className,
         )}
@@ -37,7 +37,7 @@ export const Switch = /* @__PURE__ */ forwardRef<HTMLButtonElement, SwitchProps>
         <SwitchPrimitive.Thumb
           render={thumbRender}
           className={cn(
-            "pointer-events-none block rounded-[var(--radius-pill,9999px)] bg-background shadow-lg ring-0 transition-transform data-[state=unchecked]:translate-x-0",
+            "pointer-events-none block rounded-[var(--radius-pill,9999px)] bg-background shadow-lg ring-0 transition-[translate,scale] duration-150 ease-out data-[state=unchecked]:translate-x-0 group-active:scale-x-110 motion-reduce:transition-none motion-reduce:group-active:scale-x-100",
             size === "sm"
               ? "h-3 w-3 data-[state=checked]:translate-x-2.5"
               : "h-4 w-4 data-[state=checked]:translate-x-4",

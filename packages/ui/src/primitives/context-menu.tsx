@@ -21,6 +21,7 @@ import {
   useMenuLevel,
   useMenuOpen,
 } from "../lib/menuCompat";
+import { MOTION_CHECK_ENTER, popupEnterMotion } from "../lib/motion";
 import { openState, slot } from "../lib/radixCompat";
 import { cn } from "../lib/utils";
 
@@ -66,10 +67,9 @@ export const ContextMenuPortal = MenuPortal;
 export const ContextMenuSub = MenuSub;
 export const ContextMenuRadioGroup = MenuRadioGroup;
 
-const SURFACE =
-  "z-50 min-w-[8rem] max-w-[calc(100vw-1rem)] overflow-hidden rounded-md border border-foreground/10 bg-popover p-1 text-popover-foreground shadow-md dark:border-border";
+const SURFACE = `z-50 min-w-[8rem] max-w-[calc(100vw-1rem)] overflow-hidden rounded-md border border-foreground/10 bg-popover p-1 text-popover-foreground shadow-md dark:border-border ${popupEnterMotion("--radix-context-menu-content-transform-origin")}`;
 const ROW =
-  "relative flex cursor-default select-none items-center gap-2 rounded-sm text-sm outline-none focus:bg-accent focus:text-accent-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50";
+  "relative flex cursor-default select-none items-center gap-2 rounded-sm text-sm outline-none transition-colors duration-100 focus:bg-accent focus:text-accent-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50 motion-reduce:transition-none";
 
 export const ContextMenuContent = /* @__PURE__ */ forwardRef<
   HTMLDivElement,
@@ -109,7 +109,7 @@ export const ContextMenuCheckboxItem = /* @__PURE__ */ forwardRef<HTMLDivElement
     return (
       <MenuCheckboxItem
         ref={ref}
-        indicator={<CheckIcon className="h-4 w-4" />}
+        indicator={<CheckIcon className={cn("h-4 w-4", MOTION_CHECK_ENTER)} />}
         className={cn(ROW, "py-1.5 pl-8 pr-2", className)}
         {...props}
       />
@@ -124,7 +124,7 @@ export const ContextMenuRadioItem = /* @__PURE__ */ forwardRef<
     return (
       <MenuRadioItem
       ref={ref}
-      indicator={<span className="h-2 w-2 rounded-full bg-current" />}
+      indicator={<span className={cn("block h-2 w-2 rounded-full bg-current", MOTION_CHECK_ENTER)} />}
       className={cn(ROW, "py-1.5 pl-8 pr-2", className)}
       {...props}
     />

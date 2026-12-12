@@ -1,5 +1,6 @@
 import { ChevronDownIcon } from "@heroicons/react/20/solid";
 import { type ReactElement, type ReactNode, useId, useState } from "react";
+import { MOTION_CHIP_ENTER, MOTION_REVEAL_ENTER } from "../../lib/motion";
 import { cn } from "../../lib/utils";
 import { Button } from "../../primitives/button";
 import { Combobox } from "../combobox/Combobox";
@@ -222,7 +223,7 @@ export function FacetGroup({
 
   const headingClass = "font-semibold text-muted-foreground text-xs uppercase tracking-wide";
   const body = folded ? null : (
-    <div id={bodyId} className="space-y-1.5">
+    <div id={bodyId} className={cn("space-y-1.5", foldable && MOTION_REVEAL_ENTER)}>
       {hasSearch && !asDropdown && !facet.render && !isRange && !isDateRange && (
         <Input
           type="search"
@@ -289,7 +290,7 @@ export function FacetGroup({
                 <label
                   htmlFor={rowId}
                   className={cn(
-                    "flex min-h-8 cursor-pointer items-center gap-2 rounded-md px-1.5 text-sm hover:bg-foreground/5 pointer-coarse:min-h-11",
+                    "flex min-h-8 cursor-pointer items-center gap-2 rounded-md px-1.5 text-sm transition-colors duration-100 hover:bg-foreground/5 pointer-coarse:min-h-11 motion-reduce:transition-none",
                     (option.disabled || empty) && "text-muted-foreground",
                     option.disabled && "cursor-not-allowed opacity-50 hover:bg-transparent",
                   )}
@@ -369,17 +370,23 @@ export function FacetGroup({
             onClick={() => setFolded((value) => !value)}
             className={cn(
               headingClass,
-              "flex min-w-0 flex-1 items-center gap-1 rounded-[min(4px,var(--radius,0.625rem))] text-left hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+              "flex min-w-0 flex-1 items-center gap-1 rounded-[min(4px,var(--radius,0.625rem))] text-left transition-colors duration-150 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none",
             )}
           >
             <ChevronDownIcon
               aria-hidden="true"
-              className={cn("size-4 shrink-0 transition-transform duration-150 motion-reduce:transition-none", folded && "-rotate-90")}
+              className={cn("size-4 shrink-0 transition-transform duration-150 ease-out motion-reduce:transition-none", folded && "-rotate-90")}
             />
             <span className="truncate">{facet.label}</span>
             {folded && selected.length > 0 && (
               <>
-                <span aria-hidden="true" className="rounded-[var(--radius-pill,9999px)] bg-foreground px-1.5 text-[10px] text-background tabular-nums">
+                <span
+                  aria-hidden="true"
+                  className={cn(
+                    "rounded-[var(--radius-pill,9999px)] bg-foreground px-1.5 text-[10px] text-background tabular-nums",
+                    MOTION_CHIP_ENTER,
+                  )}
+                >
                   {selected.length}
                 </span>
                 <span className="sr-only">{labels.selectedCount(selected.length)}</span>
@@ -396,7 +403,7 @@ export function FacetGroup({
             type="button"
             aria-label={labels.clearFacet(facet.label)}
             onClick={() => onSelectedChange([])}
-            className="shrink-0 rounded-[min(4px,var(--radius,0.625rem))] px-1 font-medium text-[11px] text-foreground/70 underline underline-offset-2 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="shrink-0 rounded-[min(4px,var(--radius,0.625rem))] px-1 font-medium text-[11px] text-foreground/70 underline underline-offset-2 transition-[color,opacity] duration-150 starting:opacity-0 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none"
           >
             {labels.clear}
           </button>

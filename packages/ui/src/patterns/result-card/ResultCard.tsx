@@ -1,5 +1,5 @@
 import { PhotoIcon } from "@heroicons/react/24/outline";
-import { type HTMLAttributes, type ReactElement, type ReactNode, useState } from "react";
+import { type HTMLAttributes, type ReactElement, type ReactNode, useEffect, useRef, useState } from "react";
 import { cn } from "../../lib/utils";
 
 const THUMB_SIZES = { sm: 40, md: 56, lg: 88 } as const;
@@ -25,9 +25,16 @@ export const Thumbnail = ({
   style,
   ...props
 }: ThumbnailProps): ReactElement => {
-  // Compared against `src` so a new image never shows the previous one's failure.
+  // Compared against `src` so a new image never shows the previous one's failure or loaded state.
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
+  const [loadedSrc, setLoadedSrc] = useState<string | null>(null);
+  const imgRef = useRef<HTMLImageElement>(null);
+  useEffect(() => {
+    const img = imgRef.current;
+    if (src && img?.complete && img.naturalWidth > 0) setLoadedSrc(src);
+  }, [src]);
   const failed = failedSrc === src;
+  const loaded = loadedSrc === src;
   const px = typeof size === "number" ? size : THUMB_SIZES[size];
   return (
     <span
@@ -40,11 +47,17 @@ export const Thumbnail = ({
     >
       {src && !failed ? (
         <img
+          ref={imgRef}
           src={src}
           alt={alt}
           loading="lazy"
+          onLoad={() => setLoadedSrc(src ?? null)}
           onError={() => setFailedSrc(src ?? null)}
-          className={cn("size-full", fit === "contain" ? "object-contain p-1" : "object-cover")}
+          className={cn(
+            "size-full transition-opacity duration-200 ease-out motion-reduce:transition-none",
+            fit === "contain" ? "object-contain p-1" : "object-cover",
+            loaded ? "opacity-100" : "opacity-0",
+          )}
         />
       ) : (
         (fallback ?? <PhotoIcon aria-hidden="true" className="size-1/2" />)
@@ -122,14 +135,15 @@ export const ResultCard = ({
   className,
   "data-testid": testId,
 }: ResultCardProps): ReactElement => {
+  const interactive = !disabled && (href !== undefined || onSelect !== undefined);
   const classes = cn(
-    "flex w-full flex-wrap items-start gap-3 rounded-xl border border-foreground/10 bg-background p-3 text-left transition-colors dark:border-border",
+    "flex w-full flex-wrap items-start gap-3 rounded-xl border border-foreground/10 bg-background p-3 text-left transition-[color,background-color,border-color,box-shadow,scale] duration-150 ease-out dark:border-border",
     "hover:bg-foreground/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none",
+    interactive && "active:scale-[0.99] motion-reduce:active:scale-100",
     selected && "border-foreground bg-foreground/5 dark:border-foreground/60",
     disabled && "pointer-events-none opacity-50",
     className,
   );
-  const interactive = !disabled && (href !== undefined || onSelect !== undefined);
   const body = (
     <>
       {leading}

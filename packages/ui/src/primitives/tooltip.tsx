@@ -8,6 +8,7 @@ import {
   useId,
   useMemo,
 } from "react";
+import { popupEnterMotion } from "../lib/motion";
 import { cn } from "../lib/utils";
 import {
   type RadixPositionProps,
@@ -99,6 +100,7 @@ export const TooltipContent = /* @__PURE__ */ forwardRef<
           data-state={open ? "delayed-open" : "closed"}
           className={cn(
             "overflow-hidden rounded-md border bg-popover px-3 py-1.5 text-xs text-popover-foreground shadow-md",
+            popupEnterMotion("--radix-tooltip-content-transform-origin", "fast"),
             className,
           )}
           {...rest}

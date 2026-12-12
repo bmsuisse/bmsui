@@ -20,6 +20,7 @@ import {
   useMenuLevel,
   useMenuOpen,
 } from "../lib/menuCompat";
+import { MOTION_CHECK_ENTER, popupEnterMotion } from "../lib/motion";
 import { openState, slot } from "../lib/radixCompat";
 import { cn } from "../lib/utils";
 
@@ -76,6 +77,7 @@ export const DropdownMenuContent = /* @__PURE__ */ forwardRef<HTMLDivElement, Me
         collisionPadding={collisionPadding}
         className={cn(
           "z-50 min-w-[8rem] overflow-hidden rounded-md border bg-popover p-1 text-popover-foreground shadow-md",
+          popupEnterMotion("--radix-dropdown-menu-content-transform-origin"),
           className,
         )}
         {...props}
@@ -90,7 +92,7 @@ export const DropdownMenuItem = /* @__PURE__ */ forwardRef<HTMLDivElement, MenuI
       <MenuItem
         ref={ref}
         className={cn(
-          "relative flex cursor-default select-none items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-none focus:bg-accent focus:text-accent-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
+          "relative flex cursor-default select-none items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-none transition-colors duration-100 focus:bg-accent focus:text-accent-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50 motion-reduce:transition-none",
           danger && "text-red-700 dark:text-red-300 focus:bg-destructive/10 focus:text-red-700 dark:focus:text-red-300",
           className,
         )}
@@ -105,9 +107,9 @@ export const DropdownMenuCheckboxItem = /* @__PURE__ */ forwardRef<HTMLDivElemen
     return (
       <MenuCheckboxItem
         ref={ref}
-        indicator={<CheckIcon className="h-4 w-4" />}
+        indicator={<CheckIcon className={cn("h-4 w-4", MOTION_CHECK_ENTER)} />}
         className={cn(
-          "relative flex cursor-default select-none items-center gap-2 rounded-sm py-1.5 pl-8 pr-2 text-sm outline-none focus:bg-accent focus:text-accent-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
+          "relative flex cursor-default select-none items-center gap-2 rounded-sm py-1.5 pl-8 pr-2 text-sm outline-none transition-colors duration-100 focus:bg-accent focus:text-accent-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50 motion-reduce:transition-none",
           className,
         )}
         {...props}
@@ -123,9 +125,9 @@ export const DropdownMenuRadioItem = /* @__PURE__ */ forwardRef<
     return (
       <MenuRadioItem
       ref={ref}
-      indicator={<span className="h-2 w-2 rounded-full bg-current" />}
+      indicator={<span className={cn("block h-2 w-2 rounded-full bg-current", MOTION_CHECK_ENTER)} />}
       className={cn(
-        "relative flex cursor-default select-none items-center gap-2 rounded-sm py-1.5 pl-8 pr-2 text-sm outline-none focus:bg-accent focus:text-accent-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
+        "relative flex cursor-default select-none items-center gap-2 rounded-sm py-1.5 pl-8 pr-2 text-sm outline-none transition-colors duration-100 focus:bg-accent focus:text-accent-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50 motion-reduce:transition-none",
         className,
       )}
       {...props}
@@ -162,7 +164,7 @@ export const DropdownMenuSubTrigger = /* @__PURE__ */ forwardRef<HTMLDivElement,
       <MenuSubTrigger
         ref={ref}
         className={cn(
-          "flex cursor-default select-none items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-none focus:bg-accent focus:text-accent-foreground data-[state=open]:bg-accent data-[state=open]:text-accent-foreground",
+          "flex cursor-default select-none items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-none transition-colors duration-100 focus:bg-accent focus:text-accent-foreground data-[state=open]:bg-accent data-[state=open]:text-accent-foreground motion-reduce:transition-none",
           className,
         )}
         {...props}
@@ -185,6 +187,7 @@ export const DropdownMenuSubContent = /* @__PURE__ */ forwardRef<
       data-slot="dropdown-menu-sub-content"
       className={cn(
         "z-50 min-w-[8rem] overflow-hidden rounded-md border bg-popover p-1 text-popover-foreground shadow-md",
+        popupEnterMotion("--radix-dropdown-menu-content-transform-origin"),
         className,
       )}
       {...props}

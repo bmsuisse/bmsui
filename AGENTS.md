@@ -768,6 +768,20 @@ php/bmsui-blade/     the BMS design as Blade components for PHP/Laravel
   Surfaces, DialogOpen, Menus, SheetOpen); `liquid-glass-*` screenshots come
   from `scripts/storybook-screenshots.ts` (`glass: true` adds `;glass:on` to
   the globals query). Docs: `docs-site/docs/ui/getting-started.md`.
+- **Motion guidelines (`packages/ui/src/lib/motion.ts`)**: shared
+  micro-animations follow Apple HIG, IBM Carbon Productive Motion, and
+  Emil Kowalski's *animations.dev* rules — zero dependencies, no shipped
+  `@keyframes` CSS, pure CSS transitions + Tailwind v4 `starting:` + `data-*`
+  attributes + jsdom-safe WAAPI. Keep durations **100–200 ms** (`duration-100`
+  tactile press/tooltips, `duration-150` popups/dialogs/chips/switches/tabs,
+  `duration-200` drawers/disclosures), animate compositor properties only
+  (`opacity`, `scale`, `translate`, `rotate`, colors — naming `scale`/`translate`
+  explicitly in Tailwind v4 `transition-[...]` lists), scale popups from
+  95–97% out of their trigger's transform-origin (`popupEnterMotion`), and
+  always remove spatial movement under `prefers-reduced-motion` (`motion-reduce:`).
+  Reuse `MOTION_OVERLAY_ENTER`, `MOTION_DIALOG_ENTER`, `popupEnterMotion`,
+  `MOTION_CHIP_ENTER`, `MOTION_REVEAL_ENTER`, `MOTION_CHECK_ENTER`,
+  `MOTION_PRESS`, and `useSlidingIndicator` instead of hand-rolling new curves.
 - `packages/ui/.storybook` + `packages/ui/stories/` — Storybook 10
   (`react-vite`, a11y + docs addons, light/dark toolbar toggle that sets `.dark`
   on `<html>`). `bun run storybook` / `bun run build-storybook` in

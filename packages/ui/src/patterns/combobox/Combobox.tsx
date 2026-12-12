@@ -371,7 +371,7 @@ export function Combobox(props: ComboboxProps): ReactElement {
                 role="button"
                 aria-label={t("combobox.clearSelection")}
                 tabIndex={-1}
-                className="rounded-sm p-0.5 opacity-60 hover:bg-accent hover:opacity-100"
+                className="rounded-sm p-0.5 opacity-60 transition-[opacity,background-color,scale] duration-150 ease-out starting:scale-75 starting:opacity-0 hover:bg-accent hover:opacity-100 motion-reduce:starting:scale-100 motion-reduce:transition-none"
                 onClick={(event) => {
                   event.stopPropagation();
                   if (props.multiple) {
