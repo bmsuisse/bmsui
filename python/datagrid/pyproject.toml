@@ -24,8 +24,8 @@ Issues = "https://github.com/bmsuisse/bmsui/issues"
 
 [dependency-groups]
 dev = [
-    "ty>=0.0.59",
-    "ruff>=0.14.0",
+    "ty>=1.4.0",
+    "ruff>=0.17.7",
     "duckdb>=2.0.1",
 ]
 test = [
