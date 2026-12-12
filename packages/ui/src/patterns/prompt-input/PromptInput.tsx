@@ -135,6 +135,7 @@ export const PromptInput = /* @__PURE__ */ forwardRef<HTMLFormElement, PromptInp
     return (
       <form
         ref={ref}
+        data-slot="prompt-input"
         onSubmit={onFormSubmit}
         onClick={(event) => {
           // Clicking the padding focuses the field; clicks on buttons and other controls keep their own focus.
@@ -157,6 +158,9 @@ export const PromptInput = /* @__PURE__ */ forwardRef<HTMLFormElement, PromptInp
           </div>
         ) : null}
         <Textarea
+          // Not the plain "textarea" slot: the glass theme tints the surface around it, so the
+          // borderless field inside must not be boxed a second time (cf. InputGroupInput).
+          data-slot="prompt-input-field"
           {...textareaProps}
           ref={mergedField}
           autoResize

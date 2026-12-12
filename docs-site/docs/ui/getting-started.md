@@ -242,7 +242,9 @@ these tokens aren't registered, so `donut` still renders sensibly either way.
 
 An optional, CSS-only theme that turns the container surfaces (`Card`,
 `Dialog`, `Sheet`, `Popover`, `DropdownMenu`, `Select`, `Tooltip`, `HoverCard`,
-toasts, `Sidebar`) into translucent, blurred glass with a bright rim, and
+context menus, toasts, `Sidebar`, and the pattern boxes `ApprovalCard`,
+`ToolCallCard`, `PromptInput`, `InstallPrompt` and `BottomNavigation`) into
+translucent, blurred glass with a bright rim, and
 gives `Input`, `Textarea`, the `Select` trigger, `InputGroup` and the
 `outline`/`secondary`/`swiss-secondary` buttons a light tint.
 There is no React API: it is one stylesheet that targets the components'
@@ -304,10 +306,14 @@ and rim but no blur of their own. Buttons are tinted more opaquely
 their labels stay readable over any backdrop.
 
 **Untouched (opaque).** `Table`, `TableShell`, `@bmsuisse/datagrid`, `Tabs`,
-`SegmentedControl` and menu items are left alone on purpose: dense, scrolling
-data needs a solid surface. `SearchBar`, `TagCombobox`, `SearchPanel` and the
+`SegmentedControl`, `StatStrip`, `ResultCard` and menu items are left alone on
+purpose: dense, scrolling data needs a solid surface. `KpiCard` (its colour
+variants), `GuidedChoice` (its checked state), `MailMessage` (inbound/outbound
+tints) and `SearchPanel` (attached results list) style their own fill or border
+as state, which a glass fill would replace. `SearchBar`, `TagCombobox` and the
 `CommandPalette` input use a raw `<input>` or their own surface and are not
-themed either.
+themed either. Any element can opt in or out: `data-glass="off"` turns the
+theme off for it and its children.
 
 **Toggle buttons with their own state styling.** The glass fill, border and
 hover tint skip buttons with `aria-pressed="true"`, so a toggle that signals

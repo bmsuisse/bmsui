@@ -152,6 +152,25 @@ describe("package wiring", () => {
   });
 });
 
+describe("pattern surface details", () => {
+  const surface = rules.findIndex((r) => r.context === "" && r.body.includes("backdrop-filter") && r.selector.includes("approval-card"));
+  const failed = rules.findIndex((r) => r.selector.includes('[data-slot="tool-call-card"][data-status="error"]'));
+
+  it("a failed tool call falls back to its own border, in a rule after the surface rule", () => {
+    expect(surface).toBeGreaterThanOrEqual(0);
+    expect(failed).toBeGreaterThan(surface);
+    expect(declaration(rules[failed]!.body, "border-color")).toBe("revert-layer");
+  });
+
+  it("the edge-attached bottom bar has no rim or drop shadow", () => {
+    const bar = rules.find((r) => r.context === "" && r.selector.includes('[data-slot="bottom-navigation"]') && !r.body.includes("backdrop-filter") && r.body.includes("box-shadow"));
+    const shadow = bar ? declaration(bar.body, "box-shadow") : undefined;
+    expect(shadow).toBeDefined();
+    expect(shadow).not.toContain("--glass-rim");
+    expect(shadow).not.toContain("--glass-shadow");
+  });
+});
+
 describe("selector contract", () => {
   const slots = [
     "card",
@@ -169,6 +188,13 @@ describe("selector contract", () => {
     "tooltip-content",
     "hover-card-content",
     "toast",
+    "approval-card",
+    "tool-call-card",
+    "prompt-input",
+    "bottom-navigation",
+    "install-prompt",
+    "context-menu-content",
+    "context-menu-sub-content",
     "sidebar",
     "button",
     "input",

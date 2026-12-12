@@ -2,8 +2,9 @@
  * @bmsuisse/ui — liquid glass theme
  *
  * An opt-in, plain-CSS skin that turns the container surfaces (Card, Dialog,
- * Sheet, Popover, menus, Select, Tooltip, HoverCard, toasts, Sidebar) into
- * translucent, blurred "glass" and gives Button (outline / secondary /
+ * Sheet, Popover, menus, Select, Tooltip, HoverCard, toasts, Sidebar, and the
+ * pattern boxes ApprovalCard, ToolCallCard, PromptInput, InstallPrompt,
+ * BottomNavigation) into translucent, blurred "glass" and gives Button (outline / secondary /
  * swiss-secondary), Input, Textarea and SelectTrigger a light tint + rim.
  * Nothing is exported from the JS bundle; import the stylesheet once:
  *
@@ -144,8 +145,14 @@
 /* (`data-glass="off"` on the element or an ancestor opts out of all) */
 /* ------------------------------------------------------------------ */
 
-/* Regular: Card (base --background), Sidebar (base --sidebar). */
-:where(.liquid-glass) :where([data-slot="card"]):not([data-glass="off"], [data-glass="off"] *) {
+/* Regular: Card and the pattern-level boxes (base --background), Sidebar (base --sidebar). */
+:where(.liquid-glass)
+  :where(
+    [data-slot="card"],
+    [data-slot="approval-card"],
+    [data-slot="tool-call-card"],
+    [data-slot="bottom-navigation"]
+  ):not([data-glass="off"], [data-glass="off"] *) {
   --glass-base: var(--color-background, var(--background));
   --glass-a: var(--glass-alpha);
   --glass-sheen-applied: var(--glass-sheen);
@@ -156,9 +163,10 @@
   --glass-sheen-applied: var(--glass-sheen);
 }
 
-/* Thick: Dialog and Sheet sit on --background like their opaque originals. */
+/* Thick: Dialog and Sheet sit on --background like their opaque originals; so does the
+   prompt input, whose placeholder (--muted-foreground) needs the thick tier's contrast. */
 :where(.liquid-glass)
-  :where([data-slot="dialog-content"], [data-slot="sheet-content"]):not(
+  :where([data-slot="dialog-content"], [data-slot="sheet-content"], [data-slot="prompt-input"]):not(
     [data-glass="off"],
     [data-glass="off"] *
   ) {
@@ -176,6 +184,9 @@
     [data-slot="select-content"],
     [data-slot="tooltip-content"],
     [data-slot="hover-card-content"],
+    [data-slot="context-menu-content"],
+    [data-slot="context-menu-sub-content"],
+    [data-slot="install-prompt"],
     [data-slot="toast"]
   ):not([data-glass="off"], [data-glass="off"] *) {
   --glass-base: var(--color-popover, var(--popover));
@@ -190,6 +201,13 @@
 :where(.liquid-glass)
   :where(
     [data-slot="card"],
+    [data-slot="approval-card"],
+    [data-slot="tool-call-card"],
+    [data-slot="prompt-input"],
+    [data-slot="bottom-navigation"],
+    [data-slot="install-prompt"],
+    [data-slot="context-menu-content"],
+    [data-slot="context-menu-sub-content"],
     [data-slot="sidebar"],
     [data-slot="dialog-content"],
     [data-slot="sheet-content"],
@@ -215,6 +233,25 @@
     var(--glass-shadow);
 }
 
+/* BottomNavigation is a full-width bar pinned to the viewport edge with only a top border:
+   the all-sides rim and the drop shadow would draw hairlines on the screen edges, so only
+   the Tailwind ring/inset variables are kept. */
+:where(.liquid-glass) :where([data-slot="bottom-navigation"]):not([data-glass="off"], [data-glass="off"] *) {
+  box-shadow:
+    var(--tw-inset-shadow, 0 0 #0000),
+    var(--tw-inset-ring-shadow, 0 0 #0000),
+    var(--tw-ring-offset-shadow, 0 0 #0000),
+    var(--tw-ring-shadow, 0 0 #0000);
+}
+
+/* A failed tool call keeps its own red border: the primitive sets it through a state utility,
+   and the border-colour above would otherwise replace it. `revert-layer` drops this sheet's
+   border-colour for the element and falls back to the layered (Tailwind) value. */
+:where(.liquid-glass)
+  :where([data-slot="tool-call-card"][data-status="error"]):not([data-glass="off"], [data-glass="off"] *) {
+  border-color: revert-layer;
+}
+
 /* Radius: dialogs are a little rounder, floating surfaces slightly. Sheet
    stays edge-attached and Card/Sidebar keep their own radius. */
 :where(.liquid-glass) :where([data-slot="dialog-content"]):not([data-glass="off"], [data-glass="off"] *) {
@@ -228,6 +265,8 @@
     [data-slot="select-content"],
     [data-slot="tooltip-content"],
     [data-slot="hover-card-content"],
+    [data-slot="context-menu-content"],
+    [data-slot="context-menu-sub-content"],
     [data-slot="toast"]
   ):not([data-glass="off"], [data-glass="off"] *) {
   border-radius: calc(var(--radius, 0.625rem) + 2px);
@@ -405,6 +444,13 @@
   :where(.liquid-glass)
     :where(
       [data-slot="card"],
+      [data-slot="approval-card"],
+      [data-slot="tool-call-card"],
+      [data-slot="prompt-input"],
+      [data-slot="bottom-navigation"],
+      [data-slot="install-prompt"],
+      [data-slot="context-menu-content"],
+      [data-slot="context-menu-sub-content"],
       [data-slot="sidebar"],
       [data-slot="dialog-content"],
       [data-slot="sheet-content"],

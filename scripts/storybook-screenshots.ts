@@ -54,6 +54,7 @@ const SHOTS: Shot[] = [
   { name: "pwa-offline", id: "patterns-offlineindicator--offline", width: 900, height: 80 },
   // Liquid glass theme (themes/liquid-glass.css). Fixed backdrop, so viewport-sized shots
   // for the stories that open overlays on mount.
+  { name: "liquid-glass-patterns", id: "themes-liquid-glass--patterns", glass: true, fullPage: false, width: 900, height: 560 },
   { name: "liquid-glass-surfaces", id: "themes-liquid-glass--surfaces", glass: true, fullPage: false, width: 1100, height: 500 },
   {
     name: "liquid-glass-dialog",
