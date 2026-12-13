@@ -872,3 +872,20 @@ buttons and leaves the transcript untouched.
 
 Omit `onTransform` for plain dictation without the AI action. `VoiceTranscript`
 forwards `engine` straight to its internal `VoiceInputButton`.
+
+### Server-backed Voice Kit (`VoiceMicButton`, `VoiceDrawer`, `VoiceTriggerRow`, `useVoiceInput`)
+
+For apps that back dictation with server endpoints, import the composed Voice Kit (`WebRTC` with bounded reconnect & `WebSocket` fallback; direct `WebSocket` with bounded reconnect, backpressure, and 45s liveness check; or `Batch MediaRecorder` when realtime transports are disabled in server config — WebSocket does not silently replay into Batch mid-session because streamed audio isn't buffered for re-upload):
+
+- **`VoiceMicButton`** — One-click mic button orchestrating `useVoiceInput`, `useVoiceDelayPref`, persisted language/delay pills (for reconnect/next-session preferences, filtered by server `transcriptionDelays`), `VoiceDrawer`, Cancel abort/rollback (`onDiscard(segments)` if supplied), and a viewport-clamped error popover portal.
+- **`VoiceDrawer`** + **`VoiceBarVisualizer`** — Base UI dialog-backed recording dock (bottom sheet on mobile, centered floating dock from `sm:` upward). Pressing Escape or clicking the backdrop invokes `onStop` (delivering accumulated text); Cancel is shown only when `onDiscard` is provided. Supports `@bmsuisse/ui/liquid-glass.css` via `data-slot="voice-drawer-surface"`.
+- **`VoiceTriggerRow`** — Capture-panel microphone row showing recording, transcribing, error, or idle hint state.
+- **`useVoiceInput`** + **`createAudioLevelStore`** — Multi-transport hook with external `AudioLevelStore` (~60 RMS updates/s without React re-renders), `noActivityTimeoutMs`, and configurable `VoiceEndpoints` (`configUrl`, `transcribeUrl`, `realtimeWsUrl`, `webrtcConnectUrl`, or custom handlers `fetchConfig`, `transcribe`, `connectWebRTC`).
+
+```tsx
+<VoiceMicButton
+  contextLabel="Visit note"
+  endpoints={{ configUrl: "/api/voice/config", transcribeUrl: "/api/voice/transcribe" }}
+  onTranscript={(segment) => setNote((v) => (v ? `${v} ${segment}` : segment))}
+/>
+```

@@ -7,7 +7,7 @@ Every public export with its kind and signature. Interfaces and object types
 list their own members one per line (inherited members come from the `extends`
 clause), so the diff of this file shows exactly what changed in the public API.
 
-## Components (250)
+## Components (254)
 
 ```text
 const Accordion: react.ForwardRefExoticComponent<AccordionProps & react.RefAttributes<HTMLDivElement>>
@@ -258,11 +258,15 @@ const TreeView: react.ForwardRefExoticComponent<TreeViewProps & react.RefAttribu
 const TrendDelta: (props: TrendDeltaProps) => ReactElement
 const TypingIndicator: (props: TypingIndicatorProps) => ReactElement
 function UpdatePrompt(props: UpdatePromptProps): ReactElement
+function VoiceBarVisualizer(props: VoiceBarVisualizerProps): ReactElement
+function VoiceDrawer(props: VoiceDrawerProps): ReactElement
 const VoiceInputButton: react.ForwardRefExoticComponent<VoiceInputButtonProps & react.RefAttributes<HTMLButtonElement>>
+function VoiceMicButton(props: VoiceMicButtonProps): ReactElement
 function VoiceTranscript(props: VoiceTranscriptProps): ReactElement
+function VoiceTriggerRow(props: VoiceTriggerRowProps): ReactElement
 ```
 
-## Hooks (24)
+## Hooks (26)
 
 ```text
 function useAnnounce(): (message: string, options?: AnnounceOptions) => void
@@ -289,9 +293,11 @@ function useSidebarCollapsed(): boolean
 function useSpeechRecognition(props?: UseSpeechRecognitionOptions): SpeechRecognitionState
 function useStandaloneMode(): boolean
 function useVisualViewportHeight(): number | null
+function useVoiceDelayPref(storageKey?: string, defaultDelay?: TranscriptionDelay): [TranscriptionDelay, SetLocalStorageState<TranscriptionDelay>, () => void]
+function useVoiceInput(props: UseVoiceInputOptions): UseVoiceInputResult
 ```
 
-## Functions (51)
+## Functions (59)
 
 ```text
 function announce(message: string, options?: AnnounceOptions): void
@@ -302,7 +308,9 @@ function captureInstallPrompt(): () => void
 function chipClass(props?: ChipClassOptions): string
 function cn(...inputs: ClassValue[]): string
 function countActiveFacets(value: FacetFilterValue): number
+function createAudioLevelStore(): AudioLevelStore
 function datePlaceholder(locale: string): string
+function describeMicError(error: unknown, t: Translate): string
 function describeSpeechError(code: string, t?: Translate): string | null
 function formatCommandPaletteShortcut(key?: string): string
 function formatFacetRange(low: string | number | undefined, high: string | number | undefined): string
@@ -320,6 +328,7 @@ function getConfirmButtonPlacement(): ConfirmButtonPlacement
 function getInitials(name: string): string
 function getPageRange(page: number, pageCount: number, siblingCount?: number): PageRangeItem[]
 function getSourceDomain(source: Pick<CitationSource, "url" | "domain">): string
+function getVoiceConfig(endpoints?: VoiceEndpoints): Promise<VoiceConfig>
 function isMacPlatform(): boolean
 function isValidEmail(text: string): boolean
 function isWindowsPlatform(): boolean
@@ -333,6 +342,7 @@ function parseIsoDay(text: string, locale: string): string | null
 function parseLocaleNumber(text: string, locale: string, formatOptions?: Intl.NumberFormatOptions): number | null
 function parseTime(text: string): string | null
 function resetToasts(): void
+function resetVoiceConfigCache(): void
 function resolveLanguage(tag: string | undefined): BmsLanguage
 function resolveScoreTone(percent: number, thresholds?: ScoreThreshold[]): StatusTone
 function scoreCommand(query: string, label: string, keywords?: readonly string[]): number
@@ -345,9 +355,13 @@ function toLocalIsoDateTime(d: Date): string
 function toLocalIsoDay(d: Date): string
 function toTime(value: string | undefined): string
 const toast: typeof show & { info: (message: string, options?: ToneOptions) => number; success: (message: string, options?: ToneOptions) => number; warning: (message: string, options?: ToneOptions) => number; error: (message: string, options?: ToneOptions) => number; dismiss: typeof dismissToast }
+const voiceDrawerLabelsFor: (props: IntegratedI18n) => VoiceDrawerLabels
+const voiceMicButtonLabelsFor: (props: IntegratedI18n) => VoiceMicButtonLabels
+function voiceModelLabel(config: VoiceConfig, transport: VoiceTransport): string | null
+const voiceTriggerRowLabelsFor: (props: IntegratedI18n) => VoiceTriggerRowLabels
 ```
 
-## Constants (58)
+## Constants (61)
 
 ```text
 const BRAND_ANIMATIONS: readonly [{ readonly id: "bounce"; readonly label: "Bounce home" }, { readonly id: "orbit"; readonly label: "Orbit and settle" }, { readonly id: "impact"; readonly label: "Shot in, boom" }, { readonly id: "liquid"; readonly label: "Liquid split" }, { readonly id: "signature"; readonly label: "Solid to signature" }, { readonly id: "burst"; readonly label: "Big bang, small dot" }, { readonly id: "gravity"; readonly label: "Gravity press" }]
@@ -408,9 +422,12 @@ const defaultToolCallLabels: ToolCallLabels
 const defaultToolbarLabels: ToolbarLabels
 const defaultTreeViewLabels: TreeViewLabels
 const defaultUpdatePromptLabels: UpdatePromptLabels
+const defaultVoiceDrawerLabels: VoiceDrawerLabels
+const defaultVoiceMicButtonLabels: VoiceMicButtonLabels
+const defaultVoiceTriggerRowLabels: VoiceTriggerRowLabels
 ```
 
-## Interfaces (265)
+## Interfaces (278)
 
 ```text
 interface AccordionTriggerProps extends ComponentPropsWithoutRef<"button">
@@ -515,6 +532,10 @@ interface AttachmentListProps extends Omit<HTMLAttributes<HTMLElement>, "childre
   layout?: "list" | "chips"
   locale?: string
   onRemove?: (id: string) => void
+interface AudioLevelStore
+  get: () => number
+  set: (value: number) => void
+  subscribe: (listener: (value: number) => void) => () => void
 interface AvatarGroupItem
   id?: string
   name: string
@@ -2399,6 +2420,92 @@ interface UseSpeechRecognitionOptions
   lang?: string
   onError?: (error: string) => void
   onResult?: (text: string) => void
+interface UseVoiceInputOptions
+  delay?: TranscriptionDelay
+  disableAutoStop?: boolean
+  endpoints?: VoiceEndpoints
+  language?: string
+  locale?: string
+  noActivityTimeoutMs?: number
+  onPartial?: (text: string) => void
+  onTranscript: (text: string) => void
+  silenceDurationMs?: number
+  silenceThreshold?: number
+interface UseVoiceInputResult
+  allowedDelays: TranscriptionDelay[] | null
+  audioLevelStore: AudioLevelStore
+  discard: () => void
+  error: string | null
+  finalizing: boolean
+  modelLabel: string | null
+  reconnecting: boolean
+  recording: boolean
+  serverDefaultDelay: TranscriptionDelay | null
+  setDelay: (delay: TranscriptionDelay) => void
+  setLanguage: (lang: string) => void
+  start: () => Promise<void>
+  starting: boolean
+  stop: () => Promise<void>
+  transcribing: boolean
+  transport: VoiceTransport | null
+interface VoiceBarVisualizerProps
+  active?: boolean
+  className?: string
+  levelStore: AudioLevelStore
+  muted?: boolean
+interface VoiceConfig
+  batchModel?: string
+  defaultLanguage?: string
+  defaultTranscriptionDelay?: TranscriptionDelay
+  realtime: boolean
+  silenceMs?: number
+  transcriptionDelays?: TranscriptionDelay[]
+  webrtc: boolean
+  webrtcModel?: string
+  wsModel?: string
+interface VoiceDrawerLabels
+  actionLabel: string
+  cancel: string
+  connecting: string
+  delayTooltip: string
+  done: string
+  listening: string
+  placeholder: string
+  reconnecting: string
+  stopAria: string
+  transcribing: string
+interface VoiceDrawerOption
+  code: string
+  label: string
+interface VoiceDrawerProps
+  audioLevelStore: AudioLevelStore
+  connecting?: boolean
+  contextLabel?: string
+  delay?: string
+  delays?: VoiceDrawerOption[]
+  labels?: Partial<VoiceDrawerLabels>
+  lang?: string
+  languages?: VoiceDrawerOption[]
+  locale?: string
+  model?: string
+  onDelayChange?: (delay: string) => void
+  onDiscard?: () => void
+  onLangChange?: (lang: string) => void
+  onStop: () => void
+  open: boolean
+  partial?: string
+  reconnecting?: boolean
+  showDelaySelector?: boolean
+  transcribing?: boolean
+  transcript?: string
+interface VoiceEndpoints
+  configUrl?: string
+  connectWebRTC?: (body: { offer_sdp: string; language?: string; delay?: TranscriptionDelay }) => Promise<{ answer_sdp: string }>
+  fetchConfig?: () => Promise<VoiceConfig>
+  realtimeWsUrl?: string
+  transcribe?: (form: FormData, opts: { language?: string; signal: AbortSignal }) => Promise<{ text?: unknown }>
+  transcribeUrl?: string
+  webrtcConnectUrl?: string
 interface VoiceInputButtonProps extends Omit<ButtonProps, "onError" | "variant" | "children">
   engine?: SpeechRecognitionEngineFactory
   label?: string
@@ -2408,6 +2515,29 @@ interface VoiceInputButtonProps extends Omit<ButtonProps, "onError" | "variant" 
   showInterim?: boolean
   startLabel?: string
   stopLabel?: string
+interface VoiceMicButtonLabels
+  drawer?: Partial<VoiceDrawerLabels>
+  startAria: string
+  stopAria: string
+interface VoiceMicButtonProps
+  autoStart?: boolean
+  className?: string
+  contextLabel?: string
+  defaultDelay?: TranscriptionDelay
+  delayStorageKey?: string
+  disableAutoStop?: boolean
+  disabled?: boolean
+  drawerProps?: Partial<VoiceDrawerProps>
+  endpoints?: VoiceEndpoints
+  hideDrawer?: boolean
+  labels?: Partial<VoiceMicButtonLabels>
+  langStorageKey?: string
+  language?: string
+  locale?: string
+  onDiscard?: (segments: string[]) => void
+  onStart?: () => void
+  onTranscript: (text: string) => void
+  size?: "sm" | "md" | "lg"
 interface VoiceTranscriptProps extends Omit<HTMLAttributes<HTMLDivElement>, "onChange">
   className?: string
   disabled?: boolean
@@ -2419,9 +2549,23 @@ interface VoiceTranscriptProps extends Omit<HTMLAttributes<HTMLDivElement>, "onC
   rows?: number
   transformLabel?: string
   value: string
+interface VoiceTriggerRowLabels
+  defaultHint: string
+  recording: string
+  startAria: string
+  transcribing: string
+interface VoiceTriggerRowProps extends HTMLAttributes<HTMLDivElement>
+  buttonProps?: Omit<ButtonHTMLAttributes<HTMLButtonElement>, "type" | "onClick" | "disabled" | "aria-label"> & { "data-testid"?: string }
+  error?: string | null
+  hint?: string
+  labels?: Partial<VoiceTriggerRowLabels>
+  locale?: string
+  onStart: () => void
+  recording: boolean
+  transcribing: boolean
 ```
 
-## Types (60)
+## Types (62)
 
 ```text
 type AccordionContentProps = ComponentPropsWithoutRef<"div"> & {…}
@@ -2505,5 +2649,7 @@ type TopNavItemProps<T extends ElementType = "a"> = Omit<ComponentPropsWithoutRe
   className?: string
   icon?: ElementType<NavIconProps>
   label: ReactNode
+type TranscriptionDelay = "minimal" | "low" | "medium" | "high" | "xhigh"
 type Translate = (key: MessageKey, params?: MessageParams) => string
+type VoiceTransport = "webrtc" | "websocket" | "batch"
 ```

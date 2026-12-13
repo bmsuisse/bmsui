@@ -601,3 +601,46 @@ export type {
   ConversationStatus,
 } from "./patterns/conversation-row/ConversationRow";
 export { ConversationList, ConversationRow, defaultConversationRowLabels } from "./patterns/conversation-row/ConversationRow";
+
+// Voice Kit (WebRTC -> WebSocket -> Batch dictation, drawer, trigger row, mic button)
+export type { AudioLevelStore } from "./patterns/voice/audioLevelStore";
+export { createAudioLevelStore } from "./patterns/voice/audioLevelStore";
+export type {
+  TranscriptionDelay,
+  VoiceConfig,
+  VoiceEndpoints,
+  VoiceTransport,
+} from "./patterns/voice/voiceConfig";
+export {
+  describeMicError,
+  getVoiceConfig,
+  resetVoiceConfigCache,
+  voiceModelLabel,
+} from "./patterns/voice/voiceConfig";
+export type { UseVoiceInputOptions, UseVoiceInputResult } from "./patterns/voice/useVoiceInput";
+export { useVoiceInput } from "./patterns/voice/useVoiceInput";
+export { useVoiceDelayPref } from "./patterns/voice/useVoiceDelayPref";
+export type {
+  VoiceBarVisualizerProps,
+  VoiceDrawerLabels,
+  VoiceDrawerOption,
+  VoiceDrawerProps,
+} from "./patterns/voice/VoiceDrawer";
+export {
+  defaultVoiceDrawerLabels,
+  VoiceBarVisualizer,
+  VoiceDrawer,
+  voiceDrawerLabelsFor,
+} from "./patterns/voice/VoiceDrawer";
+export type { VoiceTriggerRowLabels, VoiceTriggerRowProps } from "./patterns/voice/VoiceTriggerRow";
+export {
+  defaultVoiceTriggerRowLabels,
+  VoiceTriggerRow,
+  voiceTriggerRowLabelsFor,
+} from "./patterns/voice/VoiceTriggerRow";
+export type { VoiceMicButtonLabels, VoiceMicButtonProps } from "./patterns/voice/VoiceMicButton";
+export {
+  defaultVoiceMicButtonLabels,
+  VoiceMicButton,
+  voiceMicButtonLabelsFor,
+} from "./patterns/voice/VoiceMicButton";
