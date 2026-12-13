@@ -171,7 +171,12 @@
 /* Thick: Dialog and Sheet sit on --background like their opaque originals; so does the
    prompt input, whose placeholder (--muted-foreground) needs the thick tier's contrast. */
 :where(.liquid-glass)
-  :where([data-slot="dialog-content"], [data-slot="sheet-content"], [data-slot="prompt-input"]):not(
+  :where(
+    [data-slot="dialog-content"],
+    [data-slot="sheet-content"],
+    [data-slot="prompt-input"],
+    [data-slot="voice-drawer-surface"]
+  ):not(
     [data-glass="off"],
     [data-glass="off"] *
   ) {
@@ -216,6 +221,7 @@
     [data-slot="sidebar"],
     [data-slot="dialog-content"],
     [data-slot="sheet-content"],
+    [data-slot="voice-drawer-surface"],
     [data-slot="popover-content"],
     [data-slot="dropdown-menu-content"],
     [data-slot="dropdown-menu-sub-content"],
@@ -470,6 +476,7 @@
       [data-slot="sidebar"],
       [data-slot="dialog-content"],
       [data-slot="sheet-content"],
+      [data-slot="voice-drawer-surface"],
       [data-slot="popover-content"],
       [data-slot="dropdown-menu-content"],
       [data-slot="dropdown-menu-sub-content"],

@@ -248,6 +248,21 @@ describe("selector contract", () => {
     );
     expect(rule && declaration(rule.body, "background-color")).toBe("transparent");
   });
+
+  it("skins [data-slot='voice-drawer-surface'] on the thick backdrop-blur surface tier and resets it in forced-colors", () => {
+    const tier = topLevel.find(
+      (r) => r.body.includes("--glass-alpha-thick") && r.selector.includes('[data-slot="voice-drawer-surface"]'),
+    );
+    expect(tier).toBeDefined();
+    const blurred = topLevel.find(
+      (r) => r.body.includes("backdrop-filter") && r.selector.includes('[data-slot="voice-drawer-surface"]'),
+    );
+    expect(blurred).toBeDefined();
+    const forced = rules.find(
+      (r) => r.context === "@media (forced-colors: active)" && r.selector.includes('[data-slot="voice-drawer-surface"]'),
+    );
+    expect(forced).toBeDefined();
+  });
 });
 
 describe("surface declarations", () => {
