@@ -83,6 +83,43 @@ const SHOTS: Shot[] = [
     width: 1100,
     height: 640,
   },
+  // Voice Kit (desktop, mobile, Liquid Glass, trigger row, mic button)
+  {
+    name: "voice-drawer-desktop",
+    id: "patterns-voice-kit--drawer-states",
+    waitFor: ["[data-testid=voice-drawer-desktop]"],
+    fullPage: false,
+    width: 900,
+    height: 640,
+  },
+  {
+    name: "voice-drawer-mobile",
+    id: "patterns-voice-kit--drawer-states",
+    waitFor: ["[data-testid=voice-drawer-mobile]"],
+    fullPage: false,
+    width: 390,
+    height: 760,
+  },
+  {
+    name: "voice-drawer-liquid-glass",
+    id: "patterns-voice-kit--drawer-states",
+    glass: true,
+    waitFor: ["[data-testid=voice-drawer-desktop]"],
+    fullPage: false,
+    width: 900,
+    height: 640,
+  },
+  {
+    name: "voice-drawer-mobile-liquid-glass",
+    id: "patterns-voice-kit--drawer-states",
+    glass: true,
+    waitFor: ["[data-testid=voice-drawer-mobile]"],
+    fullPage: false,
+    width: 390,
+    height: 760,
+  },
+  { name: "voice-trigger-row", id: "patterns-voice-kit--trigger-row-and-visualizer", width: 560, height: 280 },
+  { name: "voice-mic-button", id: "patterns-voice-kit--mic-button-composed", width: 520, height: 180 },
 ];
 
 const SELECTED = SHOTS.filter((shot) => !process.env.ONLY || shot.name.startsWith(process.env.ONLY));
