@@ -540,7 +540,7 @@ export function VoiceDrawer({
           <div
             data-slot="voice-drawer-surface"
             data-testid="voice-drawer-mobile"
-            className="bg-card text-foreground border-border fixed right-[var(--sar,0px)] bottom-0 left-[var(--sal,0px)] flex flex-col items-center rounded-t-[24px] border-t pt-2.5 shadow-[0_-8px_32px_rgba(0,0,0,0.12)] transition-transform duration-[360ms] ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none sm:hidden"
+            className="bg-background text-foreground border-border fixed right-[var(--sar,0px)] bottom-0 left-[var(--sal,0px)] flex flex-col items-center rounded-t-[24px] border-t pt-2.5 shadow-[0_-8px_32px_rgba(0,0,0,0.12)] transition-transform duration-[360ms] ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none sm:hidden"
             style={{
               zIndex: 70,
               maxHeight: "calc(100dvh - 16px)",
@@ -610,7 +610,7 @@ export function VoiceDrawer({
           <div
             data-slot="voice-drawer-surface"
             data-testid="voice-drawer-desktop"
-            className="bg-card text-foreground border-border fixed hidden flex-col items-center rounded-[24px] border px-7 pt-6 pb-5 shadow-[0_16px_48px_rgba(0,0,0,0.14)] transition-[transform,opacity] duration-[360ms] ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none sm:flex"
+            className="bg-background text-foreground border-border fixed hidden flex-col items-center rounded-[24px] border px-7 pt-6 pb-5 shadow-[0_16px_48px_rgba(0,0,0,0.14)] transition-[transform,opacity] duration-[360ms] ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none sm:flex"
             style={{
               zIndex: 70,
               left: "50%",

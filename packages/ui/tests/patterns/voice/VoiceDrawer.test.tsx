@@ -26,14 +26,14 @@ describe("VoiceDrawer", () => {
     const store = createAudioLevelStore();
     render(<VoiceDrawer open audioLevelStore={store} onStop={() => {}} />);
 
-    expect(screen.getByTestId("voice-drawer-mobile")).toHaveAttribute(
-      "data-slot",
-      "voice-drawer-surface",
-    );
-    expect(screen.getByTestId("voice-drawer-desktop")).toHaveAttribute(
-      "data-slot",
-      "voice-drawer-surface",
-    );
+    const mobile = screen.getByTestId("voice-drawer-mobile");
+    const desktop = screen.getByTestId("voice-drawer-desktop");
+    expect(mobile).toHaveAttribute("data-slot", "voice-drawer-surface");
+    expect(desktop).toHaveAttribute("data-slot", "voice-drawer-surface");
+    expect(mobile.className).toContain("bg-background");
+    expect(desktop.className).toContain("bg-background");
+    expect(mobile.className).not.toContain("bg-card");
+    expect(desktop.className).not.toContain("bg-card");
   });
 
   it("invokes onStop for Done, stop button, and backdrop; only Cancel invokes onDiscard", () => {
