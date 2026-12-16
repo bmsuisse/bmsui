@@ -395,6 +395,33 @@ test("tabs: selecting the last tab programmatically scrolls it into view inside 
   await expectClean(page);
 });
 
+test("tabs: an app's global scrollbar styling cannot bring a scrollbar back into the tab row", async ({ page }) => {
+  // Unlayered app CSS (OneSales has exactly this) beats every layered utility, and the triggers' `-mb-px`
+  // overshoots the row by a pixel: without `overflow-y: hidden` the row grew a stray vertical thumb.
+  await page.addStyleTag({
+    content: "* { scrollbar-width: thin; scrollbar-color: #bbb transparent; } ::-webkit-scrollbar { width: 6px; height: 6px; }",
+  });
+  await page.getByTestId("open-tabs").click();
+  await expect(topDialog(page)).toBeVisible();
+  const row = await topDialog(page)
+    .getByRole("tablist")
+    .evaluate((el) => {
+      const style = getComputedStyle(el);
+      return { overflowY: style.overflowY, scrollbarWidth: style.scrollbarWidth };
+    });
+  expect(row).toEqual({ overflowY: "hidden", scrollbarWidth: "none" });
+  // The chips row only scrolls (and so only needs its scrollbar hidden) on a phone; from `md` it wraps.
+  if (await isPhone(page)) {
+    const chips = await page.getByTestId("chips-list").evaluate((el) => {
+      const style = getComputedStyle(el);
+      return { overflowY: style.overflowY, scrollbarWidth: style.scrollbarWidth };
+    });
+    expect(chips).toEqual({ overflowY: "hidden", scrollbarWidth: "none" });
+  }
+  await closeViaEscape(page);
+  await expectClean(page);
+});
+
 test("chips: a row that overflows scrolls the selected chip into view", async ({ page }) => {
   const phone = await isPhone(page);
   const list = page.getByTestId("chips-list");

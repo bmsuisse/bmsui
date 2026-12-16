@@ -67,11 +67,14 @@ export interface TabsProps extends Omit<ComponentPropsWithoutRef<"div">, "defaul
 
 const listClass: Record<TabsVariant, string> = {
   pill: "relative inline-flex h-9 w-fit max-w-full items-center justify-start overflow-x-auto rounded-lg bg-muted p-[3px] text-muted-foreground [&_[role=tab]]:relative [&[data-indicator]_[role=tab][data-state=active]]:bg-transparent [&[data-indicator]_[role=tab][data-state=active]]:shadow-none",
-  // Scrolls sideways when the tabs do not fit; the scrollbar stays out of the way.
+  // Scrolls sideways when the tabs do not fit; the scrollbar stays out of the way. `overflow-y-hidden`: the
+  // triggers' `-mb-px` overshoots the row by a pixel, which would make it scroll vertically too. The `!`
+  // keeps an app's own unlayered `* { scrollbar-width: thin }` / `::-webkit-scrollbar` rules (they beat every
+  // layered utility) from bringing a stray scrollbar thumb back into the row.
   underline:
-    "flex w-full min-w-0 items-end justify-start gap-1 overflow-x-auto border-b border-border text-muted-foreground [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
+    "flex w-full min-w-0 items-end justify-start gap-1 overflow-x-auto overflow-y-hidden border-b border-border text-muted-foreground ![scrollbar-width:none] [&::-webkit-scrollbar]:!hidden",
   chips:
-    "flex w-full min-w-0 items-center justify-start gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:flex-wrap md:overflow-x-visible",
+    "flex w-full min-w-0 items-center justify-start gap-2 overflow-x-auto overflow-y-hidden ![scrollbar-width:none] [&::-webkit-scrollbar]:!hidden md:flex-wrap md:overflow-visible",
 };
 
 const triggerClass: Record<TabsVariant, string> = {
