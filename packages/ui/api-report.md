@@ -266,13 +266,14 @@ function VoiceTranscript(props: VoiceTranscriptProps): ReactElement
 function VoiceTriggerRow(props: VoiceTriggerRowProps): ReactElement
 ```
 
-## Hooks (26)
+## Hooks (27)
 
 ```text
 function useAnnounce(): (message: string, options?: AnnounceOptions) => void
 function useClipboard(options?: UseClipboardOptions): UseClipboardResult
 function useCommandPaletteHotkey(handler: () => void, options?: UseCommandPaletteHotkeyOptions): void
 function useDelayedFlag(active: boolean, delayMs?: number): boolean
+function useFillBodyHeight<T extends HTMLElement = HTMLDivElement>(props?: UseFillBodyHeightOptions): UseFillBodyHeightResult<T>
 function useFocusTrap<T extends HTMLElement = HTMLElement>(options?: UseFocusTrapOptions): RefCallback<T>
 function useFormatLocale(locale?: string): string
 function useHotkeys(hotkeys: Hotkey[], options?: UseHotkeysOptions): void
@@ -427,7 +428,7 @@ const defaultVoiceMicButtonLabels: VoiceMicButtonLabels
 const defaultVoiceTriggerRowLabels: VoiceTriggerRowLabels
 ```
 
-## Interfaces (278)
+## Interfaces (280)
 
 ```text
 interface AccordionTriggerProps extends ComponentPropsWithoutRef<"button">
@@ -2090,7 +2091,7 @@ interface TableResultCountProps extends HTMLAttributes<HTMLSpanElement>
 interface TableShellProps extends Omit<HTMLAttributes<HTMLElement>, "children">
   "data-testid"?: string
   children: ReactNode
-  fill?: boolean
+  fill?: boolean | "lg"
   flush?: boolean
   footer?: ReactNode
   meta?: ReactNode
@@ -2369,6 +2370,13 @@ interface UseClipboardResult
 interface UseCommandPaletteHotkeyOptions
   enabled?: boolean
   key?: string
+interface UseFillBodyHeightOptions
+  enabled?: boolean
+  fallback?: number
+  min?: number
+interface UseFillBodyHeightResult<T extends HTMLElement>
+  height: number | undefined
+  ref: RefCallback<T>
 interface UseFocusTrapOptions
   enabled?: boolean
   initialFocus?: "first" | "container" | RefObject<HTMLElement | null> | false

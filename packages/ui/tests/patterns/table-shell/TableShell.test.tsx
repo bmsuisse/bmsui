@@ -35,6 +35,32 @@ describe("TableShell", () => {
   });
 });
 
+describe("TableShell fill=\"lg\"", () => {
+  it("flows below lg and fills from lg up, with a floor", () => {
+    render(<TableShell fill="lg">x</TableShell>);
+    const shell = screen.getByTestId("table-shell");
+    // below lg: natural height (shrink-0), the page scrolls as a whole
+    expect(shell).toHaveClass("shrink-0");
+    expect(shell).not.toHaveClass("flex-1");
+    // from lg: leftover height, floored (the floor wins over lg:min-h-0 via tailwind-merge)
+    expect(shell).toHaveClass("lg:flex-1", "lg:min-h-[280px]");
+    expect(shell).not.toHaveClass("lg:min-h-0");
+    const body = shell.querySelector("[data-slot=table-shell-body]");
+    expect(body).toHaveClass("lg:flex", "lg:flex-1", "lg:min-h-0", "lg:overflow-auto");
+    expect(body).not.toHaveClass("flex-1");
+  });
+
+  it("lets a caller override the floor", () => {
+    render(
+      <TableShell fill="lg" className="lg:min-h-[400px]">
+        x
+      </TableShell>,
+    );
+    expect(screen.getByTestId("table-shell")).toHaveClass("lg:min-h-[400px]");
+    expect(screen.getByTestId("table-shell")).not.toHaveClass("lg:min-h-[280px]");
+  });
+});
+
 describe("TableToolbar / TableSearch", () => {
   it("lays out title, search, filters and actions", () => {
     const onChange = vi.fn();

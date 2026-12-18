@@ -17,8 +17,14 @@ export interface TableShellProps extends Omit<HTMLAttributes<HTMLElement>, "chil
   footer?: ReactNode;
   /** Drop the panel border/radius, for a shell already inside a card. @default false */
   flush?: boolean;
-  /** Fill the remaining height of a flex column; the body becomes a `min-h-0 flex-1` column so a grid can scroll inside it. @default false */
-  fill?: boolean;
+  /**
+   * Fill the remaining height of a flex column; the body becomes a `min-h-0 flex-1` column so a grid can scroll inside it.
+   * `"lg"` does that from the `lg` breakpoint up only, with a 280px floor (override with `className="lg:min-h-[…]"`):
+   * below `lg` the shell keeps its natural height and the page scrolls as a whole, which is what a phone wants (a
+   * fixed-height table band under stacked KPIs is unusable). Pair with `useFillBodyHeight` to size a virtualised grid.
+   * @default false
+   */
+  fill?: boolean | "lg";
   /** Test id on the `<section>`. @default "table-shell" */
   "data-testid"?: string;
   /** @deprecated Use `data-testid`. Alias kept for OneSales's `TableShell` API; `data-testid` wins when both are set. */
@@ -44,6 +50,7 @@ export function TableShell({
   testId,
   ...props
 }: TableShellProps): ReactElement {
+  const fillLg = fill === "lg";
   return (
     <section
       data-table-shell=""
@@ -53,7 +60,9 @@ export function TableShell({
         !flush && "rounded-xl border border-foreground/10 shadow-xs dark:border-border",
         // Not filling: keep natural height -- inside a page that scrolls as a whole a
         // shrinkable overflow-hidden panel would clip its own rows.
-        fill ? "min-h-0 flex-1" : "shrink-0",
+        // `fill="lg"`: the floor comes last so tailwind-merge lets it win over `lg:min-h-0`, and a
+        // caller's `className` can still override it.
+        fillLg ? "shrink-0 lg:min-h-0 lg:flex-1 lg:min-h-[280px]" : fill ? "min-h-0 flex-1" : "shrink-0",
         className,
       )}
       {...props}
@@ -78,7 +87,7 @@ export function TableShell({
           // A plain <table> in the body: first/last cells line up with the toolbar's
           // and footer's 12px/16px inset, so every band shares one left edge.
           "[&_table_tr>*:first-child]:pl-3 [&_table_tr>*:last-child]:pr-3 md:[&_table_tr>*:first-child]:pl-4 md:[&_table_tr>*:last-child]:pr-4",
-          fill && "flex min-h-0 flex-1 flex-col overflow-auto",
+          fillLg ? "lg:flex lg:min-h-0 lg:flex-1 lg:flex-col lg:overflow-auto" : fill && "flex min-h-0 flex-1 flex-col overflow-auto",
         )}
       >
         {children}

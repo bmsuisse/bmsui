@@ -16,6 +16,7 @@ import {
   TableSearch,
   TableShell,
   TableToolbar,
+  useFillBodyHeight,
 } from "@bmsuisse/ui";
 
 const meta: Meta = {
@@ -24,6 +25,38 @@ const meta: Meta = {
 };
 export default meta;
 type Story = StoryObj;
+
+const MANY_ROWS = Array.from({ length: 60 }, (_, i) => ({
+  id: `OF-${String(400 - i).padStart(4, "0")}`,
+  customer: `Kunde ${String(i).padStart(2, "0")} AG`,
+  status: ["approved", "pending", "draft", "rejected"][i % 4]!,
+  total: `CHF ${(90_000 - i * 1_100).toLocaleString("de-CH")}`,
+}));
+
+function FillFromLgDemo() {
+  const { ref, height } = useFillBodyHeight<HTMLDivElement>({ min: 160 });
+  return (
+    <div className="flex h-[560px] flex-col gap-4 lg:h-[640px]">
+      <h2 className="text-lg font-semibold">Offers</h2>
+      <TableShell fill="lg" toolbar={<TableToolbar title="Offers" />} meta={<TableResultCount shown={MANY_ROWS.length} />}>
+        {/* A virtualised grid takes `height` as its maxHeight; a plain scroller does the same here. */}
+        <div ref={ref} className="min-h-0 flex-1">
+          <div className="overflow-auto" style={{ maxHeight: height }}>
+            <Body rows={MANY_ROWS} />
+          </div>
+        </div>
+      </TableShell>
+    </div>
+  );
+}
+
+/**
+ * `fill="lg"` + `useFillBodyHeight`: natural height below the `lg` breakpoint (narrow the canvas to see it),
+ * leftover height with a 280px floor from `lg` up, the rows scrolling inside the panel.
+ */
+export const FillFromLg: Story = {
+  render: () => <FillFromLgDemo />,
+};
 
 const ROWS = [
   { id: "OF-0312", customer: "Müller Haustechnik AG", status: "approved", total: "CHF 48'120" },
