@@ -382,6 +382,32 @@ use `locale`, default `"de-CH"`). `TableShell`, `TableToolbar` and
 `TableResultCount` take `data-testid`; the old `testId` prop still works as a
 deprecated alias for OneSales.
 
+**Use the whole page height (`fill="lg"` + `useFillBodyHeight`).** A table
+page should not cap its grid at a fixed `maxHeight` / `max-h-[70vh]`: that
+leaves a different dead band under the table on every screen size.
+`fill="lg"` makes the panel take the leftover height from the `lg` breakpoint
+up (floor 280px, override with `className="lg:min-h-[…]"`); below `lg` it keeps
+its natural height and the page scrolls as a whole, which is what a phone
+wants. A virtualised grid needs a pixel height, so measure the space it was
+given with `useFillBodyHeight`:
+
+```tsx
+const isDesktop = useMediaQuery("(min-width: 1024px)");
+const { ref, height } = useFillBodyHeight<HTMLDivElement>({ min: 160, enabled: isDesktop });
+
+// page root: a flex column with a definite height from lg up, e.g. className="flex flex-col lg:h-full"
+<TableShell fill="lg" toolbar={…}>
+  <div ref={ref} className="min-h-0 flex-1">
+    <DataGrid … maxHeight={height} />
+  </div>
+</TableShell>
+```
+
+Measure a wrapper whose size does not depend on the grid (definite-height
+parent chain), and keep `min` below the panel floor minus toolbar and meta
+bands, otherwise the panel clips the last row. On a viewport shorter than the
+floor the floor wins and the page scrolls.
+
 ### `Pagination`
 
 ```tsx

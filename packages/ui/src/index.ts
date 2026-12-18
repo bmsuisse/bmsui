@@ -497,6 +497,8 @@ export type { LongPressHandlers, UseLongPressOptions } from "./hooks/useLongPres
 export { useLongPress } from "./hooks/useLongPress";
 export type { ScrollOverflow, UseScrollOverflowResult } from "./hooks/useScrollOverflow";
 export { useScrollOverflow } from "./hooks/useScrollOverflow";
+export type { UseFillBodyHeightOptions, UseFillBodyHeightResult } from "./hooks/useFillBodyHeight";
+export { useFillBodyHeight } from "./hooks/useFillBodyHeight";
 export type { SetLocalStorageState, UseLocalStorageStateOptions } from "./hooks/useLocalStorageState";
 export { useLocalStorageState } from "./hooks/useLocalStorageState";
 
