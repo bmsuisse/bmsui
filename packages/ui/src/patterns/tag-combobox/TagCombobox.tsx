@@ -179,7 +179,7 @@ export function TagCombobox({
   function toggleOption(option: TagComboboxOption): void {
     if (option.disabled) return;
     pointerMovedActive.current = false;
-    const next = value.includes(option.value) ? value.filter((v) => v !== option.value) : [...value, option.value];
+    const next = selectedSet.has(option.value) ? value.filter((v) => v !== option.value) : [...value, option.value];
     onChange(next);
     updateSearch("");
     inputRef.current?.focus();

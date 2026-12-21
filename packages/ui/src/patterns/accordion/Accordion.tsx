@@ -9,6 +9,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useMemo,
   useRef,
 } from "react";
 import { useMergedRefs } from "../../hooks/useMergedRefs";
@@ -101,8 +102,12 @@ export const Accordion = /* @__PURE__ */ forwardRef<HTMLDivElement, AccordionPro
       (onValueChange as ((value: string | string[]) => void) | undefined)?.(single ? (next[0] ?? "") : next),
     );
     const locked = single && !collapsible;
+    const contextValue = useMemo(
+      () => ({ variant, animated, open, locked, orientation, disabled: props.disabled }),
+      [variant, animated, open, locked, orientation, props.disabled],
+    );
     return (
-      <AccordionContext.Provider value={{ variant, animated, open, locked, orientation, disabled: props.disabled }}>
+      <AccordionContext.Provider value={contextValue}>
         <AccordionPrimitive.Root
           ref={ref}
           value={open}
@@ -169,7 +174,9 @@ export const AccordionItem = /* @__PURE__ */ forwardRef<
   ComponentPropsWithoutRef<"div"> & { value: string; disabled?: boolean; asChild?: boolean }
 >(function AccordionItem({ className, value, disabled, asChild, children, ...props }, ref) {
   const ctx = useContext(AccordionContext);
-  const item = { open: ctx.open.includes(value), disabled: ctx.disabled || disabled };
+  const itemOpen = ctx.open.includes(value);
+  const itemDisabled = ctx.disabled || disabled;
+  const item = useMemo(() => ({ open: itemOpen, disabled: itemDisabled }), [itemOpen, itemDisabled]);
   return (
     <ItemContext.Provider value={item}>
       <AccordionPrimitive.Item

@@ -42,24 +42,34 @@ const SUNDAY_FIRST_REGIONS = new Set([
   "US", "CA", "MX", "BR", "JP", "KR", "TW", "HK", "IL", "PH", "IN", "ZA", "AU", "SA", "PE", "CO", "AR",
 ]);
 
+const weekStartCache = new Map<string, number>();
+
 /**
  * First day of the week for a locale, 0 = Sunday … 6 = Saturday. Uses
  * `Intl.Locale#getWeekInfo` where available (Monday for de-CH, Sunday for en-US),
  * otherwise a small region table (Monday by default).
  */
 export function weekStartOf(locale: string): number {
+  const cached = weekStartCache.get(locale);
+  if (cached !== undefined) return cached;
+  let start = 1;
   try {
     const loc = new Intl.Locale(locale) as Intl.Locale & {
       getWeekInfo?: () => { firstDay: number };
       weekInfo?: { firstDay: number };
     };
     const info = loc.getWeekInfo?.() ?? loc.weekInfo;
-    if (info?.firstDay) return info.firstDay % 7;
-    const region = loc.maximize().region;
-    return region && SUNDAY_FIRST_REGIONS.has(region) ? 0 : 1;
+    if (info?.firstDay) start = info.firstDay % 7;
+    else {
+      const region = loc.maximize().region;
+      start = region && SUNDAY_FIRST_REGIONS.has(region) ? 0 : 1;
+    }
   } catch {
-    return 1;
+    start = 1;
   }
+  if (weekStartCache.size >= 100) weekStartCache.clear();
+  weekStartCache.set(locale, start);
+  return start;
 }
 
 /** Six weeks of ISO days covering the month of `monthIso`, starting on `weekStart`. Always 42 days so the grid height never jumps. */

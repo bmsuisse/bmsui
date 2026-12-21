@@ -272,18 +272,26 @@ function useScrollEdges(ref: RefObject<HTMLElement | null>): void {
     // Observe the children too: content growing inside a DialogBody that is
     // already at its max height doesn't resize the body itself.
     const resizeObserver = typeof ResizeObserver === "undefined" ? undefined : new ResizeObserver(update);
-    const observeChildren = (): void => {
-      if (!resizeObserver) return;
-      resizeObserver.disconnect();
+    if (resizeObserver) {
       resizeObserver.observe(el);
       for (const child of Array.from(el.children)) resizeObserver.observe(child);
-    };
-    observeChildren();
+    }
     const mutationObserver =
       typeof MutationObserver === "undefined"
         ? undefined
-        : new MutationObserver(() => {
-            observeChildren();
+        : new MutationObserver((records) => {
+            if (resizeObserver) {
+              for (const record of records) {
+                for (let i = 0; i < record.removedNodes.length; i++) {
+                  const node = record.removedNodes[i];
+                  if (node instanceof Element) resizeObserver.unobserve(node);
+                }
+                for (let i = 0; i < record.addedNodes.length; i++) {
+                  const node = record.addedNodes[i];
+                  if (node instanceof Element) resizeObserver.observe(node);
+                }
+              }
+            }
             update();
           });
     mutationObserver?.observe(el, { childList: true });

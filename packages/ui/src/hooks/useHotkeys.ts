@@ -102,6 +102,16 @@ function parseKeys(keys: string): Combo[] {
     .filter((c): c is Combo => c !== null);
 }
 
+const parsedKeysCache = new Map<string, Combo[]>();
+function getParsedKeys(keys: string): Combo[] {
+  const cached = parsedKeysCache.get(keys);
+  if (cached) return cached;
+  const parsed = parseKeys(keys);
+  if (parsedKeysCache.size >= 256) parsedKeysCache.clear();
+  parsedKeysCache.set(keys, parsed);
+  return parsed;
+}
+
 function isPunctuation(key: string): boolean {
   return key.length === 1 && !/[a-z0-9 ]/.test(key);
 }
@@ -158,10 +168,20 @@ export function isTypingTarget(target: EventTarget | null): boolean {
  * ]);
  */
 export function useHotkeys(hotkeys: Hotkey[], options: UseHotkeysOptions = {}): void {
-  const latest = useRef({ hotkeys, options });
+  const latest = useRef<{ hotkeys: Hotkey[]; parsed: Combo[][]; options: UseHotkeysOptions }>({
+    hotkeys,
+    parsed: [],
+    options,
+  });
   // Not written during render: a render React discards must not become what the key handler sees.
   useInsertionEffect(() => {
-    latest.current = { hotkeys, options };
+    latest.current = {
+      hotkeys,
+      parsed: latest.current.hotkeys === hotkeys && latest.current.parsed.length === hotkeys.length
+        ? latest.current.parsed
+        : hotkeys.map((h) => getParsedKeys(h.keys)),
+      options,
+    };
   });
   const enabled = options.enabled ?? true;
 
@@ -173,7 +193,7 @@ export function useHotkeys(hotkeys: Hotkey[], options: UseHotkeysOptions = {}): 
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.defaultPrevented || event.isComposing || event.keyCode === 229) return;
       if (MODIFIER_KEYS.has(event.key.toLowerCase())) return;
-      const { hotkeys: list, options: opts } = latest.current;
+      const { hotkeys: list, parsed, options: opts } = latest.current;
       const timeout = opts.chordTimeoutMs ?? 1000;
       const now = Date.now();
       const snapshot: KeySnapshot = {
@@ -195,10 +215,11 @@ export function useHotkeys(hotkeys: Hotkey[], options: UseHotkeysOptions = {}): 
       buffer = buffer.slice(-8);
       const typing = isTypingTarget(event.target);
 
-      for (const hotkey of list) {
+      for (let idx = 0; idx < list.length; idx++) {
+        const hotkey = list[idx]!;
         if (hotkey.enabled === false) continue;
         if (typing && !(hotkey.allowInInputs ?? opts.allowInInputs ?? false)) continue;
-        const steps = parseKeys(hotkey.keys);
+        const steps = parsed[idx]!;
         if (steps.length === 0 || steps.length > buffer.length) continue;
         const tail = buffer.slice(-steps.length);
         if (!steps.every((step, i) => matchesCombo(step, tail[i]!.snapshot, isApple))) continue;

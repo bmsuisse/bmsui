@@ -1,6 +1,7 @@
 import { ArrowUpTrayIcon, DocumentIcon, XMarkIcon } from "@heroicons/react/24/outline";
 import type { DragEvent, KeyboardEvent, ReactNode } from "react";
 import { forwardRef, useId, useRef, useState } from "react";
+import { getNumberFormat } from "../../lib/intlCache";
 import { animate, EASE_IN, prefersReducedMotion } from "../../lib/motion";
 import { cn } from "../../lib/utils";
 import { getI18n, useLabels, useFormatLocale, useIntegratedI18n } from "../../i18n/locale";
@@ -84,7 +85,7 @@ export function formatFileSize(bytes: number, locale = "de-CH", units: readonly 
     n /= 1024;
     unit += 1;
   }
-  return `${new Intl.NumberFormat(locale, { maximumFractionDigits: unit === 0 ? 0 : 1 }).format(n)} ${units[unit]}`;
+  return `${getNumberFormat(locale, { maximumFractionDigits: unit === 0 ? 0 : 1 }).format(n)} ${units[unit]}`;
 }
 
 /** Does `file` match an `accept` string (extensions, exact MIME types, `type/*`)? */

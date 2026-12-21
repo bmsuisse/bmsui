@@ -8,6 +8,7 @@ import {
   useCallback,
   useContext,
   useLayoutEffect,
+  useMemo,
   useState,
 } from "react";
 import { createPortal } from "react-dom";
@@ -64,6 +65,7 @@ export function Select({
       return next;
     });
   }, []);
+  const contextValue = useMemo(() => ({ open, value, labels }), [open, value, labels]);
   return (
     <SelectPrimitive.Root<string>
       value={value ?? null}
@@ -73,7 +75,7 @@ export function Select({
       {...props}
     >
       <RegisterContext.Provider value={setLabel}>
-        <SelectContext.Provider value={{ open, value, labels }}>{children}</SelectContext.Provider>
+        <SelectContext.Provider value={contextValue}>{children}</SelectContext.Provider>
       </RegisterContext.Provider>
     </SelectPrimitive.Root>
   );

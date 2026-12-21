@@ -1,3 +1,4 @@
+import { useMemo } from "react";
 import { useVisualViewport } from "./useVisualViewportHeight";
 
 /** Below this the layout/visual viewport gap is browser chrome (URL bar), not a keyboard. */
@@ -10,18 +11,27 @@ export interface KeyboardGeometry {
   visibleHeight: number;
 }
 
+const ZERO: KeyboardGeometry = { offset: 0, visibleHeight: 0 };
+
 /** `useKeyboardOffset` plus the visible height, for clamping a sheet to what the keyboard leaves. */
 export function useKeyboardGeometry(enabled = true): KeyboardGeometry {
   const viewport = useVisualViewport();
-  if (!enabled || !viewport) return { offset: 0, visibleHeight: 0 };
+  let offset = 0;
+  let visibleHeight = 0;
   // Pinch-zoom shrinks the visual viewport too, but that is not a keyboard.
-  if (window.visualViewport && Math.abs(window.visualViewport.scale - 1) > 0.01) return { offset: 0, visibleHeight: 0 };
-  // Safari also pans the visual viewport down when it scrolls a field into view, so the visible bottom is
-  // offsetTop + height from the top of the layout viewport, not just height.
-  const offset = window.innerHeight - viewport.height - viewport.offsetTop;
-  const covered = window.innerHeight - viewport.height;
-  if (covered <= KEYBOARD_THRESHOLD_PX) return { offset: 0, visibleHeight: 0 };
-  return { offset: Math.max(0, offset), visibleHeight: viewport.height };
+  if (enabled && viewport && !(window.visualViewport && Math.abs(window.visualViewport.scale - 1) > 0.01)) {
+    // Safari also pans the visual viewport down when it scrolls a field into view, so the visible bottom is
+    // offsetTop + height from the top of the layout viewport, not just height.
+    const covered = window.innerHeight - viewport.height;
+    if (covered > KEYBOARD_THRESHOLD_PX) {
+      offset = Math.max(0, window.innerHeight - viewport.height - viewport.offsetTop);
+      visibleHeight = viewport.height;
+    }
+  }
+  return useMemo(
+    () => (offset === 0 && visibleHeight === 0 ? ZERO : { offset, visibleHeight }),
+    [offset, visibleHeight],
+  );
 }
 
 /**

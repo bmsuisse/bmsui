@@ -79,17 +79,25 @@ export function useScrollOverflow<T extends HTMLElement = HTMLElement>(): UseScr
     el.addEventListener("scroll", measure, { passive: true });
 
     const resize = typeof ResizeObserver === "function" ? new ResizeObserver(measure) : null;
-    const observeChildren = () => {
-      if (!resize) return;
-      resize.disconnect();
+    if (resize) {
       resize.observe(el);
       for (const child of Array.from(el.children)) resize.observe(child);
-    };
-    observeChildren();
+    }
     const mutations =
       typeof MutationObserver === "function"
-        ? new MutationObserver(() => {
-            observeChildren();
+        ? new MutationObserver((records) => {
+            if (resize) {
+              for (const record of records) {
+                for (let i = 0; i < record.removedNodes.length; i++) {
+                  const node = record.removedNodes[i];
+                  if (node instanceof Element) resize.unobserve(node);
+                }
+                for (let i = 0; i < record.addedNodes.length; i++) {
+                  const node = record.addedNodes[i];
+                  if (node instanceof Element) resize.observe(node);
+                }
+              }
+            }
             measure();
           })
         : null;

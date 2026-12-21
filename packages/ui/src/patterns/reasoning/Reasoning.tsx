@@ -89,7 +89,7 @@ export const Reasoning = /* @__PURE__ */ forwardRef<HTMLDivElement, ReasoningPro
         lastHeight = scrollEl.scrollHeight;
       };
       pin();
-      scrollEl.addEventListener("scroll", onScroll);
+      scrollEl.addEventListener("scroll", onScroll, { passive: true });
       const observer = typeof ResizeObserver === "function" ? new ResizeObserver(pin) : null;
       observer?.observe(innerEl);
       return () => {

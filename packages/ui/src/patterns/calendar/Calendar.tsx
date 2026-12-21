@@ -34,7 +34,7 @@ export const calendarLabelsFor = ({ t }: IntegratedI18n): CalendarLabels => ({
   nextMonth: t("calendar.nextMonth"),
 });
 
-export const defaultCalendarLabels: CalendarLabels = calendarLabelsFor(getI18n("en", false));
+export const defaultCalendarLabels: CalendarLabels = /* @__PURE__ */ calendarLabelsFor(/* @__PURE__ */ getI18n("en", false));
 
 interface CalendarBaseProps {
   /** Earliest selectable ISO day. */
