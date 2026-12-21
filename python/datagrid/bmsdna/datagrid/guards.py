@@ -49,6 +49,8 @@ def validate_filter(
     """
     if node is None:
         return
+    if allowed_columns is not None and not isinstance(allowed_columns, (set, frozenset)):
+        allowed_columns = frozenset(allowed_columns)
     count = 0
     stack: list[tuple[FilterNode, int]] = [(node, 1)]
     while stack:
@@ -82,11 +84,12 @@ def check_field_allowed(
     """
     if allowed is None:
         return
-    segments = [field] if isinstance(field, str) else field
-    if not dotted_strings_are_paths and any("." in segment for segment in segments):
-        raise FieldNotAllowedError(
-            f"field {field_key(field)!r} is not allowed (a '.' inside a path segment is ambiguous)"
-        )
+    if not dotted_strings_are_paths:
+        has_dot = "." in field if isinstance(field, str) else any("." in segment for segment in field)
+        if has_dot:
+            raise FieldNotAllowedError(
+                f"field {field_key(field)!r} is not allowed (a '.' inside a path segment is ambiguous)"
+            )
     if field_key(field) not in allowed:
         raise FieldNotAllowedError(f"field {field_key(field)!r} is not allowed")
 
@@ -100,6 +103,8 @@ def validate_sort(
 ) -> None:
     if len(sort) > max_fields:
         raise FilterTooComplexError(f"more than {max_fields} sort fields")
+    if allowed_columns is not None and not isinstance(allowed_columns, (set, frozenset)):
+        allowed_columns = frozenset(allowed_columns)
     for descriptor in sort:
         check_field_allowed(descriptor.field, allowed_columns, dotted_strings_are_paths)
 
