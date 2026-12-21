@@ -6,7 +6,7 @@ import { defineConfig } from "@playwright/test";
 // anti-aliasing differ on macOS, so run `bun run test:visual` locally with SMOKE_ONLY=1.
 export default defineConfig({
   testDir: ".",
-  testMatch: "stories.spec.ts",
+  testMatch: ["stories.spec.ts", "fill-height.spec.ts"],
   snapshotPathTemplate: "{testDir}/baselines/{arg}{ext}",
   fullyParallel: true,
   workers: process.env.CI ? 2 : undefined,

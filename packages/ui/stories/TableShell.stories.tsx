@@ -17,6 +17,7 @@ import {
   TableShell,
   TableToolbar,
   useFillBodyHeight,
+  useMediaQuery,
 } from "@bmsuisse/ui";
 
 const meta: Meta = {
@@ -34,10 +35,13 @@ const MANY_ROWS = Array.from({ length: 60 }, (_, i) => ({
 }));
 
 function FillFromLgDemo() {
-  const { ref, height } = useFillBodyHeight<HTMLDivElement>({ min: 160 });
+  const isDesktop = useMediaQuery("(min-width: 1024px)");
+  // Below lg the table flows at natural height: no measurement, no maxHeight.
+  const { ref, height } = useFillBodyHeight<HTMLDivElement>({ min: 160, enabled: isDesktop });
   return (
-    <div className="flex h-[560px] flex-col gap-4 lg:h-[640px]">
-      <h2 className="text-lg font-semibold">Offers</h2>
+    // A page: a flex column with a definite height from lg up (the Storybook decorator adds the 16px margin, so
+    // subtract its 2x16px). The panel takes everything left: 16px on every side.
+    <div className="flex flex-col lg:h-[calc(100dvh-2rem)]">
       <TableShell fill="lg" toolbar={<TableToolbar title="Offers" />} meta={<TableResultCount shown={MANY_ROWS.length} />}>
         {/* A virtualised grid takes `height` as its maxHeight; a plain scroller does the same here. */}
         <div ref={ref} className="min-h-0 flex-1">
@@ -55,6 +59,7 @@ function FillFromLgDemo() {
  * leftover height with a 280px floor from `lg` up, the rows scrolling inside the panel.
  */
 export const FillFromLg: Story = {
+  parameters: { layout: "fullscreen" },
   render: () => <FillFromLgDemo />,
 };
 
