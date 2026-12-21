@@ -1,6 +1,8 @@
 import { ChevronRightIcon } from "@heroicons/react/24/outline";
 import type { HTMLAttributes, KeyboardEvent, ReactElement, ReactNode } from "react";
 import { forwardRef, memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useMergedRefs } from "../../hooks/useMergedRefs";
+import { useControllable } from "../../lib/radixCompat";
 import { useIsomorphicLayoutEffect } from "../../lib/useIsomorphicLayoutEffect";
 import { cn } from "../../lib/utils";
 import { Checkbox } from "../../primitives/checkbox";
@@ -85,18 +87,37 @@ type NodeRow = {
 };
 type Row = NodeRow | { kind: "loading" | "error"; id: string; level: number };
 
-function useControllable<T>(value: T | undefined, defaultValue: T, onChange?: (v: T) => void): [T, (v: T) => void] {
-  const [inner, setInner] = useState(defaultValue);
-  const controlled = value !== undefined;
-  const current = controlled ? value : inner;
-  const set = useCallback(
-    (next: T) => {
-      if (!controlled) setInner(next);
-      onChange?.(next);
-    },
-    [controlled, onChange],
-  );
-  return [current, set];
+function computeCheckState(
+  node: TreeViewNode,
+  set: ReadonlySet<string>,
+  childrenOf: (n: TreeViewNode) => TreeViewNode[] | undefined,
+  memo: Map<string, boolean | "indeterminate">,
+): boolean | "indeterminate" {
+  const hit = memo.get(node.id);
+  if (hit !== undefined) return hit;
+  const rawKids = childrenOf(node);
+  let hasEnabledKid = false;
+  let allTrue = true;
+  let allFalse = true;
+  if (rawKids) {
+    for (const k of rawKids) {
+      if (k.disabled) continue;
+      hasEnabledKid = true;
+      const s = computeCheckState(k, set, childrenOf, memo);
+      if (s !== true) allTrue = false;
+      if (s !== false) allFalse = false;
+      if (!allTrue && !allFalse) break;
+    }
+  }
+  const state: boolean | "indeterminate" = !hasEnabledKid
+    ? set.has(node.id)
+    : allTrue
+      ? true
+      : allFalse
+        ? false
+        : "indeterminate";
+  memo.set(node.id, state);
+  return state;
 }
 
 interface TreeRowProps {
@@ -357,21 +378,40 @@ export const TreeView = /* @__PURE__ */ forwardRef<HTMLDivElement, TreeViewProps
   }, [nodeRows, loaded, loadingIds, errorIds, load, onLoadChildren]);
 
   // ---- selection ----
-  const checkState = useCallback(
-    (node: TreeViewNode, set: ReadonlySet<string>): boolean | "indeterminate" => {
-      const kids = (childrenOf(node) ?? []).filter((k) => !k.disabled);
-      if (kids.length === 0) return set.has(node.id);
-      const states = kids.map((k) => checkState(k, set));
-      if (states.every((s) => s === true)) return true;
-      if (states.every((s) => s === false)) return false;
-      return "indeterminate";
-    },
-    [childrenOf],
-  );
+  const checkStates = useMemo(() => {
+    const map = new Map<string, boolean | "indeterminate">();
+    if (!checkable) return map;
+    const visit = (node: TreeViewNode): boolean | "indeterminate" => {
+      const rawKids = node.children ?? loaded[node.id];
+      let hasEnabledKid = false;
+      let allTrue = true;
+      let allFalse = true;
+      if (rawKids) {
+        for (const k of rawKids) {
+          const s = visit(k);
+          if (k.disabled) continue;
+          hasEnabledKid = true;
+          if (s !== true) allTrue = false;
+          if (s !== false) allFalse = false;
+        }
+      }
+      const state: boolean | "indeterminate" = !hasEnabledKid
+        ? selectedSet.has(node.id)
+        : allTrue
+          ? true
+          : allFalse
+            ? false
+            : "indeterminate";
+      map.set(node.id, state);
+      return state;
+    };
+    for (const node of nodes) visit(node);
+    return map;
+  }, [nodes, loaded, selectedSet, checkable]);
 
   const toggleChecked = (node: TreeViewNode): void => {
     const next = new Set(selectedSet);
-    const target = checkState(node, selectedSet) !== true;
+    const target = (checkStates.get(node.id) ?? false) !== true;
     const apply = (n: TreeViewNode): void => {
       if (n.disabled) return;
       if (target) next.add(n.id);
@@ -379,11 +419,12 @@ export const TreeView = /* @__PURE__ */ forwardRef<HTMLDivElement, TreeViewProps
       for (const k of childrenOf(n) ?? []) apply(k);
     };
     apply(node);
+    const memo = new Map<string, boolean | "indeterminate">();
     let parentId = index.get(node.id)?.parentId ?? null;
     while (parentId !== null) {
       const parent = index.get(parentId);
       if (!parent) break;
-      if (checkState(parent.node, next) === true) next.add(parentId);
+      if (computeCheckState(parent.node, next, childrenOf, memo) === true) next.add(parentId);
       else next.delete(parentId);
       parentId = parent.parentId;
     }
@@ -491,11 +532,7 @@ export const TreeView = /* @__PURE__ */ forwardRef<HTMLDivElement, TreeViewProps
     }
   };
 
-  const setRefs = (el: HTMLDivElement | null): void => {
-    containerRef.current = el;
-    if (typeof ref === "function") ref(el);
-    else if (ref) ref.current = el;
-  };
+  const setRefs = useMergedRefs(containerRef, ref);
 
   // Rows are memoized, so they get callbacks that never change identity and read the latest state from here.
   const latest = useRef({ rows: nodeRows, mode, select, setOpen, onActivate });
@@ -571,7 +608,7 @@ export const TreeView = /* @__PURE__ */ forwardRef<HTMLDivElement, TreeViewProps
           );
         }
         const { node } = row;
-        const isChecked = checkable ? checkState(node, selectedSet) : false;
+        const isChecked = checkable ? (checkStates.get(node.id) ?? false) : false;
         const isSelected = !checkable && mode !== "none" && selectedSet.has(node.id);
         return (
           <TreeRow

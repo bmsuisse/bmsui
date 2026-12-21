@@ -1,7 +1,8 @@
 import type { Locale } from "date-fns";
 import { createContext, useContext, useMemo } from "react";
 import type { ReactElement, ReactNode } from "react";
-import { createTranslate, dateLocaleFor, resolveLanguage } from "./messages";
+import { dateLocaleFor } from "./dateLocale";
+import { createTranslate, resolveLanguage } from "./messages";
 import type { BmsLanguage, Translate } from "./messages";
 
 /** What a component needs to render in the active locale. */

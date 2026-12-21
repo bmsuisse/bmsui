@@ -4,6 +4,8 @@
 // `patterns/number-input/NumberInput.tsx` is the control. Rules follow Astryx's
 // numberParser in spirit, simplified to the separators Swiss/European apps see.
 
+import { getNumberFormat } from "./intlCache";
+
 interface NumberSymbols {
   group: string;
   decimal: string;
@@ -15,7 +17,7 @@ const symbolCache = new Map<string, NumberSymbols>();
 export function numberSymbols(locale: string): NumberSymbols {
   const cached = symbolCache.get(locale);
   if (cached) return cached;
-  const parts = new Intl.NumberFormat(locale).formatToParts(12345.6);
+  const parts = getNumberFormat(locale).formatToParts(12345.6);
   const symbols = {
     group: parts.find((p) => p.type === "group")?.value ?? ",",
     decimal: parts.find((p) => p.type === "decimal")?.value ?? ".",
@@ -74,7 +76,7 @@ function formatAffixes(locale: string, formatOptions?: Intl.NumberFormatOptions)
   if (cached) return cached;
   const affixes = new Set<string>();
   try {
-    const formatter = new Intl.NumberFormat(locale, formatOptions);
+    const formatter = getNumberFormat(locale, formatOptions);
     for (const sample of [1, 1234.5, -1234.5, 0]) {
       for (const part of formatter.formatToParts(sample)) {
         const value = part.value.normalize("NFKC").trim();
@@ -152,7 +154,7 @@ export interface FormatNumberOptions {
 export function formatLocaleNumber(value: number | null, locale: string, options: FormatNumberOptions = {}): string {
   if (value == null || !Number.isFinite(value)) return "";
   const { decimals, formatOptions } = options;
-  return new Intl.NumberFormat(locale, {
+  return getNumberFormat(locale, {
     minimumFractionDigits: decimals ?? 0,
     maximumFractionDigits: decimals ?? 10,
     ...formatOptions,

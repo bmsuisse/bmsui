@@ -1,6 +1,6 @@
 import { PreviewCard as HoverCardPrimitive } from "@base-ui/react/preview-card";
 import type { ComponentPropsWithoutRef, ReactNode } from "react";
-import { createContext, forwardRef, useContext, useEffect, useState } from "react";
+import { createContext, forwardRef, useContext, useEffect, useMemo, useState } from "react";
 import { openState, type RadixPositionProps, radixVars, slot, splitPosition } from "../lib/radixCompat";
 import { cn } from "../lib/utils";
 
@@ -73,9 +73,13 @@ export const HoverCard = ({
     if (openProp === undefined) setUncontrolled(next);
     onOpenChange?.(next);
   };
+  const contextValue = useMemo(
+    () => ({ open, exiting, openDelay, closeDelay }),
+    [open, exiting, openDelay, closeDelay],
+  );
   return (
     <HoverCardPrimitive.Root open={open || exiting} onOpenChange={handleOpenChange}>
-      <HoverCardContext.Provider value={{ open, exiting, openDelay, closeDelay }}>{children}</HoverCardContext.Provider>
+      <HoverCardContext.Provider value={contextValue}>{children}</HoverCardContext.Provider>
     </HoverCardPrimitive.Root>
   );
 };

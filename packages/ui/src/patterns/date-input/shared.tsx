@@ -1,5 +1,5 @@
 import type { ReactElement } from "react";
-import { useSyncExternalStore } from "react";
+import { useMediaQuery } from "../../lib/useMediaQuery";
 import type { InputProps } from "../../primitives/input";
 import type { CalendarProps } from "../calendar/Calendar";
 import { getI18n } from "../../i18n/locale";
@@ -91,15 +91,9 @@ export interface DateInputProps
 export const toDay = (iso: string | undefined): string => iso?.slice(0, 10) ?? "";
 
 const COARSE = "(pointer: coarse)";
-const subscribeCoarse = (listener: () => void): (() => void) => {
-  const mq = typeof window !== "undefined" ? window.matchMedia?.(COARSE) : undefined;
-  mq?.addEventListener("change", listener);
-  return () => mq?.removeEventListener("change", listener);
-};
-const isCoarse = (): boolean => typeof window !== "undefined" && !!window.matchMedia?.(COARSE).matches;
 
 /** True on touch-first devices. Server render and hydration see `false`, then it corrects itself. */
-export const useCoarsePointer = (): boolean => useSyncExternalStore(subscribeCoarse, isCoarse, () => false);
+export const useCoarsePointer = (): boolean => useMediaQuery(COARSE);
 
 export const errorMessage = (error: DateInputError | null, l: DateInputLabels): string =>
   error === "invalid" ? l.invalid : error === "range" ? l.outOfRange : error === "disabled" ? l.unavailable : "";

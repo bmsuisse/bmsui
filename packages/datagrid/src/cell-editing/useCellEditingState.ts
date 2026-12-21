@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { CellAddress, CellChange, CellEditingOptions } from "./types";
 
 function cellKey(rowId: string, columnId: string): string {
@@ -118,16 +118,21 @@ export function useCellEditingState<TRow>(
   const [overrides, setOverrides] = useState<Map<string, CellOverride>>(new Map());
   const [errors, setErrors] = useState<Map<string, string>>(new Map());
   const justCommittedRef = useRef(false);
+  const latestRef = useRef({ cellEditing, editingCell, hasDraft, draftValue });
+  useLayoutEffect(() => {
+    latestRef.current = { cellEditing, editingCell, hasDraft, draftValue };
+  });
 
-  function closeEditor(): void {
+  const closeEditor = useCallback((): void => {
     setEditingCell(undefined);
     setInitialText(undefined);
     setHasDraft(false);
     setDraftValue(undefined);
-  }
+  }, []);
 
-  function applyChanges(changes: CellChange<TRow>[]): void {
-    if (!cellEditing || cellEditing.disabled || changes.length === 0) return;
+  const applyChanges = useCallback((changes: CellChange<TRow>[]): void => {
+    const currentEditing = latestRef.current.cellEditing;
+    if (!currentEditing || currentEditing.disabled || changes.length === 0) return;
     setOverrides((prev) => {
       const next = new Map(prev);
       for (const change of changes) {
@@ -141,52 +146,59 @@ export function useCellEditingState<TRow>(
       for (const change of changes) next.delete(cellKey(change.rowId, change.columnId));
       return next.size === prev.size ? prev : next;
     });
-    void cellEditing.onCellsChange(changes);
-  }
+    void currentEditing.onCellsChange(changes);
+  }, []);
 
-  function onBeginEdit(cell: CellAddress, text?: string): void {
+  const applyChange = useCallback((change: CellChange<TRow>): void => applyChanges([change]), [applyChanges]);
+
+  const onBeginEdit = useCallback((cell: CellAddress, text?: string): void => {
     // Matches `applyChanges`'s own `disabled` gate — a consumer setting
     // `cellEditing.disabled` (e.g. while a previous gesture's `onCellsChange`
     // is still in flight) expects ALL interaction blocked, not just the
     // eventual commit silently discarded while the editor still visibly
     // opens and appears to accept input.
-    if (!cellEditing || cellEditing.disabled) return;
+    const currentEditing = latestRef.current.cellEditing;
+    if (!currentEditing || currentEditing.disabled) return;
     setEditingCell(cell);
     setInitialText(text);
     setHasDraft(text !== undefined);
     setDraftValue(text);
-  }
+  }, []);
 
-  function onChangeDraft(value: unknown): void {
+  const onChangeDraft = useCallback((value: unknown): void => {
     setHasDraft(true);
     setDraftValue(value);
-  }
+  }, []);
 
-  function onCommitEdit(row: TRow, previousValue: unknown): void {
-    const cell = editingCell;
-    const shouldCommit = hasDraft;
-    const value = draftValue;
-    closeEditor();
-    if (!cell || !shouldCommit) return;
-    justCommittedRef.current = true;
-    applyChanges([{ rowId: cell.rowId, row, columnId: cell.columnId, previousValue, value }]);
-  }
+  const onCommitEdit = useCallback(
+    (row: TRow, previousValue: unknown): void => {
+      const { editingCell: cell, hasDraft: shouldCommit, draftValue: value } = latestRef.current;
+      closeEditor();
+      if (!cell || !shouldCommit) return;
+      justCommittedRef.current = true;
+      applyChanges([{ rowId: cell.rowId, row, columnId: cell.columnId, previousValue, value }]);
+    },
+    [closeEditor, applyChanges],
+  );
 
-  function onCommitValue(row: TRow, previousValue: unknown, value: unknown): void {
-    const cell = editingCell;
-    closeEditor();
-    if (!cell) return;
-    justCommittedRef.current = true;
-    applyChanges([{ rowId: cell.rowId, row, columnId: cell.columnId, previousValue, value }]);
-  }
+  const onCommitValue = useCallback(
+    (row: TRow, previousValue: unknown, value: unknown): void => {
+      const cell = latestRef.current.editingCell;
+      closeEditor();
+      if (!cell) return;
+      justCommittedRef.current = true;
+      applyChanges([{ rowId: cell.rowId, row, columnId: cell.columnId, previousValue, value }]);
+    },
+    [closeEditor, applyChanges],
+  );
 
-  function consumeJustCommitted(): boolean {
+  const consumeJustCommitted = useCallback((): boolean => {
     const value = justCommittedRef.current;
     justCommittedRef.current = false;
     return value;
-  }
+  }, []);
 
-  function onSetError(rowId: string, columnId: string, message: string | undefined): void {
+  const onSetError = useCallback((rowId: string, columnId: string, message: string | undefined): void => {
     setErrors((prev) => {
       const key = cellKey(rowId, columnId);
       if (message === undefined) {
@@ -199,40 +211,70 @@ export function useCellEditingState<TRow>(
       next.set(key, message);
       return next;
     });
-  }
+  }, []);
 
-  function getError(rowId: string, columnId: string): string | undefined {
-    return errors.get(cellKey(rowId, columnId));
-  }
+  const getError = useCallback(
+    (rowId: string, columnId: string): string | undefined => errors.get(cellKey(rowId, columnId)),
+    [errors],
+  );
 
-  function resolveValue(rowId: string, columnId: string, rawValue: unknown): unknown {
-    const override = overrides.get(cellKey(rowId, columnId));
-    if (!override) return rawValue;
-    if (rawValue !== override.previousValue) return rawValue;
-    return override.value;
-  }
+  const resolveValue = useCallback(
+    (rowId: string, columnId: string, rawValue: unknown): unknown => {
+      const override = overrides.get(cellKey(rowId, columnId));
+      if (!override) return rawValue;
+      if (rawValue !== override.previousValue) return rawValue;
+      return override.value;
+    },
+    [overrides],
+  );
 
-  const ctx: CellEditingCellContext<TRow> | undefined = cellEditing
-    ? {
-        alwaysEdit: cellEditing.alwaysEdit ?? false,
-        disabled: cellEditing.disabled ?? false,
-        editingCell,
-        initialText,
-        hasDraft,
-        draftValue,
-        getRowId,
-        getError,
-        resolveValue,
-        onBeginEdit,
-        onCancelEdit: closeEditor,
-        onChangeDraft,
-        onCommitEdit,
-        onCommitValue,
-        onSetError,
-        applyChange: (change) => applyChanges([change]),
-        consumeJustCommitted,
-      }
-    : undefined;
+  const hasCellEditing = Boolean(cellEditing);
+  const alwaysEdit = cellEditing?.alwaysEdit ?? false;
+  const disabled = cellEditing?.disabled ?? false;
+  const ctx = useMemo<CellEditingCellContext<TRow> | undefined>(
+    () =>
+      hasCellEditing
+        ? {
+            alwaysEdit,
+            disabled,
+            editingCell,
+            initialText,
+            hasDraft,
+            draftValue,
+            getRowId,
+            getError,
+            resolveValue,
+            onBeginEdit,
+            onCancelEdit: closeEditor,
+            onChangeDraft,
+            onCommitEdit,
+            onCommitValue,
+            onSetError,
+            applyChange,
+            consumeJustCommitted,
+          }
+        : undefined,
+    [
+      hasCellEditing,
+      alwaysEdit,
+      disabled,
+      editingCell,
+      initialText,
+      hasDraft,
+      draftValue,
+      getRowId,
+      getError,
+      resolveValue,
+      onBeginEdit,
+      closeEditor,
+      onChangeDraft,
+      onCommitEdit,
+      onCommitValue,
+      onSetError,
+      applyChange,
+      consumeJustCommitted,
+    ],
+  );
 
   // Reassigned every render (a plain statement, not an effect) — see
   // `CellEditingCellContext`'s own doc for why.

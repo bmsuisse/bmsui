@@ -1,12 +1,3 @@
-import type { Locale } from "date-fns";
-import { de as dateFnsDe } from "date-fns/locale/de";
-import { enGB as dateFnsEnGB } from "date-fns/locale/en-GB";
-import { es as dateFnsEs } from "date-fns/locale/es";
-import { fr as dateFnsFr } from "date-fns/locale/fr";
-import { frCH as dateFnsFrCH } from "date-fns/locale/fr-CH";
-import { it as dateFnsIt } from "date-fns/locale/it";
-import { itCH as dateFnsItCH } from "date-fns/locale/it-CH";
-import { nl as dateFnsNl } from "date-fns/locale/nl";
 import de from "./locales/de.json";
 import en from "./locales/en.json";
 import es from "./locales/es.json";
@@ -96,28 +87,4 @@ export function formatMessage(message: Message, tag: string, params?: MessagePar
 export function createTranslate(language: BmsLanguage, tag: string = language): Translate {
   const catalog = CATALOGS[language];
   return (key, params) => formatMessage(catalog[key], tag, params);
-}
-
-/**
- * date-fns locale for the calendar of a locale tag, with the Swiss variants
- * (`fr-CH`, `it-CH`) where date-fns has them. `undefined` for plain English,
- * which keeps react-day-picker's own default (en-US).
- */
-export function dateLocaleFor(tag: string): Locale | undefined {
-  const [language, region] = tag.split(/[-_]/).map((part) => part.toLowerCase());
-  const swiss = region === "ch";
-  switch (resolveLanguage(tag)) {
-    case "de":
-      return dateFnsDe;
-    case "fr":
-      return swiss ? dateFnsFrCH : dateFnsFr;
-    case "it":
-      return swiss ? dateFnsItCH : dateFnsIt;
-    case "nl":
-      return dateFnsNl;
-    case "es":
-      return dateFnsEs;
-    case "en":
-      return language === "en" && region === "gb" ? dateFnsEnGB : undefined;
-  }
 }

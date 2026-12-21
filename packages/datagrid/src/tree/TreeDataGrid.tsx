@@ -187,7 +187,7 @@ export function TreeDataGrid<TRow>({
   const viewChildren = viewed?.childrenMap ?? childrenMap;
   // Ancestors of a match open automatically; one the user collapses stays
   // collapsed until the filter changes.
-  const filterKey = JSON.stringify(gridState?.filter ?? null);
+  const filterKey = useMemo(() => JSON.stringify(gridState?.filter ?? null), [gridState?.filter]);
   const [collapsedWhileFiltered, setCollapsedWhileFiltered] = useState({ key: filterKey, ids: NO_IDS });
   const collapsedIds = collapsedWhileFiltered.key === filterKey ? collapsedWhileFiltered.ids : NO_IDS;
   const forcedOpenIds = viewed?.expandedIds;

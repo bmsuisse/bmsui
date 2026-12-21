@@ -403,12 +403,17 @@ export function DataGrid<TRow extends RowData>({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [dataSource.mode, dataSource.data, serverRowCount, settledFilter, state.sort, state.page, state.pageSize]);
 
-  const selectedRows = useMemo(
-    () => rows.filter((row) => selectedIds.has(getRowId(row))),
-    [rows, selectedIds, getRowId],
-  );
-  const allOnPageSelected = rows.length > 0 && rows.every((row) => selectedIds.has(getRowId(row)));
-  const someOnPageSelected = rows.some((row) => selectedIds.has(getRowId(row)));
+  const { selectedRows, allOnPageSelected, someOnPageSelected } = useMemo(() => {
+    const selected: TRow[] = [];
+    for (const row of rows) {
+      if (selectedIds.has(getRowId(row))) selected.push(row);
+    }
+    return {
+      selectedRows: selected,
+      allOnPageSelected: rows.length > 0 && selected.length === rows.length,
+      someOnPageSelected: selected.length > 0,
+    };
+  }, [rows, selectedIds, getRowId]);
 
   const singleSelect = selectionMode === "single";
   const selectionGroupName = useId();
@@ -932,21 +937,28 @@ export function DataGrid<TRow extends RowData>({
   // cell is inert, not a standing "force reopen."
   const [pendingOpenEnumCell, setPendingOpenEnumCell] = useState<CellAddress | undefined>(undefined);
 
-  atomicGestureRef.current = {
-    shouldOpenEnum: (rowId, columnId) =>
-      pendingOpenEnumCell?.rowId === rowId && pendingOpenEnumCell?.columnId === columnId,
-    // Mirrors exactly what `handleCellMouseDown` below does for every other
-    // cell, minus the click-to-edit-only tail end (irrelevant here — always
-    // invoked under `alwaysEdit`, same as that function's own early return
-    // for it) — see `AtomicGestureContext.registerSelection`'s own doc for
-    // why `AlwaysEditCell` can't just rely on that function running on its
-    // own for a gesture it suppresses.
-    registerSelection: (rowId, columnId, extend) => {
-      cellSelection.startSelection({ rowId, columnId }, { extend });
-      clickCellRef.current = { rowId, columnId, extend, wasEditing: false };
-      dragMovedRef.current = false;
-    },
-  };
+  const atomicGesture = useMemo<AtomicGestureContext | undefined>(
+    () =>
+      hasCellEditing
+        ? {
+            shouldOpenEnum: (rowId, columnId) =>
+              pendingOpenEnumCell?.rowId === rowId && pendingOpenEnumCell?.columnId === columnId,
+            // Mirrors exactly what `handleCellMouseDown` below does for every other
+            // cell, minus the click-to-edit-only tail end (irrelevant here — always
+            // invoked under `alwaysEdit`, same as that function's own early return
+            // for it) — see `AtomicGestureContext.registerSelection`'s own doc for
+            // why `AlwaysEditCell` can't just rely on that function running on its
+            // own for a gesture it suppresses.
+            registerSelection: (rowId, columnId, extend) => {
+              cellSelection.startSelection({ rowId, columnId }, { extend });
+              clickCellRef.current = { rowId, columnId, extend, wasEditing: false };
+              dragMovedRef.current = false;
+            },
+          }
+        : undefined,
+    [hasCellEditing, pendingOpenEnumCell, cellSelection.startSelection],
+  );
+  atomicGestureRef.current = atomicGesture;
 
   /** Opens `cell`'s editor for a plain (non-extending, non-dragged) click — shared by the mouseup-commits-a-click path below and `handleCellDoubleClick`. No-ops if the cell isn't editable, or is (STILL — this check runs after `handleCellMouseDown`'s own blur-on-focus already had its chance to close it) the one being edited: `handleCellDoubleClick` has no `wasEditing` snapshot of its own to rely on, so this is what stops its second click's `dblclick` from clobbering a draft the reopen already produced. */
   function beginEditFromClick(cell: { rowId: string; columnId: string }): void {
@@ -1504,6 +1516,30 @@ export function DataGrid<TRow extends RowData>({
     );
   }
 
+  const summaryRows = useMemo(
+    () => (showTotals && hasColumnSummary ? tableRows.map((row) => row.original) : []),
+    [showTotals, hasColumnSummary, tableRows],
+  );
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- `pinnedCellProps` closes over `enableColumnResizing`/`leftPinnedOffsets`/`rightPinnedOffsets`/`columnSizing`, all listed explicitly below.
+  const totalsFooterCellPropsByColumn = useMemo(() => {
+    if (!showTotals || !hasColumnSummary) return undefined;
+    const map = new Map<string, { className: string; style?: CSSProperties }>();
+    for (const column of visibleColumns) {
+      const pinnedProps = pinnedCellProps(column, "header");
+      map.set(column.id, {
+        className: cn(
+          `${GRID_HEADER_BORDER_T} p-2 ${GRID_HEADER_WEIGHT}`,
+          alignClassName(column),
+          pinnedProps.className,
+          `sticky bottom-0 z-20 ${GRID_HEADER_BG}`,
+          column.cellClassName,
+        ),
+        style: pinnedProps.style,
+      });
+    }
+    return map;
+  }, [showTotals, hasColumnSummary, visibleColumns, enableColumnResizing, leftPinnedOffsets, rightPinnedOffsets, columnSizing]);
+
   // `showTotals`'s grand-total row -- sticky to the BOTTOM of the scroll
   // container (`bottom-0`, mirroring the header's own `top-0` stickiness),
   // so it stays visible while scrolling a tall grid instead of requiring a
@@ -1513,7 +1549,6 @@ export function DataGrid<TRow extends RowData>({
   // the bottom of the table regardless of where it appears in markup.
   function renderTotalsFooter(): ReactNode {
     if (!showTotals || !hasColumnSummary) return null;
-    const summaryRows = tableRows.map((row) => row.original);
     const leadingSpan = summaryLeadingCellSpan();
     const fillerClass = `sticky bottom-0 z-20 ${GRID_HEADER_BORDER_T} ${GRID_HEADER_BG} p-2`;
     return (
@@ -1521,19 +1556,9 @@ export function DataGrid<TRow extends RowData>({
         <tr data-testid="totals-row" className={dividerX}>
           {leadingSpan > 0 && <td colSpan={leadingSpan} className={fillerClass} />}
           {visibleColumns.map((column) => {
-            const pinnedProps = pinnedCellProps(column, "header");
+            const cellProps = totalsFooterCellPropsByColumn?.get(column.id);
             return (
-              <td
-                key={column.id}
-                className={cn(
-                  `${GRID_HEADER_BORDER_T} p-2 ${GRID_HEADER_WEIGHT}`,
-                  alignClassName(column),
-                  pinnedProps.className,
-                  `sticky bottom-0 z-20 ${GRID_HEADER_BG}`,
-                  column.cellClassName,
-                )}
-                style={pinnedProps.style}
-              >
+              <td key={column.id} className={cellProps?.className} style={cellProps?.style}>
                 {column.summary?.(summaryRows)}
               </td>
             );

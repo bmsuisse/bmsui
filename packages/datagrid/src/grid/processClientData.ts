@@ -1,5 +1,5 @@
 import type { SortKey } from "../filter/evaluate";
-import { compareSortKeys, evaluateFilter, getPathValue, makeSortKey } from "../filter/evaluate";
+import { compareSortKeys, compileFilter, getPathValue, makeSortKey } from "../filter/evaluate";
 import type { GridState, SortDescriptor } from "../filter/types";
 import { fieldKey } from "../filter/types";
 
@@ -54,7 +54,8 @@ export function processClientData<TRow>(
   data: readonly TRow[],
   state: GridState,
 ): ClientProcessingResult<TRow> {
-  const filtered = state.filter ? data.filter((row) => evaluateFilter(row, state.filter)) : data;
+  const matchesFilter = state.filter ? compileFilter<TRow>(state.filter) : undefined;
+  const filtered = matchesFilter ? data.filter(matchesFilter) : data;
   const sorted = state.sort.length > 0 ? sortRows(filtered, state.sort) : filtered;
   const start = state.page * state.pageSize;
   const rows = sorted.slice(start, start + state.pageSize);

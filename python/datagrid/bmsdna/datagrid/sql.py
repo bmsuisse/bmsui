@@ -205,6 +205,14 @@ def _build_composite(
     return combine(*parts, copy=False)
 
 
+def _is_empty_expr(column: exp.Column) -> exp.Condition:
+    return exp.or_(
+        exp.Is(this=column, expression=exp.Null()),
+        exp.EQ(this=column.copy(), expression=exp.Literal.string("")),
+        copy=False,
+    )
+
+
 def _build_leaf(node: FilterDescriptor, ctx: _Ctx) -> exp.Condition:
     column = _field_expr(node.field)
     op = node.operator
@@ -219,7 +227,7 @@ def _build_leaf(node: FilterDescriptor, ctx: _Ctx) -> exp.Condition:
     if op == "isNull":
         return exp.Is(this=column, expression=exp.Null())
     if op == "isNotNull":
-        return exp.not_(exp.Is(this=column, expression=exp.Null()))
+        return exp.not_(exp.Is(this=column, expression=exp.Null()), copy=False)
     if op == "isEmpty":
         # Known gap: only covers NULL and the empty string. evaluate.ts's
         # isEmptyValue and meili.py's `IS EMPTY` both also treat an empty
@@ -230,17 +238,14 @@ def _build_leaf(node: FilterDescriptor, ctx: _Ctx) -> exp.Condition:
         # this module has no signal here about whether a given column even
         # holds an array — so this is left NULL/''-only rather than guessing
         # a dialect-specific expression that might not apply.
-        return exp.or_(
-            exp.Is(this=column, expression=exp.Null()),
-            exp.EQ(this=column, expression=exp.Literal.string("")),
-        )
+        return _is_empty_expr(column)
     if op == "isNotEmpty":
         # exp.not_() (not the bare exp.Not(this=...) constructor) is required
         # here: it parenthesizes its argument when negating a combination
         # like the OR isEmpty produces above. exp.Not(this=...) does not, and
         # `NOT x IS NULL OR x = ''` means something entirely different from
         # `NOT (x IS NULL OR x = '')` — NOT binds tighter than OR in SQL.
-        return exp.not_(_build_leaf(node.model_copy(update={"operator": "isEmpty"}), ctx))
+        return exp.not_(_is_empty_expr(column), copy=False)
 
     if op == "eq":
         return exp.EQ(
@@ -324,13 +329,14 @@ def _build_leaf(node: FilterDescriptor, ctx: _Ctx) -> exp.Condition:
             # An explicit empty list: matches evaluateFilter, `notIn` is
             # true for any non-null row value, but still false for null
             # (SQL's NOT IN () is, per this contract, "everything not null").
-            return exp.not_(exp.Is(this=column, expression=exp.Null()))
+            return exp.not_(exp.Is(this=column, expression=exp.Null()), copy=False)
         ignore_case_list = ignore_case and all(isinstance(v, str) for v in values)
         return exp.not_(
             exp.In(
                 this=_maybe_lower(column, ignore_case_list),
                 expressions=[_maybe_lower(_bind(v, ctx), ignore_case_list) for v in values],
-            )
+            ),
+            copy=False,
         )
 
     if op in ("contains", "doesNotContain", "startsWith", "endsWith"):
@@ -341,13 +347,13 @@ def _build_leaf(node: FilterDescriptor, ctx: _Ctx) -> exp.Condition:
             # than interpolating e.g. the literal substring "None" — which is
             # what a naive f-string pattern would do for a `None` value.
             if op == "doesNotContain":
-                return exp.not_(exp.Is(this=column, expression=exp.Null()))
+                return exp.not_(exp.Is(this=column, expression=exp.Null()), copy=False)
             return exp.false()
         escaped = _escape_like_metacharacters(node.value, ctx.dialect_name)
         if op == "contains":
             return _like(column, f"%{escaped}%", ignore_case, ctx)
         if op == "doesNotContain":
-            return exp.not_(_like(column, f"%{escaped}%", ignore_case, ctx))
+            return exp.not_(_like(column, f"%{escaped}%", ignore_case, ctx), copy=False)
         if op == "startsWith":
             return _like(column, f"{escaped}%", ignore_case, ctx)
         return _like(column, f"%{escaped}", ignore_case, ctx)
@@ -363,6 +369,17 @@ def _apply_sort(query: exp.Select, sort: list[SortDescriptor]) -> exp.Select:
     return query
 
 
+@lru_cache(maxsize=128)
+def _parse_table(table: str, dialect: str | None) -> exp.Table:
+    try:
+        parsed = exp.to_table(table, dialect=dialect)
+    except SqlglotError as e:
+        raise ValueError(f"invalid table name: {table!r}") from e
+    if len(parsed.parts) > 3 or parsed.comments or parsed.alias:
+        raise ValueError(f"invalid table name: {table!r}")
+    return parsed
+
+
 def _table_expr(table: str, dialect: str | None, allowed_tables: Collection[str] | None) -> exp.Table:
     """Parses `table` (a trusted, developer-supplied name; never client input).
 
@@ -372,13 +389,7 @@ def _table_expr(table: str, dialect: str | None, allowed_tables: Collection[str]
     """
     if allowed_tables is not None and table not in allowed_tables:
         raise FieldNotAllowedError(f"table {table!r} is not allowed")
-    try:
-        parsed = exp.to_table(table, dialect=dialect)
-    except SqlglotError as e:
-        raise ValueError(f"invalid table name: {table!r}") from e
-    if len(parsed.parts) > 3 or parsed.comments or parsed.alias:
-        raise ValueError(f"invalid table name: {table!r}")
-    return parsed
+    return _parse_table(table, dialect).copy()
 
 
 def build_select(
@@ -419,12 +430,12 @@ def build_select(
     )
     validate_sort(sort, allowed_columns, max_fields=max_sort_fields, dotted_strings_are_paths=False)
     ctx = _Ctx(dialect)
-    query = exp.select("*").from_(_table_expr(table, dialect, allowed_tables))
+    query = exp.Select(expressions=[exp.Star()]).from_(_table_expr(table, dialect, allowed_tables), copy=False)
     if filter is not None:
         query = query.where(_build_condition(filter, ctx), copy=False)
     query = _apply_sort(query, sort)
-    query = query.offset(offset, copy=False).limit(limit, copy=False)
-    return query.sql(dialect=dialect), ctx.params
+    query = query.offset(exp.Literal.number(offset), copy=False).limit(exp.Literal.number(limit), copy=False)
+    return query.sql(dialect=dialect, copy=False), ctx.params
 
 
 def build_count(
@@ -449,7 +460,9 @@ def build_count(
         dotted_strings_are_paths=False,
     )
     ctx = _Ctx(dialect)
-    query = exp.select(exp.Count(this=exp.Star()).as_("cnt")).from_(_table_expr(table, dialect, allowed_tables))
+    query = exp.select(exp.Count(this=exp.Star()).as_("cnt")).from_(
+        _table_expr(table, dialect, allowed_tables), copy=False
+    )
     if filter is not None:
         query = query.where(_build_condition(filter, ctx), copy=False)
-    return query.sql(dialect=dialect), ctx.params
+    return query.sql(dialect=dialect, copy=False), ctx.params

@@ -198,7 +198,7 @@ export function SidebarNav({ children, className, style, ...rest }: SidebarNavPr
     if (!el) return;
     const update = () => setShowFade(el.scrollHeight - el.scrollTop - el.clientHeight > 1);
     update();
-    el.addEventListener("scroll", update);
+    el.addEventListener("scroll", update, { passive: true });
     const observer = new ResizeObserver(update);
     observer.observe(el);
     return () => {

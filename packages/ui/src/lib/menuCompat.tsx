@@ -9,6 +9,7 @@ import {
   type ReactElement,
   type ReactNode,
   useContext,
+  useMemo,
   useState,
 } from "react";
 import {
@@ -47,11 +48,12 @@ export function useMenuLevel(open: boolean | undefined, defaultOpen = false, onO
     setOpen(next),
   );
   const [options, setOptions] = useState<LevelOptions>({ loop: false, disabled: false });
+  const levelValue = useMemo(() => ({ open: isOpen, setOptions }), [isOpen]);
   return {
     rootProps: { open: isOpen, onOpenChange: dismiss.onOpenChange, loopFocus: options.loop, disabled: options.disabled },
     provide: (children: ReactNode) => (
       <DismissProvider value={dismiss.ref}>
-        <LevelContext.Provider value={{ open: isOpen, setOptions }}>{children}</LevelContext.Provider>
+        <LevelContext.Provider value={levelValue}>{children}</LevelContext.Provider>
       </DismissProvider>
     ),
   };
@@ -186,8 +188,9 @@ export const MenuRadioGroup = /* @__PURE__ */ forwardRef<
     asChild?: boolean;
   }
 >(function MenuRadioGroup({ value, onValueChange, asChild, children, ...props }, ref) {
+    const radioValue = useMemo(() => ({ value, onValueChange }), [value, onValueChange]);
     return (
-      <RadioContext.Provider value={{ value, onValueChange }}>
+      <RadioContext.Provider value={radioValue}>
       {/* Kept controlled: Radix's group never changes its own value. */}
       <Menu.RadioGroup ref={ref} value={value ?? null} {...props} {...slot(asChild, children)} />
     </RadioContext.Provider>

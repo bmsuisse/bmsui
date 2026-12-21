@@ -1,9 +1,11 @@
 import { getColumnValue } from "../column/types";
 import type { ColumnDef, EnumOption } from "../column/types";
 import { defaultFormat } from "../column/format";
-import { evaluateFilter } from "./evaluate";
+import { compileFilter } from "./evaluate";
 import { fieldKey, isCompositeFilterDescriptor } from "./types";
 import type { CompositeFilterDescriptor, FilterDescriptor } from "./types";
+
+const NUMERIC_COLLATOR = /* @__PURE__ */ new Intl.Collator(undefined, { numeric: true });
 
 type FilterNode = FilterDescriptor | CompositeFilterDescriptor;
 
@@ -44,10 +46,10 @@ export function facetedNumberValues<TRow>(
   column: ColumnDef<TRow>,
   filter: FilterNode | null | undefined,
 ): (number | null)[] {
-  const withoutSelf = withoutColumn(filter, column.id);
+  const matchesFilter = compileFilter<TRow>(withoutColumn(filter, column.id));
   const values: (number | null)[] = [];
   for (const row of data) {
-    if (!evaluateFilter(row, withoutSelf)) continue;
+    if (!matchesFilter(row)) continue;
     const raw = getColumnValue(column, row);
     if (typeof raw === "number") {
       values.push(Number.isFinite(raw) ? raw : null);
@@ -92,10 +94,10 @@ export function facetedSetOptions<TRow>(
   column: ColumnDef<TRow>,
   filter: FilterNode | null | undefined,
 ): FacetOption[] {
-  const withoutSelf = withoutColumn(filter, column.id);
+  const matchesFilter = compileFilter<TRow>(withoutColumn(filter, column.id));
   const counts = new Map<string, number>();
   for (const row of data) {
-    if (!evaluateFilter(row, withoutSelf)) continue;
+    if (!matchesFilter(row)) continue;
     const raw = getColumnValue(column, row);
     if (raw === null || raw === undefined) continue;
     const value = String(raw);
@@ -111,10 +113,10 @@ export function facetedSetOptions<TRow>(
     const unknown = [...counts]
       .filter(([value]) => !knownValues.has(value))
       .map(([value, count]) => ({ value, label: value, count }))
-      .sort((a, b) => a.label.localeCompare(b.label, undefined, { numeric: true }));
+      .sort((a, b) => NUMERIC_COLLATOR.compare(a.label, b.label));
     return [...known, ...unknown];
   }
   return [...counts]
     .map(([value, count]) => ({ value, label: defaultFormat(column, value) || value, count }))
-    .sort((a, b) => a.label.localeCompare(b.label, undefined, { numeric: true }));
+    .sort((a, b) => NUMERIC_COLLATOR.compare(a.label, b.label));
 }
