@@ -7,7 +7,6 @@ import { GridInlineError, type GridStatusLabels } from "../components/status";
 import { Checkbox } from "../components/ui/checkbox";
 import type { EditingCellContext } from "../edit/editingState";
 import { renderEditableCell } from "../edit/renderEditableCell";
-import { useIntegratedI18n } from "../i18n/locale";
 import type { Translate } from "../i18n/messages";
 import { ACTIVE_ROW_CLASS, activeRowProps } from "../lib/activeRow";
 import { SELECTION_COLUMN_WIDTH } from "../lib/structuralColumns";
@@ -35,6 +34,7 @@ interface TreeCellProps<TRow> {
   onToggle: () => void;
   onRetry: () => void;
   editingCtx: EditingCellContext<TRow> | undefined;
+  t: Translate;
 }
 
 function TreeCell<TRow>({
@@ -47,8 +47,8 @@ function TreeCell<TRow>({
   onToggle,
   onRetry,
   editingCtx,
+  t,
 }: TreeCellProps<TRow>): ReactElement {
-  const { t } = useIntegratedI18n();
   return (
     <div className="flex items-center gap-1" style={{ paddingLeft: flatRow.depth * indentSize }}>
       {flatRow.hasChildren ? (
@@ -266,6 +266,7 @@ function TreeGridRowImpl<TRow>({
               onToggle={() => onToggleRow(flatRow)}
               onRetry={() => onRetryRow(flatRow.row)}
               editingCtx={editingCtx}
+              t={t}
             />
           ) : (
             renderCell(column, flatRow.row, editingCtx)

@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { evaluateFilter } from "../../src/filter/evaluate";
+import { processClientData } from "../../src/grid/processClientData";
 import type { CompositeFilterDescriptor, FilterDescriptor } from "../../src/filter/types";
 
 interface Row {
@@ -244,6 +245,20 @@ describe("evaluateFilter: in / notIn", () => {
     expect(evaluateFilter(row, { field: "deletedAt", operator: "notIn", value: ["x"] })).toBe(
       false,
     );
+  });
+
+  it("processClientData rejects malformed non-array notIn values and accepts non-null rows for []", () => {
+    for (const badValue of [undefined, null, "Alice", 42]) {
+      const filter: FilterDescriptor = { field: "status", operator: "notIn", value: badValue };
+      expect(evaluateFilter(row, filter)).toBe(false);
+      expect(processClientData([row], { filter: { logic: "and", filters: [filter] }, sort: [], page: 0, pageSize: 10 }).rows).toEqual([]);
+    }
+    const emptyStatus: FilterDescriptor = { field: "status", operator: "notIn", value: [] };
+    expect(evaluateFilter(row, emptyStatus)).toBe(true);
+    expect(processClientData([row], { filter: { logic: "and", filters: [emptyStatus] }, sort: [], page: 0, pageSize: 10 }).rows).toEqual([row]);
+    const emptyDeleted: FilterDescriptor = { field: "deletedAt", operator: "notIn", value: [] };
+    expect(evaluateFilter(row, emptyDeleted)).toBe(false);
+    expect(processClientData([row], { filter: { logic: "and", filters: [emptyDeleted] }, sort: [], page: 0, pageSize: 10 }).rows).toEqual([]);
   });
 });
 

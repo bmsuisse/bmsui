@@ -40,7 +40,7 @@ const OPERATOR_SYMBOL: Record<Exclude<NumberOperator, "between">, string> = {
 
 const DEFAULT_OPERATOR: NumberOperator = "gt";
 
-const NUMBER_OPERATOR_VALUES: ReadonlySet<string> = new Set(NUMBER_OPERATORS.map((option) => option.value));
+const NUMBER_OPERATOR_VALUES: ReadonlySet<string> = /* @__PURE__ */ new Set(NUMBER_OPERATORS.map((option) => option.value));
 
 function isNumberOperator(operator: FilterOperator | undefined): operator is NumberOperator {
   return operator !== undefined && NUMBER_OPERATOR_VALUES.has(operator);

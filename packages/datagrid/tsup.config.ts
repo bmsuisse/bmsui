@@ -1,12 +1,15 @@
 import { defineConfig } from "tsup";
 
 export default defineConfig({
-  entry: ["src/index.ts"],
+  // One entry per source module (not only index.ts): esbuild then emits one small file per module and index.js
+  // only re-exports them. A bundler can put each module into the chunk of the app page that uses it, instead of
+  // pulling the whole package into one shared chunk.
+  entry: ["src/**/*.{ts,tsx}", "!src/**/*.{test,stories,spec}.{ts,tsx}", "!src/**/__tests__/**"],
+  dts: { entry: "src/index.ts" },
   format: ["esm"],
-  dts: true,
   sourcemap: true,
   clean: true,
-  splitting: false,
+  splitting: true,
   external: ["react", "react-dom"],
   // Hooks and event handlers need a client module; without the directive a Next/RSC server file importing the grid fails.
   banner: { js: '"use client";' },

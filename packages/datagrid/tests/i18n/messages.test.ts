@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { createTranslate, dateLocaleFor, formatMessage, interpolate, resolveLanguage } from "../../src/i18n/messages";
+import { dateLocaleFor } from "../../src/i18n/dateLocale";
+import { createTranslate, formatMessage, interpolate, resolveLanguage } from "../../src/i18n/messages";
 
 describe("resolveLanguage", () => {
   it("takes the language of a BCP 47 tag", () => {

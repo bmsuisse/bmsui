@@ -301,6 +301,224 @@ function evaluateLeaf<TRow>(row: TRow, filter: FilterDescriptor): boolean {
   }
 }
 
+function compareWithBound(rowValue: unknown, bound: SortKey): number | null {
+  if (bound.isDate || rowValue instanceof Date) {
+    const ta = toEpochMs(rowValue);
+    const tb = epochOf(bound);
+    return ta === null || tb === null ? null : ta - tb;
+  }
+  const na = normalizeForCompare(rowValue);
+  prepareOrderable(bound);
+  if (na === null || bound.norm === null) return null;
+  const numA = asFiniteNumber(na);
+  if (numA !== null && bound.num !== null) return numA - bound.num;
+  const sa = String(na);
+  const sb = (bound.str ??= String(bound.norm));
+  if (sa < sb) return -1;
+  if (sa > sb) return 1;
+  return 0;
+}
+
+function compileLeaf<TRow>(filter: FilterDescriptor): (row: TRow) => boolean {
+  const segments = fieldKey(filter.field).split(".");
+  const { operator, value, ignoreCase } = filter;
+
+  switch (operator) {
+    case "isNull":
+      return (row) => isNullish(getPathValue(row, segments));
+    case "isNotNull":
+      return (row) => !isNullish(getPathValue(row, segments));
+    case "isEmpty":
+      return (row) => isEmptyValue(getPathValue(row, segments));
+    case "isNotEmpty":
+      return (row) => !isEmptyValue(getPathValue(row, segments));
+
+    case "eq":
+    case "neq": {
+      const targetLower = ignoreCase && typeof value === "string" ? value.toLowerCase() : undefined;
+      const boundKey = makeSortKey(value);
+      const match = (rowValue: unknown): boolean => {
+        if (targetLower !== undefined && typeof rowValue === "string") {
+          return rowValue.toLowerCase() === targetLower;
+        }
+        if (rowValue === value) return true;
+        return compareWithBound(rowValue, boundKey) === 0;
+      };
+      return operator === "eq"
+        ? (row) => {
+            const rowValue = getPathValue(row, segments);
+            return !isNullish(rowValue) && match(rowValue);
+          }
+        : (row) => {
+            const rowValue = getPathValue(row, segments);
+            return !isNullish(rowValue) && !match(rowValue);
+          };
+    }
+
+    case "lt":
+    case "lte":
+    case "gt":
+    case "gte": {
+      const boundKey = makeSortKey(value);
+      if (operator === "lt") {
+        return (row) => {
+          const cmp = compareWithBound(getPathValue(row, segments), boundKey);
+          return cmp !== null && cmp < 0;
+        };
+      }
+      if (operator === "lte") {
+        return (row) => {
+          const cmp = compareWithBound(getPathValue(row, segments), boundKey);
+          return cmp !== null && cmp <= 0;
+        };
+      }
+      if (operator === "gt") {
+        return (row) => {
+          const cmp = compareWithBound(getPathValue(row, segments), boundKey);
+          return cmp !== null && cmp > 0;
+        };
+      }
+      return (row) => {
+        const cmp = compareWithBound(getPathValue(row, segments), boundKey);
+        return cmp !== null && cmp >= 0;
+      };
+    }
+
+    case "between": {
+      if (!isTwoElementArray(value)) return () => false;
+      const boundA = makeSortKey(value[0]);
+      const boundB = makeSortKey(value[1]);
+      return (row) => {
+        const rowValue = getPathValue(row, segments);
+        if (isNullish(rowValue)) return false;
+        const cmpA = compareWithBound(rowValue, boundA);
+        if (cmpA === null) return false;
+        const cmpB = compareWithBound(rowValue, boundB);
+        if (cmpB === null) return false;
+        return (cmpA >= 0 && cmpB <= 0) || (cmpA <= 0 && cmpB >= 0);
+      };
+    }
+
+    case "in":
+    case "notIn": {
+      if (!Array.isArray(value)) {
+        return () => false;
+      }
+      if (value.length === 0) {
+        return operator === "in" ? () => false : (row) => !isNullish(getPathValue(row, segments));
+      }
+      const hasDate = value.some((candidate) => candidate instanceof Date);
+      const exactSet = !ignoreCase && !hasDate ? new Set<unknown>(value) : undefined;
+      const lowerStringSet =
+        ignoreCase && !hasDate
+          ? new Set(value.filter((candidate): candidate is string => typeof candidate === "string").map((c) => c.toLowerCase()))
+          : undefined;
+      const allStrings = !value.some((candidate) => typeof candidate !== "string");
+      const allFiniteNumbers = value.every((candidate) => typeof candidate === "number" && Number.isFinite(candidate));
+      const finiteNumSet = allFiniteNumbers ? new Set<number>(value as number[]) : undefined;
+      const anyNumericCandidate = value.some(
+        (candidate) =>
+          typeof candidate === "number" ||
+          typeof candidate === "boolean" ||
+          (typeof candidate === "string" && asFiniteNumber(candidate) !== null),
+      );
+      const match = (rowValue: unknown): boolean => {
+        if (finiteNumSet && typeof rowValue === "number" && Number.isFinite(rowValue)) {
+          return finiteNumSet.has(rowValue);
+        }
+        if (!(rowValue instanceof Date)) {
+          if (exactSet?.has(rowValue)) return true;
+          if (lowerStringSet && typeof rowValue === "string" && lowerStringSet.has(rowValue.toLowerCase())) {
+            return true;
+          }
+          if (!hasDate && allStrings && !anyNumericCandidate && typeof rowValue === "string" && asFiniteNumber(rowValue) === null) {
+            return false;
+          }
+        }
+        return value.some((candidate) => valuesEqual(rowValue, candidate, ignoreCase));
+      };
+      return operator === "in"
+        ? (row) => {
+            const rowValue = getPathValue(row, segments);
+            return !isNullish(rowValue) && match(rowValue);
+          }
+        : (row) => {
+            const rowValue = getPathValue(row, segments);
+            return !isNullish(rowValue) && !match(rowValue);
+          };
+    }
+
+    case "contains": {
+      if (typeof value !== "string") return () => false;
+      const needle = ignoreCase ? value.toLowerCase() : value;
+      return (row) => {
+        const rowValue = getPathValue(row, segments);
+        if (typeof rowValue !== "string") return false;
+        return (ignoreCase ? rowValue.toLowerCase() : rowValue).includes(needle);
+      };
+    }
+    case "doesNotContain": {
+      if (typeof value !== "string") return (row) => !isNullish(getPathValue(row, segments));
+      const needle = ignoreCase ? value.toLowerCase() : value;
+      return (row) => {
+        const rowValue = getPathValue(row, segments);
+        if (isNullish(rowValue)) return false;
+        if (typeof rowValue !== "string") return true;
+        return !(ignoreCase ? rowValue.toLowerCase() : rowValue).includes(needle);
+      };
+    }
+    case "startsWith": {
+      if (typeof value !== "string") return () => false;
+      const needle = ignoreCase ? value.toLowerCase() : value;
+      return (row) => {
+        const rowValue = getPathValue(row, segments);
+        if (typeof rowValue !== "string") return false;
+        return (ignoreCase ? rowValue.toLowerCase() : rowValue).startsWith(needle);
+      };
+    }
+    case "endsWith": {
+      if (typeof value !== "string") return () => false;
+      const needle = ignoreCase ? value.toLowerCase() : value;
+      return (row) => {
+        const rowValue = getPathValue(row, segments);
+        if (typeof rowValue !== "string") return false;
+        return (ignoreCase ? rowValue.toLowerCase() : rowValue).endsWith(needle);
+      };
+    }
+  }
+}
+
+/**
+ * Compiles a filter tree once into a row predicate so hot loops avoid
+ * re-splitting field paths, lowercasing needles, and scanning `in`/`notIn`
+ * arrays on every row. Internal helper — not re-exported from `src/index.ts`.
+ */
+export function compileFilter<TRow>(
+  filter: CompositeFilterDescriptor | FilterDescriptor | null | undefined,
+): (row: TRow) => boolean {
+  if (!filter) return () => true;
+  if (isCompositeFilterDescriptor(filter)) {
+    const children = filter.filters.map((child) => compileFilter<TRow>(child));
+    if (filter.logic === "and") {
+      if (children.length === 0) return () => true;
+      return (row) => {
+        for (let i = 0; i < children.length; i++) {
+          if (!children[i]!(row)) return false;
+        }
+        return true;
+      };
+    }
+    if (children.length === 0) return () => false;
+    return (row) => {
+      for (let i = 0; i < children.length; i++) {
+        if (children[i]!(row)) return true;
+      }
+      return false;
+    };
+  }
+  return compileLeaf<TRow>(filter);
+}
+
 /**
  * Evaluates a filter tree (leaf or composite, or `null`/`undefined` for "no
  * filter") against a single row. Used by `<DataGrid>` in `"client"` mode;

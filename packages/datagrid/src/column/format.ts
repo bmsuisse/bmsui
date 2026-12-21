@@ -1,5 +1,5 @@
 import { parseISO } from "date-fns";
-import type { ColumnAlign, ColumnDef } from "./types";
+import type { ColumnAlign, ColumnDef, EnumOption } from "./types";
 
 /** The default horizontal alignment for a column, based purely on its `type`. */
 export function defaultAlign<TRow>(column: ColumnDef<TRow>): ColumnAlign {
@@ -125,6 +125,41 @@ function currencyFormatter(currency: string): Intl.NumberFormat {
   return formatter;
 }
 
+let defaultNumberFormatter: Intl.NumberFormat | undefined;
+function numberFormatter(): Intl.NumberFormat {
+  return (defaultNumberFormatter ??= new Intl.NumberFormat());
+}
+
+let defaultDateFormatter: Intl.DateTimeFormat | undefined;
+function dateFormatter(): Intl.DateTimeFormat {
+  return (defaultDateFormatter ??= new Intl.DateTimeFormat());
+}
+
+let defaultDateTimeFormatter: Intl.DateTimeFormat | undefined;
+function dateTimeFormatter(): Intl.DateTimeFormat {
+  return (defaultDateTimeFormatter ??= new Intl.DateTimeFormat(undefined, {
+    year: "numeric",
+    month: "numeric",
+    day: "numeric",
+    hour: "numeric",
+    minute: "numeric",
+    second: "numeric",
+  }));
+}
+
+const enumLabelCaches = /* @__PURE__ */ new WeakMap<readonly EnumOption[], Map<string, string>>();
+function enumLabelMap(options: readonly EnumOption[]): Map<string, string> {
+  let map = enumLabelCaches.get(options);
+  if (!map) {
+    map = new Map();
+    for (const option of options) {
+      if (!map.has(option.value)) map.set(option.value, option.label);
+    }
+    enumLabelCaches.set(options, map);
+  }
+  return map;
+}
+
 /**
  * Renders a raw cell value as a display string, using the type-appropriate
  * default formatter for `column.type`. Columns with a custom `cell` render
@@ -139,7 +174,7 @@ export function defaultFormat<TRow>(column: ColumnDef<TRow>, value: unknown): st
 
     case "number": {
       const num = toNumber(value);
-      return num === null ? String(value) : num.toLocaleString();
+      return num === null ? String(value) : numberFormatter().format(num);
     }
 
     case "currency": {
@@ -150,12 +185,12 @@ export function defaultFormat<TRow>(column: ColumnDef<TRow>, value: unknown): st
 
     case "date": {
       const date = toDate(value);
-      return date === null ? String(value) : date.toLocaleDateString();
+      return date === null ? String(value) : dateFormatter().format(date);
     }
 
     case "datetime": {
       const date = toDate(value);
-      return date === null ? String(value) : date.toLocaleString();
+      return date === null ? String(value) : dateTimeFormatter().format(date);
     }
 
     case "boolean": {
@@ -174,8 +209,8 @@ export function defaultFormat<TRow>(column: ColumnDef<TRow>, value: unknown): st
     }
 
     case "enum": {
-      const match = column.options.find((option) => option.value === String(value));
-      return match ? match.label : String(value);
+      const key = String(value);
+      return enumLabelMap(column.options).get(key) ?? key;
     }
   }
 }

@@ -130,26 +130,29 @@ export function SelectionOverlay({
   const { t } = useIntegratedI18n();
   const [geometry, setGeometry] = useState<OverlayGeometry>(EMPTY_GEOMETRY);
 
+  const hasAnyOverlay = range !== undefined || fillPreviewRange !== undefined || fillOptions !== undefined;
+
   // Read fresh inside the effects below via a ref, not as a dependency of the
   // listener effects — see those effects' own docs for why they must not
   // resubscribe on every `range`/`fillPreviewRange` change.
   const recomputeRef = useRef<() => void>(() => {});
   recomputeRef.current = () => {
     const container = containerRef.current;
-    let next = EMPTY_GEOMETRY;
-    if (container) {
-      const rect = range ? computeRangeRect(container, range) : undefined;
-      const isMultiCell = range && (range.anchor.rowId !== range.focus.rowId || range.anchor.columnId !== range.focus.columnId);
-      next = {
-        rect,
-        anchorRect:
-          rect && isMultiCell && range
-            ? computeRangeRect(container, { anchor: range.anchor, focus: range.anchor })
-            : undefined,
-        previewRect: fillPreviewRange ? computeRangeRect(container, fillPreviewRange) : undefined,
-        optionsRect: fillOptions ? computeRangeRect(container, fillOptions.range) : undefined,
-      };
+    if (!hasAnyOverlay || !container) {
+      setGeometry((prev) => (prev === EMPTY_GEOMETRY ? prev : EMPTY_GEOMETRY));
+      return;
     }
+    const rect = range ? computeRangeRect(container, range) : undefined;
+    const isMultiCell = range && (range.anchor.rowId !== range.focus.rowId || range.anchor.columnId !== range.focus.columnId);
+    const next: OverlayGeometry = {
+      rect,
+      anchorRect:
+        rect && isMultiCell && range
+          ? computeRangeRect(container, { anchor: range.anchor, focus: range.anchor })
+          : undefined,
+      previewRect: fillPreviewRange ? computeRangeRect(container, fillPreviewRange) : undefined,
+      optionsRect: fillOptions ? computeRangeRect(container, fillOptions.range) : undefined,
+    };
     setGeometry((prev) => (geometryEqual(prev, next) ? prev : next));
   };
 
@@ -160,6 +163,10 @@ export function SelectionOverlay({
   // isolated component rather than trying to enumerate every input that
   // could move a cell.
   useLayoutEffect(() => {
+    if (!hasAnyOverlay) {
+      setGeometry((prev) => (prev === EMPTY_GEOMETRY ? prev : EMPTY_GEOMETRY));
+      return;
+    }
     recomputeRef.current();
   });
 
@@ -172,6 +179,13 @@ export function SelectionOverlay({
   const observerRef = useRef<ResizeObserver | null>(null);
   const observedRef = useRef<Element[]>([]);
   useLayoutEffect(() => {
+    if (!hasAnyOverlay) {
+      if (observedRef.current.length > 0) {
+        observerRef.current?.disconnect();
+        observedRef.current = [];
+      }
+      return;
+    }
     const container = containerRef.current;
     if (!container || typeof ResizeObserver === "undefined") return;
     const elements = collectObservedElements(container, range);
@@ -207,6 +221,7 @@ export function SelectionOverlay({
   // of an all-unpinned selection, since that math already cancels out scroll
   // on its own.
   useLayoutEffect(() => {
+    if (!hasAnyOverlay) return;
     const container = containerRef.current;
     if (!container) return;
     function handleScroll(): void {
@@ -214,8 +229,8 @@ export function SelectionOverlay({
     }
     container.addEventListener("scroll", handleScroll, { passive: true });
     return () => container.removeEventListener("scroll", handleScroll);
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- deliberately only resubscribes when the container itself changes identity, not on every range/fillPreviewRange change; `recomputeRef.current` is reassigned above on every render and read fresh from inside the listener.
-  }, [containerRef.current]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- deliberately only resubscribes when the container or overlay presence changes, not on every range/fillPreviewRange change; `recomputeRef.current` is reassigned above on every render and read fresh from inside the listener.
+  }, [containerRef.current, hasAnyOverlay]);
 
   const { rect, anchorRect, previewRect, optionsRect } = geometry;
   if (!rect) return null;

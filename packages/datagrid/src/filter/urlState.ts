@@ -10,7 +10,7 @@ export type GridStateSearch<P extends string = ""> = { [K in `${P}f`]?: FilterTu
   [K in `${P}s`]?: SortTuple[];
 };
 
-const OPERATORS: ReadonlySet<string> = new Set(FILTER_OPERATORS);
+const OPERATORS: ReadonlySet<string> = /* @__PURE__ */ new Set(FILTER_OPERATORS);
 const isPrimitive = (value: unknown): boolean => ["string", "number", "boolean"].includes(typeof value);
 
 function decodeFilter(raw: unknown): FilterDescriptor | null {

@@ -1,6 +1,6 @@
 import type { ColumnDef } from "../column/types";
 import { getColumnValue } from "../column/types";
-import { evaluateFilter } from "../filter/evaluate";
+import { compileFilter } from "../filter/evaluate";
 import type { GridState } from "../filter/types";
 import { fieldKey, leafFilters } from "../filter/types";
 import { processClientData } from "../grid/processClientData";
@@ -52,42 +52,63 @@ export function filterSortTree<TRow>(
     }
     return record;
   };
+  const hasSort = state.sort.length > 0;
+  const matchesFilter = state.filter ? compileFilter<Projected<TRow>>(state.filter) : undefined;
   const sortState: GridState = { filter: null, sort: state.sort, page: 0, pageSize: Number.MAX_SAFE_INTEGER };
-  const sortSiblings = (rows: TRow[]): TRow[] =>
-    state.sort.length > 0 && rows.length > 1
+  const sortProjected = (records: Projected<TRow>[]): TRow[] =>
+    hasSort && records.length > 1
+      ? processClientData(records, sortState).rows.map((record) => record[SOURCE_ROW])
+      : records.map((record) => record[SOURCE_ROW]);
+  const sortUnprojected = (rows: TRow[]): TRow[] =>
+    hasSort && rows.length > 1
       ? processClientData(rows.map(project), sortState).rows.map((record) => record[SOURCE_ROW])
       : rows;
 
   const outChildren = new Map<string, TRow[]>();
   const expandedIds = new Set<string>();
 
-  const childrenOf = (row: TRow): TRow[] => childrenMap?.get(getRowId(row)) ?? getChildren(row) ?? [];
+  const childrenOf = (row: TRow, id: string): TRow[] => childrenMap?.get(id) ?? getChildren(row) ?? [];
 
   // The whole subtree, unfiltered but sorted.
-  function keepAll(row: TRow): void {
-    const children = childrenOf(row);
+  function keepAll(id: string, children: TRow[]): void {
     if (children.length === 0) return;
-    outChildren.set(getRowId(row), sortSiblings(children));
-    children.forEach(keepAll);
-  }
-
-  // Returns whether `row` stays.
-  function visit(row: TRow): boolean {
-    const id = getRowId(row);
-    const children = childrenOf(row);
-    const kept = children.filter(visit);
-    if (kept.length > 0) {
-      outChildren.set(id, sortSiblings(kept));
-      if (state.filter) expandedIds.add(id);
-      return true;
+    outChildren.set(id, sortUnprojected(children));
+    for (const child of children) {
+      const childId = getRowId(child);
+      keepAll(childId, childrenOf(child, childId));
     }
-    if (state.filter && !evaluateFilter(project(row), state.filter)) return false;
-    // A match whose own children don't match keeps them all (not opened), so
-    // its chevron still expands to something.
-    keepAll(row);
-    return true;
   }
 
-  const keptRoots = roots.filter(visit);
-  return { roots: sortSiblings(keptRoots), childrenMap: outChildren, expandedIds };
+  // Returns the projected record if `row` stays (reused by the parent's sibling sort), or null.
+  function visit(row: TRow): Projected<TRow> | null {
+    const id = getRowId(row);
+    const children = childrenOf(row, id);
+    const kept: Projected<TRow>[] = [];
+    for (const child of children) {
+      const keptChild = visit(child);
+      if (keptChild) kept.push(keptChild);
+    }
+    if (kept.length > 0) {
+      outChildren.set(id, sortProjected(kept));
+      if (matchesFilter) expandedIds.add(id);
+      return hasSort ? project(row) : ({ [SOURCE_ROW]: row } as Projected<TRow>);
+    }
+    if (matchesFilter) {
+      const projected = project(row);
+      if (!matchesFilter(projected)) return null;
+      // A match whose own children don't match keeps them all (not opened), so
+      // its chevron still expands to something.
+      keepAll(id, children);
+      return projected;
+    }
+    keepAll(id, children);
+    return hasSort ? project(row) : ({ [SOURCE_ROW]: row } as Projected<TRow>);
+  }
+
+  const keptRoots: Projected<TRow>[] = [];
+  for (const root of roots) {
+    const keptRoot = visit(root);
+    if (keptRoot) keptRoots.push(keptRoot);
+  }
+  return { roots: sortProjected(keptRoots), childrenMap: outChildren, expandedIds };
 }

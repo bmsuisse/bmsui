@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { ColumnDef } from "../column/types";
 import { getColumnValue } from "../column/types";
 import type { EditedRow, EditingOptions } from "./types";
@@ -93,10 +93,15 @@ export function useEditingState<TRow>(
   const [activeRowId, setActiveRowId] = useState<string | null>(null);
   const [autoFocusTarget, setAutoFocusTarget] = useState<{ rowId: string; columnId: string } | null>(null);
 
-  function activateRow(rowId: string, columnId: string): void {
+  const getRowIdRef = useRef(getRowId);
+  useLayoutEffect(() => {
+    getRowIdRef.current = getRowId;
+  });
+
+  const activateRow = useCallback((rowId: string, columnId: string): void => {
     setActiveRowId(rowId);
     setAutoFocusTarget({ rowId, columnId });
-  }
+  }, []);
 
   // Consumes `autoFocusTarget` exactly once, right after the render that
   // used it — NOT redundant with native `autoFocus` only firing on a DOM
@@ -109,8 +114,8 @@ export function useEditingState<TRow>(
     if (autoFocusTarget) setAutoFocusTarget(null);
   }, [autoFocusTarget]);
 
-  function commitEdit(column: ColumnDef<TRow>, row: TRow, value: unknown): void {
-    const rowId = getRowId(row);
+  const commitEdit = useCallback((column: ColumnDef<TRow>, row: TRow, value: unknown): void => {
+    const rowId = getRowIdRef.current(row);
     const baseline = getColumnValue(column, row);
     setPendingEdits((prev) => {
       const next = new Map(prev);
@@ -123,6 +128,7 @@ export function useEditingState<TRow>(
     });
     const message = column.validateEdit?.(value, row);
     setEditErrors((prev) => {
+      if (!message && !prev.get(rowId)?.has(column.id)) return prev;
       const next = new Map(prev);
       const rowErrors = new Map(next.get(rowId));
       if (message) rowErrors.set(column.id, message);
@@ -131,7 +137,7 @@ export function useEditingState<TRow>(
       else next.set(rowId, rowErrors);
       return next;
     });
-  }
+  }, []);
 
   async function handleSaveEdits(): Promise<void> {
     if (!editing || pendingEdits.size === 0) return;
@@ -216,9 +222,22 @@ export function useEditingState<TRow>(
     editing?.onDiscard?.();
   }
 
-  const ctx: EditingCellContext<TRow> | undefined = editing
-    ? { pendingEdits, editErrors, activeRowId, autoFocusTarget, getRowId, onEdit: commitEdit, onActivateRow: activateRow }
-    : undefined;
+  const hasEditing = Boolean(editing);
+  const ctx = useMemo<EditingCellContext<TRow> | undefined>(
+    () =>
+      hasEditing
+        ? {
+            pendingEdits,
+            editErrors,
+            activeRowId,
+            autoFocusTarget,
+            getRowId,
+            onEdit: commitEdit,
+            onActivateRow: activateRow,
+          }
+        : undefined,
+    [hasEditing, pendingEdits, editErrors, activeRowId, autoFocusTarget, getRowId, commitEdit, activateRow],
+  );
 
   // Reassigned every render (a plain statement, not an effect) so it's
   // already current by the time a `<DataGrid>`-style memoized cell closure
