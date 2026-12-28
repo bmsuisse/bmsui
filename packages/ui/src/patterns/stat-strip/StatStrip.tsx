@@ -95,20 +95,20 @@ export const StatStripItem = /* @__PURE__ */ forwardRef<HTMLLIElement, StatStrip
         : value;
     const inner = (
       <>
-        <span className="block line-clamp-2 text-[11px] font-medium uppercase tracking-wide text-muted-foreground">{label}</span>
+        <span className="block min-w-0 line-clamp-2 text-[11px] font-medium uppercase tracking-wide text-muted-foreground [overflow-wrap:anywhere]">{label}</span>
         {loading ? (
           <Skeleton role="status" aria-label={loadingLabel ?? text.loading} className="mt-1 h-6 w-16" />
         ) : (
           <span
             className={cn(
-              "-mx-1 block w-fit max-w-full break-words rounded-sm px-1 text-lg leading-tight font-semibold tabular-nums text-foreground",
+              "-mx-1 block w-fit min-w-0 max-w-full rounded-sm px-1 text-lg leading-tight font-semibold tabular-nums text-foreground [overflow-wrap:anywhere]",
               flashing ? "bg-primary/15 dark:bg-ring/25" : "bg-transparent transition-colors duration-700 ease-out motion-reduce:transition-none",
             )}
           >
             {displayValue}
           </span>
         )}
-        {sub ? <span className={cn("block break-words text-xs tabular-nums", TONE[tone])}>{sub}</span> : null}
+        {sub ? <span className={cn("block min-w-0 text-xs tabular-nums [overflow-wrap:anywhere]", TONE[tone])}>{sub}</span> : null}
       </>
     );
     const cell = "block w-full min-w-0 bg-background px-3 py-2 text-left";

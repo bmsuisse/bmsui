@@ -185,6 +185,7 @@ export function FacetGroup({
   const labels = useLabels(facetFilterLabelsFor, labelOverrides);
   const headingId = useId();
   const listId = useId();
+  const comboId = useId();
   const [expanded, setExpanded] = useState(false);
   const [query, setQuery] = useState("");
   const limit = facet.maxVisible ?? maxVisible;
@@ -249,7 +250,10 @@ export function FacetGroup({
       ) : isDateRange ? (
         <DateRangeFacetBody config={facet.dateRange} selected={selected} onSelectedChange={onSelectedChange} />
       ) : asDropdown ? (
-        <div className="px-1.5">
+        <div className="min-w-0 max-w-full px-1.5">
+          <label htmlFor={comboId} className="sr-only">
+            {facet.label}
+          </label>
           {(() => {
             const comboOptions = options.map((option) => ({
               value: option.value,
@@ -259,6 +263,7 @@ export function FacetGroup({
                 (option.count !== undefined ? ` (${formatCount(option.count)})` : ""),
             }));
             const shared = {
+              id: comboId,
               options: comboOptions,
               placeholder: labels.dropdownPlaceholder(facet.label),
               searchPlaceholder: labels.searchPlaceholder(facet.label),
@@ -328,7 +333,7 @@ export function FacetGroup({
         </ul>
       )}
       {searching && !asDropdown && visible.length === 0 && (
-        <p className="min-w-0 break-words px-1.5 text-muted-foreground text-sm [overflow-wrap:anywhere]">{labels.noMatches}</p>
+        <p className="min-w-0 px-1.5 text-muted-foreground text-sm [overflow-wrap:anywhere]">{labels.noMatches}</p>
       )}
       {!facet.render && !isBoolean && !isRange && !isDateRange && !asDropdown && canExpand && (
         <button
@@ -360,7 +365,7 @@ export function FacetGroup({
   return (
     <div role="group" aria-labelledby={headingId} className={cn("min-w-0 space-y-1.5", className)} data-facet={facet.key}>
       {/* A boolean facet's switch already carries the label; a heading above it would repeat it. */}
-      <div className={cn("flex min-h-6 items-center gap-1.5 px-1.5", isBoolean && "sr-only")}>
+      <div className={cn("flex min-h-6 min-w-0 items-center gap-1.5 px-1.5", isBoolean && "sr-only")}>
         {foldable ? (
           <button
             type="button"
@@ -403,7 +408,7 @@ export function FacetGroup({
             type="button"
             aria-label={labels.clearFacet(facet.label)}
             onClick={() => onSelectedChange([])}
-            className="shrink-0 rounded-[min(4px,var(--radius,0.625rem))] px-1 font-medium text-[11px] text-foreground/70 underline underline-offset-2 transition-[color,opacity] duration-150 starting:opacity-0 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none"
+            className="min-w-0 max-w-full truncate rounded-[min(4px,var(--radius,0.625rem))] px-1 font-medium text-[0.6875rem] text-foreground/70 underline underline-offset-2 transition-[color,opacity] duration-150 starting:opacity-0 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none"
           >
             {labels.clear}
           </button>

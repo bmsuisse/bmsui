@@ -102,11 +102,11 @@ export function RadioList<T extends string = string>({
               className={cn("mt-0.5 disabled:opacity-100 group-hover:enabled:border-muted-foreground", card && "focus-visible:ring-0 focus-visible:ring-offset-0")}
             />
             <span className="grid min-w-0 gap-0.5">
-              <span id={labelId} className="min-w-0 break-words font-medium leading-5 text-foreground [overflow-wrap:anywhere]">
+              <span id={labelId} className="min-w-0 font-medium leading-5 text-foreground [overflow-wrap:anywhere]">
                 {option.label}
               </span>
               {option.description ? (
-                <span id={descriptionId} className="min-w-0 break-words text-xs leading-4 text-muted-foreground [overflow-wrap:anywhere]">
+                <span id={descriptionId} className="min-w-0 text-xs leading-4 text-muted-foreground [overflow-wrap:anywhere]">
                   {option.description}
                 </span>
               ) : null}

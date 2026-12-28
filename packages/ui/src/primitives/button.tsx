@@ -15,13 +15,13 @@ export const buttonVariants = /* @__PURE__ */ cva(
     variants: {
       variant: {
         default:
-          "bg-primary text-primary-foreground hover:bg-primary/90 focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+          "bg-primary text-primary-foreground hover:bg-primary/90 focus-visible:ring-offset-2 focus-visible:ring-offset-background forced-colors:border forced-colors:border-[ButtonText]",
         outline:
           "border border-input bg-background hover:bg-foreground/5 hover:text-foreground",
         ghost: "hover:bg-accent hover:text-accent-foreground",
         destructive:
-          "bg-destructive text-destructive-foreground hover:bg-destructive/90",
-        secondary: "bg-muted text-foreground hover:bg-muted/80",
+          "bg-destructive text-destructive-foreground hover:bg-destructive/90 forced-colors:border forced-colors:border-[ButtonText]",
+        secondary: "bg-muted text-foreground hover:bg-muted/80 forced-colors:border forced-colors:border-[ButtonText]",
         link: "text-primary dark:text-ring underline-offset-4 hover:underline active:scale-100",
         // "Swiss design" red CTA, ported from akeneo_editor's old .btn-primary-swiss
         // naive-ui override. Relies on --color-swiss-primary/-hover and
@@ -36,7 +36,7 @@ export const buttonVariants = /* @__PURE__ */ cva(
         // `--primary` / `--ring` plus a soft ring-coloured glow (no fixed hue, so it follows each
         // brand). The sparkle icon (AiButton) carries the "AI" signal. Dark `--primary` stays navy,
         // so the solid fill and the text use `--ring` there (see the dark-mode foreground trap).
-        ai: `bg-primary text-primary-foreground dark:bg-ring dark:text-background ${AI_GLOW}`,
+        ai: `bg-primary text-primary-foreground dark:bg-ring dark:text-background forced-colors:border forced-colors:border-[ButtonText] ${AI_GLOW}`,
         "ai-subtle": `border border-transparent bg-ring/10 text-primary dark:text-ring ${AI_GLOW}`,
         "ai-ghost":
           "text-primary transition-shadow hover:bg-ring/10 hover:shadow-[0_0_16px_-2px_color-mix(in_oklab,var(--ring)_50%,transparent)] dark:text-ring",

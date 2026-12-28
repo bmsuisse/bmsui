@@ -83,7 +83,7 @@ export const StatusDot = ({
             className={cn("absolute inset-0 rounded-full opacity-0 motion-reduce:hidden", DOT_CLASSES[resolved])}
           />
         ) : null}
-        <span className={cn("relative inline-flex rounded-full", dot, DOT_CLASSES[resolved])} />
+        <span className={cn("relative inline-flex rounded-full forced-colors:border forced-colors:border-[CanvasText] forced-colors:bg-[Highlight]", dot, DOT_CLASSES[resolved])} />
       </span>
       {text != null ? <span className={cn(hideLabel && "sr-only")}>{text}</span> : null}
     </span>

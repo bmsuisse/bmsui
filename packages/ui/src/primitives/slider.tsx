@@ -73,10 +73,10 @@ export const Slider = /* @__PURE__ */ forwardRef<HTMLDivElement, SliderProps>(
         {...props}
       >
         <SliderPrimitive.Control className="relative flex w-full grow items-center data-[orientation=vertical]:h-full data-[orientation=vertical]:w-auto data-[orientation=vertical]:flex-col">
-          <SliderPrimitive.Track className="relative h-1.5 w-full grow overflow-hidden rounded-[var(--radius-pill,9999px)] bg-muted-foreground/20 ring-1 ring-inset ring-muted-foreground/70 data-[orientation=vertical]:h-full data-[orientation=vertical]:w-1.5">
+          <SliderPrimitive.Track className="relative h-1.5 w-full grow overflow-hidden rounded-[var(--radius-pill,9999px)] bg-muted-foreground/20 ring-1 ring-inset ring-muted-foreground/70 forced-colors:border forced-colors:border-[CanvasText] data-[orientation=vertical]:h-full data-[orientation=vertical]:w-1.5">
             <SliderPrimitive.Indicator
               className={cn(
-                "h-full bg-primary data-[orientation=vertical]:w-full dark:bg-accent",
+                "h-full bg-primary forced-colors:bg-[Highlight] data-[orientation=vertical]:w-full dark:bg-accent",
                 animated &&
                   "transition-[inset-inline-start,width,bottom,height] duration-150 ease-out group-active/slider:transition-none motion-reduce:transition-none",
               )}

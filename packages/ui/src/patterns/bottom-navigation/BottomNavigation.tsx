@@ -131,7 +131,7 @@ export const BottomNavigation = /* @__PURE__ */ forwardRef<HTMLElement, BottomNa
           className={cn(
             "relative flex h-8 w-14 max-w-full items-center justify-center rounded-[var(--radius-pill,9999px)]",
             animated && "transition-colors duration-150 ease-out motion-reduce:transition-none",
-            active && "bg-primary/10 dark:bg-ring/20",
+            active && "bg-primary/10 dark:bg-ring/20 forced-colors:border forced-colors:border-[Highlight]",
           )}
         >
           <Icon
@@ -145,11 +145,11 @@ export const BottomNavigation = /* @__PURE__ */ forwardRef<HTMLElement, BottomNa
           />
           {text !== null &&
             (text === "" ? (
-              <span aria-hidden className="absolute top-0 left-[calc(50%+9px)] size-2.5 rounded-full bg-red-600 ring-2 ring-background" />
+              <span aria-hidden className="absolute top-0 left-[calc(50%+9px)] size-2.5 rounded-full bg-red-600 ring-2 ring-background forced-colors:border forced-colors:border-[CanvasText] forced-colors:bg-[Highlight]" />
             ) : (
               <span
                 aria-hidden
-                className="absolute -top-1 left-[calc(50%+6px)] flex h-[18px] min-w-[18px] items-center justify-center rounded-[var(--radius-pill,9999px)] bg-red-700 px-1 text-[11px] leading-none font-semibold text-white tabular-nums ring-2 ring-background"
+                className="absolute -top-1 left-[calc(50%+6px)] flex min-h-[1.125rem] min-w-[1.125rem] items-center justify-center rounded-[var(--radius-pill,9999px)] bg-red-700 px-1 text-[0.6875rem] leading-none font-semibold text-white tabular-nums ring-2 ring-background forced-colors:border forced-colors:border-[CanvasText]"
               >
                 {text}
               </span>
@@ -157,8 +157,8 @@ export const BottomNavigation = /* @__PURE__ */ forwardRef<HTMLElement, BottomNa
         </span>
         <span
           className={cn(
-            "max-w-full truncate text-center leading-[14px]",
-            dense ? "text-[11px]" : "text-[13px]",
+            "max-w-full truncate text-center leading-[0.875rem]",
+            dense ? "text-[0.6875rem]" : "text-[0.8125rem]",
             active ? "font-semibold text-foreground" : "font-medium text-muted-foreground",
           )}
         >
@@ -266,7 +266,7 @@ export const BottomNavigationAction = /* @__PURE__ */ forwardRef<HTMLButtonEleme
       type="button"
       aria-label={label}
       className={cn(
-        "flex size-[52px] shrink-0 touch-manipulation items-center justify-center rounded-[var(--radius-pill,9999px)] bg-primary text-primary-foreground shadow-sm outline-none transition-colors active:opacity-80",
+        "flex size-[52px] shrink-0 touch-manipulation items-center justify-center rounded-[var(--radius-pill,9999px)] bg-primary text-primary-foreground shadow-sm outline-none transition-colors active:opacity-80 forced-colors:border-2 forced-colors:border-[ButtonText]",
         "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
         "disabled:opacity-50",
         className,

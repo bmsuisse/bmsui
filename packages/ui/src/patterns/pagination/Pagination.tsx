@@ -162,7 +162,7 @@ export function Pagination({
     <nav
       aria-label={l.nav}
       data-testid="pagination"
-      className={cn("flex min-w-0 flex-wrap items-center justify-between gap-x-3 gap-y-2 text-[13px]", className)}
+      className={cn("flex min-w-0 flex-wrap items-center justify-between gap-x-3 gap-y-2 text-[0.8125rem]", className)}
       {...props}
     >
       <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2 text-muted-foreground sm:gap-4">
@@ -198,7 +198,7 @@ export function Pagination({
           </div>
         ) : null}
       </div>
-      <div className="ml-auto flex items-center gap-0.5">
+      <div className="ml-auto flex max-w-full flex-wrap items-center justify-end gap-0.5">
         <button
           type="button"
           onClick={() => go(current - 1)}

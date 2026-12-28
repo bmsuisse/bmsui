@@ -104,7 +104,7 @@ export const CollapsibleSection = ({
         {/* Content fades with the height: in ease-out, out ease-in (a touch faster, so it
             is gone before the box finishes closing). */}
         <div className="min-h-0 min-w-0 transition-opacity duration-200 ease-out group-data-[state=closed]/csc:opacity-0 group-data-[state=closed]/csc:duration-150 group-data-[state=closed]/csc:ease-in motion-reduce:transition-none">
-          <div className={cn("min-w-0 break-words [overflow-wrap:anywhere]", // Plain: indent 22px (16px chevron + 6px gap) so content lines up with the title.
+          <div className={cn("min-w-0 [overflow-wrap:anywhere]", // Plain: indent 22px (16px chevron + 6px gap) so content lines up with the title.
             card ? "border-t border-foreground/10 px-3 py-3 dark:border-border" : "pb-2 pl-[22px] pt-1", contentClassName)}>
             {children}
           </div>

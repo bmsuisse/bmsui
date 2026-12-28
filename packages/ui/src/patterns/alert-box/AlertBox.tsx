@@ -54,7 +54,7 @@ export const AlertBox = ({ variant, title, children, className, icon }: AlertBox
     <div className={cn("min-w-0 max-w-full rounded-md border p-3 text-sm", variantStyles[variant], MOTION_REVEAL_ENTER, className)}>
       <div className="flex min-w-0 flex-row items-start gap-2">
         {resolvedIcon != null && <span className="mt-0.5 shrink-0">{resolvedIcon}</span>}
-        <div className="flex min-w-0 flex-1 flex-col gap-1 break-words [overflow-wrap:anywhere]">
+        <div className="flex min-w-0 flex-1 flex-col gap-1 [overflow-wrap:anywhere]">
           {title && <p className="font-bold">{title}</p>}
           <div className="min-w-0">{children}</div>
         </div>

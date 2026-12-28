@@ -90,10 +90,10 @@ export const SelectGroup = /* @__PURE__ */ forwardRef<HTMLDivElement, ComponentP
 export const SelectValue = /* @__PURE__ */ forwardRef<
   HTMLSpanElement,
   Omit<ComponentPropsWithoutRef<"span">, "children"> & { placeholder?: ReactNode; children?: ReactNode }
->(function SelectValue({ placeholder, children, ...props }, ref) {
+>(function SelectValue({ placeholder, children, className, ...props }, ref) {
   const { labels } = useSelect();
   return (
-    <SelectPrimitive.Value ref={ref} {...props}>
+    <SelectPrimitive.Value ref={ref} className={cn("min-w-0 max-w-full truncate", className)} {...props}>
       {children ?? ((value: string | null) => (value == null || value === "" ? placeholder : (labels.get(value) ?? null)))}
     </SelectPrimitive.Value>
   );
@@ -113,7 +113,7 @@ export const SelectTrigger = /* @__PURE__ */ forwardRef<HTMLButtonElement, Selec
         data-state={openState(open)}
         data-slot="select-trigger"
         className={cn(
-          "group flex w-full items-center justify-between whitespace-nowrap rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm transition-[color,background-color,border-color,box-shadow] duration-150 focus:outline-none focus:ring-1 focus:ring-ring aria-invalid:border-destructive aria-invalid:focus:ring-destructive disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none",
+          "group flex w-full min-w-0 max-w-full items-center justify-between overflow-hidden whitespace-nowrap rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm transition-[color,background-color,border-color,box-shadow] duration-150 focus:outline-none focus:ring-1 focus:ring-ring aria-invalid:border-destructive aria-invalid:focus:ring-destructive disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none",
           size === "sm" ? "h-8" : "h-9",
           className,
         )}
@@ -126,7 +126,7 @@ export const SelectTrigger = /* @__PURE__ */ forwardRef<HTMLButtonElement, Selec
                   {children}
                   <SelectPrimitive.Icon
                     render={
-                      <ChevronDownIcon className="h-4 w-4 opacity-50 transition-transform duration-150 ease-out group-data-[state=open]:rotate-180 motion-reduce:transition-none" />
+                      <ChevronDownIcon className="h-4 w-4 shrink-0 opacity-50 transition-transform duration-150 ease-out group-data-[state=open]:rotate-180 motion-reduce:transition-none" />
                     }
                   />
                 </>
