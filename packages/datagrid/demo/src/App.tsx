@@ -1411,7 +1411,7 @@ export function App(): ReactElement {
   const dataSource = useOrdersDataSource(engine);
 
   return (
-    <div className="mx-auto max-w-5xl p-6">
+    <main className="mx-auto max-w-5xl p-6">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-xl font-semibold">@bmsuisse/datagrid demo — orders</h1>
         <div className="flex shrink-0 items-center gap-2">
@@ -1577,6 +1577,6 @@ export function App(): ReactElement {
         &lt;TreeDataGrid&gt; groupBy + columnVisibility demo
       </h2>
       <TreeGroupingDemo />
-    </div>
+    </main>
   );
 }

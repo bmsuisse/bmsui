@@ -173,19 +173,25 @@ describe("TagCombobox ARIA wiring", () => {
     expect(input).not.toHaveAttribute("aria-controls");
   });
 
-  it("wraps grouped options in role=group with aria-labelledby and clamps listbox to available height", async () => {
+  it("wraps grouped options in role=group with aria-labelledby, keeps checkboxes outside role=listbox, and clamps container to available height", async () => {
     const grouped: ComboboxOption[] = [
       { value: "a", label: "Alpha", group: "Group One" },
       { value: "b", label: "Beta", group: "Group One" },
     ];
     render(<TagCombobox options={grouped} value={[]} onChange={vi.fn()} placeholder="Pick" />);
     await userEvent.click(screen.getByPlaceholderText("Pick"));
-    const listbox = await screen.findByRole("listbox", { name: "Pick" });
-    expect(listbox.className).toContain("var(--available-height");
-    const group = listbox.querySelector('[role="group"]');
+    const container = await screen.findByRole("group", { name: "Pick" });
+    expect(container.className).toContain("var(--available-height");
+    const group = container.querySelector('[role="group"]');
     expect(group).toBeInTheDocument();
     const labelledBy = group?.getAttribute("aria-labelledby");
     expect(labelledBy).toBeTruthy();
     expect(document.getElementById(labelledBy!)?.textContent).toBe("Group One");
+    const listbox = group!.querySelector('[role="listbox"]');
+    expect(listbox).toBeInTheDocument();
+    expect(listbox).toHaveAttribute("aria-labelledby", labelledBy);
+    expect(listbox).toHaveAttribute("aria-multiselectable", "true");
+    expect(listbox!.querySelector('input[type="checkbox"]')).toBeNull();
+    expect(group!.querySelector('input[type="checkbox"]')).toBeInTheDocument();
   });
 });

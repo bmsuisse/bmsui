@@ -313,7 +313,7 @@ describe("Combobox (grouped, multiple)", () => {
   it("renders a header for each group, before its members, in the array's order", async () => {
     render(<Combobox options={GROUPED_OPTIONS} groupLabels={GROUP_LABELS} value={[]} onChange={vi.fn()} multiple />);
     await userEvent.click(screen.getByRole("combobox"));
-    const listbox = await screen.findByRole("listbox");
+    const listbox = await screen.findByRole("group", { name: "Select…" });
     const rendered = Array.from(listbox.querySelectorAll("[role=option], [data-group-header]")).map(
       (el) => el.textContent,
     );
@@ -330,7 +330,7 @@ describe("Combobox (grouped, multiple)", () => {
   it("group headers stick to the top of the scrolling listbox with an opaque background", async () => {
     render(<Combobox options={GROUPED_OPTIONS} groupLabels={GROUP_LABELS} value={[]} onChange={vi.fn()} multiple />);
     await userEvent.click(screen.getByRole("combobox"));
-    const listbox = await screen.findByRole("listbox");
+    const listbox = await screen.findByRole("group", { name: "Select…" });
     const headers = Array.from(listbox.querySelectorAll("[data-group-header]"));
     expect(headers).toHaveLength(2);
     for (const header of headers) {
@@ -352,7 +352,7 @@ describe("Combobox (grouped, multiple)", () => {
     // every option in its group share one parent element.
     render(<Combobox options={GROUPED_OPTIONS} groupLabels={GROUP_LABELS} value={[]} onChange={vi.fn()} multiple />);
     await userEvent.click(screen.getByRole("combobox"));
-    const listbox = await screen.findByRole("listbox");
+    const listbox = await screen.findByRole("group", { name: "Select…" });
     const teamAHeader = Array.from(listbox.querySelectorAll("[data-group-header]")).find(
       (el) => el.textContent === "Team A",
     );
@@ -436,7 +436,7 @@ describe("Combobox (grouped, multiple)", () => {
     render(<Combobox options={GROUPED_OPTIONS} groupLabels={GROUP_LABELS} value={[]} onChange={vi.fn()} multiple />);
     await userEvent.click(screen.getByRole("combobox"));
     await userEvent.click(groupCheckbox("Select all of Team A"));
-    expect(screen.getByRole("listbox")).toBeInTheDocument();
+    expect(screen.getByRole("group", { name: "Select…" })).toBeInTheDocument();
   });
 
   it("shows the group's label instead of a count when exactly that group is fully selected", () => {

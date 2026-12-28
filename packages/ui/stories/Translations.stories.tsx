@@ -62,7 +62,7 @@ export const Languages: Story = {
           </div>
           <ActiveLocale />
           <Pagination page={page} onPageChange={setPage} totalItems={1234} pageSize={25} pageSizeOptions={[10, 25, 50]} onPageSizeChange={() => {}} />
-          <SearchBar value="" onChange={() => {}} />
+          <SearchBar value="" onChange={() => {}} aria-label="Search" />
           <Combobox multiple options={options} value={value} onChange={setValue} />
           <DateInput value={date} onValueChange={setDate} />
           <FileInput files={files} onFilesChange={setFiles} multiple />

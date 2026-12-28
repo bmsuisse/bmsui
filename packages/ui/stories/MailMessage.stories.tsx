@@ -93,7 +93,9 @@ export const Thread: Story = {
   render: () => (
     <div className="flex flex-col gap-3">
       <MailMessage direction="inbound" sender={{ name: "Anna Keller" }} time={T}>Guten Tag, bitte um Offerte.</MailMessage>
-      <MailEvent time={T}>Bob Muster assigned this to himself</MailEvent>
+      <ul className="m-0 list-none p-0">
+        <MailEvent time={T}>Bob Muster assigned this to himself</MailEvent>
+      </ul>
       <MailMessage direction="outbound" sender={{ name: "Bob Muster" }} time={T}>Gerne, anbei.</MailMessage>
     </div>
   ),

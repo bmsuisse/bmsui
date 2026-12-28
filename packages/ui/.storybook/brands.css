@@ -91,6 +91,7 @@ html[data-brand="procasa"] {
   --popover-foreground: oklch(0.17 0.005 55);
   --muted: oklch(0.94 0.008 80);
   --muted-foreground: oklch(0.46 0.015 70);
+  --destructive: oklch(0.52 0.21 27);
   --border: oklch(0.88 0.008 80);
   --input: oklch(0.88 0.008 80);
   --accent: oklch(0.54 0.08 72);
@@ -253,7 +254,7 @@ html[data-brand="bmn"].dark {
   --muted-foreground: #aaa5a2;
   --border: #3a3836;
   --input: #4a4744;
-  --destructive: #e8574d;
+  --destructive: #ec6a61;
   --destructive-foreground: #1c1b1a;
   --sidebar: #262524;
   --chart-1: #ff7a3d;

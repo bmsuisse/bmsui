@@ -19,10 +19,36 @@ type Story = StoryObj;
 export const BusinessUnits: Story = {
   render: () => {
     const [value, setValue] = useState<string | null>("lausanne");
-    return <div className="w-80 max-w-full"><TreeSelect nodes={nodes} value={value} onChange={setValue} placeholder="Business unit" /></div>;
+    return (
+      <div className="w-80 max-w-full">
+        <label htmlFor="story-treeselect-bu" className="sr-only">Business unit</label>
+        <TreeSelect id="story-treeselect-bu" nodes={nodes} value={value} onChange={setValue} placeholder="Business unit" />
+      </div>
+    );
   },
 };
 
-export const Empty: Story = { render: () => <div className="w-80 max-w-full"><TreeSelect nodes={[]} value={null} onChange={() => {}} /></div> };
-export const Loading: Story = { render: () => <div className="w-80 max-w-full"><TreeSelect nodes={[]} value={null} onChange={() => {}} loading /></div> };
-export const Failed: Story = { render: () => <div className="w-80 max-w-full"><TreeSelect nodes={[]} value={null} onChange={() => {}} errorMessage="Could not load business units" onRetry={() => {}} /></div> };
+export const Empty: Story = {
+  render: () => (
+    <div className="w-80 max-w-full">
+      <label htmlFor="story-treeselect-empty" className="sr-only">Business unit</label>
+      <TreeSelect id="story-treeselect-empty" nodes={[]} value={null} onChange={() => {}} />
+    </div>
+  ),
+};
+export const Loading: Story = {
+  render: () => (
+    <div className="w-80 max-w-full">
+      <label htmlFor="story-treeselect-loading" className="sr-only">Business unit</label>
+      <TreeSelect id="story-treeselect-loading" nodes={[]} value={null} onChange={() => {}} loading />
+    </div>
+  ),
+};
+export const Failed: Story = {
+  render: () => (
+    <div className="w-80 max-w-full">
+      <label htmlFor="story-treeselect-failed" className="sr-only">Business unit</label>
+      <TreeSelect id="story-treeselect-failed" nodes={[]} value={null} onChange={() => {}} errorMessage="Could not load business units" onRetry={() => {}} />
+    </div>
+  ),
+};

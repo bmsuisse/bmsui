@@ -206,10 +206,10 @@ function Controls() {
         </Section>
         <Section title="Fields">
           <Input placeholder="Text field" className="w-56" />
-          <Input defaultValue="With a value" className="w-56" />
+          <Input defaultValue="With a value" aria-label="Text with value" className="w-56" />
           <Input aria-invalid placeholder="Invalid" className="w-56" />
           <Select defaultValue="all">
-            <SelectTrigger className="w-44">
+            <SelectTrigger aria-label="Segment" className="w-44">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>

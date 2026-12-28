@@ -72,7 +72,7 @@ export const LongUnbrokenText: Story = {
       </ChatMessage>
       <ChatMessage role="assistant" name="Assistant" avatar>
         Supercalifragilisticexpialidocious_Donaudampfschifffahrtsgesellschaftskapitaensmuetze_0123456789012345678901234567890
-        <pre className="mt-2 rounded-md bg-muted p-2 text-xs">{"const wide = 'this code line is much wider than a phone screen can show without scrolling';"}</pre>
+        <pre tabIndex={0} className="mt-2 rounded-md bg-muted p-2 text-xs">{"const wide = 'this code line is much wider than a phone screen can show without scrolling';"}</pre>
       </ChatMessage>
     </div>
   ),
