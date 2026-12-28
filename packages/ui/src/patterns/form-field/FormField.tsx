@@ -67,8 +67,8 @@ export function FormField({
     : children;
 
   return (
-    <div className={cn("flex flex-col gap-1.5 [overflow-wrap:anywhere]", className)}>
-      <Label htmlFor={effectiveId}>
+    <div className={cn("flex min-w-0 flex-col gap-1.5 [overflow-wrap:anywhere]", className)}>
+      <Label htmlFor={effectiveId} className="min-w-0 break-words [overflow-wrap:anywhere]">
         {label}
         {required ? (
           <span className="text-red-700 dark:text-red-300" aria-hidden="true">
@@ -79,11 +79,11 @@ export function FormField({
       </Label>
       {child}
       {error ? (
-        <p id={messageId} className={cn("text-sm text-red-700 dark:text-red-300", MOTION_REVEAL_ENTER)}>
+        <p id={messageId} className={cn("min-w-0 break-words text-sm text-red-700 [overflow-wrap:anywhere] dark:text-red-300", MOTION_REVEAL_ENTER)}>
           {error}
         </p>
       ) : description ? (
-        <p id={messageId} className="text-sm text-muted-foreground">
+        <p id={messageId} className="min-w-0 break-words text-sm text-muted-foreground [overflow-wrap:anywhere]">
           {description}
         </p>
       ) : null}

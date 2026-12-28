@@ -65,6 +65,7 @@ describe("EmailAddressInput", () => {
     await user.type(screen.getByRole("textbox"), "nope{Enter}");
     const input = screen.getByRole("textbox");
     expect(input).toHaveAttribute("aria-invalid", "true");
+    expect(screen.getByRole("group").className).toContain("border-destructive");
     const msg = screen.getByText("Check the highlighted addresses.");
     expect(input.getAttribute("aria-describedby")).toContain(msg.id);
   });

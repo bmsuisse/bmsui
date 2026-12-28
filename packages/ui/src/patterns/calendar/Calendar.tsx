@@ -358,7 +358,7 @@ export function Calendar(props: CalendarProps): ReactElement {
                           aria-hidden="true"
                           className={cn(
                             "absolute bottom-1 left-1/2 h-1 w-1 -translate-x-1/2 rounded-full",
-                            selected ? "bg-primary-foreground" : "bg-foreground",
+                            selected ? "bg-primary-foreground dark:bg-accent-foreground" : "bg-foreground",
                           )}
                         />
                       ) : null}

@@ -104,7 +104,7 @@ export function SegmentedControl<T extends string = string>({
       data-testid={testId ?? "segmented-control"}
       onKeyDown={onKeyDown}
       className={cn(
-        "relative isolate items-center rounded-md bg-muted-foreground/10 p-0.5",
+        "relative isolate max-w-full items-center overflow-x-auto rounded-md bg-muted-foreground/10 p-0.5",
         fullWidth ? "flex w-full" : "inline-flex w-fit",
         sm ? "h-8" : "h-9",
         disabled && "opacity-50",
@@ -138,7 +138,7 @@ export function SegmentedControl<T extends string = string>({
             data-testid={testId ? `${testId}-option-${option.value}` : undefined}
             onClick={() => onValueChange(option.value)}
             className={cn(
-              "inline-flex h-full items-center justify-center gap-1.5 whitespace-nowrap rounded-[calc(var(--radius-md,0.375rem)-2px)] font-medium transition-[color,box-shadow] duration-150 ease-out",
+              "inline-flex h-full min-w-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-[calc(var(--radius-md,0.375rem)-2px)] font-medium transition-[color,box-shadow] duration-150 ease-out",
               "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
               "disabled:cursor-not-allowed", !disabled && "disabled:opacity-50",
               sm ? "px-2.5 text-xs [&_svg]:size-3.5" : "px-3 text-sm [&_svg]:size-4",
@@ -147,7 +147,7 @@ export function SegmentedControl<T extends string = string>({
             )}
           >
             {Icon ? <Icon aria-hidden="true" className="shrink-0" /> : null}
-            {option.label}
+            <span className="truncate">{option.label}</span>
           </button>
         );
       })}

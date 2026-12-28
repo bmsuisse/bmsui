@@ -184,10 +184,13 @@ describe("DateRangePicker error aggregation", () => {
     expect(onInvalidChange).toHaveBeenCalledWith(true, "invalid");
   });
 
-  it("the calendar popover has an accessible name", async () => {
+  it("the calendar popover has an accessible name and clamps height to available viewport space", async () => {
     render(<DateRangePicker value={{ from: "", to: "" }} onValueChange={() => {}} today="2026-11-10" />);
     fireEvent.click(screen.getByRole("button", { name: "Choose dates" }));
-    expect(await screen.findByRole("dialog", { name: "Choose dates" })).toBeInTheDocument();
+    const dialog = await screen.findByRole("dialog", { name: "Choose dates" });
+    expect(dialog).toBeInTheDocument();
+    expect(dialog.className).toContain("var(--available-height");
+    expect(dialog.className).toContain("overflow-y-auto");
   });
 });
 });

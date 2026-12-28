@@ -94,4 +94,13 @@ describe("TreeSelect", () => {
     await user.type(screen.getByRole("textbox"), "missing");
     expect(screen.getByText("No matches.")).toBeInTheDocument();
   });
+
+  it("keeps trigger placeholder and chevron high-contrast on hover and when open", () => {
+    render(<TreeSelect nodes={nodes} value={null} onChange={vi.fn()} placeholder="Select node" />);
+    const trigger = screen.getByRole("combobox");
+    expect(trigger.className).toContain("hover:bg-foreground/5");
+    expect(trigger.className).toContain("aria-expanded:bg-foreground/5");
+    expect(trigger.querySelector("span")?.className).toContain("group-aria-expanded:text-foreground");
+    expect(trigger.querySelector("svg")?.getAttribute("class")).toContain("group-aria-expanded:text-foreground");
+  });
 });

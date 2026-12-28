@@ -64,13 +64,14 @@ export function SearchPanel({
   const hasError = toErrorInfo(error) !== undefined;
   return (
     <div
+      data-slot="search-panel"
       className={cn(
-        "flex flex-col border border-border bg-card shadow-sm",
+        "flex flex-col border border-border bg-background shadow-sm",
         expanded ? "rounded-t-2xl border-b-transparent" : "rounded-2xl",
         className,
       )}
     >
-      <div className="flex h-14 items-center gap-3 px-4">
+      <div className="flex h-14 items-center gap-2 px-3 sm:gap-3 sm:px-4">
         {busy ? (
           <LoadingSpinner size="sm" />
         ) : hasError ? (
@@ -83,10 +84,14 @@ export function SearchPanel({
           type="text"
           value={value}
           onChange={(event) => onChange(event.target.value)}
-          className="min-w-0 flex-1 bg-transparent text-[15px] text-foreground outline-none placeholder:text-muted-foreground"
+          className="min-w-0 flex-1 truncate bg-transparent text-[15px] text-foreground outline-none placeholder:truncate placeholder:text-muted-foreground"
           {...props}
         />
-        {trailingSlot}
+        {trailingSlot && (
+          <div className="flex shrink-0 items-center gap-1 [&_button]:inline-flex [&_button]:min-h-7 [&_button]:min-w-7 [&_button]:items-center [&_button]:justify-center [&_button]:rounded-md">
+            {trailingSlot}
+          </div>
+        )}
         {shortcutHint && (
           <kbd
             aria-hidden="true"
@@ -104,7 +109,7 @@ export function SearchPanel({
       )}
 
       {modes && modes.length > 0 && (
-        <div className="flex items-center gap-2 px-4 pb-3">
+        <div className="flex flex-wrap items-center gap-2 px-3 pb-3 sm:px-4">
           {modes.map(({ key, label, icon: Icon }) => (
             <button
               key={key}

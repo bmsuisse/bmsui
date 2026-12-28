@@ -290,7 +290,7 @@ export function FacetGroup({
                 <label
                   htmlFor={rowId}
                   className={cn(
-                    "flex min-h-8 cursor-pointer items-center gap-2 rounded-md px-1.5 text-sm transition-colors duration-100 hover:bg-foreground/5 pointer-coarse:min-h-11 motion-reduce:transition-none",
+                    "flex min-h-8 min-w-0 cursor-pointer items-center gap-2 rounded-md px-1.5 text-sm transition-colors duration-100 hover:bg-foreground/5 pointer-coarse:min-h-11 motion-reduce:transition-none",
                     (option.disabled || empty) && "text-muted-foreground",
                     option.disabled && "cursor-not-allowed opacity-50 hover:bg-transparent",
                   )}
@@ -328,7 +328,7 @@ export function FacetGroup({
         </ul>
       )}
       {searching && !asDropdown && visible.length === 0 && (
-        <p className="px-1.5 text-muted-foreground text-sm">{labels.noMatches}</p>
+        <p className="min-w-0 break-words px-1.5 text-muted-foreground text-sm [overflow-wrap:anywhere]">{labels.noMatches}</p>
       )}
       {!facet.render && !isBoolean && !isRange && !isDateRange && !asDropdown && canExpand && (
         <button
@@ -358,7 +358,7 @@ export function FacetGroup({
   );
 
   return (
-    <div role="group" aria-labelledby={headingId} className={cn("space-y-1.5", className)} data-facet={facet.key}>
+    <div role="group" aria-labelledby={headingId} className={cn("min-w-0 space-y-1.5", className)} data-facet={facet.key}>
       {/* A boolean facet's switch already carries the label; a heading above it would repeat it. */}
       <div className={cn("flex min-h-6 items-center gap-1.5 px-1.5", isBoolean && "sr-only")}>
         {foldable ? (
@@ -463,7 +463,7 @@ export function FacetFilter({
   };
 
   return (
-    <div className={cn("space-y-5", className)}>
+    <div className={cn("min-w-0 space-y-5", className)}>
       {/* Always rendered (disabled while nothing is selected) so the facets don't jump on the first tick. */}
       {showReset && (
         <Button type="button" variant="ghost" size="xs" disabled={active === 0} onClick={() => onValueChange({})}>

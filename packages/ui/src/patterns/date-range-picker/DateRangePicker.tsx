@@ -264,7 +264,11 @@ export function DateRangePicker({
         <PopoverContent
           container={container}
           aria-label={l.openCalendar}
-          className={popoverMotion(animated)}
+          collisionPadding={8}
+          className={cn(
+            "max-h-[calc(var(--available-height,100dvh)-1rem)] max-w-[calc(100vw-1rem)] overflow-y-auto",
+            popoverMotion(animated),
+          )}
           align="end"
           onOpenAutoFocus={(e) => e.preventDefault()}
           onCloseAutoFocus={(e) => {

@@ -235,7 +235,8 @@ export function TagCombobox({
   }, []);
 
   const listShown = open && !loading && !hasError;
-  useActiveRow(listEl, activeIndex, listShown, pointerMovedActive, [visibleOptions, columns]);
+  const hasListbox = listShown && visibleOptions.length > 0;
+  useActiveRow(listEl, activeIndex, hasListbox, pointerMovedActive, [visibleOptions, columns]);
 
   /** Moves focus to the first tab stop after the field, skipping the popup, like Tab would with the list closed. */
   function focusAfterField(): void {
@@ -316,7 +317,7 @@ export function TagCombobox({
           role="combobox"
           aria-haspopup="listbox"
           aria-expanded={open}
-          aria-controls={listId}
+          aria-controls={hasListbox ? listId : undefined}
           aria-disabled={disabled}
           className={cn(
             "flex min-h-9 w-full flex-wrap items-center gap-1.5 rounded-md border border-input bg-transparent px-2 py-1.5 text-sm transition-[border-color,box-shadow] duration-150 motion-reduce:transition-none",
@@ -359,10 +360,10 @@ export function TagCombobox({
             disabled={disabled}
             placeholder={selectedOptions.length === 0 ? placeholder : undefined}
             aria-label={placeholder}
-            aria-controls={listId}
+            aria-controls={hasListbox ? listId : undefined}
             aria-autocomplete="list"
             aria-activedescendant={
-              listShown && visibleOptions[activeIndex] ? optionDomId(listId, activeIndex) : undefined
+              hasListbox && visibleOptions[activeIndex] ? optionDomId(listId, activeIndex) : undefined
             }
             className="min-w-24 flex-1 bg-transparent outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed"
             onFocus={() => setOpen(true)}
@@ -378,6 +379,7 @@ export function TagCombobox({
       </PopoverAnchor>
       <PopoverContent
         ref={contentRef}
+        aria-label={placeholder}
         onBlur={(event) => {
           // Tabbing out of the list (group toggles are tab stops) closes it like leaving the input does.
           const next = event.relatedTarget;
@@ -411,52 +413,61 @@ export function TagCombobox({
           if (fieldRef.current?.contains(event.target as Node)) event.preventDefault();
         }}
       >
-        <div
-          ref={setListEl}
-          id={listId}
-          role={hasError ? undefined : "listbox"}
-          aria-label={hasError ? undefined : placeholder}
-          aria-multiselectable={hasError ? undefined : true}
-          className={cn("max-h-60 overflow-y-auto", !columns && "flex flex-col gap-0.5")}
-        >
-          {loading ? (
-            <p className="py-2 text-center text-sm text-muted-foreground">{loadingMessage}</p>
-          ) : hasError ? (
-            <div className="flex justify-center py-2">
-              <InlineError error={error} onRetry={onRetry} />
-            </div>
-          ) : visibleOptions.length === 0 ? (
-            <p className="py-2 text-center text-sm text-muted-foreground">{emptyMessage}</p>
-          ) : columns ? (
-            <GridOptions
-              columns={columns}
-              options={visibleOptions}
-              multiple
-              selected={selectedSet}
-              onSelect={onSelectIndex}
-              onHover={onHoverIndex}
-              listId={listId}
-              testId={testId}
-            />
-          ) : (
-            <OptionChunks
-              chunks={renderChunks}
-              selected={selectedSet}
-              groupStates={groupStates}
-              listId={listId}
-              checkbox
-              groupCheckbox
-              hoverHighlight={false}
-              wrap={false}
-              testId={testId}
-              onSelect={onSelectIndex}
-              onHover={onHoverIndex}
-              onToggleGroup={onToggleGroup}
-              groupLabel={groupLabel}
-              selectAllLabel={selectAllLabel}
-            />
-          )}
-        </div>
+        {loading ? (
+          <p role="status" className="py-2 text-center text-sm text-muted-foreground">
+            {loadingMessage}
+          </p>
+        ) : hasError ? (
+          <div className="flex justify-center py-2">
+            <InlineError error={error} onRetry={onRetry} />
+          </div>
+        ) : visibleOptions.length === 0 ? (
+          <p role="status" className="py-2 text-center text-sm text-muted-foreground">
+            {emptyMessage}
+          </p>
+        ) : (
+          <div
+            ref={setListEl}
+            id={listId}
+            role="listbox"
+            aria-label={placeholder}
+            aria-multiselectable={true}
+            className={cn(
+              "max-h-[min(15rem,calc(var(--available-height,15rem)-1.5rem))] overflow-y-auto",
+              !columns && "flex flex-col gap-0.5",
+            )}
+          >
+            {columns ? (
+              <GridOptions
+                columns={columns}
+                options={visibleOptions}
+                multiple
+                selected={selectedSet}
+                onSelect={onSelectIndex}
+                onHover={onHoverIndex}
+                listId={listId}
+                testId={testId}
+              />
+            ) : (
+              <OptionChunks
+                chunks={renderChunks}
+                selected={selectedSet}
+                groupStates={groupStates}
+                listId={listId}
+                checkbox
+                groupCheckbox
+                hoverHighlight={false}
+                wrap={false}
+                testId={testId}
+                onSelect={onSelectIndex}
+                onHover={onHoverIndex}
+                onToggleGroup={onToggleGroup}
+                groupLabel={groupLabel}
+                selectAllLabel={selectAllLabel}
+              />
+            )}
+          </div>
+        )}
       </PopoverContent>
     </Popover>
   );

@@ -270,7 +270,7 @@ export const EmailAddressInput = /* @__PURE__ */ forwardRef<HTMLInputElement, Em
           onClick={() => inputRef.current?.focus()}
           className={cn(
             "relative flex min-h-9 w-full min-w-0 cursor-text flex-wrap items-center gap-1 rounded-md border border-input bg-transparent px-2 py-1 shadow-sm transition-colors focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-1 focus-within:ring-offset-background",
-            isInvalid && "border-red-700 dark:border-red-300",
+            isInvalid && "border-destructive",
             disabled && "cursor-not-allowed opacity-50",
           )}
         >

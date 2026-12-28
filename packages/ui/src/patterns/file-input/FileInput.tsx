@@ -260,7 +260,7 @@ export const FileInput = /* @__PURE__ */ forwardRef<HTMLInputElement, FileInputP
 
     return (
       <div className={cn("flex w-full flex-col gap-2", className)} data-testid={testId ?? "file-input"}>
-        {/* A div with role="button", not a <button>: the file <input> must live inside the drop target and can't nest in a button. */}
+        {/* A div with role="button"; the hidden file <input> sits as a sibling below so we never nest an interactive control inside role="button". */}
         <div
           role="button"
           tabIndex={disabled ? -1 : 0}
@@ -309,27 +309,27 @@ export const FileInput = /* @__PURE__ */ forwardRef<HTMLInputElement, FileInputP
               <span className={cn("text-xs text-muted-foreground [overflow-wrap:anywhere]", sm ? "min-w-0 max-w-full" : "mt-0.5 block")}>{hint}</span>
             ) : null}
           </span>
-          <input
-            ref={(node) => {
-              inputRef.current = node;
-              if (typeof ref === "function") ref(node);
-              else if (ref) ref.current = node;
-            }}
-            type="file"
-            accept={accept}
-            multiple={multiple}
-            disabled={disabled}
-            tabIndex={-1}
-            aria-hidden="true"
-            className="sr-only"
-            data-testid={testId ? `${testId}-native` : undefined}
-            onClick={(e) => e.stopPropagation()}
-            onChange={(e) => {
-              add(Array.from(e.target.files ?? []));
-              e.target.value = "";
-            }}
-          />
         </div>
+        <input
+          ref={(node) => {
+            inputRef.current = node;
+            if (typeof ref === "function") ref(node);
+            else if (ref) ref.current = node;
+          }}
+          type="file"
+          accept={accept}
+          multiple={multiple}
+          disabled={disabled}
+          tabIndex={-1}
+          aria-hidden="true"
+          className="sr-only"
+          data-testid={testId ? `${testId}-native` : undefined}
+          onClick={(e) => e.stopPropagation()}
+          onChange={(e) => {
+            add(Array.from(e.target.files ?? []));
+            e.target.value = "";
+          }}
+        />
         {errors.length ? (
           <ul id={errorId} role="alert" className="grid gap-0.5 text-xs text-red-700 dark:text-red-300">
             {errors.map((message) => (

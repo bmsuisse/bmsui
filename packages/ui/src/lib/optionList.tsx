@@ -61,7 +61,7 @@ export const OptionButton = memo(function OptionButton({
       onMouseEnter={() => onHover(index)}
       onClick={() => onSelect(index)}
       className={cn(
-        "flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-left text-sm outline-none transition-colors duration-100 disabled:pointer-events-none disabled:opacity-50 motion-reduce:transition-none",
+        "group flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-left text-sm outline-none transition-colors duration-100 disabled:pointer-events-none disabled:opacity-50 motion-reduce:transition-none",
         underStickyHeader && "scroll-mt-9",
         hoverHighlight
           ? "hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground"
@@ -69,13 +69,29 @@ export const OptionButton = memo(function OptionButton({
       )}
     >
       {checkbox ? (
-        <input
-          type="checkbox"
-          checked={selected}
-          readOnly
-          tabIndex={-1}
-          className="pointer-events-none h-3.5 w-3.5 shrink-0 accent-primary"
-        />
+        <span
+          aria-hidden="true"
+          data-option-checkbox=""
+          data-state={selected ? "checked" : "unchecked"}
+          className={cn(
+            "flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-[min(3px,var(--radius,0.625rem))] border transition-colors duration-100 motion-reduce:transition-none",
+            selected
+              ? cn(
+                  "border-primary bg-primary text-primary-foreground dark:border-ring dark:bg-accent dark:text-accent-foreground",
+                  hoverHighlight
+                    ? "group-hover:border-accent-foreground group-hover:bg-accent-foreground group-hover:text-accent group-focus-visible:border-accent-foreground group-focus-visible:bg-accent-foreground group-focus-visible:text-accent"
+                    : "group-data-[active]:border-accent-foreground group-data-[active]:bg-accent-foreground group-data-[active]:text-accent",
+                )
+              : cn(
+                  "border-foreground/30 bg-background",
+                  hoverHighlight
+                    ? "group-hover:border-accent-foreground/80 group-hover:bg-transparent group-focus-visible:border-accent-foreground/80 group-focus-visible:bg-transparent"
+                    : "group-data-[active]:border-accent-foreground/80 group-data-[active]:bg-transparent",
+                ),
+          )}
+        >
+          {selected ? <CheckIcon className="h-3 w-3 stroke-[2.5]" /> : null}
+        </span>
       ) : (
         // `invisible`, not `opacity-0`: thousands of faded SVGs each become their own paint effect and slow every repaint.
         <CheckIcon className={cn("h-4 w-4 shrink-0", !selected && "invisible")} />
@@ -200,9 +216,10 @@ function OptionChunksImpl<T extends GroupableOption & { label: string }>({
   );
   return (
     <>
-      {chunks.map((chunk) => {
+      {chunks.map((chunk, chunkIndex) => {
         if (chunk.kind === "single") return renderOption(chunk.row);
         const headerState = groupStates.get(chunk.group) ?? "unchecked";
+        const groupLabelId = `${listId}-group-${chunkIndex}-label`;
         return (
           // The header and every one of its group's rows share this wrapper -- its
           // bounds are the sticky header's containing block, so `sticky top-0`
@@ -211,7 +228,12 @@ function OptionChunksImpl<T extends GroupableOption & { label: string }>({
           // lives on this wrapper's `pt-1`, not on the header itself -- a margin on
           // the sticky element would travel with it once stuck, leaving a gap at the
           // scrollport's top that the row behind it shows through.
-          <div key={`group-${chunk.group}`} className="flex flex-col gap-0.5 pt-1 first:pt-0">
+          <div
+            key={`group-${chunk.group}`}
+            role="group"
+            aria-labelledby={groupLabelId}
+            className="flex flex-col gap-0.5 pt-1 first:pt-0"
+          >
             <div
               data-group-header
               className="sticky top-0 z-10 flex items-center gap-2 rounded-sm bg-muted px-2 py-1.5 text-sm font-semibold text-foreground"
@@ -229,7 +251,7 @@ function OptionChunksImpl<T extends GroupableOption & { label: string }>({
                   aria-label={selectAllLabel(chunk.group)}
                 />
               ) : null}
-              <span className="truncate">{groupLabel(chunk.group)}</span>
+              <span id={groupLabelId} className="truncate">{groupLabel(chunk.group)}</span>
             </div>
             {chunk.rows.map(renderOption)}
           </div>

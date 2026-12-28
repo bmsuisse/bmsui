@@ -84,7 +84,7 @@ export const InputGroupInput = /* @__PURE__ */ forwardRef<HTMLInputElement, Inpu
       // borderless input inside it. A caller's own data-slot still wins.
       data-slot="input-group-control"
       className={cn(
-        "h-full flex-1 rounded-none border-0 bg-transparent shadow-none focus-visible:ring-0",
+        "h-full min-w-0 flex-1 rounded-none border-0 bg-transparent shadow-none focus-visible:ring-0",
         // 1px more at the bottom lifts the text half a pixel so it shares a baseline with
         // addon text and button labels (input text otherwise renders ~1px lower).
         "pb-[5px]",

@@ -358,20 +358,20 @@ export function Combobox(props: ComboboxProps): ReactElement {
           title={selectedOptions.length > 0 && !loading ? selectedOptions.map((o) => o.label).join(", ") : undefined}
           disabled={disabled || loading}
           className={cn(
-            "w-full justify-between font-normal",
+            "w-full justify-between font-normal hover:bg-foreground/5 hover:text-foreground aria-expanded:bg-foreground/5 aria-expanded:text-foreground",
             hasError && "border-destructive",
             (selectedOptions.length === 0 || loading) && "text-muted-foreground",
             className,
           )}
         >
           <span className="truncate">{triggerLabel}</span>
-          <span className="flex items-center gap-1">
+          <span className="flex shrink-0 items-center gap-1">
             {clearable && !loading && selectedValues.length > 0 ? (
               <span
                 role="button"
                 aria-label={t("combobox.clearSelection")}
                 tabIndex={-1}
-                className="rounded-sm p-0.5 opacity-60 transition-[opacity,background-color,scale] duration-150 ease-out starting:scale-75 starting:opacity-0 hover:bg-accent hover:opacity-100 motion-reduce:starting:scale-100 motion-reduce:transition-none"
+                className="rounded-sm p-0.5 text-muted-foreground transition-[color,background-color,opacity,scale] duration-150 ease-out starting:scale-75 starting:opacity-0 hover:bg-foreground/10 hover:text-foreground motion-reduce:starting:scale-100 motion-reduce:transition-none"
                 onClick={(event) => {
                   event.stopPropagation();
                   if (props.multiple) {
@@ -384,7 +384,7 @@ export function Combobox(props: ComboboxProps): ReactElement {
                 <XMarkIcon className="h-3.5 w-3.5" />
               </span>
             ) : null}
-            <ChevronUpDownIcon className="h-4 w-4 shrink-0 opacity-70" aria-hidden="true" />
+            <ChevronUpDownIcon className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
           </span>
         </Button>
       </PopoverTrigger>
