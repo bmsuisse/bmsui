@@ -563,14 +563,54 @@ export function DataGrid<TRow extends RowData>({
   // reason: neither `visibleColumns` nor any column's resolved size changes
   // just because the scroll position did.
   // eslint-disable-next-line react-hooks/exhaustive-deps -- `columnSize` reads `columnSizing`/`table` by closure; both are covered by the explicit deps below.
+  const hasPinnedColumns = useMemo(
+    () => visibleColumns.some((column) => column.pinned === "left" || column.pinned === "right"),
+    [visibleColumns],
+  );
+  const pinnedHeaderRefs = useRef(new Map<string, HTMLTableCellElement>());
+  const [measuredPinnedWidths, setMeasuredPinnedWidths] = useState<Record<string, number>>({});
+
+  useEffect(() => {
+    if (!hasPinnedColumns || enableColumnResizing || typeof ResizeObserver === "undefined") {
+      return;
+    }
+    const measure = () => {
+      const next: Record<string, number> = {};
+      for (const [id, el] of pinnedHeaderRefs.current) {
+        const w = el.getBoundingClientRect().width;
+        if (w > 0) next[id] = w;
+      }
+      setMeasuredPinnedWidths((prev) => {
+        const prevKeys = Object.keys(prev);
+        const nextKeys = Object.keys(next);
+        if (prevKeys.length === nextKeys.length && nextKeys.every((k) => Math.abs((prev[k] ?? 0) - next[k]!) <= 0.5)) {
+          return prev;
+        }
+        return next;
+      });
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    for (const el of pinnedHeaderRefs.current.values()) observer.observe(el);
+    return () => observer.disconnect();
+  }, [hasPinnedColumns, enableColumnResizing, visibleColumns, rows]);
+
+  const effectivePinnedSize = (columnId: string): number => {
+    const declared = columnSize(columnId);
+    if (enableColumnResizing) return declared;
+    const measured = measuredPinnedWidths[columnId];
+    return measured !== undefined && measured > declared ? measured : declared;
+  };
+
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- `effectivePinnedSize` reads `columnSizing`/`table`/`measuredPinnedWidths` by closure; all are covered by the explicit deps below.
   const leftPinnedOffsets = useMemo(
-    () => pinnedOffsets(visibleColumns, "left", columnSize, leadingStructuralWidth),
-    [visibleColumns, columnSizing, leadingStructuralWidth],
+    () => pinnedOffsets(visibleColumns, "left", effectivePinnedSize, leadingStructuralWidth),
+    [visibleColumns, columnSizing, measuredPinnedWidths, leadingStructuralWidth],
   );
   // eslint-disable-next-line react-hooks/exhaustive-deps -- see leftPinnedOffsets above.
   const rightPinnedOffsets = useMemo(
-    () => pinnedOffsets(visibleColumns, "right", columnSize, trailingStructuralWidth),
-    [visibleColumns, columnSizing, trailingStructuralWidth],
+    () => pinnedOffsets(visibleColumns, "right", effectivePinnedSize, trailingStructuralWidth),
+    [visibleColumns, columnSizing, measuredPinnedWidths, trailingStructuralWidth],
   );
 
   // Combines with (doesn't replace) the `width` style every cell already
@@ -681,9 +721,10 @@ export function DataGrid<TRow extends RowData>({
     const pinnedProps = column.pinned || enableColumnResizing ? pinnedCellProps(column) : undefined;
     // Fixed layout lets a narrowed column's text paint over its neighbours unless clipped.
     const base = enableColumnResizing ? `${BODY_TD_BASE_CLASS} overflow-hidden text-ellipsis` : BODY_TD_BASE_CLASS;
+    const align = alignClassName(column);
     return {
-      className: cn(base, pinnedProps?.className, column.cellClassName),
-      classNameOdd: cn(base, pinnedProps?.classNameOdd, column.cellClassName),
+      className: cn(base, align, pinnedProps?.className, column.cellClassName),
+      classNameOdd: cn(base, align, pinnedProps?.classNameOdd, column.cellClassName),
       style: pinnedProps?.style,
     };
   }
@@ -1748,6 +1789,14 @@ export function DataGrid<TRow extends RowData>({
               return (
                 <th
                   key={header.id}
+                  ref={
+                    column.pinned
+                      ? (el) => {
+                          if (el) pinnedHeaderRefs.current.set(column.id, el);
+                          else pinnedHeaderRefs.current.delete(column.id);
+                        }
+                      : undefined
+                  }
                   rowSpan={rowSpan}
                   style={cellProps?.style}
                   className={cellProps?.className}
@@ -1785,6 +1834,9 @@ export function DataGrid<TRow extends RowData>({
                       role="separator"
                       aria-orientation="vertical"
                       aria-label={t("grid.resizeColumn", { header: column.header })}
+                      aria-valuenow={columnSize(column.id)}
+                      aria-valuemin={MIN_COLUMN_SIZE}
+                      aria-valuetext={t("grid.columnWidth", { width: columnSize(column.id) })}
                       tabIndex={0}
                       onMouseDown={header.getResizeHandler()}
                       onTouchStart={header.getResizeHandler()}
@@ -1819,6 +1871,7 @@ export function DataGrid<TRow extends RowData>({
                         rowSpan={2}
                         className={selectionHeaderCellProps.className}
                         style={selectionHeaderCellProps.style}
+                        aria-label={singleSelect ? t("grid.selection") : undefined}
                       >
                         {!singleSelect && (
                           <input
@@ -1869,6 +1922,7 @@ export function DataGrid<TRow extends RowData>({
                     <th
                       className={selectionHeaderCellProps.className}
                       style={selectionHeaderCellProps.style}
+                      aria-label={singleSelect ? t("grid.selection") : undefined}
                     >
                       {!singleSelect && (
                         <input
@@ -2004,7 +2058,7 @@ export function DataGrid<TRow extends RowData>({
         )}
         </div>
       </div>
-      {showPagination && (
+      {showPagination && !(hasError && rows.length === 0) && (
         <div className={`flex shrink-0 items-center justify-between text-sm ${GRID_PAGER_FONT_SIZE}`}>
           <span>
             {t("grid.pageSummary", { page: state.page + 1, pageCount, count: rowCount })}

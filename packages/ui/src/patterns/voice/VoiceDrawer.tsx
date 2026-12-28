@@ -43,7 +43,7 @@ export function VoiceBarVisualizer({
 
   const applyStaticLevel = (lvl: number) => {
     const height = `${Math.min(100, Math.max(8, 8 + 72 * lvl))}%`;
-    const opacity = String(Math.min(1, Math.max(0.3, 0.55 + 0.45 * lvl)));
+    const opacity = String(Math.min(1, Math.max(0.55, 0.65 + 0.35 * lvl)));
     for (const el of barsRef.current) {
       if (!el) continue;
       el.style.height = height;
@@ -87,8 +87,8 @@ export function VoiceBarVisualizer({
         const wave = 0.5 + 0.5 * Math.sin(now * 3.2 + jitter * Math.PI * 2);
         const height = 8 + (wave * 72 + 20) * smoothRef.current;
         el.style.height = `${Math.min(100, Math.max(8, height))}%`;
-        const opacity = 0.55 + 0.45 * wave * smoothRef.current;
-        el.style.opacity = String(Math.min(1, Math.max(0.3, opacity)));
+        const opacity = 0.65 + 0.35 * wave * smoothRef.current;
+        el.style.opacity = String(Math.min(1, Math.max(0.55, opacity)));
       });
 
       rafRef.current = requestAnimationFrame(animate);
@@ -106,7 +106,7 @@ export function VoiceBarVisualizer({
             barsRef.current[slot] = el;
           }}
           className="bg-destructive min-h-[8%] max-w-[14px] flex-1 rounded-t-[3px] rounded-b-[2px]"
-          style={{ height: "20%", opacity: 0.4 }}
+          style={{ height: "20%", opacity: 0.65 }}
         />
       ))}
     </div>
@@ -231,9 +231,11 @@ function OptionTabs({
             onClick={() => onChange(o.code)}
             title={title}
             className={cn(
-              "cursor-pointer border-0 font-sans tracking-[0.04em] transition-colors",
+              "cursor-pointer border font-sans tracking-[0.04em] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
               mobile ? "min-h-10 min-w-12 rounded-[10px] px-3.5 text-sm" : "rounded-[6px] px-2.5 py-[3px] text-[11px]",
-              active ? "bg-muted text-foreground font-bold" : "bg-transparent text-muted-foreground font-medium",
+              active
+                ? "border-foreground/15 bg-background font-bold text-foreground shadow-xs dark:border-border dark:bg-muted"
+                : "border-transparent bg-transparent font-medium text-muted-foreground hover:text-foreground",
             )}
           >
             {o.label}
@@ -281,7 +283,7 @@ function MicStopButton({
       data-testid={testId}
       onClick={onStop}
       aria-label={ariaLabel}
-      className="bg-destructive mb-3 grid h-[68px] w-[68px] cursor-pointer place-items-center rounded-full border-0 transition-transform duration-150 active:scale-95 motion-reduce:transition-none"
+      className="bg-destructive mb-3 grid h-[68px] w-[68px] cursor-pointer place-items-center rounded-full border-0 transition-transform duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background active:scale-95 motion-reduce:transition-none"
       style={{
         boxShadow: "0 6px 20px color-mix(in oklch, var(--destructive) 35%, transparent)",
       }}
@@ -549,7 +551,7 @@ export function VoiceDrawer({
               paddingBottom: "max(24px, env(safe-area-inset-bottom))",
             }}
           >
-            <div className="bg-border mt-1 mb-4 h-1 w-9 rounded-full" />
+            <div className="bg-foreground/20 dark:bg-foreground/25 mt-1 mb-4 h-1 w-9 rounded-full" />
 
             <ContextChip label={contextLabel} template={labels.actionLabel} mobile />
 

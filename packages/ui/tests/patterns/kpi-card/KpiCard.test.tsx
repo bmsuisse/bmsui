@@ -110,10 +110,24 @@ describe("KpiCard", () => {
 
   it("renders the mini variant with a linked icon", () => {
     const Icon = ({ className }: { className?: string }) => <svg className={className} data-testid="icon" />;
-    render(<KpiCard label="Tasks" value="5" variant="mini" icon={Icon} href="/tasks" />);
-    const link = screen.getByRole("link");
+    render(<KpiCard label="Tasks" value="5" variant="mini" icon={Icon} href="/tasks" testId="kpi" />);
+    const link = screen.getByRole("link", { name: "Tasks" });
     expect(link).toHaveAttribute("href", "/tasks");
     expect(screen.getByTestId("icon")).toBeInTheDocument();
+    const card = screen.getByTestId("kpi");
+    expect(card).toHaveAttribute("data-slot", "kpi-card");
+    expect(card.className).toContain("bg-background");
+    expect(card.className).not.toContain("bg-card");
+  });
+
+  it("exposes data-slot='kpi-card' and avoids bg-card across variants", () => {
+    for (const variant of ["hero", "mini", "donut", "default"] as const) {
+      const { unmount } = render(<KpiCard label="Revenue" value="CHF 999'999'999.95" variant={variant} testId="kpi" />);
+      const card = screen.getByTestId("kpi");
+      expect(card).toHaveAttribute("data-slot", "kpi-card");
+      expect(card.className).not.toContain("bg-card");
+      unmount();
+    }
   });
 
   it("colors the mini variant's sub text by subTone", () => {

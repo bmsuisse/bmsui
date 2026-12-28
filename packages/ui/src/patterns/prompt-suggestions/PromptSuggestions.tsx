@@ -68,11 +68,12 @@ export const PromptSuggestions = ({
     >
       <div
         ref={wrap ? undefined : ref}
+        tabIndex={!wrap && (left || right) ? 0 : undefined}
         // overflow-x clips both axes: py-1/-my-1 leaves room for focus rings without changing the outer height.
         className={cn(
           wrap
             ? "flex flex-wrap gap-2"
-            : "-my-1 flex gap-2 overflow-x-auto py-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
+            : "-my-1 flex gap-2 overflow-x-auto py-1 [-ms-overflow-style:none] [scrollbar-width:none] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring [&::-webkit-scrollbar]:hidden",
         )}
         style={wrap ? undefined : { maskImage: mask, WebkitMaskImage: mask }}
       >

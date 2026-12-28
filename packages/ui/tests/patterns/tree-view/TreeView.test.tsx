@@ -161,6 +161,8 @@ describe("TreeView", () => {
     await user.click(item("Lazy"));
     expect(onLoadChildren).toHaveBeenCalledTimes(1);
     expect(screen.getByRole("status")).toHaveTextContent("Loading…");
+    expect(screen.getByRole("status").closest('[role="treeitem"]')).toHaveAttribute("aria-level", "2");
+    expect(screen.getByRole("status").closest('[role="treeitem"]')).toHaveAttribute("aria-disabled", "true");
     expect(item("Lazy")).toHaveAttribute("aria-busy", "true");
     resolve([{ id: "x1", label: "Child" }]);
     expect(await screen.findByRole("treeitem", { name: "Child" })).toHaveAttribute("aria-level", "2");
@@ -178,6 +180,7 @@ describe("TreeView", () => {
     render(<TreeView nodes={[{ id: "x", label: "Lazy", hasChildren: true }]} onLoadChildren={onLoadChildren} labels={{ retry: "Again" }} />);
     await user.click(item("Lazy"));
     expect(await screen.findByRole("alert")).toHaveTextContent("Could not load");
+    expect(screen.getByRole("alert").closest('[role="treeitem"]')).toHaveAttribute("aria-level", "2");
     fireEvent.click(screen.getByRole("button", { name: "Again" }));
     await waitFor(() => expect(screen.getByRole("treeitem", { name: "Child" })).toBeInTheDocument());
     expect(onLoadChildren).toHaveBeenCalledTimes(2);

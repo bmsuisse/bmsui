@@ -128,7 +128,7 @@ export function Breadcrumbs({
       <li
         key={index}
         data-testid="breadcrumbs-item"
-        className={cn("flex min-w-0 items-center", index === lastIndex ? "max-w-[24ch] shrink sm:max-w-[40ch]" : "max-w-[12ch] shrink-0 sm:max-w-[24ch]")}
+        className={cn("flex min-w-0 items-center", index === lastIndex ? "max-w-[24ch] shrink sm:max-w-[40ch]" : "max-w-[12ch] shrink sm:max-w-[24ch]")}
       >
         {node}
       </li>
@@ -136,8 +136,8 @@ export function Breadcrumbs({
   };
 
   return (
-    <nav aria-label={l.nav} data-testid="breadcrumbs" className={cn("min-w-0", className)} {...props}>
-      <ol className="flex min-w-0 items-center gap-1.5 text-[13px] leading-5">
+    <nav aria-label={l.nav} data-testid="breadcrumbs" className={cn("min-w-0 max-w-full", className)} {...props}>
+      <ol className="flex min-w-0 max-w-full items-center gap-1.5 text-[13px] leading-5">
         {before.map((item, i) => (
           <Fragment key={`b-${i}`}>
             {i > 0 ? sep : null}

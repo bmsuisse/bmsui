@@ -33,7 +33,7 @@ export const BarList = ({ items, max, locale, className, ...props }: BarListProp
   const top = max ?? Math.max(0, ...items.map((item) => item.value).filter(Number.isFinite));
   return (
     // One grid for all rows (rows are subgrids), so every bar track starts and ends at the same x.
-    <ul role="list" className={cn("m-0 grid list-none grid-cols-[minmax(0,7rem)_minmax(3rem,1fr)_auto] gap-x-3 gap-y-2 p-0 text-xs", className)} {...props}>
+    <ul role="list" className={cn("m-0 grid list-none grid-cols-[minmax(0,6.5rem)_minmax(4rem,1fr)_auto] gap-x-3 gap-y-2 p-0 text-xs", className)} {...props}>
       {items.map((item, index) => (
         <li key={index} className="col-span-3 grid grid-cols-subgrid items-center">
           <span className="break-words text-foreground">{item.label}</span>

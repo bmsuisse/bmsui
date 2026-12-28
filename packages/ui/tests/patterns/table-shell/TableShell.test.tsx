@@ -32,6 +32,7 @@ describe("TableShell", () => {
     expect(shell).toHaveClass("flex-1");
     expect(shell).not.toHaveClass("border");
     expect(shell.querySelector("[data-slot=table-shell-body]")).toHaveClass("flex-1");
+    expect(shell.querySelector("[data-slot=table-shell-body]")).toHaveAttribute("tabindex", "0");
   });
 });
 

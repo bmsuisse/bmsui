@@ -174,6 +174,8 @@ describe("pattern surface details", () => {
 describe("selector contract", () => {
   const slots = [
     "card",
+    "kpi-card",
+    "search-panel",
     "dialog-content",
     "dialog-overlay",
     "dialog-header",
@@ -328,10 +330,35 @@ describe("surface declarations", () => {
     expect(css).not.toContain('[data-slot="input-group-control"]');
   });
 
-  it("gives controls no blur", () => {
-    const controls = topLevel.find((r) => r.selector.includes("select-trigger") && !r.selector.includes(":hover"));
-    expect(controls).toBeDefined();
-    expect(controls!.body).not.toContain("backdrop-filter");
+  it("gives inputs no blur while frosting select triggers and glass buttons", () => {
+    const inputControl = topLevel.find(
+      (r) => r.selector.includes('[data-slot="input"]') && !r.selector.includes(":hover"),
+    );
+    expect(inputControl).toBeDefined();
+    expect(inputControl!.body).not.toContain("backdrop-filter");
+    const frostedControl = topLevel.find(
+      (r) =>
+        r.selector.includes('[data-slot="select-trigger"]') &&
+        r.body.includes("backdrop-filter"),
+    );
+    expect(frostedControl).toBeDefined();
+    expect(declaration(frostedControl!.body, "backdrop-filter")).toBe("var(--glass-backdrop)");
+    expect(frostedControl!.selector).toContain('[data-variant="outline"]');
+    expect(frostedControl!.selector).toContain('[data-variant="secondary"]');
+  });
+
+  it("zeroes glass sidebar and floating surface radii when data-corners=square", () => {
+    const squareToken = topLevel.find(
+      (r) => r.selector.includes('[data-corners="square"]') && r.body.includes("--glass-sidebar-radius"),
+    );
+    expect(squareToken && declaration(squareToken.body, "--glass-sidebar-radius")).toBe("0px");
+    const squareRadius = topLevel.find(
+      (r) =>
+        r.selector.includes('[data-corners="square"]') &&
+        r.selector.includes('[data-slot="dialog-content"]') &&
+        r.body.includes("border-radius"),
+    );
+    expect(squareRadius && declaration(squareRadius.body, "border-radius")).toBe("0px");
   });
 
   it("sets no transition on any surface", () => {

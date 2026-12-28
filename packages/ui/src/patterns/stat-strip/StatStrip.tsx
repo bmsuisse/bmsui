@@ -89,6 +89,10 @@ export const StatStripItem = /* @__PURE__ */ forwardRef<HTMLLIElement, StatStrip
   ) {
     const flashing = useFlashing(typeof value === "object" ? null : value, animated);
     const text = useLabels(statStripLabelsFor, labels);
+    const displayValue =
+      typeof value === "string"
+        ? value.replace(/\b(CHF|EUR|USD|GBP|SFR)\s+(?=[\d—+-])/gi, "$1\u00A0")
+        : value;
     const inner = (
       <>
         <span className="block line-clamp-2 text-[11px] font-medium uppercase tracking-wide text-muted-foreground">{label}</span>
@@ -101,7 +105,7 @@ export const StatStripItem = /* @__PURE__ */ forwardRef<HTMLLIElement, StatStrip
               flashing ? "bg-primary/15 dark:bg-ring/25" : "bg-transparent transition-colors duration-700 ease-out motion-reduce:transition-none",
             )}
           >
-            {value}
+            {displayValue}
           </span>
         )}
         {sub ? <span className={cn("block break-words text-xs tabular-nums", TONE[tone])}>{sub}</span> : null}

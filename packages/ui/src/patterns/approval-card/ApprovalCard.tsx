@@ -1,5 +1,5 @@
 import { CheckIcon, ShieldCheckIcon } from "@heroicons/react/24/outline";
-import { type HTMLAttributes, type ReactNode, forwardRef, useId } from "react";
+import { type HTMLAttributes, type ReactNode, forwardRef, useEffect, useId, useRef, useState } from "react";
 import { cn } from "../../lib/utils";
 import { Button } from "../../primitives/button";
 import { LoadingSpinner } from "../loading-spinner/LoadingSpinner";
@@ -94,6 +94,28 @@ export const ApprovalCard = /* @__PURE__ */ forwardRef<HTMLElement, ApprovalCard
     const busy = pending !== false;
     const decided = status !== "pending";
     const choiceMode = choices !== undefined;
+    const detailsRef = useRef<HTMLDivElement>(null);
+    const [showBottomFade, setShowBottomFade] = useState(false);
+
+    useEffect(() => {
+      const el = detailsRef.current;
+      if (!el) {
+        setShowBottomFade(false);
+        return;
+      }
+      const update = () => setShowBottomFade(el.scrollHeight - el.scrollTop - el.clientHeight > 1);
+      update();
+      el.addEventListener("scroll", update, { passive: true });
+      const observer = typeof ResizeObserver !== "undefined" ? new ResizeObserver(update) : null;
+      observer?.observe(el);
+      return () => {
+        el.removeEventListener("scroll", update);
+        observer?.disconnect();
+      };
+    }, [details]);
+    const detailsMask = showBottomFade
+      ? "linear-gradient(to bottom, #000 calc(100% - 24px), transparent)"
+      : undefined;
     return (
       <section
         ref={ref}
@@ -118,7 +140,12 @@ export const ApprovalCard = /* @__PURE__ */ forwardRef<HTMLElement, ApprovalCard
         <div className="flex flex-col gap-3 p-3">
           {description ? <div className="text-muted-foreground [overflow-wrap:anywhere]">{description}</div> : null}
           {details ? (
-            <div tabIndex={0} className="min-w-0 max-h-72 overflow-auto rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring border border-foreground/10 p-2 dark:border-border [overflow-wrap:anywhere]">
+            <div
+              ref={detailsRef}
+              tabIndex={0}
+              style={detailsMask ? { maskImage: detailsMask, WebkitMaskImage: detailsMask } : undefined}
+              className="min-w-0 max-h-72 overflow-auto rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring border border-foreground/10 p-2 dark:border-border [overflow-wrap:anywhere]"
+            >
               {details}
             </div>
           ) : null}

@@ -1005,5 +1005,19 @@ describe("TreeDataGrid (showTotals)", () => {
       renderGrid({ enableColumnResizing: true, columnSizing: { id: 222 }, onColumnSizingChange: vi.fn() });
       expect(screen.getByRole("columnheader", { name: /ID/ })).toHaveStyle({ width: "222px" });
     });
+
+    it("makes the scrollable wrapper focusable and omits empty root chevron spacer for flat data", () => {
+      render(
+        <TreeDataGrid
+          testId="tree-scroll"
+          columns={columns}
+          data={[{ id: "flat-1", name: "Flat row" }]}
+          getRowId={(row) => row.id}
+          getChildren={() => undefined}
+        />,
+      );
+      expect(screen.getByTestId("tree-scroll")).toHaveAttribute("tabindex", "0");
+      expect(screen.getByTestId("tree-row-flat-1").querySelector("span.h-4.w-4")).toBeNull();
+    });
   });
 });

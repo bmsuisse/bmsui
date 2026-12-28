@@ -164,7 +164,7 @@ export const Avatar = ({
           aria-hidden="true"
           data-testid="avatar-status"
           className={cn(
-            "absolute bottom-0 right-0 rounded-full ring-2 ring-background",
+            "absolute bottom-0 right-0 z-10 rounded-full ring-2 ring-background",
             DOT_SIZE[size],
             DOT_TONE[status],
             shape === "square" && "-bottom-0.5 -right-0.5",

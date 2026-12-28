@@ -78,4 +78,14 @@ describe("BottomNavigation", () => {
     expect(labels).toEqual(["Home", "", "99+People120 new"]);
     expect(screen.getByRole("button", { name: "Add" })).toBeInTheDocument();
   });
+
+  it("aligns icons on one top baseline and truncates labels instead of breaking mid-word", () => {
+    render(<BottomNavigation aria-label="Main" items={[{ id: "c", label: "Verkaufsübersicht", icon: HomeIcon }]} value="c" />);
+    const btn = screen.getByRole("button", { name: "Verkaufsübersicht" });
+    expect(btn.className).toContain("justify-start");
+    expect(btn.className).not.toContain("justify-center");
+    const label = screen.getByText("Verkaufsübersicht");
+    expect(label.className).toContain("truncate");
+    expect(label.className).not.toContain("[overflow-wrap:anywhere]");
+  });
 });

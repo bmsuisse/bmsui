@@ -240,7 +240,7 @@ export function Toolbar({
       onKeyDown={handleKeyDown}
       onFocus={handleFocus}
       className={cn(
-        "flex min-w-0 gap-1",
+        "flex min-w-0 max-w-full gap-1",
         vertical ? "w-fit flex-col items-stretch" : "items-center",
         useOverflow ? "overflow-hidden" : !vertical && "flex-wrap",
         variant === "outline" && "rounded-lg border border-foreground/10 bg-background p-1 shadow-xs dark:border-border",

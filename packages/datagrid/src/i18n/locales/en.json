@@ -86,6 +86,7 @@
   "grid.expandRow": "Expand row {id}",
   "grid.collapseRow": "Collapse row {id}",
   "grid.selectRow": "Select row {id}",
+  "grid.selection": "Selection",
   "grid.selectAllRowsOnPage": "Select all rows on this page",
   "grid.selectAllVisibleRows": "Select all visible rows",
   "grid.rowActions": "Row actions",

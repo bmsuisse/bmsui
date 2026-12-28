@@ -86,6 +86,7 @@
   "grid.expandRow": "Zeile {id} aufklappen",
   "grid.collapseRow": "Zeile {id} zuklappen",
   "grid.selectRow": "Zeile {id} auswählen",
+  "grid.selection": "Auswahl",
   "grid.selectAllRowsOnPage": "Alle Zeilen dieser Seite auswählen",
   "grid.selectAllVisibleRows": "Alle sichtbaren Zeilen auswählen",
   "grid.rowActions": "Zeilenaktionen",

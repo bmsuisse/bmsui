@@ -44,4 +44,9 @@ describe("StatStrip", () => {
     expect(screen.getByText("3").className).not.toContain("bg-primary/15");
     vi.useRealTimers();
   });
+
+  it("binds currency codes to numeric values with a non-breaking space", () => {
+    render(<StatStripItem label="Total" value="CHF 1’234.50" />);
+    expect(screen.getByText(/CHF\s1’234\.50/).textContent).toBe("CHF\u00A01’234.50");
+  });
 });
