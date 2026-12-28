@@ -17,21 +17,25 @@ const NONE: ScrollOverflow = { top: false, bottom: false, left: false, right: fa
 /** Sub-pixel scroll positions (zoom, fractional sizes) shouldn't flicker the fades. */
 const TOLERANCE = 1;
 
+function isRtl(el: HTMLElement): boolean {
+  return el.ownerDocument.defaultView?.getComputedStyle(el).direction === "rtl";
+}
+
 /** Reads the overflow flags of `el` at its current scroll position. */
-export function measureScrollOverflow(el: HTMLElement): ScrollOverflow {
+export function measureScrollOverflow(el: HTMLElement, rtl?: boolean): ScrollOverflow {
   const maxY = el.scrollHeight - el.clientHeight;
   const maxX = el.scrollWidth - el.clientWidth;
   const y = el.scrollTop;
   // In RTL, scrollLeft is 0 at the right edge and negative towards the left.
-  const rtl = el.ownerDocument.defaultView?.getComputedStyle(el).direction === "rtl";
+  const isRightToLeft = rtl ?? isRtl(el);
   const fromStart = Math.abs(el.scrollLeft);
   const start = fromStart > TOLERANCE;
   const end = fromStart < maxX - TOLERANCE;
   return {
     top: y > TOLERANCE,
     bottom: y < maxY - TOLERANCE,
-    left: rtl ? end : start,
-    right: rtl ? start : end,
+    left: isRightToLeft ? end : start,
+    right: isRightToLeft ? start : end,
   };
 }
 
@@ -59,8 +63,8 @@ export function useScrollOverflow<T extends HTMLElement = HTMLElement>(): UseScr
   const [state, setState] = useState<ScrollOverflow>(NONE);
   const current = useRef(state);
 
-  const update = useCallback((target: HTMLElement) => {
-    const next = measureScrollOverflow(target);
+  const update = useCallback((target: HTMLElement, rtl?: boolean) => {
+    const next = measureScrollOverflow(target, rtl);
     if (same(current.current, next)) return;
     current.current = next;
     setState(next);
@@ -74,11 +78,17 @@ export function useScrollOverflow<T extends HTMLElement = HTMLElement>(): UseScr
       }
       return;
     }
-    const measure = () => update(el);
+    // Cache writing direction so scroll ticks don't force `getComputedStyle`.
+    let rtl = isRtl(el);
+    const measure = () => update(el, rtl);
+    const refreshDirAndMeasure = () => {
+      rtl = isRtl(el);
+      measure();
+    };
     measure();
     el.addEventListener("scroll", measure, { passive: true });
 
-    const resize = typeof ResizeObserver === "function" ? new ResizeObserver(measure) : null;
+    const resize = typeof ResizeObserver === "function" ? new ResizeObserver(refreshDirAndMeasure) : null;
     if (resize) {
       resize.observe(el);
       for (const child of Array.from(el.children)) resize.observe(child);
@@ -86,8 +96,13 @@ export function useScrollOverflow<T extends HTMLElement = HTMLElement>(): UseScr
     const mutations =
       typeof MutationObserver === "function"
         ? new MutationObserver((records) => {
-            if (resize) {
-              for (const record of records) {
+            let dirChanged = false;
+            for (const record of records) {
+              if (record.type === "attributes") {
+                dirChanged = true;
+                continue;
+              }
+              if (resize) {
                 for (let i = 0; i < record.removedNodes.length; i++) {
                   const node = record.removedNodes[i];
                   if (node instanceof Element) resize.unobserve(node);
@@ -98,17 +113,18 @@ export function useScrollOverflow<T extends HTMLElement = HTMLElement>(): UseScr
                 }
               }
             }
+            if (dirChanged) rtl = isRtl(el);
             measure();
           })
         : null;
-    mutations?.observe(el, { childList: true });
-    if (!resize) window.addEventListener("resize", measure);
+    mutations?.observe(el, { childList: true, attributes: true, attributeFilter: ["dir"] });
+    if (!resize) window.addEventListener("resize", refreshDirAndMeasure, { passive: true });
 
     return () => {
       el.removeEventListener("scroll", measure);
       resize?.disconnect();
       mutations?.disconnect();
-      if (!resize) window.removeEventListener("resize", measure);
+      if (!resize) window.removeEventListener("resize", refreshDirAndMeasure);
     };
   }, [el, update]);
 

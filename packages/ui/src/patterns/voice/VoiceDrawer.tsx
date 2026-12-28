@@ -42,11 +42,11 @@ export function VoiceBarVisualizer({
   const smoothRef = useRef(0);
 
   const applyStaticLevel = (lvl: number) => {
-    const height = `${Math.min(100, Math.max(8, 8 + 72 * lvl))}%`;
+    const scale = String(Math.min(1, Math.max(0.08, 0.08 + 0.72 * lvl)));
     const opacity = String(Math.min(1, Math.max(0.55, 0.65 + 0.35 * lvl)));
     for (const el of barsRef.current) {
       if (!el) continue;
-      el.style.height = height;
+      el.style.transform = `scaleY(${scale})`;
       el.style.opacity = opacity;
     }
   };
@@ -85,8 +85,8 @@ export function VoiceBarVisualizer({
         if (!el) return;
         const jitter = jitterRef.current[i] ?? 0;
         const wave = 0.5 + 0.5 * Math.sin(now * 3.2 + jitter * Math.PI * 2);
-        const height = 8 + (wave * 72 + 20) * smoothRef.current;
-        el.style.height = `${Math.min(100, Math.max(8, height))}%`;
+        const scale = Math.min(1, Math.max(0.08, (8 + (wave * 72 + 20) * smoothRef.current) / 100));
+        el.style.transform = `scaleY(${scale})`;
         const opacity = 0.65 + 0.35 * wave * smoothRef.current;
         el.style.opacity = String(Math.min(1, Math.max(0.55, opacity)));
       });
@@ -98,23 +98,31 @@ export function VoiceBarVisualizer({
   }, [active]);
 
   return (
-    <div className={cn("flex h-14 items-end justify-center gap-1 px-1", className)}>
+    <div className={cn("flex h-14 items-center justify-center gap-1 px-1", className)}>
       {BAR_SLOTS.map((slot) => (
         <div
           key={`bar-${slot}`}
           ref={(el) => {
             barsRef.current[slot] = el;
           }}
-          className="bg-destructive min-h-[8%] max-w-[14px] flex-1 rounded-t-[3px] rounded-b-[2px]"
-          style={{ height: "20%", opacity: 0.65 }}
+          className="bg-destructive h-full max-w-[14px] flex-1 origin-center rounded-[3px] forced-colors:bg-[Highlight]"
+          style={{ transform: "scaleY(0.2)", opacity: 0.65 }}
         />
       ))}
     </div>
   );
 }
 
-function useElapsedTimer(open: boolean, active: boolean): string {
-  const [elapsed, setElapsed] = useState(0);
+function ElapsedTimer({
+  open,
+  active,
+  className,
+}: {
+  open: boolean;
+  active: boolean;
+  className?: string;
+}): ReactElement {
+  const [seconds, setSeconds] = useState(0);
   const accumulatedRef = useRef<number>(0);
   const startRef = useRef<number | null>(null);
 
@@ -122,21 +130,22 @@ function useElapsedTimer(open: boolean, active: boolean): string {
     if (!open) {
       accumulatedRef.current = 0;
       startRef.current = null;
-      setElapsed(0);
+      setSeconds(0);
       return;
     }
     if (!active) {
       if (startRef.current !== null) {
         accumulatedRef.current += Date.now() - startRef.current;
         startRef.current = null;
-        setElapsed(accumulatedRef.current);
+        setSeconds(Math.floor(accumulatedRef.current / 1000));
       }
       return;
     }
     startRef.current = Date.now();
     const id = setInterval(() => {
       if (startRef.current !== null) {
-        setElapsed(accumulatedRef.current + (Date.now() - startRef.current));
+        const nextSeconds = Math.floor((accumulatedRef.current + (Date.now() - startRef.current)) / 1000);
+        setSeconds((prev) => (prev === nextSeconds ? prev : nextSeconds));
       }
     }, 250);
     return () => {
@@ -148,8 +157,8 @@ function useElapsedTimer(open: boolean, active: boolean): string {
     };
   }, [open, active]);
 
-  const s = Math.floor(elapsed / 1000);
-  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+  const text = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
+  return <span className={className}>{text}</span>;
 }
 
 export interface VoiceDrawerOption {
@@ -234,7 +243,7 @@ function OptionTabs({
               "cursor-pointer border font-sans tracking-[0.04em] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
               mobile ? "min-h-10 min-w-12 rounded-[10px] px-3.5 text-sm" : "rounded-[6px] px-2.5 py-[3px] text-[11px]",
               active
-                ? "border-foreground/15 bg-background font-bold text-foreground shadow-xs dark:border-border dark:bg-muted"
+                ? "border-foreground/15 bg-background font-bold text-foreground shadow-xs dark:border-border dark:bg-muted forced-colors:border-2 forced-colors:border-[Highlight] forced-colors:font-semibold"
                 : "border-transparent bg-transparent font-medium text-muted-foreground hover:text-foreground",
             )}
           >
@@ -283,7 +292,7 @@ function MicStopButton({
       data-testid={testId}
       onClick={onStop}
       aria-label={ariaLabel}
-      className="bg-destructive mb-3 grid h-[68px] w-[68px] cursor-pointer place-items-center rounded-full border-0 transition-transform duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background active:scale-95 motion-reduce:transition-none"
+      className="bg-destructive mb-3 grid h-[68px] w-[68px] cursor-pointer place-items-center rounded-full border-0 transition-transform duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background active:scale-95 motion-reduce:transition-none forced-colors:border-2 forced-colors:border-[ButtonText] forced-colors:bg-[ButtonFace] forced-colors:text-[ButtonText]"
       style={{
         boxShadow: "0 6px 20px color-mix(in oklch, var(--destructive) 35%, transparent)",
       }}
@@ -293,18 +302,22 @@ function MicStopButton({
         fill="white"
         xmlns="http://www.w3.org/2000/svg"
         aria-hidden="true"
-        className="h-7 w-7"
+        className="h-7 w-7 forced-colors:fill-[ButtonText] forced-colors:stroke-[ButtonText]"
       >
-        <path d="M12 1a4 4 0 0 1 4 4v7a4 4 0 0 1-8 0V5a4 4 0 0 1 4-4z" />
+        <path
+          d="M12 1a4 4 0 0 1 4 4v7a4 4 0 0 1-8 0V5a4 4 0 0 1 4-4z"
+          className="forced-colors:fill-[ButtonText]"
+        />
         <path
           d="M19 10v2a7 7 0 0 1-14 0v-2"
           stroke="white"
           strokeWidth="2"
           fill="none"
           strokeLinecap="round"
+          className="forced-colors:stroke-[ButtonText]"
         />
-        <line x1="12" y1="19" x2="12" y2="23" stroke="white" strokeWidth="2" strokeLinecap="round" />
-        <line x1="8" y1="23" x2="16" y2="23" stroke="white" strokeWidth="2" strokeLinecap="round" />
+        <line x1="12" y1="19" x2="12" y2="23" stroke="white" strokeWidth="2" strokeLinecap="round" className="forced-colors:stroke-[ButtonText]" />
+        <line x1="8" y1="23" x2="16" y2="23" stroke="white" strokeWidth="2" strokeLinecap="round" className="forced-colors:stroke-[ButtonText]" />
       </svg>
     </button>
   );
@@ -423,11 +436,11 @@ function ActionRow({
         type="button"
         onClick={onStop}
         className={cn(
-          "bg-primary text-primary-foreground inline-flex cursor-pointer items-center gap-2 border-0 font-sans font-semibold",
+          "bg-primary text-primary-foreground inline-flex cursor-pointer items-center gap-2 border-0 font-sans font-semibold forced-colors:border forced-colors:border-[ButtonText]",
           mobile ? "h-12 rounded-3xl px-6 text-base" : "h-10 rounded-[20px] px-5 text-sm",
         )}
       >
-        <span className="bg-primary-foreground block h-2.5 w-2.5 shrink-0 rounded-[3px]" />
+        <span className="bg-primary-foreground block h-2.5 w-2.5 shrink-0 rounded-[3px] forced-colors:border forced-colors:border-[ButtonText] forced-colors:bg-[ButtonText]" />
         {doneLabel}
       </button>
     </div>
@@ -504,7 +517,7 @@ export function VoiceDrawer({
     [delaysProp, i18n],
   );
 
-  const timer = useElapsedTimer(open, open && !transcribing && !reconnecting && !connecting);
+  const timerActive = open && !transcribing && !reconnecting && !connecting;
   const levelMuted = !!transcribing || !!reconnecting || !!connecting;
   const showDelayTabs = showDelaySelector ?? (Boolean(onDelayChange) && !model?.includes("· Batch"));
   const displayText = partial ? (transcript ? `${transcript} ${partial}` : partial) : transcript || null;
@@ -551,7 +564,7 @@ export function VoiceDrawer({
               paddingBottom: "max(24px, env(safe-area-inset-bottom))",
             }}
           >
-            <div className="bg-foreground/20 dark:bg-foreground/25 mt-1 mb-4 h-1 w-9 rounded-full" />
+            <div className="bg-foreground/20 dark:bg-foreground/25 mt-1 mb-4 h-1 w-9 rounded-full forced-colors:bg-[ButtonText]" />
 
             <ContextChip label={contextLabel} template={labels.actionLabel} mobile />
 
@@ -570,9 +583,11 @@ export function VoiceDrawer({
             />
 
             <div className={cn("mt-1", model ? "mb-0.5" : "mb-4")}>
-              <span className="text-muted-foreground font-mono text-sm tracking-[0.02em]">
-                {timer}
-              </span>
+              <ElapsedTimer
+                open={open}
+                active={timerActive}
+                className="text-muted-foreground font-mono text-sm tracking-[0.02em]"
+              />
             </div>
             <ModelLabel model={model} mobile />
 
@@ -639,14 +654,14 @@ export function VoiceDrawer({
               reconnecting={reconnecting}
               labels={labels}
             />
-            <span
+            <ElapsedTimer
+              open={open}
+              active={timerActive}
               className={cn(
                 "text-muted-foreground mt-1 font-mono text-xs",
                 model ? "mb-0.5" : "mb-4",
               )}
-            >
-              {timer}
-            </span>
+            />
             <ModelLabel model={model} />
 
             <div className="mb-4 w-full">

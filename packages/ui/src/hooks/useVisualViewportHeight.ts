@@ -26,11 +26,24 @@ const getServerSnapshot = (): VisualViewportRect | null => null;
 function subscribe(onChange: () => void): () => void {
   const viewport = typeof window === "undefined" ? null : window.visualViewport;
   if (!viewport) return () => {};
-  viewport.addEventListener("resize", onChange);
-  viewport.addEventListener("scroll", onChange);
+  let rafId = 0;
+  const schedule = () => {
+    if (rafId) return;
+    if (typeof requestAnimationFrame === "function") {
+      rafId = requestAnimationFrame(() => {
+        rafId = 0;
+        onChange();
+      });
+    } else {
+      onChange();
+    }
+  };
+  viewport.addEventListener("resize", schedule, { passive: true });
+  viewport.addEventListener("scroll", schedule, { passive: true });
   return () => {
-    viewport.removeEventListener("resize", onChange);
-    viewport.removeEventListener("scroll", onChange);
+    if (rafId && typeof cancelAnimationFrame === "function") cancelAnimationFrame(rafId);
+    viewport.removeEventListener("resize", schedule);
+    viewport.removeEventListener("scroll", schedule);
   };
 }
 

@@ -47,7 +47,10 @@
  *     Unlayered styles beat Tailwind v4's `@layer utilities` regardless of
  *     specificity, while `:where()` keeps the specificity at (0,1,0) so a
  *     consumer's own rule of equal weight placed after this file still wins.
- *   - Only containers get `backdrop-filter`; controls get tint + rim only.
+ *   - Only containers and top-level trigger controls (SelectTrigger, outline /
+ *     secondary / swiss-secondary Button) get `backdrop-filter`; text inputs
+ *     and controls nested inside an already-blurred glass surface get tint +
+ *     rim only (no stacked GPU blur passes).
  *   - box-shadow is composed as rim + Tailwind inset/ring vars + drop shadow.
  *     Tailwind v4 focus rings are box-shadows (`--tw-ring-shadow`); replacing
  *     box-shadow without re-listing them would delete every focus ring.
@@ -341,10 +344,10 @@
 }
 
 /* ------------------------------------------------------------------ */
-/* Controls: tint + rim, no blur                                      */
-/* Fields (select trigger, input, textarea, input group) use          */
-/* --glass-alpha-control; buttons use the more opaque                 */
-/* --glass-alpha-button so their label stays readable.                */
+/* Controls: tint + rim. Fields (input, textarea, input group) have no blur; */
+/* top-level select triggers and glass buttons stay frosted, while controls  */
+/* nested inside an already-blurred glass surface drop backdrop-filter via   */
+/* `--glass-backdrop: none` below so GPU blur layers never stack.            */
 /* ------------------------------------------------------------------ */
 
 /* Shared chrome. `input-group` is the wrapper div of InputGroup; the Input
@@ -398,6 +401,25 @@
   ):not([aria-pressed="true"], [data-glass="off"], [data-glass="off"] *) {
   -webkit-backdrop-filter: var(--glass-backdrop);
   backdrop-filter: var(--glass-backdrop);
+}
+
+/* Drop stacked GPU blur on controls nested inside already-blurred glass surfaces. */
+:where(.liquid-glass)
+  :where(
+    [data-slot="card"],
+    [data-slot="dialog-content"],
+    [data-slot="sheet-content"],
+    [data-slot="sidebar"],
+    [data-slot="kpi-card"],
+    [data-slot="popover-content"]
+  ):not([data-glass="off"], [data-glass="off"] *)
+  :where(
+    [data-slot="select-trigger"],
+    [data-slot="button"][data-variant="outline"],
+    [data-slot="button"][data-variant="secondary"],
+    [data-slot="button"][data-variant="swiss-secondary"]
+  ):not([aria-pressed="true"], [data-glass="off"], [data-glass="off"] *) {
+  --glass-backdrop: none;
 }
 
 :where(.liquid-glass)

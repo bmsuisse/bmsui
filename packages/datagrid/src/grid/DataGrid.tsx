@@ -563,10 +563,15 @@ export function DataGrid<TRow extends RowData>({
   // reason: neither `visibleColumns` nor any column's resolved size changes
   // just because the scroll position did.
   // eslint-disable-next-line react-hooks/exhaustive-deps -- `columnSize` reads `columnSizing`/`table` by closure; both are covered by the explicit deps below.
-  const hasPinnedColumns = useMemo(
-    () => visibleColumns.some((column) => column.pinned === "left" || column.pinned === "right"),
+  const pinnedSignature = useMemo(
+    () =>
+      visibleColumns
+        .filter((column) => column.pinned === "left" || column.pinned === "right")
+        .map((column) => `${column.id}:${column.pinned}`)
+        .join(","),
     [visibleColumns],
   );
+  const hasPinnedColumns = pinnedSignature.length > 0;
   const pinnedHeaderRefs = useRef(new Map<string, HTMLTableCellElement>());
   const [measuredPinnedWidths, setMeasuredPinnedWidths] = useState<Record<string, number>>({});
 
@@ -574,26 +579,41 @@ export function DataGrid<TRow extends RowData>({
     if (!hasPinnedColumns || enableColumnResizing || typeof ResizeObserver === "undefined") {
       return;
     }
-    const measure = () => {
-      const next: Record<string, number> = {};
-      for (const [id, el] of pinnedHeaderRefs.current) {
-        const w = el.getBoundingClientRect().width;
-        if (w > 0) next[id] = w;
-      }
+    const updateWidths = (entries?: ResizeObserverEntry[]) => {
       setMeasuredPinnedWidths((prev) => {
+        let next: Record<string, number> | null = null;
+        if (entries) {
+          for (const entry of entries) {
+            const target = entry.target as HTMLTableCellElement;
+            const id = target.dataset.pinnedColId;
+            if (!id) continue;
+            const boxSize = entry.borderBoxSize?.[0]?.inlineSize;
+            const w = boxSize && boxSize > 0 ? boxSize : target.getBoundingClientRect().width;
+            if (w > 0 && Math.abs((prev[id] ?? 0) - w) > 0.5) {
+              if (!next) next = { ...prev };
+              next[id] = w;
+            }
+          }
+          return next ?? prev;
+        }
+        const snapshot: Record<string, number> = {};
+        for (const [id, el] of pinnedHeaderRefs.current) {
+          const w = el.getBoundingClientRect().width;
+          if (w > 0) snapshot[id] = w;
+        }
         const prevKeys = Object.keys(prev);
-        const nextKeys = Object.keys(next);
-        if (prevKeys.length === nextKeys.length && nextKeys.every((k) => Math.abs((prev[k] ?? 0) - next[k]!) <= 0.5)) {
+        const nextKeys = Object.keys(snapshot);
+        if (prevKeys.length === nextKeys.length && nextKeys.every((k) => Math.abs((prev[k] ?? 0) - snapshot[k]!) <= 0.5)) {
           return prev;
         }
-        return next;
+        return snapshot;
       });
     };
-    measure();
-    const observer = new ResizeObserver(measure);
+    updateWidths();
+    const observer = new ResizeObserver((entries) => updateWidths(entries));
     for (const el of pinnedHeaderRefs.current.values()) observer.observe(el);
     return () => observer.disconnect();
-  }, [hasPinnedColumns, enableColumnResizing, visibleColumns, rows]);
+  }, [hasPinnedColumns, enableColumnResizing, pinnedSignature]);
 
   const effectivePinnedSize = (columnId: string): number => {
     const declared = columnSize(columnId);
@@ -612,6 +632,28 @@ export function DataGrid<TRow extends RowData>({
     () => pinnedOffsets(visibleColumns, "right", effectivePinnedSize, trailingStructuralWidth),
     [visibleColumns, columnSizing, measuredPinnedWidths, trailingStructuralWidth],
   );
+  const { lastLeftPinnedId, firstRightPinnedId, scrollPaddingInlineStart, scrollPaddingInlineEnd } = useMemo(() => {
+    let lastLeft: string | undefined;
+    let firstRight: string | undefined;
+    let leftTotal = leadingStructuralWidth;
+    let rightTotal = trailingStructuralWidth;
+    for (const column of visibleColumns) {
+      if (column.pinned === "left") {
+        lastLeft = column.id;
+        leftTotal += effectivePinnedSize(column.id);
+      } else if (column.pinned === "right") {
+        if (firstRight === undefined) firstRight = column.id;
+        rightTotal += effectivePinnedSize(column.id);
+      }
+    }
+    return {
+      lastLeftPinnedId: lastLeft,
+      firstRightPinnedId: firstRight,
+      scrollPaddingInlineStart: leftTotal,
+      scrollPaddingInlineEnd: rightTotal,
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- see leftPinnedOffsets above.
+  }, [visibleColumns, columnSizing, measuredPinnedWidths, leadingStructuralWidth, trailingStructuralWidth]);
 
   // Combines with (doesn't replace) the `width` style every cell already
   // gets — a pinned column's `left`/`right` offset only makes sense relative
@@ -644,10 +686,16 @@ export function DataGrid<TRow extends RowData>({
     const bgOdd = area === "header" ? GRID_HEADER_BG : STRUCTURAL_ZEBRA_BG_CLASS;
     // Auto-layout must not shrink columns below the space reserved by sticky offsets.
     if (column.pinned === "left") {
-      return { className: `sticky z-10 ${bg}`, classNameOdd: `sticky z-10 ${bgOdd}`, style: { left: leftPinnedOffsets.get(column.id), width: columnSize(column.id), minWidth: columnSize(column.id) } };
+      const edge = column.id === lastLeftPinnedId
+        ? " shadow-[inset_-1px_0_0_0_var(--grid-header-border,var(--border)),4px_0_6px_-4px_rgb(0_0_0/0.12)]"
+        : "";
+      return { className: `sticky z-10 ${bg}${edge}`, classNameOdd: `sticky z-10 ${bgOdd}${edge}`, style: { left: leftPinnedOffsets.get(column.id), width: columnSize(column.id), minWidth: columnSize(column.id) } };
     }
     if (column.pinned === "right") {
-      return { className: `sticky z-10 border-l border-border ${bg}`, classNameOdd: `sticky z-10 border-l border-border ${bgOdd}`, style: { right: rightPinnedOffsets.get(column.id), width: columnSize(column.id), minWidth: columnSize(column.id) } };
+      const edge = column.id === firstRightPinnedId
+        ? " shadow-[inset_1px_0_0_0_var(--grid-header-border,var(--border)),-4px_0_6px_-4px_rgb(0_0_0/0.12)]"
+        : "";
+      return { className: `sticky z-10 border-l border-border ${bg}${edge}`, classNameOdd: `sticky z-10 border-l border-border ${bgOdd}${edge}`, style: { right: rightPinnedOffsets.get(column.id), width: columnSize(column.id), minWidth: columnSize(column.id) } };
     }
     if (enableColumnResizing) return { style: { width: columnSize(column.id) } };
     return { style: column.width ? { width: column.width } : undefined };
@@ -700,14 +748,19 @@ export function DataGrid<TRow extends RowData>({
     }),
     [showDetailColumn],
   );
-  const detailHeaderCellProps = structuralCellProps("left", 0, DETAIL_COLUMN_WIDTH, "header");
-  const selectionHeaderCellProps = structuralCellProps(
-    "left",
-    showDetailColumn ? DETAIL_COLUMN_WIDTH : 0,
-    SELECTION_COLUMN_WIDTH,
-    "header",
+  const { detailHeaderCellProps, selectionHeaderCellProps, rowActionsHeaderCellProps } = useMemo(
+    () => ({
+      detailHeaderCellProps: structuralCellProps("left", 0, DETAIL_COLUMN_WIDTH, "header"),
+      selectionHeaderCellProps: structuralCellProps(
+        "left",
+        showDetailColumn ? DETAIL_COLUMN_WIDTH : 0,
+        SELECTION_COLUMN_WIDTH,
+        "header",
+      ),
+      rowActionsHeaderCellProps: structuralCellProps("right", 0, ROW_ACTIONS_COLUMN_WIDTH, "header"),
+    }),
+    [showDetailColumn],
   );
-  const rowActionsHeaderCellProps = structuralCellProps("right", 0, ROW_ACTIONS_COLUMN_WIDTH, "header");
 
   // Precomputed once per *column* (via the memoized maps below), not once
   // per column per *row* — the previous shape called `pinnedCellProps` (and
@@ -733,7 +786,7 @@ export function DataGrid<TRow extends RowData>({
     const map = new Map<string, { className: string; classNameOdd: string; style?: CSSProperties }>();
     for (const column of visibleColumns) map.set(column.id, bodyCellClassAndStyle(column));
     return map;
-  }, [visibleColumns, enableColumnResizing, leftPinnedOffsets, rightPinnedOffsets, columnSizing]);
+  }, [visibleColumns, enableColumnResizing, leftPinnedOffsets, rightPinnedOffsets, columnSizing, lastLeftPinnedId, firstRightPinnedId]);
 
   // Same idea for the two header contexts, each with their own fixed base
   // classes (the plain leaf header row vs. the opt-in filter row) — both
@@ -778,7 +831,7 @@ export function DataGrid<TRow extends RowData>({
       );
     }
     return map;
-  }, [visibleColumns, enableColumnResizing, leftPinnedOffsets, rightPinnedOffsets, columnSizing]);
+  }, [visibleColumns, enableColumnResizing, leftPinnedOffsets, rightPinnedOffsets, columnSizing, lastLeftPinnedId, firstRightPinnedId]);
   // eslint-disable-next-line react-hooks/exhaustive-deps -- see bodyCellPropsByColumn above.
   const filterHeaderCellPropsByColumn = useMemo(() => {
     const map = new Map<string, { className: string; style?: CSSProperties }>();
@@ -786,7 +839,7 @@ export function DataGrid<TRow extends RowData>({
       map.set(column.id, headerCellClassAndStyle(column, `${GRID_HEADER_BORDER_B} p-2 align-top font-normal`));
     }
     return map;
-  }, [visibleColumns, enableColumnResizing, leftPinnedOffsets, rightPinnedOffsets, columnSizing]);
+  }, [visibleColumns, enableColumnResizing, leftPinnedOffsets, rightPinnedOffsets, columnSizing, lastLeftPinnedId, firstRightPinnedId]);
 
   const tableRows = table.getRowModel().rows;
 
@@ -1728,17 +1781,28 @@ export function DataGrid<TRow extends RowData>({
             "h-full overflow-auto rounded-md border",
             // `select-none`: dragging a range would otherwise paint the browser's own blue text selection over the cells (copy/paste is handled by the grid, editors stay selectable).
             hasCellEditing && "relative select-none [&_input]:select-text [&_textarea]:select-text",
-            hasCellEditing &&
-              (cellSelection.selection
-                ? "focus-visible:outline-none"
-                : "focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-ring"),
+            hasCellEditing && cellSelection.selection
+              ? "focus-visible:outline-none"
+              : "focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-ring",
           )}
-          style={shouldVirtualize ? { maxHeight: virtualize?.maxBodyHeight ?? 480 } : maxHeight !== undefined ? { maxHeight } : undefined}
-          // `tabIndex`/`onKeyDown` only under `cellEditing` — the scroll
-          // container itself (not any individual cell, which is a plain
-          // `<td>`, not a focusable control) holds keyboard focus for
-          // arrow/Tab/Enter navigation between cells.
-          tabIndex={hasCellEditing ? 0 : undefined}
+          style={
+            shouldVirtualize ||
+            maxHeight !== undefined ||
+            scrollPaddingInlineStart > 0 ||
+            scrollPaddingInlineEnd > 0
+              ? {
+                  ...(shouldVirtualize
+                    ? { maxHeight: virtualize?.maxBodyHeight ?? 480 }
+                    : maxHeight !== undefined
+                      ? { maxHeight }
+                      : undefined),
+                  ...(scrollPaddingInlineStart > 0 ? { scrollPaddingInlineStart } : undefined),
+                  ...(scrollPaddingInlineEnd > 0 ? { scrollPaddingInlineEnd } : undefined),
+                }
+              : undefined
+          }
+          // Scrollable region is always focusable for keyboard scrolling (WCAG 2.1.1 / axe scrollable-region-focusable).
+          tabIndex={0}
           onMouseDown={hasCellEditing ? handleCellMouseDown : undefined}
           onDoubleClick={hasCellEditing ? handleCellDoubleClick : undefined}
           onKeyDown={hasCellEditing ? handleCellKeyDown : undefined}
@@ -1789,6 +1853,7 @@ export function DataGrid<TRow extends RowData>({
               return (
                 <th
                   key={header.id}
+                  data-pinned-col-id={column.pinned ? column.id : undefined}
                   ref={
                     column.pinned
                       ? (el) => {
@@ -1967,19 +2032,27 @@ export function DataGrid<TRow extends RowData>({
           {hasFilterRow && (
             <tr data-testid="filter-row" className={dividerX}>
               {showDetailColumn && (
-                <th className={detailHeaderCellProps.className} style={detailHeaderCellProps.style} />
+                <th className={detailHeaderCellProps.className} style={detailHeaderCellProps.style}>
+                  <span className="sr-only">{t("grid.expand")}</span>
+                </th>
               )}
               {showSelectionColumn && (
                 <th
                   className={selectionHeaderCellProps.className}
                   style={selectionHeaderCellProps.style}
-                />
+                >
+                  <span className="sr-only">{t("grid.selection")}</span>
+                </th>
               )}
               {visibleColumns.map((column) => {
                 const cellProps = filterHeaderCellPropsByColumn.get(column.id);
                 return (
                   <th key={column.id} style={cellProps?.style} className={cellProps?.className}>
-                    {isFilterable(column) && column.filterDisplay === "row" ? renderFilterWidget(column) : null}
+                    {isFilterable(column) && column.filterDisplay === "row" ? (
+                      renderFilterWidget(column)
+                    ) : (
+                      <span className="sr-only">{column.header}</span>
+                    )}
                   </th>
                 );
               })}
@@ -1987,7 +2060,9 @@ export function DataGrid<TRow extends RowData>({
                 <th
                   className={rowActionsHeaderCellProps.className}
                   style={rowActionsHeaderCellProps.style}
-                />
+                >
+                  <span className="sr-only">{t("grid.rowActions")}</span>
+                </th>
               )}
             </tr>
           )}

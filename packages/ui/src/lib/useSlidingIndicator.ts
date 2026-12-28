@@ -31,7 +31,12 @@ export function useSlidingIndicator(
       indicator.style.opacity = "0";
       return undefined;
     }
+    let rafId = 0;
     const place = (instant: boolean): void => {
+      if (rafId && typeof cancelAnimationFrame === "function") {
+        cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
       const target = container.querySelector<HTMLElement>(selector);
       if (!target || target.offsetWidth === 0) {
         container.removeAttribute("data-indicator");
@@ -47,9 +52,15 @@ export function useSlidingIndicator(
       indicator.style.opacity = "1";
       container.setAttribute("data-indicator", "");
       if (jump) {
-        // Flush the instant position before re-enabling the CSS transition.
-        void indicator.offsetWidth;
-        indicator.style.transition = "";
+        // Re-enable transitions on the next frame instead of forcing a synchronous reflow.
+        if (typeof requestAnimationFrame === "function") {
+          rafId = requestAnimationFrame(() => {
+            rafId = 0;
+            indicator.style.transition = "";
+          });
+        } else {
+          indicator.style.transition = "";
+        }
       }
     };
     place(false);
@@ -63,6 +74,7 @@ export function useSlidingIndicator(
       attributeFilter: ["data-state", "aria-selected", "aria-current"],
     });
     return () => {
+      if (rafId && typeof cancelAnimationFrame === "function") cancelAnimationFrame(rafId);
       resize?.disconnect();
       mutation?.disconnect();
     };
@@ -105,4 +117,4 @@ function offsetWithin(el: HTMLElement, container: HTMLElement): { x: number; y: 
  * forced-colors mode (which drops the fill that otherwise marks the active item).
  */
 export const slidingIndicatorClass =
-  "pointer-events-none absolute left-0 top-0 opacity-0 transition-[transform,width,height,opacity] duration-150 ease-out motion-reduce:transition-none forced-colors:outline";
+  "pointer-events-none absolute left-0 top-0 opacity-0 transition-[transform,opacity] duration-150 ease-out motion-reduce:transition-none forced-colors:outline";

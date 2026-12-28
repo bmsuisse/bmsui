@@ -44,6 +44,7 @@ function MicErrorAlert({ error, anchorEl }: { error: string; anchorEl: HTMLButto
       setPos(null);
       return;
     }
+    let rafId = 0;
     const update = () => {
       const r = anchorEl.getBoundingClientRect();
       const w = 240;
@@ -52,14 +53,30 @@ function MicErrorAlert({ error, anchorEl }: { error: string; anchorEl: HTMLButto
       const top = placeBelow
         ? Math.min(window.innerHeight - 12, r.bottom + 6)
         : Math.max(12, r.top - 6);
-      setPos({ top, left, placeBelow });
+      setPos((prev) =>
+        prev && prev.top === top && prev.left === left && prev.placeBelow === placeBelow
+          ? prev
+          : { top, left, placeBelow },
+      );
+    };
+    const schedule = () => {
+      if (rafId) return;
+      if (typeof requestAnimationFrame === "function") {
+        rafId = requestAnimationFrame(() => {
+          rafId = 0;
+          update();
+        });
+      } else {
+        update();
+      }
     };
     update();
-    window.addEventListener("resize", update);
-    window.addEventListener("scroll", update, true);
+    window.addEventListener("resize", schedule, { passive: true });
+    window.addEventListener("scroll", schedule, { capture: true, passive: true });
     return () => {
-      window.removeEventListener("resize", update);
-      window.removeEventListener("scroll", update, true);
+      if (rafId && typeof cancelAnimationFrame === "function") cancelAnimationFrame(rafId);
+      window.removeEventListener("resize", schedule);
+      window.removeEventListener("scroll", schedule, true);
     };
   }, [anchorEl]);
   if (!pos || typeof document === "undefined") return null;

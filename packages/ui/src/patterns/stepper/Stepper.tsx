@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import { CheckIcon, PlusIcon } from "@heroicons/react/24/outline";
 import { useScrollOverflow } from "../../hooks/useScrollOverflow";
 import { cn } from "../../lib/utils";
@@ -77,15 +77,35 @@ export function Stepper({
   const navLabel = navLabelProp ?? t("stepper.nav");
   const newLabel = newLabelProp ?? t("stepper.new");
   const stepRefs = useRef(new Map<number, HTMLButtonElement>());
-  const { ref: scrollRef, left, right } = useScrollOverflow<HTMLDivElement>();
+  const containerElRef = useRef<HTMLDivElement | null>(null);
+  const { ref: overflowRef, left, right } = useScrollOverflow<HTMLDivElement>();
+  const scrollRef = useCallback(
+    (node: HTMLDivElement | null) => {
+      containerElRef.current = node;
+      overflowRef(node);
+    },
+    [overflowRef],
+  );
   const mask =
     left || right
       ? `linear-gradient(to right, ${left ? "transparent, black 2rem" : "black"}, ${right ? "black calc(100% - 2rem), transparent" : "black"})`
       : undefined;
 
+  // Scroll only the stepper's own horizontal container; `scrollIntoView` would
+  // also yank the page down to any stepper mounted below the fold.
   useEffect(() => {
+    const container = containerElRef.current;
     const activeStep = stepRefs.current.get(step);
-    activeStep?.scrollIntoView({ block: "nearest", inline: "center" });
+    if (!container || !activeStep) return;
+    const maxScroll = container.scrollWidth - container.clientWidth;
+    if (maxScroll <= 0) return;
+    const outer = container.getBoundingClientRect();
+    const inner = activeStep.getBoundingClientRect();
+    const targetLeft = container.scrollLeft + (inner.left - outer.left) - (outer.width - inner.width) / 2;
+    const clamped = Math.max(0, Math.min(maxScroll, targetLeft));
+    if (Math.abs(clamped - container.scrollLeft) > 1) {
+      container.scrollLeft = clamped;
+    }
   }, [step]);
 
   return (
@@ -129,10 +149,10 @@ export function Stepper({
                       className={cn(
                         "flex h-7 w-7 shrink-0 items-center justify-center rounded-[var(--radius-pill,9999px)] text-[11px] font-bold transition-colors",
                         done
-                          ? "bg-primary/15 text-primary dark:text-ring"
+                          ? "bg-primary/15 text-primary dark:text-ring forced-colors:border forced-colors:border-[CanvasText] forced-colors:bg-[Canvas] forced-colors:text-[CanvasText]"
                           : active
-                            ? "bg-primary text-primary-foreground dark:bg-accent dark:text-accent-foreground"
-                            : "bg-muted text-muted-foreground",
+                            ? "bg-primary text-primary-foreground dark:bg-accent dark:text-accent-foreground forced-colors:border-2 forced-colors:border-[Highlight] forced-colors:bg-[Highlight] forced-colors:text-[HighlightText]"
+                            : "bg-muted text-muted-foreground forced-colors:border forced-colors:border-[GrayText]",
                       )}
                     >
                       {done ? <CheckIcon className="h-3 w-3" strokeWidth={2.5} /> : n}
@@ -159,7 +179,9 @@ export function Stepper({
                     <div
                       className={cn(
                         "mx-1.5 mt-3.5 h-px min-w-3 flex-1 transition-colors",
-                        done ? "bg-primary dark:bg-ring" : "bg-foreground/15 dark:bg-border",
+                        done
+                          ? "bg-primary dark:bg-ring forced-colors:bg-[Highlight]"
+                          : "bg-foreground/15 dark:bg-border forced-colors:bg-[GrayText]",
                       )}
                     />
                   )}

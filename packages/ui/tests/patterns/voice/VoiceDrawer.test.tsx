@@ -146,4 +146,26 @@ describe("VoiceDrawer", () => {
       unmount();
     }
   });
+
+  it("animates waveform bars with scaleY and applies forced-colors styles", () => {
+    const store = createAudioLevelStore();
+    render(
+      <VoiceDrawer
+        open
+        audioLevelStore={store}
+        lang="de"
+        onLangChange={() => {}}
+        onStop={() => {}}
+      />,
+    );
+    const desktop = screen.getByTestId("voice-drawer-desktop");
+    const stopBtn = screen.getByTestId("voice-drawer-stop");
+    expect(stopBtn.className).toContain("forced-colors:border-[ButtonText]");
+    const bar = desktop.querySelector(".origin-center") as HTMLElement | null;
+    expect(bar).not.toBeNull();
+    expect(bar!.style.transform).toContain("scaleY(");
+    expect(bar!.className).toContain("forced-colors:bg-[Highlight]");
+    const activeTab = screen.getAllByRole("button", { name: "DE" })[0]!;
+    expect(activeTab.className).toContain("forced-colors:border-[Highlight]");
+  });
 });

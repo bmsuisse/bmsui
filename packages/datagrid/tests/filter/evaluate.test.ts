@@ -172,6 +172,33 @@ describe("evaluateFilter: date-only bounds round-trip through timezones behind U
       true,
     );
   });
+
+  it("handles strict ISO edge cases (leap days, invalid rollovers, offsets, local datetimes, 24:00:00)", () => {
+    expect(
+      evaluateFilter({ createdAt: new Date(2024, 1, 29, 0, 0, 0) }, { field: "createdAt", operator: "eq", value: "2024-02-29" }),
+    ).toBe(true);
+    expect(
+      evaluateFilter({ createdAt: new Date(2024, 2, 1, 0, 0, 0) }, { field: "createdAt", operator: "eq", value: "2024-02-30" }),
+    ).toBe(false);
+    expect(
+      evaluateFilter({ createdAt: new Date(2023, 2, 1, 0, 0, 0) }, { field: "createdAt", operator: "eq", value: "2023-02-29" }),
+    ).toBe(false);
+    expect(
+      evaluateFilter({ createdAt: new Date("2024-06-15T10:00:00.000Z") }, { field: "createdAt", operator: "eq", value: "2024-06-15T12:00:00+02:00" }),
+    ).toBe(true);
+    expect(
+      evaluateFilter({ createdAt: new Date(2024, 5, 15, 9, 30, 15, 500) }, { field: "createdAt", operator: "eq", value: "2024-06-15T09:30:15.5" }),
+    ).toBe(true);
+    expect(
+      evaluateFilter({ createdAt: new Date(2024, 5, 16, 0, 0, 0) }, { field: "createdAt", operator: "eq", value: "2024-06-15T24:00:00" }),
+    ).toBe(true);
+    expect(
+      evaluateFilter({ createdAt: new Date(2024, 5, 16, 0, 1, 0) }, { field: "createdAt", operator: "eq", value: "2024-06-15T24:01:00" }),
+    ).toBe(false);
+    expect(
+      evaluateFilter({ createdAt: new Date(2024, 5, 15, 0, 0, 0) }, { field: "createdAt", operator: "eq", value: "not-a-date" }),
+    ).toBe(false);
+  });
 });
 
 describe("evaluateFilter: between (inclusive both ends)", () => {

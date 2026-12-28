@@ -149,6 +149,8 @@ function PaletteBody({
   const listRef = useRef<HTMLDivElement>(null);
   const highlightRef = useRef<HTMLDivElement>(null);
   const listHeight = useRef<number | null>(null);
+  const heightAnimRef = useRef<Animation | null>(null);
+  const activeSourceRef = useRef<"keyboard" | "pointer">("keyboard");
 
   const sections = useMemo<Section[]>(() => {
     const all = [...(ownCommands ?? []), ...registered];
@@ -210,6 +212,7 @@ function PaletteBody({
   const current = flat[activeIndex];
 
   useEffect(() => {
+    if (activeSourceRef.current !== "keyboard") return;
     listRef.current
       ?.querySelector<HTMLElement>(`[data-index="${activeIndex}"]`)
       ?.scrollIntoView({ block: "nearest" });
@@ -225,9 +228,16 @@ function PaletteBody({
     const next = el.offsetHeight;
     const prev = listHeight.current;
     listHeight.current = next;
+    heightAnimRef.current?.cancel();
+    heightAnimRef.current = null;
     if (!animated || prev == null || prev === next || typeof el.animate !== "function") return;
     if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
-    el.animate([{ height: `${prev}px` }, { height: `${next}px` }], { duration: 150, easing: "ease-out" });
+    const anim = el.animate([{ height: `${prev}px` }, { height: `${next}px` }], { duration: 150, easing: "ease-out" });
+    heightAnimRef.current = anim;
+    return () => {
+      anim.cancel();
+      if (heightAnimRef.current === anim) heightAnimRef.current = null;
+    };
   }, [sections, animated]);
 
   const run = (command: CommandItem | undefined): void => {
@@ -242,7 +252,10 @@ function PaletteBody({
   useIsomorphicLayoutEffect(() => {
     latest.current = { flat, run };
   });
-  const onHoverIndex = useCallback((index: number) => setActive(index), []);
+  const onHoverIndex = useCallback((index: number) => {
+    activeSourceRef.current = "pointer";
+    setActive(index);
+  }, []);
 
   // Enter pressed before the deferred results caught up: run once they have.
   const runWhenFresh = useRef(false);
@@ -258,9 +271,11 @@ function PaletteBody({
     const up = event.key === "ArrowUp" || (event.ctrlKey && event.key === "p");
     if ((down || up) && count > 0) {
       event.preventDefault();
+      activeSourceRef.current = "keyboard";
       setActive((activeIndex + (down ? 1 : -1) + count) % count);
     } else if (event.key === "PageDown" || event.key === "PageUp") {
       event.preventDefault();
+      activeSourceRef.current = "keyboard";
       setActive(event.key === "PageDown" ? Math.max(count - 1, 0) : 0);
     } else if (event.key === "Enter" && !event.nativeEvent.isComposing) {
       event.preventDefault();
@@ -275,7 +290,7 @@ function PaletteBody({
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <div className="flex shrink-0 items-center gap-2.5 border-b border-[var(--dialog-divider)] px-4">
+      <div className="flex shrink-0 items-center gap-2.5 border-b border-[var(--dialog-divider)] px-4 focus-within:ring-2 focus-within:ring-inset focus-within:ring-ring">
         {loading ? (
           <LoadingSpinner size="sm" />
         ) : (
@@ -297,6 +312,7 @@ function PaletteBody({
           onKeyDown={onKeyDown}
           onChange={(event) => {
             runWhenFresh.current = false;
+            activeSourceRef.current = "keyboard";
             setQuery(event.target.value);
             setActive(0);
             onQueryChange?.(event.target.value);

@@ -8,7 +8,8 @@ import type { CalendarProps } from "./Calendar";
 /** How the chunk is fetched; a test seam (not exported from the package) to simulate a failed load. */
 export const calendarModule = { load: () => import("./Calendar") };
 const makeLazy = () => lazy(() => calendarModule.load().then((m) => ({ default: m.Calendar })));
-let LazyCalendar = makeLazy();
+let LazyCalendar: ReturnType<typeof makeLazy> | null = null;
+const getLazyCalendar = (): ReturnType<typeof makeLazy> => (LazyCalendar ??= makeLazy());
 
 /** Starts loading the calendar chunk. A failed load is ignored here; opening the calendar shows it. */
 export const preloadCalendar = (): void => {
@@ -48,6 +49,7 @@ export interface CalendarLoaderProps {
 export function CalendarLoader({ loadFailed, retryLabel, ...calendar }: CalendarLoaderProps & CalendarProps): ReactElement {
   // Re-render the subtree with the fresh lazy component after a retry.
   const [, setTick] = useState(0);
+  const CalendarComponent = getLazyCalendar();
   return (
     <LoadBoundary
       fallback={(retry) => (
@@ -87,7 +89,7 @@ export function CalendarLoader({ loadFailed, retryLabel, ...calendar }: Calendar
           </div>
         }
       >
-        <LazyCalendar {...(calendar as CalendarProps)} />
+        <CalendarComponent {...(calendar as CalendarProps)} />
       </Suspense>
     </LoadBoundary>
   );

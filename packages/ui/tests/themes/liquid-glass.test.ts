@@ -347,6 +347,27 @@ describe("surface declarations", () => {
     expect(frostedControl!.selector).toContain('[data-variant="secondary"]');
   });
 
+  it("drops stacked GPU blur on controls nested inside already-blurred glass containers", () => {
+    const nested = topLevel.find(
+      (r) =>
+        r.selector.includes('[data-slot="card"]') &&
+        r.selector.includes('[data-slot="select-trigger"]') &&
+        declaration(r.body, "--glass-backdrop") === "none",
+    );
+    expect(nested).toBeDefined();
+    for (const container of ["card", "dialog-content", "sheet-content", "sidebar", "kpi-card", "popover-content"]) {
+      expect(nested!.selector).toContain(`[data-slot="${container}"]`);
+    }
+    for (const control of [
+      '[data-slot="select-trigger"]',
+      '[data-slot="button"][data-variant="outline"]',
+      '[data-slot="button"][data-variant="secondary"]',
+      '[data-slot="button"][data-variant="swiss-secondary"]',
+    ]) {
+      expect(nested!.selector).toContain(control);
+    }
+  });
+
   it("zeroes glass sidebar and floating surface radii when data-corners=square", () => {
     const squareToken = topLevel.find(
       (r) => r.selector.includes('[data-corners="square"]') && r.body.includes("--glass-sidebar-radius"),
