@@ -88,13 +88,13 @@ export const Banner = /* @__PURE__ */ forwardRef<HTMLDivElement, BannerProps>(
               className,
             )}
           >
-            <span className="inline-flex min-w-0 items-center justify-center gap-2">
+            <span className="inline-flex min-w-0 max-w-full items-start gap-2">
               {icon ? (
-                <span aria-hidden="true" className="inline-flex shrink-0 [&_svg]:size-4">
+                <span aria-hidden="true" className="mt-0.5 inline-flex shrink-0 [&_svg]:size-4">
                   {icon}
                 </span>
               ) : null}
-              <span className="min-w-0 text-balance text-center font-medium leading-snug">{children}</span>
+              <span className="min-w-0 break-words text-left font-medium leading-snug [overflow-wrap:anywhere]">{children}</span>
             </span>
             {actions || onDismiss ? (
               <div className="flex items-center gap-1">
@@ -126,7 +126,7 @@ export const BannerAction = /* @__PURE__ */ forwardRef<HTMLButtonElement, Button
         ref={ref}
         type={type}
         className={cn(
-          "inline-flex shrink-0 items-center gap-1 rounded-[var(--radius-pill,9999px)] bg-transparent px-3 py-1.5 ring-1 ring-inset ring-current/40 text-xs font-semibold outline-none transition-colors hover:bg-current/15 focus-visible:ring-2 focus-visible:ring-current disabled:pointer-events-none disabled:opacity-50 motion-reduce:transition-none max-md:min-h-11 max-md:px-4 [&_svg]:size-3.5 [&_svg]:shrink-0",
+          "inline-flex shrink-0 items-center gap-1 rounded-[var(--radius-pill,9999px)] bg-transparent px-3 py-1.5 ring-1 ring-inset ring-current/40 text-xs font-semibold outline-none transition-colors hover:bg-current/15 focus-visible:ring-2 focus-visible:ring-current disabled:pointer-events-none disabled:opacity-50 motion-reduce:transition-none max-md:relative max-md:min-h-8 max-md:after:absolute max-md:after:inset-x-0 max-md:after:-inset-y-1.5 max-md:after:content-[''] [&_svg]:size-3.5 [&_svg]:shrink-0",
           className,
         )}
         {...props}

@@ -255,4 +255,24 @@ describe("Dialog keeps the Radix API on Base UI", () => {
     await userEvent.click(screen.getByRole("button", { name: /close/i }));
     expect(onOpenChange).toHaveBeenCalledWith(false);
   });
+
+  it("reserves mobile close-button clearance and wraps long titles/descriptions", () => {
+    render(
+      <Dialog open onOpenChange={() => {}}>
+        <DialogContent>
+          <DialogHeader data-testid="header">
+            <DialogTitle data-testid="title">Donaudampfschifffahrtsgesellschaftskapitän</DialogTitle>
+          </DialogHeader>
+        </DialogContent>
+      </Dialog>,
+    );
+
+    const header = screen.getByTestId("header");
+    expect(header.className).toContain("pr-14");
+    expect(header.className).toContain("md:pr-12");
+    expect(header.className).toContain("min-w-0");
+    const title = screen.getByTestId("title");
+    expect(title.className).toContain("break-words");
+    expect(title.className).toContain("[overflow-wrap:anywhere]");
+  });
 });

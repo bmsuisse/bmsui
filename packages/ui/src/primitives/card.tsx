@@ -41,5 +41,5 @@ export const CardFooter = ({
   className,
   ...props
 }: HTMLAttributes<HTMLDivElement>): ReactElement => (
-  <div className={cn("flex items-center gap-2 p-6 pt-0", className)} {...props} />
+  <div className={cn("flex flex-wrap items-center gap-2 p-6 pt-0", className)} {...props} />
 );

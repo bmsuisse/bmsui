@@ -63,4 +63,11 @@ describe("AlertBox", () => {
     );
     expect(container.firstElementChild?.className).toContain("my-custom-class");
   });
+
+  it("wraps long unbreakable words inside its content", () => {
+    render(<AlertBox variant="warning">Unbreakablelongword</AlertBox>);
+    const contentCol = screen.getByText("Unbreakablelongword").parentElement;
+    expect(contentCol?.className).toContain("min-w-0");
+    expect(contentCol?.className).toContain("[overflow-wrap:anywhere]");
+  });
 });

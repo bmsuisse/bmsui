@@ -93,4 +93,17 @@ describe("Accordion", () => {
     expect(screen.getAllByRole("heading")).toHaveLength(2);
     expect(screen.getByRole("button", { name: "Second" })).toHaveAttribute("aria-expanded", "true");
   });
+
+  it("wraps unbreakable words inside AccordionContent", () => {
+    render(
+      <Accordion type="single" defaultValue="a">
+        <AccordionItem value="a">
+          <AccordionTrigger>Title</AccordionTrigger>
+          <AccordionContent data-testid="content">Donaudampfschifffahrtsgesellschaft</AccordionContent>
+        </AccordionItem>
+      </Accordion>,
+    );
+    expect(screen.getByText("Donaudampfschifffahrtsgesellschaft").className).toContain("[overflow-wrap:anywhere]");
+    expect(screen.getByText("Donaudampfschifffahrtsgesellschaft").className).toContain("min-w-0");
+  });
 });

@@ -39,7 +39,7 @@ export const Switch = /* @__PURE__ */ forwardRef<HTMLButtonElement, SwitchProps>
           className={cn(
             "pointer-events-none block rounded-[var(--radius-pill,9999px)] bg-background shadow-lg ring-0 transition-[translate,scale] duration-150 ease-out data-[state=unchecked]:translate-x-0 group-active:scale-x-110 motion-reduce:transition-none motion-reduce:group-active:scale-x-100",
             size === "sm"
-              ? "h-3 w-3 data-[state=checked]:translate-x-2.5"
+              ? "h-2.5 w-2.5 data-[state=checked]:translate-x-2.5"
               : "h-4 w-4 data-[state=checked]:translate-x-4",
           )}
         />

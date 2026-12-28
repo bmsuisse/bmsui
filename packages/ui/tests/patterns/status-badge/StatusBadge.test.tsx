@@ -75,4 +75,11 @@ describe("StatusBadge", () => {
     expect(badge.className).not.toContain("uppercase");
     expect(badge.className).not.toContain("text-[10.5px]");
   });
+
+  it("allows unbreakable words to wrap within max-w-full", () => {
+    render(<StatusBadge status="custom" label="Donaudampfschifffahrt" />);
+    const badge = screen.getByText("Donaudampfschifffahrt");
+    expect(badge.className).toContain("max-w-full");
+    expect(badge.className).toContain("[overflow-wrap:anywhere]");
+  });
 });

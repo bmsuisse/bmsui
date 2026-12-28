@@ -218,7 +218,7 @@ export const DialogHeader = ({
   <div
     data-slot="dialog-header"
     className={cn(
-      "flex shrink-0 flex-col gap-1.5 bg-background pb-3 pl-6 pr-12 pt-6 transition-shadow [[data-slot=sheet-content]_&]:pt-3 [&:has(+[data-overflow-top])]:shadow-[inset_0_-1px_0_var(--dialog-divider)]",
+      "flex min-w-0 shrink-0 flex-col gap-1.5 bg-background pb-3 pl-6 pr-14 md:pr-12 pt-6 transition-shadow [[data-slot=sheet-content]_&]:pt-3 [&:has(+[data-overflow-top])]:shadow-[inset_0_-1px_0_var(--dialog-divider)]",
       className,
     )}
     {...props}
@@ -230,7 +230,7 @@ export const DialogTitle = /* @__PURE__ */ forwardRef<HTMLHeadingElement, Compon
     return (
       <DialogPrimitive.Title
         ref={ref}
-        className={cn("text-lg font-semibold", className)}
+        className={cn("min-w-0 break-words text-lg font-semibold [overflow-wrap:anywhere]", className)}
         {...props}
         {...slot(asChild, children)}
       />
@@ -245,7 +245,7 @@ export const DialogDescription = /* @__PURE__ */ forwardRef<
     return (
       <DialogPrimitive.Description
       ref={ref}
-      className={cn("text-sm text-muted-foreground", className)}
+      className={cn("min-w-0 break-words text-sm text-muted-foreground [overflow-wrap:anywhere]", className)}
       {...props}
       {...slot(asChild, children)}
     />

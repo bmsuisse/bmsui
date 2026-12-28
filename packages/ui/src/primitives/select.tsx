@@ -161,7 +161,7 @@ export const SelectContent = /* @__PURE__ */ forwardRef<
             data-state={openState(open)}
             data-slot="select-content"
             className={cn(
-              "relative z-50 flex max-h-96 min-w-[8rem] flex-col overflow-hidden rounded-md border bg-popover text-popover-foreground shadow-md",
+              "relative z-50 flex max-h-96 min-w-[8rem] flex-col overflow-hidden rounded-md border bg-popover text-popover-foreground shadow-md outline-none",
               position === "popper" && "translate-y-1",
               popupEnterMotion("--radix-select-content-transform-origin"),
               className,

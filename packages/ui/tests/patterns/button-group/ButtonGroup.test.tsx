@@ -37,4 +37,11 @@ describe("ButtonGroup", () => {
     expect(screen.getByRole("button", { name: "Create" }).className).not.toContain("rounded-l-md");
     expect(screen.getByRole("button", { name: "Create" }).className).not.toContain("rounded-r-md");
   });
+
+  it("constrains width and truncates long labels inside the viewport", () => {
+    render(<ButtonGroup options={[...OPTIONS]} value="create" onValueChange={() => {}} />);
+    expect(screen.getByRole("group").className).toContain("max-w-full");
+    expect(screen.getByRole("button", { name: "Ignore" }).className).toContain("min-w-0");
+    expect(screen.getByText("Ignore").className).toContain("truncate");
+  });
 });

@@ -190,6 +190,7 @@ describe("CommandPaletteTrigger", () => {
     fireEvent.click(screen.getByRole("button", { name: "Search…" }));
     expect(onClick).toHaveBeenCalled();
     expect(screen.getByText("Ctrl K")).toBeInTheDocument();
+    expect(screen.getByText("Ctrl K")).toHaveAttribute("aria-hidden", "true");
   });
 });
 

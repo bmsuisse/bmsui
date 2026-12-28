@@ -43,7 +43,7 @@ export function ButtonGroup<T extends string = string>({
   ...props
 }: ButtonGroupProps<T>): ReactElement {
   return (
-    <div role="group" aria-label={props["aria-label"]} className={cn("inline-flex", className)} data-testid={props["data-testid"]}>
+    <div role="group" aria-label={props["aria-label"]} className={cn("inline-flex max-w-full min-w-0", className)} data-testid={props["data-testid"]}>
       {options.map((option, index) => {
         const selected = option.value === value;
         const Icon = option.icon;
@@ -58,15 +58,15 @@ export function ButtonGroup<T extends string = string>({
             data-testid={props["data-testid"] ? `${props["data-testid"]}-option-${option.value}` : undefined}
             onClick={() => onValueChange(option.value)}
             className={cn(
-              "relative rounded-none focus-visible:z-10",
+              "relative min-w-0 max-w-full overflow-hidden rounded-none focus-visible:z-10",
               !selected && "hover:z-10",
               index === 0 && "rounded-l-md",
               index === options.length - 1 && "rounded-r-md",
               index > 0 && "-ml-px",
             )}
           >
-            {Icon && <Icon className="h-4 w-4" />}
-            {option.label}
+            {Icon && <Icon className="h-4 w-4 shrink-0" />}
+            <span className="min-w-0 truncate">{option.label}</span>
           </Button>
         );
       })}

@@ -142,6 +142,7 @@ export function TabsOverflowMenu({
             key={item.value}
             data-tab-menu-value={item.value}
             disabled={item.disabled}
+            className="max-w-full min-w-0 break-words [overflow-wrap:anywhere]"
             onClick={() => onSelect(item.value)}
           >
             {item.content}

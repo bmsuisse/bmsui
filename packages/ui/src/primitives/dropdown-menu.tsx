@@ -76,7 +76,7 @@ export const DropdownMenuContent = /* @__PURE__ */ forwardRef<HTMLDivElement, Me
         sideOffset={sideOffset}
         collisionPadding={collisionPadding}
         className={cn(
-          "z-50 min-w-[8rem] overflow-hidden rounded-md border bg-popover p-1 text-popover-foreground shadow-md",
+          "z-50 max-h-[var(--available-height,calc(100dvh-2rem))] min-w-[8rem] max-w-[calc(100vw-1rem)] overflow-x-hidden overflow-y-auto rounded-md border bg-popover p-1 text-popover-foreground shadow-md outline-none",
           popupEnterMotion("--radix-dropdown-menu-content-transform-origin"),
           className,
         )}
@@ -186,7 +186,7 @@ export const DropdownMenuSubContent = /* @__PURE__ */ forwardRef<
       cssPrefix="dropdown-menu"
       data-slot="dropdown-menu-sub-content"
       className={cn(
-        "z-50 min-w-[8rem] overflow-hidden rounded-md border bg-popover p-1 text-popover-foreground shadow-md",
+        "z-50 max-h-[var(--available-height,calc(100dvh-2rem))] min-w-[8rem] max-w-[calc(100vw-1rem)] overflow-x-hidden overflow-y-auto rounded-md border bg-popover p-1 text-popover-foreground shadow-md outline-none",
         popupEnterMotion("--radix-dropdown-menu-content-transform-origin"),
         className,
       )}

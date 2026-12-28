@@ -130,4 +130,15 @@ describe("Tabs overflow=menu", () => {
     );
     expect(screen.queryByTestId("tabs-overflow")).not.toBeInTheDocument();
   });
+
+  it("truncates long string tab labels and constrains the overflow menu width", async () => {
+    render(<Demo />);
+    const label = screen.getByText("Tab a");
+    expect(label.className).toContain("truncate");
+    await userEvent.click(screen.getByTestId("tabs-overflow"));
+    const menu = await screen.findByRole("menu");
+    expect(menu.className).toContain("max-w-[calc(100vw-1rem)]");
+    expect(menu.className).toContain("overflow-y-auto");
+    expect(menu.className).toContain("outline-none");
+  });
 });
