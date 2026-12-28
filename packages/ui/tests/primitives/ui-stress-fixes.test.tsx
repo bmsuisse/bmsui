@@ -307,7 +307,7 @@ describe("Set B UI stress, zoom, forced-colors, and contrast fixes", () => {
 
     const activeTab = screen.getByRole("tab", { name: "One" });
     expect(activeTab.className).toContain("forced-colors:data-[state=active]:border-b-[Highlight]");
-    expect(activeTab.className).toContain("forced-colors:data-[state=inactive]:border-b-transparent");
+    expect(activeTab.className).toContain("forced-colors:data-[state=inactive]:border-b-0");
 
     for (const name of ["Default", "Secondary", "Destructive", "AI"]) {
       expect(screen.getByRole("button", { name }).className).toContain("forced-colors:border-[ButtonText]");

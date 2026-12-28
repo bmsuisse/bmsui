@@ -114,6 +114,7 @@ html[data-brand="procasa"].dark {
   --popover-foreground: oklch(0.95 0.008 80);
   --muted: oklch(0.22 0.008 55);
   --muted-foreground: oklch(0.74 0.01 75);
+  --destructive: oklch(0.68 0.20 27);
   --border: oklch(0.27 0.008 60);
   --input: oklch(0.27 0.008 60);
   --accent: oklch(0.63 0.07 72);
