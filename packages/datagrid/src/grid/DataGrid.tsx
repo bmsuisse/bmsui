@@ -1863,17 +1863,19 @@ export function DataGrid<TRow extends RowData>({
                         rowSpan={2}
                         className={detailHeaderCellProps.className}
                         style={detailHeaderCellProps.style}
-                        aria-hidden
-                      />
+                      >
+                        <span className="sr-only">{t("grid.expand")}</span>
+                      </th>
                     )}
                     {showSelectionColumn && (
                       <th
                         rowSpan={2}
                         className={selectionHeaderCellProps.className}
                         style={selectionHeaderCellProps.style}
-                        aria-label={singleSelect ? t("grid.selection") : undefined}
                       >
-                        {!singleSelect && (
+                        {singleSelect ? (
+                          <span className="sr-only">{t("grid.selection")}</span>
+                        ) : (
                           <input
                             type="checkbox"
                             className="h-4 w-4 accent-primary dark:accent-ring"
@@ -1905,8 +1907,9 @@ export function DataGrid<TRow extends RowData>({
                         rowSpan={2}
                         className={rowActionsHeaderCellProps.className}
                         style={rowActionsHeaderCellProps.style}
-                        aria-label={t("grid.rowActions")}
-                      />
+                      >
+                        <span className="sr-only">{t("grid.rowActions")}</span>
+                      </th>
                     )}
                   </tr>
                 )}
@@ -1915,16 +1918,18 @@ export function DataGrid<TRow extends RowData>({
                     <th
                       className={detailHeaderCellProps.className}
                       style={detailHeaderCellProps.style}
-                      aria-hidden
-                    />
+                    >
+                      <span className="sr-only">{t("grid.expand")}</span>
+                    </th>
                   )}
                   {!hasHeaderGroups && showSelectionColumn && (
                     <th
                       className={selectionHeaderCellProps.className}
                       style={selectionHeaderCellProps.style}
-                      aria-label={singleSelect ? t("grid.selection") : undefined}
                     >
-                      {!singleSelect && (
+                      {singleSelect ? (
+                        <span className="sr-only">{t("grid.selection")}</span>
+                      ) : (
                         <input
                           type="checkbox"
                           className="h-4 w-4 accent-primary dark:accent-ring"
@@ -1951,8 +1956,9 @@ export function DataGrid<TRow extends RowData>({
                     <th
                       className={rowActionsHeaderCellProps.className}
                       style={rowActionsHeaderCellProps.style}
-                      aria-label={t("grid.rowActions")}
-                    />
+                    >
+                      <span className="sr-only">{t("grid.rowActions")}</span>
+                    </th>
                   )}
                 </tr>
               </Fragment>

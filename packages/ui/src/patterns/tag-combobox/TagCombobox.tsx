@@ -316,7 +316,7 @@ export function TagCombobox({
           // (so `getByRole("textbox")` consumers keep working) and carries the active option.
           role="combobox"
           aria-haspopup="listbox"
-          aria-expanded={open}
+          aria-expanded={hasListbox}
           aria-controls={hasListbox ? listId : undefined}
           aria-disabled={disabled}
           className={cn(

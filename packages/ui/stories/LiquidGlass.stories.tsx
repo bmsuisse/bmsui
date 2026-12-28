@@ -237,7 +237,7 @@ export const Menus: Story = {
                 Popover
               </Button>
             </PopoverTrigger>
-            <PopoverContent align="start" className="w-64" onOpenAutoFocus={(e) => e.preventDefault()}>
+            <PopoverContent align="start" aria-label="Delivery" className="w-64" onOpenAutoFocus={(e) => e.preventDefault()}>
               <p className="text-sm font-medium">Delivery</p>
               <p className="mt-1 text-sm text-muted-foreground">Ships within 2 working days from the Zürich warehouse.</p>
             </PopoverContent>

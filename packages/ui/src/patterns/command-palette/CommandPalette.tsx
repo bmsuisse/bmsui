@@ -546,7 +546,6 @@ export const CommandPaletteTrigger = /* @__PURE__ */ forwardRef<HTMLButtonElemen
       <button
         ref={ref}
         type="button"
-        aria-label={text}
         aria-haspopup="dialog"
         aria-keyshortcuts={hint ? (hydrated && isApplePlatform() ? "Meta+K" : "Control+K") : undefined}
         data-testid="command-palette-trigger"

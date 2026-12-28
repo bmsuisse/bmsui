@@ -71,8 +71,8 @@
   --popover-foreground: oklch(0.2 0.005 250);
   --accent: #3d6080;
   --accent-foreground: oklch(1 0 0);
-  --destructive: oklch(0.68 0.20 27);
-  --destructive-foreground: oklch(0.165 0.022 265);
+  --destructive: oklch(0.56 0.22 27);
+  --destructive-foreground: oklch(1 0 0);
   --border: #dcdfe4;
   --input: #dcdfe4;
   --ring: #2e4a62;
