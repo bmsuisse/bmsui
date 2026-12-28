@@ -206,7 +206,7 @@ export const SheetHeader = ({
   className,
   ...props
 }: HTMLAttributes<HTMLDivElement>): ReactElement => (
-  <div className={cn("flex shrink-0 flex-col gap-1.5 pr-8", className)} {...props} />
+  <div className={cn("flex min-w-0 shrink-0 flex-col gap-1.5 pr-14 md:pr-12", className)} {...props} />
 );
 
 // The one scrolling region -- see sheetVariants' own comment above for why.

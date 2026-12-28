@@ -19,7 +19,7 @@ type Story = StoryObj;
 export const BusinessUnits: Story = {
   render: () => {
     const [value, setValue] = useState<string | null>("lausanne");
-    return <div className="w-80"><TreeSelect nodes={nodes} value={value} onChange={setValue} placeholder="Business unit" /></div>;
+    return <div className="w-80 max-w-full"><TreeSelect nodes={nodes} value={value} onChange={setValue} placeholder="Business unit" /></div>;
   },
 };
 

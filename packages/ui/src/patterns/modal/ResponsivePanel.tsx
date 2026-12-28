@@ -326,7 +326,15 @@ export const ResponsivePanel = ({
         side="bottom"
         resizable={resizable}
         onInteractOutside={onInteractOutside}
-        className={cn("rounded-t-2xl", drawerSizeClasses[size], className)}
+        className={cn(
+          "rounded-t-2xl",
+          // Align the built-in close X vertically with SheetTitle (below p-6, plus handle+gap when resizable).
+          resizable
+            ? "[&>[data-slot=sheet-close]]:top-[58px] max-md:[&>[data-slot=sheet-close]]:top-[54px]"
+            : "[&>[data-slot=sheet-close]]:top-[30px] max-md:[&>[data-slot=sheet-close]]:top-[26px]",
+          drawerSizeClasses[size],
+          className,
+        )}
       >
         <SheetHeader>
           <SheetTitle>{title}</SheetTitle>

@@ -49,6 +49,26 @@ describe("SearchPanel", () => {
     rerender(<SearchPanel value="" onChange={vi.fn()} expanded />);
     expect(container.firstChild).toHaveClass("rounded-t-2xl");
   });
+
+  it("uses bg-background with data-slot, truncates placeholder, and enforces trailing button target size", () => {
+    const { container } = render(
+      <SearchPanel
+        value=""
+        onChange={vi.fn()}
+        placeholder="Very long placeholder text for narrow screens"
+        trailingSlot={<button type="button" aria-label="Voice">M</button>}
+      />,
+    );
+    const root = container.firstChild as HTMLElement;
+    expect(root).toHaveAttribute("data-slot", "search-panel");
+    expect(root.className).toContain("bg-background");
+    expect(root.className).not.toContain("bg-card");
+    const input = screen.getByPlaceholderText("Very long placeholder text for narrow screens");
+    expect(input.className).toContain("truncate");
+    const trailingWrap = screen.getByRole("button", { name: "Voice" }).parentElement!;
+    expect(trailingWrap.className).toContain("[&_button]:min-h-7");
+    expect(trailingWrap.className).toContain("[&_button]:min-w-7");
+  });
 });
 
 describe("SearchTrigger", () => {

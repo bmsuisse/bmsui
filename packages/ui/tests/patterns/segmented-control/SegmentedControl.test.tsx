@@ -80,4 +80,21 @@ describe("SegmentedControl without a matching value", () => {
     const stops = screen.getAllByRole("radio").filter((r) => r.getAttribute("tabindex") === "0");
     expect(stops.map((r) => r.textContent)).toEqual(["List"]);
   });
+
+  it("constrains overflow and truncates ultra-long labels", () => {
+    render(
+      <SegmentedControl
+        aria-label="Long"
+        options={[{ value: "a", label: "SehrLangesUnunterbrochenesWortFürSchmaleBildschirme" }, { value: "b", label: "Kurz" }]}
+        value="a"
+        onValueChange={() => {}}
+      />,
+    );
+    const group = screen.getByRole("radiogroup", { name: "Long" });
+    expect(group.className).toContain("max-w-full");
+    expect(group.className).toContain("overflow-x-auto");
+    const first = screen.getByRole("radio", { name: "SehrLangesUnunterbrochenesWortFürSchmaleBildschirme" });
+    expect(first.className).toContain("min-w-0");
+    expect(first.querySelector("span")?.className).toContain("truncate");
+  });
 });

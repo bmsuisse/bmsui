@@ -62,7 +62,7 @@ type Story = StoryObj<typeof GuidedChoice>;
 export const Suggested: Story = {};
 export const NothingSuggested: Story = { args: { question: frame.line, options: frame.options } };
 export const Working: Story = { args: { pending: true } };
-export const Narrow: Story = { decorators: [(Story) => <div className="w-80"><Story /></div>] };
+export const Narrow: Story = { decorators: [(Story) => <div className="w-80 max-w-full"><Story /></div>] };
 
 /** The whole review: confirm (Enter) moves to the next line; 1-9 or arrows change the pick. */
 export const ProductReview: Story = {

@@ -41,7 +41,7 @@ function FillFromLgDemo() {
       <TableShell fill="lg" toolbar={<TableToolbar title="Offers" />} meta={<TableResultCount shown={MANY_ROWS.length} />}>
         {/* A virtualised grid takes `height` as its maxHeight; a plain scroller does the same here. */}
         <div ref={ref} className="min-h-0 flex-1">
-          <div className="overflow-auto" style={{ maxHeight: height }}>
+          <div tabIndex={0} className="overflow-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring" style={{ maxHeight: height }}>
             <Body rows={MANY_ROWS} />
           </div>
         </div>

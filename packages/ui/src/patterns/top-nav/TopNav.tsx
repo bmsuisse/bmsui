@@ -1,4 +1,5 @@
 import type { ComponentPropsWithoutRef, ElementType, ReactElement, ReactNode } from "react";
+import { useScrollOverflow } from "../../hooks/useScrollOverflow";
 import { cn } from "../../lib/utils";
 import type { NavIconProps } from "../sidebar/NavItem";
 
@@ -21,10 +22,20 @@ export interface TopNavProps {
  * `--nav-primary` (current item) tokens, so a brand can theme them like the sidebar.
  */
 export function TopNav({ start, end, children, className, "aria-label": ariaLabel }: TopNavProps): ReactElement {
+  const { ref, left, right } = useScrollOverflow<HTMLElement>();
+  const mask =
+    left || right
+      ? `linear-gradient(to right, ${left ? "transparent, black 2rem" : "black"}, ${right ? "black calc(100% - 2rem), transparent" : "black"})`
+      : undefined;
   return (
     <div className={cn("flex min-w-0 items-center gap-3 border-b bg-sidebar px-3", className)}>
       {start}
-      <nav aria-label={ariaLabel} className="min-w-0 flex-1 overflow-x-auto [scrollbar-width:thin]">
+      <nav
+        ref={ref}
+        aria-label={ariaLabel}
+        style={mask ? { maskImage: mask, WebkitMaskImage: mask } : undefined}
+        className="min-w-0 flex-1 overflow-x-auto [scrollbar-width:thin]"
+      >
         <ul className="flex w-max items-stretch gap-0.5">{children}</ul>
       </nav>
       {end}

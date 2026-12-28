@@ -86,4 +86,9 @@ describe("loading wins over a stale error with no rows (retry in flight)", () =>
     expect(screen.getByTestId("grid-loading-rows")).toBeInTheDocument();
     expect(screen.queryByTestId("grid-error-state")).not.toBeInTheDocument();
   });
+
+  it("hides the empty page summary when an error is shown with zero rows", () => {
+    render(<DataGrid columns={columns} dataSource={client([])} getRowId={(r) => r.id} error="boom" />);
+    expect(screen.queryByText(/Page 1 of 1/)).not.toBeInTheDocument();
+  });
 });

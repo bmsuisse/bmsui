@@ -54,7 +54,7 @@ export function ColumnResizeHandle({ columnId, label, width, onResize }: ColumnR
       role="separator"
       aria-orientation="vertical"
       aria-label={t("grid.resizeColumn", { header: label })}
-      aria-valuenow={width}
+      aria-valuenow={width ?? MIN_COLUMN_SIZE}
       aria-valuemin={MIN_COLUMN_SIZE}
       aria-valuetext={width === undefined ? undefined : t("grid.columnWidth", { width })}
       tabIndex={0}

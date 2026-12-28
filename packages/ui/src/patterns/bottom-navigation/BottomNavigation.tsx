@@ -121,7 +121,7 @@ export const BottomNavigation = /* @__PURE__ */ forwardRef<HTMLElement, BottomNa
     const text = badgeText(item.badge, maxBadge, l.overflow);
     const Icon = item.icon;
     const cls = cn(
-      "group flex min-w-0 flex-1 touch-manipulation flex-col items-center justify-center gap-1 rounded-md px-0.5 outline-none",
+      "group flex min-w-0 flex-1 touch-manipulation flex-col items-center justify-start gap-1 rounded-md px-0.5 pt-2 pb-1.5 outline-none",
       "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
       "active:opacity-60 aria-disabled:pointer-events-none aria-disabled:opacity-50 disabled:pointer-events-none disabled:opacity-50",
     );
@@ -157,7 +157,7 @@ export const BottomNavigation = /* @__PURE__ */ forwardRef<HTMLElement, BottomNa
         </span>
         <span
           className={cn(
-            "line-clamp-2 max-w-full text-center leading-[14px] [overflow-wrap:anywhere] hyphens-auto",
+            "max-w-full truncate text-center leading-[14px]",
             dense ? "text-[11px]" : "text-[13px]",
             active ? "font-semibold text-foreground" : "font-medium text-muted-foreground",
           )}

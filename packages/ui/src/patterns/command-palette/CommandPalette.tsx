@@ -457,9 +457,18 @@ const Option = memo(function Option({
   );
 });
 
-function Kbd({ children, className }: { children: ReactNode; className?: string }): ReactElement {
+function Kbd({
+  children,
+  className,
+  "aria-hidden": ariaHidden,
+}: {
+  children: ReactNode;
+  className?: string;
+  "aria-hidden"?: boolean | "true" | "false";
+}): ReactElement {
   return (
     <kbd
+      aria-hidden={ariaHidden}
       className={cn(
         "inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-[min(4px,var(--radius,0.625rem))] border border-foreground/10 bg-background px-1 font-sans text-[11px] font-medium leading-none text-muted-foreground shadow-[0_1px_0_0] shadow-foreground/10 dark:border-foreground/15 dark:bg-foreground/5",
         className,
@@ -537,7 +546,6 @@ export const CommandPaletteTrigger = /* @__PURE__ */ forwardRef<HTMLButtonElemen
       <button
         ref={ref}
         type="button"
-        aria-label={text}
         aria-haspopup="dialog"
         aria-keyshortcuts={hint ? (hydrated && isApplePlatform() ? "Meta+K" : "Control+K") : undefined}
         data-testid="command-palette-trigger"
@@ -549,7 +557,7 @@ export const CommandPaletteTrigger = /* @__PURE__ */ forwardRef<HTMLButtonElemen
       >
         <MagnifyingGlassIcon className="h-4 w-4 shrink-0" aria-hidden="true" />
         <span className="flex-1 text-left max-sm:sr-only">{text}</span>
-        {hint ? <Kbd className="max-sm:hidden">{hint}</Kbd> : null}
+        {hint ? <Kbd aria-hidden="true" className="max-sm:hidden">{hint}</Kbd> : null}
       </button>
     );
   },

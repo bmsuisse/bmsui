@@ -1,4 +1,5 @@
 import { type HTMLAttributes, type ReactNode, forwardRef, useId, useState } from "react";
+import { useScrollOverflow } from "../../hooks/useScrollOverflow";
 import { FoldPanel } from "../../lib/FoldPanel";
 import { cn } from "../../lib/utils";
 import { Collapsible } from "../../primitives/collapsible";
@@ -33,6 +34,11 @@ export const QuotedText = /* @__PURE__ */ forwardRef<HTMLDivElement, QuotedTextP
     const [inner, setInner] = useState(defaultOpen);
     const isOpen = open ?? inner;
     const id = useId();
+    const { ref: contentRef, left, right } = useScrollOverflow<HTMLDivElement>();
+    const mask =
+      left || right
+        ? `linear-gradient(to right, ${left ? "transparent, black 1.5rem" : "black"}, ${right ? "black calc(100% - 1.5rem), transparent" : "black"})`
+        : undefined;
     const set = (next: boolean) => {
       if (open === undefined) setInner(next);
       onOpenChange?.(next);
@@ -53,8 +59,11 @@ export const QuotedText = /* @__PURE__ */ forwardRef<HTMLDivElement, QuotedTextP
           </button>
           <FoldPanel open={isOpen}>
             <div
+              ref={contentRef}
               id={id}
-              className="mt-2 min-w-0 border-l-2 border-foreground/10 pl-3 text-sm text-muted-foreground [overflow-wrap:anywhere] dark:border-border [&_pre]:max-w-full [&_pre]:overflow-x-auto [&_table]:block [&_table]:max-w-full [&_table]:overflow-x-auto"
+              tabIndex={left || right ? 0 : undefined}
+              style={mask ? { maskImage: mask, WebkitMaskImage: mask } : undefined}
+              className="mt-2 min-w-0 overflow-x-auto border-l-2 border-foreground/10 pl-3 text-sm text-muted-foreground [overflow-wrap:anywhere] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:border-border [&_pre]:max-w-full [&_pre]:overflow-x-auto [&_table]:block [&_table]:max-w-full [&_table]:overflow-x-auto"
             >
               {children}
             </div>

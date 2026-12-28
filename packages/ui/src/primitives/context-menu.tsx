@@ -67,7 +67,7 @@ export const ContextMenuPortal = MenuPortal;
 export const ContextMenuSub = MenuSub;
 export const ContextMenuRadioGroup = MenuRadioGroup;
 
-const SURFACE = `z-50 min-w-[8rem] max-w-[calc(100vw-1rem)] overflow-hidden rounded-md border border-foreground/10 bg-popover p-1 text-popover-foreground shadow-md dark:border-border ${popupEnterMotion("--radix-context-menu-content-transform-origin")}`;
+const SURFACE = `z-50 max-h-[var(--available-height,calc(100dvh-2rem))] min-w-[8rem] max-w-[calc(100vw-1rem)] overflow-x-hidden overflow-y-auto rounded-md border border-foreground/10 bg-popover p-1 text-popover-foreground shadow-md outline-none dark:border-border ${popupEnterMotion("--radix-context-menu-content-transform-origin")}`;
 const ROW =
   "relative flex cursor-default select-none items-center gap-2 rounded-sm text-sm outline-none transition-colors duration-100 focus:bg-accent focus:text-accent-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50 motion-reduce:transition-none";
 

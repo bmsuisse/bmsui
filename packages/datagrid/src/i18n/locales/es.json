@@ -86,6 +86,7 @@
   "grid.expandRow": "Expandir la fila {id}",
   "grid.collapseRow": "Contraer la fila {id}",
   "grid.selectRow": "Seleccionar la fila {id}",
+  "grid.selection": "Selección",
   "grid.selectAllRowsOnPage": "Seleccionar todas las filas de esta página",
   "grid.selectAllVisibleRows": "Seleccionar todas las filas visibles",
   "grid.rowActions": "Acciones de fila",

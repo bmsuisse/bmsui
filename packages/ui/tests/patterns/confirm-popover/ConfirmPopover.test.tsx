@@ -10,7 +10,7 @@ describe("ConfirmPopover", () => {
   it("opens with focus on the safe action", async () => {
     setup();
     await userEvent.click(screen.getByRole("button", { name: "Delete" }));
-    expect(screen.getByRole("alertdialog")).toHaveTextContent("Delete this?");
+    expect(screen.getByRole("alertdialog", { name: "Delete it" })).toHaveTextContent("Delete this?");
     await waitFor(() => expect(screen.getByRole("button", { name: "Keep" })).toHaveFocus());
   });
 

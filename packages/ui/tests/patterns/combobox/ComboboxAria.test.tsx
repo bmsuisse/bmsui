@@ -148,8 +148,44 @@ describe("TagCombobox ARIA wiring", () => {
     expect(scroll).not.toHaveBeenCalled();
   });
 
-  it("has no active descendant while the list is closed", () => {
+  it("has no active descendant or aria-controls while the list is closed", () => {
     render(<Tags />);
-    expect(screen.getByPlaceholderText("Add items")).not.toHaveAttribute("aria-activedescendant");
+    const input = screen.getByPlaceholderText("Add items");
+    const field = screen.getByRole("combobox");
+    expect(input).not.toHaveAttribute("aria-activedescendant");
+    expect(input).not.toHaveAttribute("aria-controls");
+    expect(field).not.toHaveAttribute("aria-controls");
+  });
+
+  it("names the popover dialog and moves empty/loading status outside role=listbox", async () => {
+    const { rerender } = render(<TagCombobox options={OPTIONS} value={[]} onChange={vi.fn()} placeholder="Add items" loading />);
+    const input = screen.getByPlaceholderText("Add items");
+    await userEvent.click(input);
+    const dialog = await screen.findByRole("dialog", { name: "Add items" });
+    expect(dialog).toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent("Loading…");
+    expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
+    expect(input).not.toHaveAttribute("aria-controls");
+
+    rerender(<TagCombobox options={[]} value={[]} onChange={vi.fn()} placeholder="Add items" emptyMessage="Nothing found" />);
+    expect(screen.getByRole("status")).toHaveTextContent("Nothing found");
+    expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
+    expect(input).not.toHaveAttribute("aria-controls");
+  });
+
+  it("wraps grouped options in role=group with aria-labelledby and clamps listbox to available height", async () => {
+    const grouped: ComboboxOption[] = [
+      { value: "a", label: "Alpha", group: "Group One" },
+      { value: "b", label: "Beta", group: "Group One" },
+    ];
+    render(<TagCombobox options={grouped} value={[]} onChange={vi.fn()} placeholder="Pick" />);
+    await userEvent.click(screen.getByPlaceholderText("Pick"));
+    const listbox = await screen.findByRole("listbox", { name: "Pick" });
+    expect(listbox.className).toContain("var(--available-height");
+    const group = listbox.querySelector('[role="group"]');
+    expect(group).toBeInTheDocument();
+    const labelledBy = group?.getAttribute("aria-labelledby");
+    expect(labelledBy).toBeTruthy();
+    expect(document.getElementById(labelledBy!)?.textContent).toBe("Group One");
   });
 });

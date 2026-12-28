@@ -52,4 +52,15 @@ describe("CollapsibleSection", () => {
     );
     expect(screen.getByTestId("collapsible-section-trigger")).toHaveAttribute("aria-expanded", "false");
   });
+
+  it("wraps unbreakable words inside its content", () => {
+    render(
+      <CollapsibleSection title="Details">
+        <p>Longword</p>
+      </CollapsibleSection>,
+    );
+    const body = screen.getByText("Longword").parentElement;
+    expect(body?.className).toContain("[overflow-wrap:anywhere]");
+    expect(body?.className).toContain("min-w-0");
+  });
 });

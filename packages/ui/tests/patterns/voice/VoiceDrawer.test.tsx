@@ -56,7 +56,10 @@ describe("VoiceDrawer", () => {
     expect(screen.getAllByText("Existing speech trailing words").length).toBeGreaterThan(0);
     expect(screen.getAllByText("Action: Visit Note").length).toBeGreaterThan(0);
 
-    fireEvent.click(screen.getByTestId("voice-drawer-stop"));
+    const stopBtn = screen.getByTestId("voice-drawer-stop");
+    expect(stopBtn.className).toContain("focus-visible:outline-none");
+    expect(stopBtn.className).toContain("focus-visible:ring-2");
+    fireEvent.click(stopBtn);
     expect(onStop).toHaveBeenCalledTimes(1);
     expect(onDiscard).not.toHaveBeenCalled();
 

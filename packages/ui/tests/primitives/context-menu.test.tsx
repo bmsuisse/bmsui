@@ -24,6 +24,8 @@ describe("ContextMenu", () => {
     expect(screen.queryByRole("menu")).toBeNull();
     fireEvent.contextMenu(screen.getByText("Area"));
     expect(screen.getByRole("menu")).toBeInTheDocument();
+    expect(screen.getByRole("menu").className).toContain("outline-none");
+    expect(screen.getByRole("menu").className).toContain("overflow-y-auto");
     expect(screen.getByText("Delete").className).toContain("text-red-700");
     expect(screen.getByRole("menuitemcheckbox", { name: "Pinned" })).toHaveAttribute("aria-checked", "true");
     fireEvent.click(screen.getByText("Open"));

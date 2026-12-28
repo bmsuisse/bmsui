@@ -69,7 +69,7 @@ type Story = StoryObj<typeof meta>;
 /** Busy content behind the glass: coloured shapes plus text, so blur and rim are visible. */
 function BehindGlass({ children }: { children?: ReactNode }) {
   return (
-    <div className="relative min-h-[560px] overflow-hidden p-8">
+    <div className="relative min-h-[560px] overflow-hidden p-4 sm:p-8">
       <div aria-hidden className="pointer-events-none absolute inset-0 select-none">
         <div className="absolute left-[6%] top-[10%] h-48 w-48 rounded-full bg-rose-500" />
         <div className="absolute right-[8%] top-[6%] h-40 w-72 rotate-12 rounded-3xl bg-amber-400" />
@@ -206,7 +206,7 @@ export const Menus: Story = {
   render: () => (
     <BehindGlass>
       <TooltipProvider>
-        <div className="grid max-w-4xl grid-cols-2 gap-x-10 gap-y-[17rem] pb-[14rem] pt-4">
+        <div className="grid max-w-4xl grid-cols-1 gap-x-10 gap-y-[17rem] pb-[14rem] pt-4 sm:grid-cols-2">
           <Select open onOpenChange={noop} defaultValue="open">
             <SelectTrigger className="w-56" aria-label="Status">
               <SelectValue />
@@ -237,7 +237,7 @@ export const Menus: Story = {
                 Popover
               </Button>
             </PopoverTrigger>
-            <PopoverContent align="start" className="w-64" onOpenAutoFocus={(e) => e.preventDefault()}>
+            <PopoverContent align="start" aria-label="Delivery" className="w-64" onOpenAutoFocus={(e) => e.preventDefault()}>
               <p className="text-sm font-medium">Delivery</p>
               <p className="mt-1 text-sm text-muted-foreground">Ships within 2 working days from the Zürich warehouse.</p>
             </PopoverContent>

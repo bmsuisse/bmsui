@@ -25,4 +25,23 @@ describe("calendar chunk load failure", () => {
     fireEvent.click(screen.getByRole("button", { name: "Retry" }));
     expect(await screen.findByRole("grid")).toBeInTheDocument();
   });
+
+  it("renders a subtle skeleton grid fallback while the calendar chunk is pending", async () => {
+    vi.resetModules();
+    const { calendarModule: freshModule, CalendarLoader: FreshLoader } = await import(
+      "../../../src/patterns/calendar/CalendarLoader"
+    );
+    freshModule.load = vi.fn(() => new Promise(() => {})) as unknown as typeof original;
+    render(
+      <FreshLoader
+        loadFailed="Calendar could not be loaded"
+        retryLabel="Retry"
+        value="2026-11-10"
+        onValueChange={() => {}}
+      />,
+    );
+    const fallback = document.querySelector('[aria-busy="true"]');
+    expect(fallback).toBeInTheDocument();
+    expect(fallback!.querySelectorAll(".animate-pulse").length).toBeGreaterThan(30);
+  });
 });

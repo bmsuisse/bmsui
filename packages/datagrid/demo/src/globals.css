@@ -65,8 +65,8 @@
   --accent-foreground: oklch(1 0 0);
   --destructive: oklch(0.56 0.22 27);
   --destructive-foreground: oklch(1 0 0);
-  --border: #e6e6e6;
-  --input: #e6e6e6;
+  --border: #dcdfe4;
+  --input: #dcdfe4;
   --ring: #2e4a62;
   --radius: 0.625rem;
   /* Pill-shaped controls (Badge, SearchBar, chips, tracks, Switch, Slider): fully round by
@@ -88,8 +88,8 @@ html.dark {
   --popover-foreground: oklch(0.97 0.01 265);
   --accent: #6b90b8;
   --accent-foreground: oklch(0.165 0.022 265);
-  --destructive: oklch(0.56 0.22 27);
-  --destructive-foreground: oklch(1 0 0);
+  --destructive: oklch(0.68 0.20 27);
+  --destructive-foreground: oklch(0.165 0.022 265);
   --border: oklch(0.33 0.038 265);
   --input: oklch(0.33 0.038 265);
   /* Kept lighter than --primary on purpose: --ring drives the focus-visible

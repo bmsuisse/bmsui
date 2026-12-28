@@ -56,7 +56,7 @@ export const RadioGroupItem = /* @__PURE__ */ forwardRef<HTMLButtonElement, Radi
       {...(props as ComponentPropsWithoutRef<typeof Radio.Root<string>>)}
     >
       <Radio.Indicator render={indicatorRender} className="flex items-center justify-center">
-        <span className="h-1.5 w-1.5 rounded-full bg-primary-foreground transition-transform duration-150 ease-out starting:scale-0 motion-reduce:transition-none" />
+        <span className="h-1.5 w-1.5 rounded-full bg-primary-foreground transition-transform duration-150 ease-out starting:scale-0 motion-reduce:transition-none dark:bg-accent-foreground" />
       </Radio.Indicator>
     </Radio.Root>
                                                                                    );

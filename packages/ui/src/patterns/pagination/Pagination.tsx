@@ -165,7 +165,7 @@ export function Pagination({
       className={cn("flex min-w-0 flex-wrap items-center justify-between gap-x-3 gap-y-2 text-[13px]", className)}
       {...props}
     >
-      <div className="flex min-w-0 items-center gap-3 text-muted-foreground sm:gap-4">
+      <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2 text-muted-foreground sm:gap-4">
         {rangeText ? (
           <span data-testid="pagination-range" aria-live="polite" className="whitespace-nowrap tabular-nums">
             {rangeText}
@@ -183,7 +183,7 @@ export function Pagination({
                 size="sm"
                 aria-label={l.pageSize}
                 data-testid="pagination-page-size"
-                className="w-[4.25rem] gap-1 tabular-nums text-foreground"
+                className="w-[4.25rem] max-w-full shrink-0 gap-1 tabular-nums text-foreground"
               >
                 <SelectValue />
               </SelectTrigger>

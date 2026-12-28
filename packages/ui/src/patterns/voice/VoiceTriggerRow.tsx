@@ -65,7 +65,7 @@ export function VoiceTriggerRow({
   }, [i18n, labelOverrides]);
 
   const statusText = error ? (
-    <span className="text-destructive">{error}</span>
+    <span className="text-destructive dark:text-red-300">{error}</span>
   ) : recording ? (
     <span className="text-primary font-medium">{labels.recording}</span>
   ) : transcribing ? (

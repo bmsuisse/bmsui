@@ -222,9 +222,9 @@ export const AccordionTrigger = /* @__PURE__ */ forwardRef<HTMLButtonElement, Ac
         >
           {icon ? <span className="shrink-0 text-muted-foreground [&_svg]:h-4 [&_svg]:w-4">{icon}</span> : null}
           <span className="flex min-w-0 flex-1 flex-col">
-            <span className="min-w-0 break-words">{children}</span>
+            <span className="min-w-0 break-words [overflow-wrap:anywhere]">{children}</span>
             {description ? (
-              <span className="mt-0.5 min-w-0 break-words text-xs font-normal text-muted-foreground">{description}</span>
+              <span className="mt-0.5 min-w-0 break-words text-xs font-normal text-muted-foreground [overflow-wrap:anywhere]">{description}</span>
             ) : null}
           </span>
           {meta ? <span className="shrink-0 text-xs font-normal text-muted-foreground">{meta}</span> : null}
@@ -288,12 +288,12 @@ export const AccordionContent = /* @__PURE__ */ forwardRef<HTMLDivElement, Accor
       >
         <div
           className={cn(
-            "min-h-0",
+            "min-h-0 min-w-0",
             animated &&
               "transition-opacity duration-200 ease-out group-data-[state=closed]/accc:opacity-0 group-data-[state=closed]/accc:duration-150 group-data-[state=closed]/accc:ease-in motion-reduce:transition-none",
           )}
         >
-          <div className={cn("pb-3 pt-0.5", variant === "card" ? "px-3" : "px-1", className)}>{children}</div>
+          <div className={cn("min-w-0 break-words pb-3 pt-0.5 [overflow-wrap:anywhere]", variant === "card" ? "px-3" : "px-1", className)}>{children}</div>
         </div>
       </AccordionPrimitive.Panel>
     );

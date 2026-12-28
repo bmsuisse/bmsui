@@ -17,11 +17,11 @@ export const buttonVariants = /* @__PURE__ */ cva(
         default:
           "bg-primary text-primary-foreground hover:bg-primary/90 focus-visible:ring-offset-2 focus-visible:ring-offset-background",
         outline:
-          "border border-input bg-background hover:bg-accent hover:text-accent-foreground",
+          "border border-input bg-background hover:bg-foreground/5 hover:text-foreground",
         ghost: "hover:bg-accent hover:text-accent-foreground",
         destructive:
           "bg-destructive text-destructive-foreground hover:bg-destructive/90",
-        secondary: "bg-muted text-muted-foreground hover:bg-muted/80",
+        secondary: "bg-muted text-foreground hover:bg-muted/80",
         link: "text-primary dark:text-ring underline-offset-4 hover:underline active:scale-100",
         // "Swiss design" red CTA, ported from akeneo_editor's old .btn-primary-swiss
         // naive-ui override. Relies on --color-swiss-primary/-hover and

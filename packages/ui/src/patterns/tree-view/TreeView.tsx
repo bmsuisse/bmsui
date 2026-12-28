@@ -583,7 +583,14 @@ export const TreeView = /* @__PURE__ */ forwardRef<HTMLDivElement, TreeViewProps
         if (row.kind !== "node") {
           const pad = { paddingLeft: `${(row.level - 1) * indent + 4}px` };
           return (
-            <div key={`${row.kind}-${row.id}`} role="none" style={pad} className={cn("flex min-h-8 items-center gap-2 py-1 pr-2", fade)}>
+            <div
+              key={`${row.kind}-${row.id}`}
+              role="treeitem"
+              aria-level={row.level}
+              aria-disabled="true"
+              style={pad}
+              className={cn("flex min-h-8 items-center gap-2 py-1 pr-2", fade)}
+            >
               <span className="size-6 shrink-0" aria-hidden />
               {row.kind === "loading" ? (
                 <span role="status" className="text-muted-foreground">

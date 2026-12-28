@@ -270,15 +270,19 @@ export function TreeSelect({
           aria-controls={open ? treeId : undefined}
           aria-expanded={open}
           aria-busy={loading || undefined}
-          className="w-full justify-between font-normal"
+          className="group w-full justify-between font-normal hover:bg-foreground/5 hover:text-foreground aria-expanded:bg-foreground/5 aria-expanded:text-foreground"
           data-testid={testId}
         >
           <span
-            className={selectedLabel ? "truncate" : "text-muted-foreground"}
+            className={
+              selectedLabel
+                ? "truncate"
+                : "truncate text-muted-foreground group-hover:text-foreground group-aria-expanded:text-foreground"
+            }
           >
             {loading && !selectedLabel ? loadingMessage : (selectedLabel ?? placeholder)}
           </span>
-          <ChevronDownIcon className="size-4 shrink-0 opacity-50" />
+          <ChevronDownIcon className="size-4 shrink-0 text-muted-foreground group-hover:text-foreground group-aria-expanded:text-foreground" />
         </Button>
       </PopoverTrigger>
       <PopoverContent

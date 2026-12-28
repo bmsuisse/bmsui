@@ -103,6 +103,8 @@ export function Sidebar({
   };
 
   const sidebarContext = useMemo(() => ({ collapsed }), [collapsed]);
+  const resolvedFooter = footer !== undefined ? resolve(footer, collapsed) : null;
+  const hasFooter = resolvedFooter !== null && resolvedFooter !== false && resolvedFooter !== "";
   return (
     <SidebarContextProvider value={sidebarContext}>
       <TooltipProvider delayDuration={200}>
@@ -127,15 +129,15 @@ export function Sidebar({
                   type="button"
                   onClick={() => onCollapsedChange(!collapsed)}
                   aria-label={t("sidebar.expand")}
-                  className="group relative flex h-9 w-9 shrink-0 items-center justify-center"
+                  className="group relative flex h-9 w-9 shrink-0 items-center justify-center rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   {header && (
-                    <span className="transition-opacity duration-150 group-hover:opacity-0 motion-reduce:transition-none">
+                    <span className="transition-opacity duration-150 group-hover:opacity-0 group-focus-visible:opacity-0 pointer-coarse:opacity-0 motion-reduce:transition-none">
                       {resolve(header, collapsed)}
                     </span>
                   )}
                   <ChevronDoubleRightIcon
-                    className="absolute h-4 w-4 text-muted-foreground opacity-0 transition-opacity duration-150 group-hover:opacity-100 motion-reduce:transition-none"
+                    className="absolute h-4 w-4 text-muted-foreground opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100 pointer-coarse:opacity-100 motion-reduce:transition-none"
                     aria-hidden
                   />
                 </button>
@@ -159,7 +161,7 @@ export function Sidebar({
 
           <SidebarNav>{children}</SidebarNav>
 
-          {footer && <div className="border-t border-border/50 px-2 py-2">{resolve(footer, collapsed)}</div>}
+          {hasFooter && <div className="border-t border-border/50 px-2 py-2">{resolvedFooter}</div>}
 
           {resizable && !collapsed && (
             <div

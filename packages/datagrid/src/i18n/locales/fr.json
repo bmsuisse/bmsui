@@ -86,6 +86,7 @@
   "grid.expandRow": "Développer la ligne {id}",
   "grid.collapseRow": "Réduire la ligne {id}",
   "grid.selectRow": "Sélectionner la ligne {id}",
+  "grid.selection": "Sélection",
   "grid.selectAllRowsOnPage": "Sélectionner toutes les lignes de cette page",
   "grid.selectAllVisibleRows": "Sélectionner toutes les lignes visibles",
   "grid.rowActions": "Actions de ligne",

@@ -178,14 +178,24 @@ describe("Combobox (searchable={false})", () => {
 });
 
 describe("Combobox (multiple)", () => {
-  it("renders a checkbox reflecting selection state for every option", async () => {
+  it("renders a decorative checkbox indicator reflecting selection state without nesting an input", async () => {
     render(<Combobox options={OPTIONS} value={["de"]} onChange={vi.fn()} multiple />);
     await userEvent.click(screen.getByRole("combobox"));
     const option = await screen.findByRole("option", { name: "Germany" });
-    expect(option.querySelector("input[type=checkbox]")).not.toBeNull();
-    expect((option.querySelector("input[type=checkbox]") as HTMLInputElement).checked).toBe(true);
+    expect(option.querySelector("input[type=checkbox]")).toBeNull();
+    expect(option.querySelector("[data-option-checkbox]")).toHaveAttribute("data-state", "checked");
+    expect(option.querySelector("[data-option-checkbox]")).toHaveAttribute("aria-hidden", "true");
     const other = screen.getByRole("option", { name: "France" });
-    expect((other.querySelector("input[type=checkbox]") as HTMLInputElement).checked).toBe(false);
+    expect(other.querySelector("[data-option-checkbox]")).toHaveAttribute("data-state", "unchecked");
+  });
+
+  it("uses neutral hover and open trigger fills so placeholder and icons remain high contrast", () => {
+    render(<Combobox options={OPTIONS} value="de" onChange={vi.fn()} />);
+    const trigger = screen.getByRole("combobox");
+    expect(trigger.className).toContain("hover:bg-foreground/5");
+    expect(trigger.className).toContain("aria-expanded:bg-foreground/5");
+    const clear = screen.getByRole("button", { name: "Clear selection" });
+    expect(clear.className).toContain("hover:bg-foreground/10");
   });
 
   it("shows a count summary once 2 or more options are selected", () => {

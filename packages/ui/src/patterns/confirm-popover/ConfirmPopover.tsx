@@ -100,6 +100,7 @@ export const ConfirmPopover = ({
         side={side}
         container={container}
         role="alertdialog"
+        aria-label={confirmLabel ?? l.confirm}
         aria-describedby={messageId}
         onOpenAutoFocus={(event) => {
           event.preventDefault();

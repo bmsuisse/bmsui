@@ -76,7 +76,7 @@ export const Modal = ({
 }: ModalProps): ReactElement => (
   <Dialog open={open} onOpenChange={onOpenChange}>
     <DialogContent className={className} alwaysCentered={alwaysCentered} showCloseButton={false}>
-      <DialogHeader>
+      <DialogHeader className="pr-6 md:pr-6">
         <div className="flex items-start gap-2">
           {onBack ? (
             <button

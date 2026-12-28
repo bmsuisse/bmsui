@@ -87,7 +87,7 @@ export interface KpiCardProps {
   segments?: DonutSegment[];
   /** Donut variant only: big label centered in the ring. Defaults to the sum of `segments`' values. */
   centerValue?: string;
-  /** Any CSS color/gradient, overriding the variant's default surface (`--color-primary` for `hero`, `bg-card` for the rest). */
+  /** Any CSS color/gradient, overriding the variant's default surface (`--color-primary` for `hero`, `bg-background` for the rest). */
   background?: string;
   /** For E2E tests to target a specific tile unambiguously when `label` also appears elsewhere on the page (e.g. a chart legend). */
   testId?: string;
@@ -277,10 +277,11 @@ export const KpiCard = /* @__PURE__ */ memo(function KpiCard({
     const hero = variant === "hero";
     return (
       <div
+        data-slot="kpi-card"
         data-testid={testId}
         role="status"
         className={cn(
-          "flex min-w-0 flex-col gap-1 rounded-2xl border border-destructive/40 bg-card p-3 [overflow-wrap:anywhere]",
+          "flex min-w-0 flex-col gap-1 rounded-2xl border border-destructive/40 bg-background p-3 [overflow-wrap:anywhere]",
           hero && "col-span-2 flex-1 lg:col-span-1 lg:max-w-[340px] lg:min-w-[260px]",
         )}
       >
@@ -300,11 +301,12 @@ export const KpiCard = /* @__PURE__ */ memo(function KpiCard({
       </div>
     );
   }
-  // Inline style, so it wins over the variants' own `bg-card` class.
+  // Inline style, so it wins over the variants' own `bg-background` class.
   const bgStyle = background ? { background } : undefined;
   if (variant === "hero") {
     return (
       <div
+        data-slot="kpi-card"
         data-testid={testId}
         className="relative col-span-2 flex min-w-0 flex-1 flex-col gap-1.5 overflow-hidden rounded-2xl p-4 [overflow-wrap:anywhere] md:p-3 lg:col-span-1 lg:max-w-[340px] lg:min-w-[260px]"
         style={{
@@ -321,18 +323,18 @@ export const KpiCard = /* @__PURE__ */ memo(function KpiCard({
           )}
         </div>
 
-        <div className="relative">
+        <div className="relative min-w-0">
           {loading ? (
             <div className="h-6 w-28 animate-pulse rounded-lg bg-white/15" />
           ) : (
-            <p className="text-2xl leading-none font-black tracking-tight text-white tabular-nums md:text-[22px]">
+            <p className="min-w-0 break-words text-xl leading-tight font-black tracking-tight text-white tabular-nums sm:text-2xl md:text-[22px]">
               {value ?? "—"}
             </p>
           )}
         </div>
 
         {(badge || badgeLabel) && !loading && (
-          <div className="relative flex items-center gap-2">
+          <div className="relative flex flex-wrap items-center gap-2">
             {badge && (
               <span
                 className={cn(
@@ -377,6 +379,7 @@ export const KpiCard = /* @__PURE__ */ memo(function KpiCard({
       href ? (
         <a
           href={href}
+          aria-label={label}
           className="tap-target flex h-7 w-7 shrink-0 items-center justify-center rounded-xl bg-primary/10 dark:bg-ring/15 text-primary dark:text-ring transition-[background-color,scale] hover:bg-primary/20 dark:hover:bg-ring/25 active:scale-90 motion-reduce:transition-none md:h-6 md:w-6"
         >
           <Icon className="h-4 w-4 md:h-3.5 md:w-3.5" aria-hidden="true" />
@@ -390,12 +393,13 @@ export const KpiCard = /* @__PURE__ */ memo(function KpiCard({
 
     return (
       <div
+        data-slot="kpi-card"
         data-testid={testId}
         style={bgStyle}
         {...pressProps(onClick, selected)}
         className={cn(
-          "flex h-full min-w-0 flex-1 overflow-hidden rounded-2xl border border-border bg-card p-3 transition-shadow md:p-2.5 [overflow-wrap:anywhere]",
-          layout === "inline" ? "flex-row items-center gap-2" : "flex-col gap-1.5",
+          "flex h-full min-w-0 flex-1 overflow-hidden rounded-2xl border border-border bg-background p-3 transition-shadow md:p-2.5 [overflow-wrap:anywhere]",
+          layout === "inline" ? "flex-row flex-wrap items-center gap-2" : "flex-col gap-1.5",
           href && "hover:border-primary/20 hover:shadow-md",
           onClick && PRESS_CLASS,
           onClick && selected && SELECTED_CLASS,
@@ -406,14 +410,14 @@ export const KpiCard = /* @__PURE__ */ memo(function KpiCard({
           {iconSlot}
         </div>
 
-        <div className={cn("flex min-w-0 items-center gap-2", layout === "inline" ? "order-1 flex-none" : "flex-1")}>
+        <div className={cn("flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1", layout === "inline" ? "order-1 max-w-full flex-none" : "flex-1")}>
           {loading ? (
             <Skeleton className="h-6 w-16" />
           ) : (
             <>
               <p
                 className={cn(
-                  "min-w-0 animate-in truncate text-[20px] leading-none font-[weight:var(--kpi-value-weight,900)] tracking-tight duration-200 fade-in-0 tabular-nums motion-reduce:animate-none md:[font-size:var(--kpi-value-size,16px)]",
+                  "min-w-0 max-w-full animate-in truncate text-[20px] leading-none font-[weight:var(--kpi-value-weight,900)] tracking-tight duration-200 fade-in-0 tabular-nums motion-reduce:animate-none md:[font-size:var(--kpi-value-size,16px)]",
                   value == null || valueTone === "default" ? "text-foreground" : TONE_TEXT[valueTone],
                 )}
               >
@@ -463,11 +467,12 @@ export const KpiCard = /* @__PURE__ */ memo(function KpiCard({
 
     return (
       <div
+      data-slot="kpi-card"
       data-testid={testId}
       style={bgStyle}
       {...pressProps(onClick, selected)}
       className={cn(
-        "min-w-0 rounded-xl border border-border bg-card p-5 [overflow-wrap:anywhere]",
+        "min-w-0 rounded-xl border border-border bg-background p-5 [overflow-wrap:anywhere]",
         onClick && PRESS_CLASS,
         onClick && selected && SELECTED_CLASS,
       )}
@@ -531,11 +536,12 @@ export const KpiCard = /* @__PURE__ */ memo(function KpiCard({
 
   return (
     <div
+      data-slot="kpi-card"
       data-testid={testId}
       style={bgStyle}
       {...pressProps(onClick, selected)}
       className={cn(
-        "min-w-0 rounded-xl border border-border bg-card p-5 [overflow-wrap:anywhere]",
+        "min-w-0 rounded-xl border border-border bg-background p-5 [overflow-wrap:anywhere]",
         onClick && PRESS_CLASS,
         onClick && selected && SELECTED_CLASS,
       )}

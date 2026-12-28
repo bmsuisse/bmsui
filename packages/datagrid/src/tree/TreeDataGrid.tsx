@@ -445,6 +445,14 @@ export function TreeDataGrid<TRow>({
     [shouldVirtualize, virtualizer, topTotals, topTotalsRow.bottom, leafHeaderRow.bottom],
   );
 
+  const hasAnyChildren = useMemo(
+    () =>
+      groupedBuckets
+        ? groupedBuckets.some((bucket) => bucket.flatRows.some((row) => row.hasChildren))
+        : flatRows.some((row) => row.hasChildren),
+    [groupedBuckets, flatRows],
+  );
+
   // Stable handles for the memoized rows: they call whatever this render's closures are at click time.
   const rowHandlersRef = useRef({ toggleRow, toggleRowSelected, retry, onActiveRowChange });
   rowHandlersRef.current = { toggleRow, toggleRowSelected, retry, onActiveRowChange };
@@ -484,6 +492,7 @@ export function TreeDataGrid<TRow>({
         visibleColumns={visibleColumns}
         bodyTdClassByColumn={bodyTdClassByColumn}
         treeColId={treeColId}
+        hasAnyChildren={hasAnyChildren}
         indentSize={indentSize}
         isLoading={loadingIds.has(flatRow.id)}
         error={error}
@@ -649,6 +658,7 @@ export function TreeDataGrid<TRow>({
       <div
         ref={scrollRef}
         data-testid={testId}
+        tabIndex={0}
         // Scrollability must not depend on whether the virtualizer is
         // active: `shouldVirtualize` only decides whether rows are windowed
         // (an unrelated performance optimization gated on `virtualizeThreshold`,
@@ -659,7 +669,7 @@ export function TreeDataGrid<TRow>({
         // its overflow-y-auto/maxHeight styling once virtualization kicked
         // in, so a non-virtualized (or grouped) tree that outgrew its box
         // just rendered past it with no way to scroll to what was clipped.
-        className="min-h-0 overflow-y-auto"
+        className="min-h-0 overflow-y-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
         style={{ maxHeight: maxBodyHeight }}
       >
         <table

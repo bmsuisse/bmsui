@@ -1,5 +1,6 @@
 import { Component, lazy, type ReactElement, type ReactNode, Suspense, useState } from "react";
 import { InlineError } from "../error-state/ErrorState";
+import { Skeleton } from "../../primitives/skeleton";
 import type { CalendarProps } from "./Calendar";
 
 // `Calendar` is only needed once a popover opens: load it on demand (consumers' bundlers
@@ -62,7 +63,30 @@ export function CalendarLoader({ loadFailed, retryLabel, ...calendar }: Calendar
         </div>
       )}
     >
-      <Suspense fallback={<div aria-busy="true" className="h-[20.4rem] w-[17.4rem]" />}>
+      <Suspense
+        fallback={
+          <div
+            aria-busy="true"
+            className="flex h-[20.4rem] w-[17.4rem] flex-col gap-3 p-3"
+          >
+            <div className="flex items-center justify-between gap-2">
+              <Skeleton className="h-7 w-7 rounded-md" />
+              <Skeleton className="h-4 w-28" />
+              <Skeleton className="h-7 w-7 rounded-md" />
+            </div>
+            <div className="grid grid-cols-7 gap-1 pt-1">
+              {Array.from({ length: 7 }, (_, i) => (
+                <Skeleton key={`hd-${i}`} className="mx-auto h-3 w-5" />
+              ))}
+            </div>
+            <div className="grid flex-1 grid-cols-7 gap-1">
+              {Array.from({ length: 35 }, (_, i) => (
+                <Skeleton key={`d-${i}`} className="h-8 w-full rounded-md" />
+              ))}
+            </div>
+          </div>
+        }
+      >
         <LazyCalendar {...(calendar as CalendarProps)} />
       </Suspense>
     </LoadBoundary>

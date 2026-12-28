@@ -54,6 +54,18 @@ describe("Sidebar", () => {
     expect(onCollapsedChange).toHaveBeenCalledWith(false);
   });
 
+  it("omits the footer wrapper and border when footer resolves to null, false, or empty string", () => {
+    for (const emptyFooter of [() => null, () => false, () => ""]) {
+      const { container, unmount } = render(
+        <Sidebar collapsed footer={emptyFooter}>
+          <div />
+        </Sidebar>,
+      );
+      expect(container.querySelector(".border-t")).toBeNull();
+      unmount();
+    }
+  });
+
   it("renders at the rail width when collapsed", () => {
     const { container } = render(
       <Sidebar collapsed railWidth={56}>

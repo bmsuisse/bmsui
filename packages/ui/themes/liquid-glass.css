@@ -99,8 +99,8 @@
   --glass-alpha: 70%; /* regular: card, sidebar (guarantees --foreground) */
   --glass-alpha-thick: 86%; /* floating, text-dense (guarantees --muted-foreground) */
   --glass-alpha-clear: 40%; /* opt-in via data-glass="clear" (decorative) */
-  --glass-alpha-control: 75%; /* inputs, textarea, select trigger, input group (typed text >= 4.5:1, no blur) */
-  --glass-alpha-button: 80%; /* outline/secondary/swiss-secondary buttons (label contrast) */
+  --glass-alpha-control: 86%; /* inputs, textarea, select trigger, input group (typed text >= 4.5:1) */
+  --glass-alpha-button: 88%; /* outline/secondary/swiss-secondary buttons (label contrast) */
   --glass-blur: 20px;
   --glass-saturate: 180%;
   --glass-backdrop: blur(var(--glass-blur)) saturate(var(--glass-saturate));
@@ -122,8 +122,8 @@
   --glass-alpha: 72%;
   --glass-alpha-thick: 94%;
   --glass-alpha-clear: 40%;
-  --glass-alpha-control: 75%;
-  --glass-alpha-button: 80%;
+  --glass-alpha-control: 86%;
+  --glass-alpha-button: 88%;
   --glass-blur: 24px;
   --glass-saturate: 160%;
   --glass-backdrop: blur(var(--glass-blur)) saturate(var(--glass-saturate));
@@ -134,6 +134,11 @@
   /* No highlight on the thick tier: white over the dark fill costs muted text its 4.5:1. */
   --glass-sheen-thick: none;
   --glass-scrim: rgb(0 0 0 / 0.45);
+}
+
+/* Square corners: override additive radii so data-corners="square" stays sharp. */
+:where(.liquid-glass[data-corners="square"]) {
+  --glass-sidebar-radius: 0px;
 }
 
 /* ------------------------------------------------------------------ */
@@ -154,6 +159,8 @@
 :where(.liquid-glass)
   :where(
     [data-slot="card"],
+    [data-slot="kpi-card"],
+    [data-slot="search-panel"],
     [data-slot="approval-card"],
     [data-slot="tool-call-card"],
     [data-slot="bottom-navigation"]
@@ -211,6 +218,8 @@
 :where(.liquid-glass)
   :where(
     [data-slot="card"],
+    [data-slot="kpi-card"],
+    [data-slot="search-panel"],
     [data-slot="approval-card"],
     [data-slot="tool-call-card"],
     [data-slot="prompt-input"],
@@ -293,6 +302,23 @@
     border-radius: var(--glass-sidebar-radius);
   }
 }
+:where(.liquid-glass[data-corners="square"])
+  :where(
+    [data-slot="dialog-content"],
+    [data-slot="sheet-content"],
+    [data-slot="voice-drawer-surface"],
+    [data-slot="popover-content"],
+    [data-slot="dropdown-menu-content"],
+    [data-slot="dropdown-menu-sub-content"],
+    [data-slot="select-content"],
+    [data-slot="tooltip-content"],
+    [data-slot="hover-card-content"],
+    [data-slot="context-menu-content"],
+    [data-slot="context-menu-sub-content"],
+    [data-slot="toast"]
+  ):not([data-glass="off"], [data-glass="off"] *) {
+  border-radius: 0px;
+}
 
 /* Dialog header/footer are opaque `bg-background` strips in the primitive;
    let the glass show through. Their scroll hairlines (--dialog-divider inset
@@ -361,6 +387,17 @@
 :where(.liquid-glass)
   :where([data-slot="input-group"]):not(:has([aria-invalid="true"]), [data-glass="off"], [data-glass="off"] *) {
   border-color: var(--glass-border);
+}
+
+:where(.liquid-glass)
+  :where(
+    [data-slot="select-trigger"],
+    [data-slot="button"][data-variant="outline"],
+    [data-slot="button"][data-variant="secondary"],
+    [data-slot="button"][data-variant="swiss-secondary"]
+  ):not([aria-pressed="true"], [data-glass="off"], [data-glass="off"] *) {
+  -webkit-backdrop-filter: var(--glass-backdrop);
+  backdrop-filter: var(--glass-backdrop);
 }
 
 :where(.liquid-glass)
@@ -466,6 +503,8 @@
   :where(.liquid-glass)
     :where(
       [data-slot="card"],
+      [data-slot="kpi-card"],
+      [data-slot="search-panel"],
       [data-slot="approval-card"],
       [data-slot="tool-call-card"],
       [data-slot="prompt-input"],

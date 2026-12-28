@@ -72,18 +72,18 @@ const listClass: Record<TabsVariant, string> = {
   // keeps an app's own unlayered `* { scrollbar-width: thin }` / `::-webkit-scrollbar` rules (they beat every
   // layered utility) from bringing a stray scrollbar thumb back into the row.
   underline:
-    "flex w-full min-w-0 items-end justify-start gap-1 overflow-x-auto overflow-y-hidden border-b border-border text-muted-foreground ![scrollbar-width:none] [&::-webkit-scrollbar]:!hidden",
+    "flex w-full min-w-0 max-w-full items-end justify-start gap-1 overflow-x-auto overflow-y-hidden border-b border-border text-muted-foreground ![scrollbar-width:none] [&::-webkit-scrollbar]:!hidden",
   chips:
-    "flex w-full min-w-0 items-center justify-start gap-2 overflow-x-auto overflow-y-hidden ![scrollbar-width:none] [&::-webkit-scrollbar]:!hidden md:flex-wrap md:overflow-visible",
+    "flex w-full min-w-0 max-w-full items-center justify-start gap-2 overflow-x-auto overflow-y-hidden ![scrollbar-width:none] [&::-webkit-scrollbar]:!hidden md:flex-wrap md:overflow-visible",
 };
 
 const triggerClass: Record<TabsVariant, string> = {
-  pill: "inline-flex h-[calc(100%-1px)] flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-md border border-transparent px-2 py-1 text-sm font-medium text-foreground/60 transition-colors duration-150 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 data-[disabled]:pointer-events-none data-[disabled]:opacity-50 data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm motion-reduce:transition-none",
+  pill: "inline-flex h-[calc(100%-1px)] min-w-0 max-w-full flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-md border border-transparent px-2 py-1 text-sm font-medium text-foreground/60 transition-colors duration-150 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 data-[disabled]:pointer-events-none data-[disabled]:opacity-50 data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm motion-reduce:transition-none",
   // `-mb-px` lets the active underline sit on the list's hairline instead of above it.
   underline:
-    "-mb-px inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap border-b-2 border-transparent px-3 py-2.5 text-sm font-medium text-muted-foreground transition-colors duration-150 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 data-[disabled]:pointer-events-none data-[disabled]:opacity-50 data-[state=active]:border-primary data-[state=active]:text-foreground motion-reduce:transition-none max-md:min-h-11",
+    "-mb-px inline-flex min-w-0 max-w-full shrink-0 items-center gap-1.5 whitespace-nowrap border-b-2 border-transparent px-3 py-2.5 text-sm font-medium text-muted-foreground transition-colors duration-150 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 data-[disabled]:pointer-events-none data-[disabled]:opacity-50 data-[state=active]:border-primary data-[state=active]:text-foreground motion-reduce:transition-none max-md:min-h-11",
   chips:
-    "inline-flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-muted px-3.5 text-sm font-semibold text-muted-foreground transition-colors duration-150 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 data-[disabled]:pointer-events-none data-[disabled]:opacity-50 data-[state=active]:bg-foreground data-[state=active]:text-background motion-reduce:transition-none max-md:h-11 md:h-8 md:rounded-lg md:px-3 md:text-xs",
+    "inline-flex min-w-0 max-w-full shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-muted px-3.5 text-sm font-semibold text-muted-foreground transition-colors duration-150 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 data-[disabled]:pointer-events-none data-[disabled]:opacity-50 data-[state=active]:bg-foreground data-[state=active]:text-background motion-reduce:transition-none max-md:h-11 md:h-8 md:rounded-lg md:px-3 md:text-xs",
 };
 
 const countClass: Record<TabsVariant, string> = {
@@ -135,6 +135,11 @@ export const Tabs = /* @__PURE__ */ forwardRef<HTMLDivElement, TabsProps>(
     );
   },
 );
+
+const isPlainText = (node: React.ReactNode): boolean =>
+  typeof node === "string" ||
+  typeof node === "number" ||
+  (Array.isArray(node) && node.every((child) => typeof child === "string" || typeof child === "number"));
 
 type TriggerElement = ReactElement<{ value: string; className?: string; count?: number; disabled?: boolean; children?: React.ReactNode }>;
 const isTrigger = (node: unknown): node is TriggerElement =>
@@ -238,8 +243,12 @@ export const TabsList = /* @__PURE__ */ forwardRef<HTMLDivElement, TabsListProps
       disabled: t.props.disabled,
       content: (
         <>
-          {t.props.children}
-          {t.props.count == null ? null : <span className="ml-auto text-xs tabular-nums text-muted-foreground">{t.props.count}</span>}
+          {isPlainText(t.props.children) ? (
+            <span className="min-w-0 truncate">{t.props.children}</span>
+          ) : (
+            t.props.children
+          )}
+          {t.props.count == null ? null : <span className="ml-auto shrink-0 text-xs tabular-nums text-muted-foreground">{t.props.count}</span>}
         </>
       ),
     }));
@@ -272,7 +281,7 @@ export const TabsList = /* @__PURE__ */ forwardRef<HTMLDivElement, TabsListProps
         buttonRef={moreRef}
         buttonClassName={cn(
           triggerClass[variant],
-          "group/more ml-1",
+          "group/more ml-1 shrink-0",
           !layout.hasOverflow && "invisible absolute right-0 top-0 pointer-events-none",
         )}
       />
@@ -293,13 +302,14 @@ export const TabsTrigger = /* @__PURE__ */ forwardRef<
 >(function TabsTrigger({ className, value, count, countTone, asChild, children, ...props }, ref) {
   const ctx = useContext(TabsContext);
   // `asChild` hands the single child element to the primitive as is, so the badge needs the plain button.
+  const label = isPlainText(children) && !asChild ? <span className="min-w-0 truncate">{children}</span> : children;
   const content =
     count == null || asChild ? (
-      children
+      label
     ) : (
       <>
-        {children}
-        <span data-slot="tab-count" className={cn(countClass[ctx.variant], countTone && toneClass[countTone])}>
+        {label}
+        <span data-slot="tab-count" className={cn("shrink-0", countClass[ctx.variant], countTone && toneClass[countTone])}>
           {count}
         </span>
       </>

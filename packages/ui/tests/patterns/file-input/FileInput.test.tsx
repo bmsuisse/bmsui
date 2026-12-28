@@ -169,4 +169,13 @@ describe("FileInput review fixes", () => {
     expect(screen.getByRole("alert")).toHaveTextContent("big.pdf is larger than 1,5 MB.");
     expect(screen.getByTestId("upload-native")).not.toHaveAttribute("name");
   });
+
+  it("keeps the hidden file input outside the role=button dropzone", () => {
+    render(<Controlled />);
+    const zone = screen.getByTestId("upload-dropzone");
+    const native = screen.getByTestId("upload-native");
+    expect(zone).toHaveAttribute("role", "button");
+    expect(zone.contains(native)).toBe(false);
+    expect(zone.parentElement?.contains(native)).toBe(true);
+  });
 });

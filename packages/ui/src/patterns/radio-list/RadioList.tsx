@@ -84,7 +84,7 @@ export function RadioList<T extends string = string>({
             htmlFor={id}
             data-testid={testId ? `${testId}-option-${option.value}` : undefined}
             className={cn(
-              "group flex items-start gap-3 text-sm",
+              "group flex min-w-0 items-start gap-3 text-sm",
               optionDisabled ? "cursor-not-allowed opacity-50" : "cursor-pointer",
               card &&
                 "rounded-md border border-input bg-background p-3 shadow-sm transition-[color,background-color,border-color,box-shadow] duration-150 ease-out has-[:focus-visible]:ring-1 has-[:focus-visible]:ring-ring has-[[data-state=checked]]:border-ring has-[[data-state=checked]]:bg-accent/5",
@@ -101,12 +101,12 @@ export function RadioList<T extends string = string>({
               // The label already fades disabled options; don't fade the circle twice.
               className={cn("mt-0.5 disabled:opacity-100 group-hover:enabled:border-muted-foreground", card && "focus-visible:ring-0 focus-visible:ring-offset-0")}
             />
-            <span className="grid gap-0.5">
-              <span id={labelId} className="font-medium leading-5 text-foreground">
+            <span className="grid min-w-0 gap-0.5">
+              <span id={labelId} className="min-w-0 break-words font-medium leading-5 text-foreground [overflow-wrap:anywhere]">
                 {option.label}
               </span>
               {option.description ? (
-                <span id={descriptionId} className="text-xs leading-4 text-muted-foreground">
+                <span id={descriptionId} className="min-w-0 break-words text-xs leading-4 text-muted-foreground [overflow-wrap:anywhere]">
                   {option.description}
                 </span>
               ) : null}

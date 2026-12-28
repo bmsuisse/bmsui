@@ -238,4 +238,21 @@ describe("ResponsivePanel", () => {
     await userEvent.pointer({ keys: "[MouseLeft]", target: overlay });
     expect(onOpenChange).toHaveBeenCalledWith(false);
   });
+
+  it("aligns the mobile close button vertically with the title with and without a drag handle", () => {
+    mockMatchMedia(false);
+    const { rerender } = render(
+      <ResponsivePanel open onOpenChange={vi.fn()} title="Drawer">
+        <p>Body</p>
+      </ResponsivePanel>,
+    );
+    expect(screen.getByRole("dialog").className).toContain("max-md:[&>[data-slot=sheet-close]]:top-[26px]");
+
+    rerender(
+      <ResponsivePanel open onOpenChange={vi.fn()} title="Drawer" resizable>
+        <p>Body</p>
+      </ResponsivePanel>,
+    );
+    expect(screen.getByRole("dialog").className).toContain("max-md:[&>[data-slot=sheet-close]]:top-[54px]");
+  });
 });

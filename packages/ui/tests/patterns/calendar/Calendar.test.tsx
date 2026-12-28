@@ -184,5 +184,12 @@ describe("Calendar review fixes", () => {
     expect(day("2027-01-01")).toHaveFocus();
     expect(day("2027-01-01")).toHaveAttribute("tabindex", "0");
   });
+
+  it("gives the selected today dot dark:bg-accent-foreground for dark-mode contrast", () => {
+    render(<Calendar value="2026-11-10" onValueChange={() => {}} today="2026-11-10" />);
+    const dot = day("2026-11-10").querySelector("span[aria-hidden='true']");
+    expect(dot?.className).toContain("bg-primary-foreground");
+    expect(dot?.className).toContain("dark:bg-accent-foreground");
+  });
 });
 });

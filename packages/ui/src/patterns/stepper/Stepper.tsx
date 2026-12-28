@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import { CheckIcon, PlusIcon } from "@heroicons/react/24/outline";
+import { useScrollOverflow } from "../../hooks/useScrollOverflow";
 import { cn } from "../../lib/utils";
 import { useIntegratedI18n } from "../../i18n/locale";
 
@@ -76,6 +77,11 @@ export function Stepper({
   const navLabel = navLabelProp ?? t("stepper.nav");
   const newLabel = newLabelProp ?? t("stepper.new");
   const stepRefs = useRef(new Map<number, HTMLButtonElement>());
+  const { ref: scrollRef, left, right } = useScrollOverflow<HTMLDivElement>();
+  const mask =
+    left || right
+      ? `linear-gradient(to right, ${left ? "transparent, black 2rem" : "black"}, ${right ? "black calc(100% - 2rem), transparent" : "black"})`
+      : undefined;
 
   useEffect(() => {
     const activeStep = stepRefs.current.get(step);
@@ -89,7 +95,9 @@ export function Stepper({
     <div className={cn("flex w-full shrink-0 items-center gap-2", className)}>
       <nav aria-label={navLabel} className="min-w-0 flex-1">
         <div
+          ref={scrollRef}
           data-testid={scrollTestId}
+          style={mask ? { maskImage: mask, WebkitMaskImage: mask } : undefined}
           className="flex w-full items-center gap-0 overflow-x-auto px-2 py-1"
         >
           <ol
@@ -151,7 +159,7 @@ export function Stepper({
                     <div
                       className={cn(
                         "mx-1.5 mt-3.5 h-px min-w-3 flex-1 transition-colors",
-                        done ? "bg-primary dark:bg-ring" : "bg-border",
+                        done ? "bg-primary dark:bg-ring" : "bg-foreground/15 dark:bg-border",
                       )}
                     />
                   )}

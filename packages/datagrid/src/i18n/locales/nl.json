@@ -86,6 +86,7 @@
   "grid.expandRow": "Rij {id} uitvouwen",
   "grid.collapseRow": "Rij {id} samenvouwen",
   "grid.selectRow": "Rij {id} selecteren",
+  "grid.selection": "Selectie",
   "grid.selectAllRowsOnPage": "Alle rijen op deze pagina selecteren",
   "grid.selectAllVisibleRows": "Alle zichtbare rijen selecteren",
   "grid.rowActions": "Rijacties",

@@ -53,4 +53,21 @@ describe("ActiveFacets", () => {
     fireEvent.click(screen.getByRole("button", { name: "Alle löschen" }));
     expect(onValueChange).toHaveBeenCalledWith({});
   });
+
+  it("constrains long pill labels with truncate and protects the remove icon from squishing", () => {
+    const longLabel = "Donaudampfschifffahrtsgesellschaftskapitänsmützenlieferant AG";
+    render(
+      <ActiveFacets
+        facets={[{ key: "supplier", label: "Supplier", options: [{ value: "long", label: longLabel }] }]}
+        value={{ supplier: ["long"] }}
+        onValueChange={() => {}}
+      />,
+    );
+    const button = screen.getByRole("button", { name: `Remove ${longLabel}` });
+    expect(button.className).toContain("min-h-7");
+    expect(button.className).toContain("max-w-full");
+    expect(button.classList.contains("h-7")).toBe(false);
+    expect(button.querySelector("span")?.className).toContain("truncate");
+    expect(button.querySelector("svg")?.getAttribute("class")).toContain("shrink-0");
+  });
 });

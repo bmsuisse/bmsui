@@ -27,6 +27,7 @@ export function renderCell<TRow>(
 interface TreeCellProps<TRow> {
   flatRow: FlatTreeRow<TRow>;
   column: ColumnDef<TRow>;
+  hasAnyChildren: boolean;
   indentSize: number;
   isLoading: boolean;
   error: string | undefined;
@@ -40,6 +41,7 @@ interface TreeCellProps<TRow> {
 function TreeCell<TRow>({
   flatRow,
   column,
+  hasAnyChildren,
   indentSize,
   isLoading,
   error,
@@ -71,9 +73,9 @@ function TreeCell<TRow>({
             <ChevronRightIcon className="h-3.5 w-3.5" aria-hidden="true" />
           )}
         </button>
-      ) : (
+      ) : hasAnyChildren || flatRow.depth > 0 ? (
         <span className="h-4 w-4 shrink-0" aria-hidden="true" />
-      )}
+      ) : null}
       {/* `min-w-0 flex-1` (added alongside editing support) lets this span
           actually shrink/grow within the flex row instead of relying on its
           content's natural size — needed for the default editors' own
@@ -119,6 +121,7 @@ export interface TreeGridRowProps<TRow> {
   visibleColumns: readonly ColumnDef<TRow>[];
   bodyTdClassByColumn: ReadonlyMap<string, string>;
   treeColId: string | undefined;
+  hasAnyChildren: boolean;
   indentSize: number;
   isLoading: boolean;
   error: string | undefined;
@@ -193,6 +196,7 @@ function TreeGridRowImpl<TRow>({
   visibleColumns,
   bodyTdClassByColumn,
   treeColId,
+  hasAnyChildren,
   indentSize,
   isLoading,
   error,
@@ -259,6 +263,7 @@ function TreeGridRowImpl<TRow>({
             <TreeCell
               flatRow={flatRow}
               column={column}
+              hasAnyChildren={hasAnyChildren}
               indentSize={indentSize}
               isLoading={isLoading}
               error={error}

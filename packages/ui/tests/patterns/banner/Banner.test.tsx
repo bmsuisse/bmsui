@@ -1,7 +1,7 @@
 import { act, fireEvent, render, renderHook, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { useOnlineStatus } from "../../../src/hooks/useOnlineStatus";
-import { Banner } from "../../../src/patterns/banner/Banner";
+import { Banner, BannerAction } from "../../../src/patterns/banner/Banner";
 
 describe("Banner", () => {
   it("keeps the live region mounted while the content toggles", () => {
@@ -25,6 +25,19 @@ describe("Banner", () => {
   it("supports role alert", () => {
     render(<Banner role="alert" tone="danger" data-testid="b">Expired</Banner>);
     expect(screen.getByTestId("b")).toHaveAttribute("role", "alert");
+  });
+
+  it("aligns wrapped icon with the first line and keeps BannerAction compact on mobile with a 44px hit box", () => {
+    render(
+      <Banner icon={<svg data-testid="ico" />} actions={<BannerAction>Retry</BannerAction>}>
+        A long status message that wraps across multiple lines
+      </Banner>,
+    );
+    const messageRow = screen.getByTestId("ico").parentElement?.parentElement;
+    expect(messageRow?.className).toContain("items-start");
+    const action = screen.getByRole("button", { name: "Retry" });
+    expect(action.className).toContain("max-md:min-h-8");
+    expect(action.className).toContain("max-md:after:-inset-y-1.5");
   });
 });
 

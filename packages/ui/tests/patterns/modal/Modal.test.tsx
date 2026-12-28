@@ -70,4 +70,18 @@ describe("Modal", () => {
     await userEvent.click(screen.getByRole("button", { name: "Close" }));
     expect(onOpenChange).toHaveBeenCalledWith(false);
   });
+
+  it("overrides DialogHeader right padding to pr-6 since Modal renders its own inline close button", () => {
+    render(
+      <Modal open onOpenChange={vi.fn()} title="Aligned">
+        <p>Body</p>
+      </Modal>,
+    );
+
+    const header = document.querySelector('[data-slot="dialog-header"]');
+    expect(header?.className).toContain("pr-6");
+    expect(header?.className).toContain("md:pr-6");
+    expect(header?.className).not.toContain("pr-12");
+    expect(header?.className).not.toContain("pr-14");
+  });
 });

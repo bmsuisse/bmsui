@@ -71,19 +71,19 @@ export function ActiveFacets({
   return (
     <ul aria-label={labels.listLabel} className={cn("flex flex-wrap items-center gap-2", className)}>
       {chips.map(({ facet, selected, text }) => (
-        <li key={`${facet.key}:${selected}`}>
+        <li key={`${facet.key}:${selected}`} className="max-w-full">
           <button
             type="button"
             aria-label={labels.remove(text)}
             onClick={() => remove(facet.key, selected)}
             className={cn(
-              "inline-flex h-7 items-center gap-1 rounded-[var(--radius-pill,9999px)] border border-foreground/15 bg-background pr-1.5 pl-2.5 text-xs hover:bg-foreground/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:border-border",
+              "inline-flex min-h-7 max-w-full items-center gap-1 rounded-[var(--radius-pill,9999px)] border border-foreground/15 bg-background py-1 pr-1.5 pl-2.5 text-xs hover:bg-foreground/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:border-border",
               MOTION_CHIP_ENTER,
               MOTION_PRESS,
             )}
           >
-            {text}
-            <XMarkIcon aria-hidden="true" className="size-3.5 text-muted-foreground" />
+            <span className="min-w-0 truncate">{text}</span>
+            <XMarkIcon aria-hidden="true" className="size-3.5 shrink-0 text-muted-foreground" />
           </button>
         </li>
       ))}

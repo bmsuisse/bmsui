@@ -1,5 +1,6 @@
 import { BarsArrowDownIcon, BarsArrowUpIcon, FunnelIcon } from "@heroicons/react/24/outline";
 import type { MouseEvent, ReactElement, ReactNode } from "react";
+import { defaultAlign } from "../column/format";
 import type { ColumnDef } from "../column/types";
 import { Button } from "../components/ui/button";
 import {
@@ -53,7 +54,7 @@ export function HeaderCellContent<TRow>({
     <Button
       variant="ghost"
       size="icon"
-      className="group data-[state=open]:bg-primary/15 data-[state=open]:ring-1 data-[state=open]:ring-primary/50"
+      className="group shrink-0 data-[state=open]:bg-primary/15 data-[state=open]:ring-1 data-[state=open]:ring-primary/50"
       data-testid={filterTriggerTestId ?? `filter-trigger-${column.id}`}
       aria-label={filterLabel}
     >
@@ -66,8 +67,15 @@ export function HeaderCellContent<TRow>({
       />
     </Button>
   );
+  const align = defaultAlign(column);
   return (
-    <div className="flex items-center gap-1">
+    <div
+      className={cn(
+        "flex items-center gap-1",
+        align === "right" && "justify-end",
+        align === "center" && "justify-center",
+      )}
+    >
       {onToggleSort ? (
         <button
           type="button"

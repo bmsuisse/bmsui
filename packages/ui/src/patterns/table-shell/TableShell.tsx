@@ -82,8 +82,9 @@ export function TableShell({
       ) : null}
       <div
         data-slot="table-shell-body"
+        tabIndex={fill || fillLg ? 0 : undefined}
         className={cn(
-          "min-w-0",
+          "min-w-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
           // A plain <table> in the body: first/last cells line up with the toolbar's
           // and footer's 12px/16px inset, so every band shares one left edge.
           "[&_table_tr>*:first-child]:pl-3 [&_table_tr>*:last-child]:pr-3 md:[&_table_tr>*:first-child]:pl-4 md:[&_table_tr>*:last-child]:pr-4",

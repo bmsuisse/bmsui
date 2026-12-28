@@ -2240,3 +2240,30 @@ describe("DataGrid maxHeight", () => {
     expect(screen.getByTestId("grid-scroll").style.maxHeight).toBe("");
   });
 });
+
+describe("DataGrid layout & a11y audit regressions", () => {
+  it("aligns numeric body cells and headers right, keeps filter trigger shrink-0, and sets resize aria attrs", () => {
+    const numColumns: ColumnDef<Row>[] = [
+      { id: "name", type: "string", header: "Name", accessorKey: "name", filterable: true },
+      { id: "age", type: "number", header: "Age", accessorKey: "age", filterable: true },
+    ];
+    render(
+      <DataGrid
+        columns={numColumns}
+        dataSource={{ mode: "client", data: rows }}
+        getRowId={(row) => row.id}
+        enableColumnResizing
+        selectionMode="single"
+      />,
+    );
+    const ageCell = screen.getByTestId("row-1").querySelectorAll("td")[2]!;
+    expect(ageCell.className).toContain("text-right");
+    const ageHeader = screen.getByRole("columnheader", { name: /Age/ });
+    expect(ageHeader.firstElementChild?.className).toContain("justify-end");
+    expect(screen.getByTestId("filter-trigger-age").className).toContain("shrink-0");
+    const handle = screen.getByTestId("resize-handle-age");
+    expect(handle).toHaveAttribute("aria-valuenow");
+    expect(handle).toHaveAttribute("aria-valuemin", "40");
+    expect(screen.getByRole("columnheader", { name: "Selection" })).toBeInTheDocument();
+  });
+});
