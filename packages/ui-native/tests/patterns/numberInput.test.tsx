@@ -5,7 +5,7 @@ import type { NumberInputProps } from "../../src/patterns/NumberInput";
 import { BmsLocaleProvider } from "../../src/i18n/locale";
 import { renderThemed } from "../utils";
 
-const G = "’";
+const G = new Intl.NumberFormat("de-CH").formatToParts(1234).find((p) => p.type === "group")!.value; // ICU versions differ (' vs ’)
 
 function Harness({ initial = null, ...props }: { initial?: number | null } & Partial<NumberInputProps>) {
   const [value, setValue] = useState<number | null>(initial);

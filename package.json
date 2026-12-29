@@ -8,8 +8,8 @@
   ],
   "scripts": {
     "build": "bun run --filter '@bmsuisse/datagrid' --filter '@bmsuisse/ui' --filter '@bmsuisse/ui-native' build",
-    "test": "bun run --sequential --filter '@bmsuisse/datagrid' --filter '@bmsuisse/ui' --filter '@bmsuisse/ui-native' test",
-    "check": "bun run --sequential --filter '@bmsuisse/datagrid' --filter '@bmsuisse/ui' --filter '@bmsuisse/ui-native' check",
+    "test": "bun run --filter '@bmsuisse/datagrid' --filter '@bmsuisse/ui' --filter '@bmsuisse/ui-native' test",
+    "check": "bun run --filter '@bmsuisse/datagrid' --filter '@bmsuisse/ui' --filter '@bmsuisse/ui-native' check",
     "screenshots": "bun run scripts/screenshots.ts",
     "api-report": "bun run scripts/api-report.ts"
   },
