@@ -7,7 +7,7 @@ Every public export with its kind and signature. Interfaces and object types
 list their own members one per line (inherited members come from the `extends`
 clause), so the diff of this file shows exactly what changed in the public API.
 
-## Components (115)
+## Components (116)
 
 ```text
 function Accordion(props: AccordionProps): react.JSX.Element
@@ -75,6 +75,7 @@ function Input(props: InputProps): react.JSX.Element
 function Label(props: Omit<TextProps, "variant">): react.JSX.Element
 function LoadingSpinner(props: LoadingSpinnerProps): react.JSX.Element
 function LoadingState(props: LoadingStateProps): react.JSX.Element
+function NativePickerProvider(props: { picker: NativePickerModule; children: ReactNode }): react.JSX.Element
 function NumberInput(props: NumberInputProps): react.JSX.Element
 function PageHeader(props: PageHeaderProps): react.JSX.Element
 function PhoneInput(props: PhoneInputProps): react.JSX.Element
@@ -194,7 +195,7 @@ const defaultToasterLabels: ToasterLabels
 const lightTheme: Theme
 ```
 
-## Interfaces (105)
+## Interfaces (107)
 
 ```text
 interface AccordionContentProps extends ViewProps
@@ -364,34 +365,56 @@ interface CollapsibleSectionProps
 interface CollapsibleTriggerProps extends Omit<PressableProps, "children" | "style">
   children?: ReactNode
   style?: StyleProp<ViewStyle>
+interface ComboboxMultiProps extends ComboboxBaseProps
+  multiple: true
+  onChange: (values: string[]) => void
+  value?: string[]
+  accessibilityLabel?: string  (from ComboboxBaseProps)
+  bottomInset?: number  (from ComboboxBaseProps)
+  clearable?: boolean  (from ComboboxBaseProps)
+  disabled?: boolean  (from ComboboxBaseProps)
+  emptyMessage?: string  (from ComboboxBaseProps)
+  error?: ErrorInput  (from ComboboxBaseProps)
+  groupLabels?: Record<string, string>  (from ComboboxBaseProps)
+  loading?: boolean  (from ComboboxBaseProps)
+  loadingMessage?: string  (from ComboboxBaseProps)
+  onRetry?: () => void  (from ComboboxBaseProps)
+  onSearchChange?: (search: string) => void  (from ComboboxBaseProps)
+  options: ComboboxOption[]  (from ComboboxBaseProps)
+  placeholder?: string  (from ComboboxBaseProps)
+  searchPlaceholder?: string  (from ComboboxBaseProps)
+  searchable?: boolean  (from ComboboxBaseProps)
+  selectedLabel?: string  (from ComboboxBaseProps)
+  style?: StyleProp<ViewStyle>  (from ComboboxBaseProps)
+  testID?: string  (from ComboboxBaseProps)
 interface ComboboxOption
   data?: Record<string, ReactNode>
   disabled?: boolean
   group?: string
   label: string
   value: string
-interface ComboboxProps
-  accessibilityLabel?: string
-  bottomInset?: number
-  clearable?: boolean
-  disabled?: boolean
-  emptyMessage?: string
-  error?: ErrorInput
-  groupLabels?: Record<string, string>
-  loading?: boolean
-  loadingMessage?: string
+interface ComboboxSingleProps extends ComboboxBaseProps
   multiple?: false
   onChange: (value: string | null) => void
-  onRetry?: () => void
-  onSearchChange?: (search: string) => void
-  options: ComboboxOption[]
-  placeholder?: string
-  searchPlaceholder?: string
-  searchable?: boolean
-  selectedLabel?: string
-  style?: StyleProp<ViewStyle>
-  testID?: string
   value?: string | null
+  accessibilityLabel?: string  (from ComboboxBaseProps)
+  bottomInset?: number  (from ComboboxBaseProps)
+  clearable?: boolean  (from ComboboxBaseProps)
+  disabled?: boolean  (from ComboboxBaseProps)
+  emptyMessage?: string  (from ComboboxBaseProps)
+  error?: ErrorInput  (from ComboboxBaseProps)
+  groupLabels?: Record<string, string>  (from ComboboxBaseProps)
+  loading?: boolean  (from ComboboxBaseProps)
+  loadingMessage?: string  (from ComboboxBaseProps)
+  onRetry?: () => void  (from ComboboxBaseProps)
+  onSearchChange?: (search: string) => void  (from ComboboxBaseProps)
+  options: ComboboxOption[]  (from ComboboxBaseProps)
+  placeholder?: string  (from ComboboxBaseProps)
+  searchPlaceholder?: string  (from ComboboxBaseProps)
+  searchable?: boolean  (from ComboboxBaseProps)
+  selectedLabel?: string  (from ComboboxBaseProps)
+  style?: StyleProp<ViewStyle>  (from ComboboxBaseProps)
+  testID?: string  (from ComboboxBaseProps)
 interface ConfirmDialogProps
   cancelLabel?: string
   cancelTestId?: string
@@ -415,6 +438,7 @@ interface DateInputProps extends Omit<InputProps, "value" | "defaultValue" | "on
   min?: string
   onInvalidChange?: (invalid: boolean, reason?: DateInputError) => void
   onValueChange: (iso: string) => void
+  picker?: boolean
   showError?: boolean
   value: string
 interface DialogContentProps extends ViewProps
@@ -544,6 +568,9 @@ interface NativeIconProps
   color: string
   size: number
   strokeWidth?: number
+interface NativePickerModule
+  DateTimePickerAndroid: { open(params: { value: Date; mode: "date" | "time"; is24Hour?: boolean; minimumDate?: Date; maximumDate?: Date; onChange?: (event: { type: string }, date?: Date) => void }): void }
+  default: ComponentType<{ value: Date; mode: "date" | "time"; display?: "default" | "spinner" | "inline"; is24Hour?: boolean; minimumDate?: Date; maximumDate?: Date; onChange?: (event: { type: string }, date?: Date) => void }>
 interface NumberInputLabels
   decrement: string
   increment: string
@@ -803,6 +830,7 @@ interface TimeInputProps extends Omit<InputProps, "value" | "defaultValue" | "on
   min?: string
   onInvalidChange?: (invalid: boolean, reason?: TimeInputError) => void
   onValueChange: (time: string) => void
+  picker?: boolean
   showError?: boolean
   value: string
 interface TimestampProps extends Omit<TextProps, "children">
@@ -844,7 +872,7 @@ interface TrendDeltaProps extends Omit<ViewProps, "children">
   value: number
 ```
 
-## Types (31)
+## Types (32)
 
 ```text
 type AccordionProps = Omit<ViewProps, "children"> & AccordionValueProps & {…}
@@ -863,6 +891,7 @@ type ButtonVariant = "default" | "secondary" | "outline" | "ghost" | "destructiv
 type ChipSize = "sm" | "md"
 type ChipTone = "neutral" | "primary"
 type ColorScheme = "light" | "dark"
+type ComboboxProps = ComboboxSingleProps | ComboboxMultiProps
 type DateInputError = "invalid" | "range" | "disabled"
 type DeepPartial<T> = { [K in keyof T]?: T[K] extends object ? DeepPartial<T[K]> : T[K] }
 type ErrorInput = ErrorInfo | Error | string | null | undefined | false

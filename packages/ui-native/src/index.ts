@@ -110,6 +110,8 @@ export type { DateInputError, DateInputLabels, DateInputProps } from "./patterns
 export { DateInput, dateInputLabelsFor, defaultDateInputLabels } from "./patterns/DateInput";
 export type { TimeInputError, TimeInputLabels, TimeInputProps } from "./patterns/TimeInput";
 export { TimeInput, defaultTimeInputLabels, timeInputLabelsFor } from "./patterns/TimeInput";
+export type { NativePickerModule } from "./patterns/nativePicker";
+export { NativePickerProvider } from "./patterns/nativePicker";
 export type { PhoneInputProps } from "./patterns/PhoneInput";
 export { PhoneInput } from "./patterns/PhoneInput";
 export type { SearchBarProps } from "./patterns/SearchBar";
@@ -200,6 +202,6 @@ export type { ButtonGroupProps, ButtonGroupOption } from "./patterns/button-grou
 export { RadioList } from "./patterns/radio-list/RadioList";
 export type { RadioListProps, RadioListOption } from "./patterns/radio-list/RadioList";
 export { Combobox } from "./patterns/combobox/Combobox";
-export type { ComboboxProps, ComboboxOption } from "./patterns/combobox/Combobox";
+export type { ComboboxMultiProps, ComboboxOption, ComboboxProps, ComboboxSingleProps } from "./patterns/combobox/Combobox";
 export { renderIcon } from "./patterns/visual";
 export type { NativeIcon, NativeIconProps } from "./patterns/visual";

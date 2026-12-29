@@ -1,10 +1,11 @@
 import { View } from "react-native";
-import { formatTime, parseTime, timePlaceholder, timeToMinutes, toTime } from "../lib/timeField";
-import { getI18n, useFormatLocale, useLabels } from "../i18n/locale";
+import { formatTime, parseTime, timePlaceholder, timeToMinutes, toTime, usesHour12 } from "../lib/timeField";
+import { getI18n, useFormatLocale, useIntegratedI18n, useLabels } from "../i18n/locale";
 import type { IntegratedI18n } from "../i18n/locale";
 import { Input } from "../primitives/input";
 import type { InputProps } from "../primitives/input";
 import { FieldMessage } from "./field-message";
+import { PickerButton, useNativePicker } from "./nativePicker";
 import { useTypedField } from "./useTypedField";
 
 /** Why the entry was rejected: it is no time (`invalid`) or lies outside `min`/`max` (`range`). */
@@ -38,11 +39,22 @@ export interface TimeInputProps extends Omit<InputProps, "value" | "defaultValue
   /** Shows the error text under the field. Turn off to render it yourself via `onInvalidChange`. @default true */
   showError?: boolean;
   labels?: Partial<TimeInputLabels>;
+  /** Shows the OS time picker button when a `NativePickerProvider` is mounted. @default true */
+  picker?: boolean;
 }
+
+const timeToDate = (time: string): Date | null => {
+  const minutes = timeToMinutes(time);
+  if (minutes == null) return null;
+  const date = new Date();
+  date.setHours(Math.floor(minutes / 60), minutes % 60, 0, 0);
+  return date;
+};
 
 /**
  * Time-of-day field in the app's clock (24 h `14:30` in de-CH). The value is `HH:mm`. Accepts `9`, `930`, `9:30`,
- * `09.30` and an am/pm suffix. Commits on blur or submit; rejected text keeps the previous value.
+ * `09.30` and an am/pm suffix. Commits on blur or submit; rejected text keeps the previous value. With a
+ * `NativePickerProvider` a button opens the OS time picker.
  */
 export function TimeInput({
   value,
@@ -53,6 +65,7 @@ export function TimeInput({
   max,
   showError = true,
   labels,
+  picker = true,
   placeholder,
   invalid,
   onFocus,
@@ -66,7 +79,9 @@ export function TimeInput({
   const current = toTime(value);
   const lo = timeToMinutes(toTime(min));
   const hi = timeToMinutes(toTime(max));
-  const { error, inputProps } = useTypedField<TimeInputError>({
+  const native = useNativePicker();
+  const { t } = useIntegratedI18n();
+  const { error, inputProps, applyText } = useTypedField<TimeInputError>({
     display: formatTime(current, locale),
     check: (text) => {
       const time = parseTime(text);
@@ -91,7 +106,9 @@ export function TimeInput({
 
   return (
     <View>
+      <View style={{ flexDirection: "row", alignItems: "center" }}>
       <Input
+        style={{ flex: 1 }}
         keyboardType="numbers-and-punctuation"
         autoCorrect={false}
         placeholder={placeholder ?? timePlaceholder(locale)}
@@ -100,6 +117,19 @@ export function TimeInput({
         testID={testID}
         invalid={error != null || invalid}
       />
+      {native && picker ? (
+        <PickerButton
+          module={native}
+          mode="time"
+          value={timeToDate(current)}
+          is24Hour={!usesHour12(locale)}
+          label={t("dateTimeInput.time")}
+          disabled={props.editable === false}
+          testID={testID ? `${testID}-picker` : undefined}
+          onPick={(date) => applyText(`${String(date.getHours()).padStart(2, "0")}:${String(date.getMinutes()).padStart(2, "0")}`)}
+        />
+      ) : null}
+      </View>
       {message ? <FieldMessage message={message} testID={testID ? `${testID}-error` : undefined} /> : null}
     </View>
   );

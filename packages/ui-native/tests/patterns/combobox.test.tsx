@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { act, fireEvent, screen } from "@testing-library/react-native";
 import { AccessibilityInfo, Keyboard } from "react-native";
 import { BmsThemeProvider } from "../../src/theme/BmsThemeProvider";
@@ -227,5 +228,87 @@ describe("Combobox review fixes", () => {
     await act(async () => {});
     await open();
     expect(screen.getAllByRole("radio").length).toBeGreaterThan(0);
+  });
+});
+
+describe("Combobox multiple", () => {
+  const grouped: ComboboxOption[] = [
+    { value: "bern", label: "Bern", group: "ch" },
+    { value: "basel", label: "Basel", group: "ch", disabled: true },
+    { value: "zurich", label: "Zürich", group: "ch" },
+    { value: "wien", label: "Wien", group: "at" },
+  ];
+  const Multi = ({ initial = [], ...rest }: { initial?: string[] } & Partial<React.ComponentProps<typeof Combobox>>) => {
+    const [value, setValue] = useState<string[]>(initial);
+    return (
+      <Combobox
+        {...(rest as object)}
+        multiple
+        options={grouped}
+        groupLabels={{ ch: "Schweiz" }}
+        value={value}
+        onChange={(next) => {
+          onChange(next);
+          setValue(next);
+        }}
+        testID="cb"
+      />
+    );
+  };
+  const onChange = jest.fn();
+  beforeEach(() => onChange.mockClear());
+
+  it("summarises the selection on the trigger: placeholder, label, count", async () => {
+    await renderThemed(<Multi />);
+    expect(screen.getByText("Select…")).toBeTruthy();
+    await renderThemed(<Multi initial={["bern"]} />);
+    expect(screen.getByText("Bern")).toBeTruthy();
+    await renderThemed(<Multi initial={["bern", "wien"]} />);
+    expect(screen.getByText("2 selected")).toBeTruthy();
+    await renderThemed(<Combobox multiple options={[]} value={["x"]} selectedLabel="X" onChange={() => {}} testID="cb" />);
+    expect(screen.getByText("X")).toBeTruthy();
+    await renderThemed(<Combobox multiple options={[]} onChange={() => {}} testID="cb" />);
+    expect(screen.getByText("Select…")).toBeTruthy();
+  });
+
+  it("toggles options and keeps the list open", async () => {
+    await renderThemed(<Multi />);
+    await open();
+    await fireEvent.press(screen.getByRole("checkbox", { name: "Bern" }));
+    await fireEvent.press(screen.getByRole("checkbox", { name: "Wien" }));
+    expect(onChange).toHaveBeenLastCalledWith(["bern", "wien"]);
+    expect(screen.getByRole("checkbox", { name: "Wien", checked: true })).toBeTruthy();
+    await fireEvent.press(screen.getByRole("checkbox", { name: "Bern" }));
+    expect(onChange).toHaveBeenLastCalledWith(["wien"]);
+    expect(screen.getByRole("checkbox", { name: "Zürich" })).toBeTruthy();
+  });
+
+  it("selects and clears a whole group through its header (disabled members stay out)", async () => {
+    await renderThemed(<Multi initial={["bern"]} />);
+    await open();
+    const header = () => screen.getByRole("checkbox", { name: "Select all of Schweiz" });
+    expect(header().props.accessibilityState.checked).toBe("mixed");
+    await fireEvent.press(header());
+    expect(onChange).toHaveBeenLastCalledWith(["bern", "zurich"]);
+    expect(header().props.accessibilityState.checked).toBe(true);
+    await fireEvent.press(header());
+    expect(onChange).toHaveBeenLastCalledWith([]);
+    expect(header().props.accessibilityState.checked).toBe(false);
+  });
+
+  it("clears every value with the x button and disables group rows while inactive", async () => {
+    await renderThemed(<Multi initial={["bern", "wien"]} />);
+    await fireEvent.press(screen.getByTestId("cb-clear"));
+    expect(onChange).toHaveBeenLastCalledWith([]);
+    await renderThemed(<Multi disabled />);
+    expect(screen.queryByTestId("cb-clear")).toBeNull();
+  });
+
+  it("a group with only disabled options has a disabled header", async () => {
+    await renderThemed(
+      <Combobox multiple options={[{ value: "a", label: "A", group: "g", disabled: true }]} onChange={() => {}} testID="cb" />,
+    );
+    await open();
+    expect(screen.getByRole("checkbox", { name: "Select all of g" }).props.accessibilityState.disabled).toBe(true);
   });
 });

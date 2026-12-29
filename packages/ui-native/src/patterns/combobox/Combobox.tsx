@@ -24,18 +24,9 @@ export interface ComboboxOption {
   data?: Record<string, ReactNode>;
 }
 
-export interface ComboboxProps {
+interface ComboboxBaseProps {
   /** The full option list. Filtering happens client-side against `label`. */
   options: ComboboxOption[];
-  /** Selected option's `value`, or `null`/`undefined`/`""` for no selection. */
-  value?: string | null;
-  /** Called with the newly selected option's `value`, or `null` when cleared. */
-  onChange: (value: string | null) => void;
-  /**
-   * Native supports the single-select shape only: `multiple` is accepted as `false`/omitted. For several values, render a
-   * list of `Chip`s (`onRemove`) next to a `Combobox` that adds one value at a time.
-   */
-  multiple?: false;
   /** Trigger text shown when nothing is selected, and the title of the list. @default "Select…" */
   placeholder?: string;
   /** Shows the search field above the list. `false` lists the options as they are. @default true */
@@ -72,17 +63,34 @@ export interface ComboboxProps {
   testID?: string;
 }
 
-type Row = { kind: "header"; key: string; label: string } | { kind: "option"; key: string; option: ComboboxOption };
+export interface ComboboxSingleProps extends ComboboxBaseProps {
+  multiple?: false;
+  /** Selected option's `value`, or `null`/`undefined`/`""` for no selection. */
+  value?: string | null;
+  /** Called with the newly selected option's `value`, or `null` when cleared. */
+  onChange: (value: string | null) => void;
+}
+
+export interface ComboboxMultiProps extends ComboboxBaseProps {
+  /** Several values: pressing an option toggles it and keeps the list open; a group header selects the whole group. */
+  multiple: true;
+  value?: string[];
+  /** Called with the full new selection (`[]` when cleared). */
+  onChange: (values: string[]) => void;
+}
+
+export type ComboboxProps = ComboboxSingleProps | ComboboxMultiProps;
+
+type Row = { kind: "header"; key: string; label: string; group: string } | { kind: "option"; key: string; option: ComboboxOption };
 
 /**
- * Searchable single select: a trigger that opens a bottom list in a `Modal` with a search field and the options (Android back
- * and the backdrop close it). Multi-select (`multiple`), `columns`, `fitContent` and `container` of the web component are not
+ * Searchable single or multi (`multiple`) select: a trigger that opens a bottom list in a `Modal` with a search field and the
+ * options (Android back and the backdrop close it). `columns`, `fitContent` and `container` of the web component are not
  * available on native.
  */
-export function Combobox({
+export function Combobox(props: ComboboxProps) {
+  const {
   options,
-  value,
-  onChange,
   placeholder: placeholderProp,
   searchable = true,
   searchPlaceholder,
@@ -100,7 +108,7 @@ export function Combobox({
   bottomInset = 0,
   style,
   testID,
-}: ComboboxProps) {
+  } = props;
   const { t } = useIntegratedI18n();
   const reduced = useReducedMotion();
   const { colors, tones, radius, space, fontSize, touchTarget } = useTheme();
@@ -109,8 +117,22 @@ export function Combobox({
   const [search, setSearch] = useState("");
   const placeholder = placeholderProp ?? t("combobox.placeholder");
   const info = toErrorInfo(error, t("errorState.unknown"));
-  const selected = value ? options.find((option) => option.value === value) : undefined;
-  const hasValue = Boolean(value);
+  const multiple = props.multiple === true;
+  const values: string[] = props.multiple ? (props.value ?? []) : props.value ? [props.value] : [];
+  const labelOf = (v: string) => options.find((option) => option.value === v)?.label;
+  const selected = !multiple && values[0] ? options.find((option) => option.value === values[0]) : undefined;
+  const hasValue = values.length > 0;
+  const setValues = (next: string[]) => {
+    /* istanbul ignore else -- only the multi-select paths call this */
+    if (props.multiple) props.onChange(next);
+  };
+  const toggle = (v: string) => setValues(values.includes(v) ? values.filter((x) => x !== v) : [...values, v]);
+  const groupMembers = (group: string) => options.filter((option) => option.group === group && !option.disabled).map((option) => option.value);
+  const toggleGroup = (group: string) => {
+    const members = groupMembers(group);
+    setValues(members.every((v) => values.includes(v)) ? values.filter((v) => !members.includes(v)) : [...new Set([...values, ...members])]);
+  };
+  const clear = () => (props.multiple ? props.onChange([]) : props.onChange(null));
 
   const rows = useMemo<Row[]>(() => {
     const term = search.trim().toLowerCase();
@@ -119,7 +141,7 @@ export function Combobox({
     let group: string | undefined;
     for (const option of visible) {
       if (option.group !== undefined && option.group !== group) {
-        out.push({ kind: "header", key: `group:${option.group}:${out.length}`, label: groupLabels?.[option.group] ?? option.group });
+        out.push({ kind: "header", key: `group:${option.group}:${out.length}`, group: option.group, label: groupLabels?.[option.group] ?? option.group });
       }
       group = option.group;
       out.push({ kind: "option", key: `option:${option.value}`, option });
@@ -138,8 +160,10 @@ export function Combobox({
     onSearchChange?.(next);
   };
   const inactive = disabled || loading;
-  const triggerText = loading ? (loadingMessage ?? t("combobox.loadingMessage")) : (selected?.label ?? (hasValue ? selectedLabel : undefined) ?? placeholder);
-  const showsValue = !loading && (selected != null || (hasValue && selectedLabel != null));
+  const single = loading ? undefined : multiple ? (values.length === 1 ? (labelOf(values[0] as string) ?? selectedLabel) : undefined) : (selected?.label ?? (hasValue ? selectedLabel : undefined));
+  const manyText = multiple && values.length > 1 ? t("combobox.selectedCount", { count: values.length }) : undefined;
+  const triggerText = loading ? (loadingMessage ?? t("combobox.loadingMessage")) : (manyText ?? single ?? placeholder);
+  const showsValue = !loading && (manyText != null || single != null);
 
   return (
     <>
@@ -178,7 +202,7 @@ export function Combobox({
             accessibilityRole="button"
             accessibilityLabel={t("combobox.clearSelection")}
             hitSlop={8}
-            onPress={() => onChange(null)}
+            onPress={clear}
             testID={testID ? `${testID}-clear` : undefined}
             style={{ width: 32, alignItems: "center", justifyContent: "center" }}
           >
@@ -223,7 +247,7 @@ export function Combobox({
               // An error replaces the options: stale cached rows must not stay selectable.
               data={info ? [] : rows}
               keyExtractor={(row) => row.key}
-              extraData={value}
+              extraData={values}
               keyboardShouldPersistTaps="handled"
               ListEmptyComponent={
                 info ? (
@@ -245,6 +269,24 @@ export function Combobox({
               }
               renderItem={({ item }) => {
                 if (item.kind === "header") {
+                  if (multiple) {
+                    const members = groupMembers(item.group);
+                    const count = members.filter((v) => values.includes(v)).length;
+                    const state = count === 0 ? false : count === members.length ? true : "mixed";
+                    return (
+                      <Pressable
+                        accessibilityRole="checkbox"
+                        accessibilityLabel={t("combobox.selectAllOfGroup", { group: item.label })}
+                        accessibilityState={{ checked: state, disabled: inactive || members.length === 0 }}
+                        disabled={inactive || members.length === 0}
+                        onPress={() => toggleGroup(item.group)}
+                        style={{ minHeight: touchTarget, paddingHorizontal: space.lg, flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}
+                      >
+                        <Text style={{ fontSize: fontSize.xs, fontWeight: "700", color: colors.mutedForeground }}>{item.label}</Text>
+                        <Text style={{ color: colors.primary }}>{state === true ? "✓" : state === "mixed" ? "–" : ""}</Text>
+                      </Pressable>
+                    );
+                  }
                   return (
                     <Text accessibilityRole="header" style={{ paddingHorizontal: space.lg, paddingTop: space.md, paddingBottom: space.xs, fontSize: fontSize.xs, fontWeight: "700", color: colors.mutedForeground }}>
                       {item.label}
@@ -252,15 +294,19 @@ export function Combobox({
                   );
                 }
                 const { option } = item;
-                const isSelected = option.value === value;
+                const isSelected = values.includes(option.value);
                 return (
                   <Pressable
-                    accessibilityRole="radio"
+                    accessibilityRole={multiple ? "checkbox" : "radio"}
                     accessibilityLabel={option.label}
                     accessibilityState={{ checked: isSelected, disabled: Boolean(option.disabled) || inactive }}
                     disabled={option.disabled || inactive}
                     onPress={() => {
-                      onChange(option.value);
+                      if (props.multiple) {
+                        toggle(option.value);
+                        return;
+                      }
+                      props.onChange(option.value);
                       close();
                     }}
                     style={{

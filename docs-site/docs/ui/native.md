@@ -30,11 +30,12 @@ The phone counterpart of `@bmsuisse/ui`. Same component names, props and JSX sha
 | --- | --- |
 | `Dialog` + `DialogContent`, `Sheet` + `SheetContent` | same compound shape (modal / bottom sheet); `side` is ignored, `bottomInset` replaces the safe area |
 | `DialogPanel`, `SheetPanel` | native-only one-component variants (title, description, footer props) |
-| `DropdownMenu`, `Popover` | open as a bottom sheet / centred card; no sub-menus |
+| `DropdownMenu`, `Popover` | open as a bottom sheet / centred card. No sub-menus: flatten them into groups with `DropdownMenuLabel`, or open a second `Sheet` from an item |
 | `Select` + `SelectTrigger`/`SelectItem` | same shape (modal list); `SelectField` is the options-array variant |
-| `DateInput`, `TimeInput` | typed field, committed on blur or Save; no calendar popup yet |
-| `Combobox` | single select with search; no `multiple`, no `TagCombobox` |
+| `DateInput`, `TimeInput` | typed field, committed on blur or Save. Mount `NativePickerProvider` with [`@react-native-community/datetimepicker`](https://github.com/react-native-datetimepicker/datetimepicker) (optional peer) and a button opens the OS picker; picks go through the same min/max validation. We do not ship our own calendar |
+| `Combobox` | single or `multiple` select with search and group select-all; no `TagCombobox` (the trigger shows `N selected`; render `Chip`s with `onRemove` if each value must stay visible) |
 | `FormModal` | a bottom sheet; Save first commits typed fields (`NumberInput`, `DateInput`, `TimeInput`, `PhoneInput`) |
+| `aria-invalid` | no RN 0.89 equivalent: invalid fields get the error text (announced via `FieldMessage`) and a red border |
 | `ResultList` | `FlatList`-based, windowed (10 initial rows) |
 | `@bmsuisse/datagrid` | not available; use `ResultList` + `ResultCard`. Native targets are phones only; desktop, iPad and Windows keep the web grid (e.g. in a WebView shell) |
 
@@ -51,3 +52,17 @@ snappiness on the JS side:
 - heap per mount/unmount cycle stays within 1.6x of the same tree written with plain RN primitives.
 
 These run in jest, not on a device: measure RAM and frame rate on real phones before quoting numbers.
+
+## Use the platform instead of a copy
+
+Where a maintained native library already covers a web component, we wrap it thinly or point to it rather than port it:
+
+```tsx
+import * as picker from "@react-native-community/datetimepicker";
+import { NativePickerProvider } from "@bmsuisse/ui-native";
+
+<NativePickerProvider picker={picker}>{/* DateInput / TimeInput now show an OS picker button */}</NativePickerProvider>
+```
+
+Safe-area insets: `react-native-safe-area-context` (pass the bottom inset as `bottomInset`). Anchored native menus with sub-menus:
+a native menu library such as `@react-native-menu/menu`, not `DropdownMenu`.

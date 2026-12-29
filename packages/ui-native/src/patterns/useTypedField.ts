@@ -51,25 +51,28 @@ export function useTypedField<E extends string>({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- re-sync only when the shown value changes
   }, [display]);
 
-  /** `false` while the field holds text that was rejected. */
-  const commit = (): boolean => {
-    if (!dirty.current) return errorRef.current == null;
+  const settle = (value: string): boolean => {
     dirty.current = false;
-    if (!text.trim()) {
+    if (!value.trim()) {
       setError(null);
       onClear();
       return true;
     }
-    const problem = check(text);
+    const problem = check(value);
     setError(problem);
-    if (!problem) setText(accept(text));
+    setText(problem ? value : accept(value));
     return !problem;
   };
+
+  /** `false` while the field holds text that was rejected. */
+  const commit = (): boolean => (dirty.current ? settle(text) : errorRef.current == null);
 
   useFormCommit(commit);
 
   return {
     error,
+    /** Commits `value` as if it had been typed and blurred (a pick from the OS picker). */
+    applyText: settle,
     inputProps: {
       value: text,
       onChangeText: (next: string) => {
