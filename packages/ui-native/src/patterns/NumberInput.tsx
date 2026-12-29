@@ -102,16 +102,21 @@ export function NumberInput({
     if (next !== value) onValueChange(next);
   };
 
-  const commit = () => {
-    if (!dirty.current) return;
-    if (!text.trim()) return emit(null);
+  /** `false` while the field holds text that is not a number. */
+  const commit = (): boolean => {
+    if (!dirty.current) return !invalidRef.current;
+    if (!text.trim()) {
+      emit(null);
+      return true;
+    }
     const parsed = parseLocaleNumber(text, locale, formatOptions);
     if (parsed == null) {
       dirty.current = false;
       setInvalid(true);
-      return;
+      return false;
     }
     emit(clampNumber(decimals != null ? roundTo(parsed, decimals) : parsed, min, max));
+    return true;
   };
 
   useFormCommit(commit);

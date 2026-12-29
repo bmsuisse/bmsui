@@ -41,7 +41,7 @@ function PhoneInput(props: PhoneInputProps): react.JSX.Element
 function RadioGroup(props: RadioGroupProps): react.JSX.Element
 function RadioGroupItem(props: RadioGroupItemProps): react.JSX.Element
 function RefreshBar(props: { active: boolean }): react.JSX.Element | null
-function ResultCard(props: ResultCardProps): react.JSX.Element
+const ResultCard: react.NamedExoticComponent<ResultCardProps>
 function ResultList<T>(props: ResultListProps<T>): react.JSX.Element
 function ScoreBadge(props: ScoreBadgeProps): react.JSX.Element | null
 function SearchBar(props: SearchBarProps): react.JSX.Element

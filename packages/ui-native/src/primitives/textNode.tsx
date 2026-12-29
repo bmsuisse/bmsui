@@ -1,12 +1,16 @@
-import { Children, Fragment, isValidElement } from "react";
+import { Children, Fragment, cloneElement, isValidElement } from "react";
 import type { ReactNode } from "react";
 import { Text } from "./text";
 import type { TextProps } from "./text";
 
-function flatten(children: ReactNode, out: ReactNode[]): void {
+/** Flattens fragments; `Children.toArray` keys are prefixed with the fragment's key so identity survives reordering. */
+function flatten(children: ReactNode, out: ReactNode[], prefix = ""): void {
   for (const child of Children.toArray(children)) {
-    if (isValidElement<{ children?: ReactNode }>(child) && child.type === Fragment) flatten(child.props.children, out);
-    else out.push(child);
+    if (isValidElement<{ children?: ReactNode }>(child) && child.type === Fragment) {
+      flatten(child.props.children, out, `${prefix}${child.key}/`);
+    } else if (prefix && isValidElement(child)) {
+      out.push(cloneElement(child, { key: `${prefix}${child.key}` }));
+    } else out.push(child);
   }
 }
 
@@ -24,7 +28,7 @@ export function TextNode({ children, ...props }: TextProps & { children?: ReactN
     run = "";
   };
   for (const child of flat) {
-    if (typeof child === "string" || typeof child === "number") run += child;
+    if (typeof child === "string" || typeof child === "number" || typeof child === "bigint") run += child;
     else {
       flush();
       nodes.push(child);

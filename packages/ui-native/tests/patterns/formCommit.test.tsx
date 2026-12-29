@@ -29,7 +29,7 @@ describe("form commit registry", () => {
     const registry = createFormCommitRegistry();
     const calls: string[] = [];
     function Field({ label }: { label: string }) {
-      useFormCommit(() => calls.push(label));
+      useFormCommit(() => void calls.push(label));
       return <Text>{label}</Text>;
     }
     const view = await render(
@@ -110,18 +110,13 @@ describe("FormModal commits typed fields on Save", () => {
     expect(seen).toEqual(["13:45|+41 79 123 45 67"]);
   });
 
-  it("reports an invalid draft before onSubmit runs, so the parent can refuse", async () => {
-    const outcome: string[] = [];
+  it("does not submit an invalid draft (also on a second Save press), the field shows why", async () => {
+    const onSubmit = jest.fn();
     function Form() {
       const [qty, setQty] = useState<number | null>(1);
       const [invalid, setInvalid] = useState(false);
       return (
-        <FormModal
-          open
-          onOpenChange={() => {}}
-          title="Qty"
-          onSubmit={() => void outcome.push(invalid ? "refused" : `saved ${qty}`)}
-        >
+        <FormModal open onOpenChange={() => {}} title="Qty" submitDisabled={false} onSubmit={() => { onSubmit(qty, invalid); }}>
           <NumberInput testID="qty" value={qty} onValueChange={setQty} onInvalidChange={setInvalid} />
         </FormModal>
       );
@@ -131,6 +126,30 @@ describe("FormModal commits typed fields on Save", () => {
     await fireEvent.changeText(screen.getByTestId("qty"), "abc");
     await fireEvent.press(screen.getByRole("button", { name: "Save" }));
     await tick();
-    expect(outcome).toEqual(["refused"]);
+    await fireEvent.press(screen.getByRole("button", { name: "Save" }));
+    await tick();
+    expect(onSubmit).not.toHaveBeenCalled();
+    expect(screen.queryByTestId("form-modal-error")).toBeNull();
+  });
+
+  it("does not submit a rejected DateInput draft, but submits once it is fixed", async () => {
+    const onSubmit = jest.fn();
+    function Form() {
+      const [day, setDay] = useState("");
+      return (
+        <FormModal open onOpenChange={() => {}} title="Day" onSubmit={() => { onSubmit(day); }}>
+          <DateInput testID="day" value={day} onValueChange={setDay} locale="de-CH" />
+        </FormModal>
+      );
+    }
+    await renderThemed(<Form />);
+    await fireEvent.changeText(screen.getByTestId("day"), "99.99.2026");
+    await fireEvent.press(screen.getByRole("button", { name: "Save" }));
+    await tick();
+    expect(onSubmit).not.toHaveBeenCalled();
+    await fireEvent.changeText(screen.getByTestId("day"), "05.03.2026");
+    await fireEvent.press(screen.getByRole("button", { name: "Save" }));
+    await tick();
+    expect(onSubmit).toHaveBeenCalledWith("2026-03-05");
   });
 });

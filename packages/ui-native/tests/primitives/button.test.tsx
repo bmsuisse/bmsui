@@ -77,4 +77,17 @@ describe("Button", () => {
     expect(screen.getByText("icon")).toBeTruthy();
     expect(screen.getByText("Add now")).toBeTruthy();
   });
+
+  it("wraps numbers, mixed labels and bigint in Text", async () => {
+    await renderThemed(
+      <>
+        <Button testID="a">{42}</Button>
+        <Button testID="b">Save {3}</Button>
+        <Button testID="c">Save {3n}</Button>
+      </>,
+    );
+    expect(screen.getByTestId("a")).toHaveTextContent("42");
+    expect(screen.getByTestId("b")).toHaveTextContent("Save 3");
+    expect(screen.getByTestId("c")).toHaveTextContent("Save 3");
+  });
 });

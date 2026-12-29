@@ -51,17 +51,19 @@ export function useTypedField<E extends string>({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- re-sync only when the shown value changes
   }, [display]);
 
-  const commit = () => {
-    if (!dirty.current) return;
+  /** `false` while the field holds text that was rejected. */
+  const commit = (): boolean => {
+    if (!dirty.current) return errorRef.current == null;
     dirty.current = false;
     if (!text.trim()) {
       setError(null);
       onClear();
-      return;
+      return true;
     }
     const problem = check(text);
     setError(problem);
     if (!problem) setText(accept(text));
+    return !problem;
   };
 
   useFormCommit(commit);

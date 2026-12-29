@@ -1,5 +1,7 @@
-import { fireEvent, screen } from "@testing-library/react-native";
+import { act, fireEvent, screen } from "@testing-library/react-native";
+import { FormModal } from "../../src/patterns/FormModal";
 import { PhoneInput } from "../../src/patterns/PhoneInput";
+import { BmsThemeProvider } from "../../src/theme/BmsThemeProvider";
 import { renderThemed } from "../utils";
 
 const field = () => screen.getByTestId("p");
@@ -48,6 +50,7 @@ describe("PhoneInput", () => {
     const { rerender } = await renderThemed(
       <PhoneInput testID="p" value="abc" onValueChange={onValueChange} normalize={(v) => v.toUpperCase()} />,
     );
+    await fireEvent.changeText(field(), "abc");
     await fireEvent(field(), "blur");
     expect(onValueChange).toHaveBeenCalledWith("ABC");
     expect(field().props.value).toBe("abc");
@@ -60,5 +63,65 @@ describe("PhoneInput", () => {
     await fireEvent.changeText(field(), "0791234567");
     await fireEvent(field(), "blur");
     expect(field().props.value).toBe("+41 79 123 45 67");
+  });
+
+  it("does not rewrite an untouched number on blur", async () => {
+    const onValueChange = jest.fn();
+    await renderThemed(<PhoneInput testID="p" value="0791234567" onValueChange={onValueChange} />);
+    await fireEvent(field(), "blur");
+    expect(onValueChange).not.toHaveBeenCalled();
+  });
+
+  it.each([{ readOnly: true }, { editable: false }])("never normalises a non-editable field (%o), not even on Save", async (flag) => {
+    const onValueChange = jest.fn();
+    function Form() {
+      return (
+        <FormModal open onOpenChange={() => {}} title="T" onSubmit={() => {}}>
+          <PhoneInput testID="p" value="0791234567" onValueChange={onValueChange} {...flag} />
+        </FormModal>
+      );
+    }
+    await renderThemed(<Form />);
+    await fireEvent.press(screen.getByRole("button", { name: "Save" }));
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 5));
+    });
+    expect(onValueChange).not.toHaveBeenCalled();
+  });
+
+  it("normalises only once per edit: Save after a blur does not call onValueChange again", async () => {
+    const onValueChange = jest.fn();
+    await renderThemed(<PhoneInput testID="p" defaultValue="" onValueChange={onValueChange} />);
+    await fireEvent.changeText(field(), "0791234567");
+    await fireEvent(field(), "blur");
+    await fireEvent(field(), "blur");
+    expect(onValueChange.mock.calls.map((call) => call[0])).toEqual(["0791234567", "+41 79 123 45 67"]);
+  });
+});
+
+describe("PhoneInput (turned read-only after typing)", () => {
+  it("does not reformat on blur once the field is no longer editable", async () => {
+    const onValueChange = jest.fn();
+    const view = await renderThemed(<PhoneInput testID="p" value="" onValueChange={onValueChange} />);
+    await fireEvent.changeText(field(), "0791234567");
+    await view.rerender(
+      <BmsThemeProvider scheme="light">
+        <PhoneInput testID="p" value="0791234567" readOnly onValueChange={onValueChange} />
+      </BmsThemeProvider>,
+    );
+    onValueChange.mockClear();
+    await fireEvent(field(), "blur");
+    expect(onValueChange).not.toHaveBeenCalled();
+  });
+});
+
+describe("PhoneInput (already normalised)", () => {
+  it("does not call onValueChange again on blur when the text is already in shape", async () => {
+    const onValueChange = jest.fn();
+    await renderThemed(<PhoneInput testID="p" defaultValue="" onValueChange={onValueChange} />);
+    await fireEvent.changeText(field(), "+41 79 123 45 67");
+    onValueChange.mockClear();
+    await fireEvent(field(), "blur");
+    expect(onValueChange).not.toHaveBeenCalled();
   });
 });

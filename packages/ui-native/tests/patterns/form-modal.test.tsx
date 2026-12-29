@@ -1,8 +1,13 @@
-import { act, fireEvent, screen, userEvent } from "@testing-library/react-native";
+import { act, fireEvent, render, screen, userEvent } from "@testing-library/react-native";
+import { useState } from "react";
 import { Text } from "react-native";
+import { useFormCommit } from "../../src/patterns/formCommit";
 import { FormModal } from "../../src/patterns/FormModal";
 import type { FormModalProps } from "../../src/patterns/FormModal";
+import { BmsThemeProvider } from "../../src/theme/BmsThemeProvider";
 import { renderThemed } from "../utils";
+
+const wrap = (ui: React.ReactElement) => <BmsThemeProvider scheme="light">{ui}</BmsThemeProvider>;
 
 const props = (over: Partial<FormModalProps> = {}): FormModalProps => ({
   open: true,
@@ -84,6 +89,68 @@ describe("FormModal", () => {
       await fireEvent.press(screen.getByRole("button", { name: "Save" }));
       await tick();
       expect(screen.getByText("Unknown error")).toBeTruthy();
+    });
+
+    it("never renders a structured rejection as a React child", async () => {
+      await renderThemed(<FormModal {...props({ onSubmit: () => Promise.reject({ message: { field: "required" } }) })} />);
+      await fireEvent.press(screen.getByRole("button", { name: "Save" }));
+      await tick();
+      expect(screen.getByText("Unknown error")).toBeTruthy();
+    });
+
+    it("drops the error when the form closes and reopens", async () => {
+      const p = props({ onSubmit: () => Promise.reject(new Error("Server said no")) });
+      const view = await render(wrap(<FormModal {...p} />));
+      await fireEvent.press(screen.getByRole("button", { name: "Save" }));
+      await tick();
+      expect(screen.getByText("Server said no")).toBeTruthy();
+      await view.rerender(wrap(<FormModal {...p} open={false} />));
+      await view.rerender(wrap(<FormModal {...p} open />));
+      expect(screen.queryByText("Server said no")).toBeNull();
+    });
+
+    it("does not submit when the form closes during the deferred tick", async () => {
+      const p = props();
+      function Closer({ close }: { close: () => void }) {
+        useFormCommit(() => close());
+        return <Text>field</Text>;
+      }
+      function Host() {
+        const [open, setOpen] = useState(true);
+        return wrap(
+          <FormModal {...p} open={open}>
+            <Closer close={() => setOpen(false)} />
+          </FormModal>,
+        );
+      }
+      await render(<Host />);
+      await userEvent.press(screen.getByRole("button", { name: "Save" }));
+      await tick();
+      expect(p.onSubmit).not.toHaveBeenCalled();
+    });
+
+    it("ignores a rejection that arrives after the form closed, and is ready after reopening", async () => {
+      let reject: (error: Error) => void = () => {};
+      const onSubmitError = jest.fn();
+      const p = props({ onSubmit: () => new Promise<void>((_, r) => (reject = r)), onSubmitError });
+      const view = await render(wrap(<FormModal {...p} />));
+      await userEvent.press(screen.getByRole("button", { name: "Save" })); // fireEvent would hold an act scope open until the submit settles
+      await tick();
+      await view.rerender(wrap(<FormModal {...p} open={false} />));
+      await act(async () => reject(new Error("late")));
+      await view.rerender(wrap(<FormModal {...p} open />));
+      expect(onSubmitError).not.toHaveBeenCalled();
+      expect(screen.queryByText("late")).toBeNull();
+      expect(screen.getByRole("button", { name: "Save" })).toBeEnabled();
+    });
+
+    it("ignores a result that arrives after unmount", async () => {
+      let resolve: () => void = () => {};
+      const view = await render(wrap(<FormModal {...props({ onSubmit: () => new Promise<void>((r) => (resolve = r)) })} />));
+      await userEvent.press(screen.getByRole("button", { name: "Save" })); // fireEvent would hold an act scope open until the submit settles
+      await tick();
+      await view.unmount();
+      await act(async () => resolve());
     });
   });
 });

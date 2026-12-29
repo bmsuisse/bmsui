@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { normalizePhone } from "../lib/swissPhone";
 import { Input } from "../primitives/input";
 import { useFormCommit } from "./formCommit";
@@ -24,6 +24,8 @@ export function PhoneInput({
   onValueChange,
   normalize = normalizePhone,
   placeholder,
+  editable,
+  readOnly,
   onBlur,
   onSubmitEditing,
   ...props
@@ -32,11 +34,17 @@ export function PhoneInput({
   const controlled = value !== undefined;
   const shown = controlled ? value : inner;
 
+  const dirty = useRef(false);
+  const isEditable = readOnly !== undefined ? !readOnly : editable !== false;
+
   const set = (next: string) => {
     if (!controlled) setInner(next);
     onValueChange?.(next);
   };
+  // Only text the user changed is reformatted: an untouched or read-only number is never rewritten.
   const tidy = () => {
+    if (!dirty.current || !isEditable) return;
+    dirty.current = false;
     const next = normalize(shown);
     if (next !== shown) set(next);
   };
@@ -49,8 +57,13 @@ export function PhoneInput({
       autoComplete="tel"
       placeholder={placeholder ?? "079 000 00 00"}
       {...props}
+      editable={editable}
+      readOnly={readOnly}
       value={shown}
-      onChangeText={set}
+      onChangeText={(next) => {
+        dirty.current = true;
+        set(next);
+      }}
       onBlur={(event) => {
         tidy();
         onBlur?.(event);

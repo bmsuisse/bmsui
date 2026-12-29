@@ -1,4 +1,5 @@
 import { fireEvent, screen } from "@testing-library/react-native";
+import { Fragment, useState } from "react";
 import { Text as RNText } from "react-native";
 import { Badge } from "../../src/primitives/badge";
 import type { BadgeVariant } from "../../src/primitives/badge";
@@ -10,6 +11,7 @@ import { Separator } from "../../src/primitives/separator";
 import { Switch } from "../../src/primitives/switch";
 import { Textarea } from "../../src/primitives/textarea";
 import { TextNode } from "../../src/primitives/textNode";
+import { BmsThemeProvider } from "../../src/theme/BmsThemeProvider";
 import { renderThemed } from "../utils";
 
 describe("TextNode", () => {
@@ -27,6 +29,28 @@ describe("TextNode", () => {
     expect(screen.getByText("text")).toBeTruthy();
     expect(screen.getByText("7")).toBeTruthy();
     expect(screen.getByText("node")).toBeTruthy();
+  });
+
+  it("merges text runs across fragments and keeps the identity of keyed fragments when they are reordered", async () => {
+    function Icon({ name }: { name: string }) {
+      const [first] = useState(name);
+      return <RNText testID={`icon-${name}`}>{`${first}:${name}`}</RNText>;
+    }
+    const tree = (order: string[]) => (
+      <TextNode>
+        {order.map((key) => (
+          <Fragment key={key}>
+            lead {key}
+            <Icon name={key} />
+          </Fragment>
+        ))}
+      </TextNode>
+    );
+    const view = await renderThemed(tree(["a", "b"]));
+    expect(screen.getByText("lead a")).toBeTruthy();
+    await view.rerender(<BmsThemeProvider scheme="light">{tree(["b", "a"])}</BmsThemeProvider>);
+    expect(screen.getByTestId("icon-a")).toHaveTextContent("a:a");
+    expect(screen.getByTestId("icon-b")).toHaveTextContent("b:b");
   });
 });
 

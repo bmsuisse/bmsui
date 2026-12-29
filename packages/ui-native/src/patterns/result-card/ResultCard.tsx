@@ -1,4 +1,5 @@
-import { FlatList, Pressable, View } from "react-native";
+import { memo } from "react";
+import { FlatList, Platform, Pressable, View } from "react-native";
 import type { FlatListProps } from "react-native";
 import type { ReactNode } from "react";
 import { TextNode } from "../../primitives/textNode";
@@ -11,13 +12,24 @@ export interface ResultListProps<T> extends Omit<FlatListProps<T>, "accessibilit
   busy?: boolean;
 }
 
-/** A `FlatList` of result rows with a gap between them. */
+// Module level: an inline separator component would be a new type on every render and remount every gap.
+function ListGap() {
+  return <View style={{ height: useTheme().space.sm }} />;
+}
+
+/**
+ * A `FlatList` of result rows with a gap between them. Defaults keep few rows mounted (low memory, quick first paint);
+ * pass the FlatList props to override.
+ */
 export function ResultList<T>({ busy, accessibilityState, ItemSeparatorComponent, ...props }: ResultListProps<T>) {
-  const { space } = useTheme();
   return (
     <FlatList
+      initialNumToRender={10}
+      maxToRenderPerBatch={10}
+      windowSize={7}
+      removeClippedSubviews={Platform.OS === "android"}
       accessibilityState={{ ...accessibilityState, busy: Boolean(busy) }}
-      ItemSeparatorComponent={ItemSeparatorComponent ?? (() => <View style={{ height: space.sm }} />)}
+      ItemSeparatorComponent={ItemSeparatorComponent ?? ListGap}
       {...props}
     />
   );
@@ -40,7 +52,7 @@ export interface ResultCardProps {
 }
 
 /** A search hit: leading visual, title, meta and description lines, trailing slot and footer. */
-export function ResultCard({
+export const ResultCard = memo(function ResultCard({
   title,
   meta,
   description,
@@ -93,5 +105,4 @@ export function ResultCard({
       {present(trailing) ? <View style={{ alignSelf: "center" }}>{trailing}</View> : null}
     </Pressable>
   );
-}
-
+});

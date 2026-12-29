@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { toErrorInfo } from "../lib/errorState";
 import type { ErrorInfo } from "../lib/errorState";
@@ -31,6 +31,14 @@ export interface FormModalProps {
   cancelTestId?: string;
 }
 
+const isText = (value: unknown): boolean => value === undefined || typeof value === "string";
+
+/** `toErrorInfo`, but only with text fields: a structured rejection never reaches a React child. */
+function readableError(error: unknown, unknownMessage: string): ErrorInfo {
+  const info = toErrorInfo(error, unknownMessage);
+  return info && isText(info.title) && isText(info.message) && isText(info.details) ? info : { message: unknownMessage };
+}
+
 /**
  * A bottom sheet around a form with Cancel and Save buttons. Save first commits the typed fields inside it
  * (`NumberInput`, `DateInput`, `TimeInput`, `PhoneInput`), so a field still focused is not lost. It stays open
@@ -60,19 +68,40 @@ export function FormModal({
   const latestSubmit = useRef(onSubmit);
   latestSubmit.current = onSubmit;
 
+  // Bumped on close, unmount and every submit: a deferred submit that no longer matches must not run or set state.
+  const session = useRef(0);
+  // Layout effect: the bump must land with the commit, before any late rejection can be handled.
+  useLayoutEffect(() => {
+    if (open) return;
+    session.current++;
+    setSubmitError(null);
+    setPending(false);
+  }, [open]);
+  useEffect(
+    () => () => {
+      session.current++;
+    },
+    [],
+  );
+
   const handleSubmit = async () => {
+    const id = ++session.current;
+    const stale = () => session.current !== id;
     setPending(true);
     setSubmitError(null);
     try {
-      registry.commitAll();
+      const valid = registry.commitAll();
       // One tick, so the parent re-renders with the committed values before the latest `onSubmit` runs.
       await new Promise<void>((resolve) => setTimeout(resolve, 0));
+      // An invalid field blocks the submit; the field itself shows why.
+      if (stale() || !valid) return;
       await latestSubmit.current();
     } catch (error) {
-      setSubmitError(toErrorInfo(error, t("errorState.unknown")) ?? { message: t("errorState.unknown") });
+      if (stale()) return;
+      setSubmitError(readableError(error, t("errorState.unknown")));
       onSubmitError?.(error);
     } finally {
-      setPending(false);
+      if (!stale()) setPending(false);
     }
   };
 
