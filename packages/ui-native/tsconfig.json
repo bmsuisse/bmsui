@@ -5,7 +5,7 @@
     "module": "ESNext",
     "moduleResolution": "Bundler",
     "jsx": "react-jsx",
-    "types": ["react-native", "jest"],
+    "types": ["react-native", "jest", "node"],
     "declaration": false,
     "esModuleInterop": true,
     "skipLibCheck": true,

@@ -1,6 +1,36 @@
 # @bmsuisse/ui-native
 
 React Native counterpart of `@bmsuisse/ui`: same component names, props and texts where a phone allows it.
-Not included in v1: the datagrid (`@bmsuisse/datagrid`); use a `FlatList` of `ResultCard`s on phones.
+Peers: `react >= 19`, `react-native >= 0.89`. No native modules, so it works in Expo Go and bare apps.
 
-Work in progress, see the PR that introduces it.
+Not in v1: the datagrid (`@bmsuisse/datagrid`); use a `FlatList` of `ResultCard`s on phones.
+
+```tsx
+import { BmsThemeProvider, BmsLocaleProvider, bmsBrand, Button, FormField, Input, Toaster } from "@bmsuisse/ui-native";
+
+export function App() {
+  return (
+    <BmsLocaleProvider locale="de-CH">
+      <BmsThemeProvider brand={bmsBrand}>
+        <FormField label="Name"><Input /></FormField>
+        <Button onPress={save}>Save</Button>
+        <Toaster />
+      </BmsThemeProvider>
+    </BmsLocaleProvider>
+  );
+}
+```
+
+- Theme: `BmsThemeProvider` (`scheme` light | dark | system, `brand`, `theme` overrides); `useTheme()`. Tokens are hex mirrors of the web CSS tokens.
+- Texts: built-in de, fr, it, en, nl, es through `BmsLocaleProvider`; `labels` props win.
+- Sync with the web package: root `AGENTS.md`, "ui-native sync".
+
+## Develop
+
+```sh
+bun install
+bun run --filter @bmsuisse/ui-native check   # typecheck + jest, 100% coverage gate
+bun run --filter @bmsuisse/ui-native perf    # render-count and timing budgets
+```
+
+jest needs real Node 22+ (it fails under bun's runtime).

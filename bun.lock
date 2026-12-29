@@ -132,6 +132,7 @@
         "@react-native/jest-preset": "^0.89.1",
         "@testing-library/react-native": "^14.2.0",
         "@types/jest": "^30.0.0",
+        "@types/node": "^22",
         "@types/react": "^19.2.10",
         "jest": "^30.5.2",
         "react": "19.3.1",
@@ -143,7 +144,7 @@
       },
       "peerDependencies": {
         "react": ">=19.0.0",
-        "react-native": ">=0.78",
+        "react-native": ">=0.89",
       },
     },
     "packages/ui/demo": {

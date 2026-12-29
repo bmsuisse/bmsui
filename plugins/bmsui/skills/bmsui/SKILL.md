@@ -12,3 +12,4 @@ description: "Use when building or changing React UI in a project that depends o
 5. If the app already has a local copy of something exported by the library (e.g. `components/ui/EmptyState.tsx`), migrate call sites to the library version when you touch them, and delete the local copy once unused.
 6. `@bmsuisse/ui` needs React 19. Its primitives run on Base UI but keep Radix's API (`asChild`, `onSelect`, `data-state`); don't add `@radix-ui/*` packages next to it.
 7. If nothing fits, build it locally in the app. If it's generic and likely needed by another app too, mention that it's a candidate for bmsui (https://github.com/bmsuisse/bmsui).
+8. React Native apps: use `@bmsuisse/ui-native` (same names and props, themed with `BmsThemeProvider`, no datagrid). The web components do not run on React Native.

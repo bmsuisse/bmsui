@@ -3,6 +3,7 @@
 ```
 packages/ui/         @bmsuisse/ui        React primitives + composed patterns
 packages/datagrid/   @bmsuisse/datagrid  React datagrid (TanStack Table v9)
+packages/ui-native/  @bmsuisse/ui-native React Native counterpart of ui (jest + RNTL)
 python/datagrid/     bmsdna-datagrid     filter/sort contract -> SQL / Meilisearch
 plugins/bmsui/       Claude Code plugin for apps that consume the packages
 e2e/server/          FastAPI harness for packages/datagrid/e2e
@@ -804,3 +805,13 @@ php/bmsui-blade/     the BMS design as Blade components for PHP/Laravel
   under `packages/ui/tests/` mirroring `src/`.
 
 Before opening or publishing a PR, run an automated code review on your diff and fix what it finds.
+
+## ui-native sync (`packages/ui-native` mirrors `packages/ui`)
+
+Duplicated on purpose; no shared package.
+- **Verbatim copies** (`tests/sync.test.ts` fails on drift): `src/lib/{dateField,errorState,intlCache,numberField,swissPhone,timeField}.ts`, `src/i18n/*`. Edit the web file, then `cp` it over.
+- **Hand ports**: components, hooks and theme tokens (`src/theme/theme.ts`, hex of the CSS tokens in `packages/ui`). Same name and props as web minus `className`/DOM props.
+- Change a web component, hook, token or text? Apply it to its native twin in the same PR, or say in the PR why not (web-only feature).
+- New web message key: it lands in the copied JSON via the copy; a native component may use it only through `t(key)`. Never add keys to the native copy alone.
+- Native tests and the 100% coverage gate come with the port. `bun run perf` budgets only change with a reason in the PR.
+- jest needs real Node 22+ locally (it fails under bun's runtime).
