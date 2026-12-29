@@ -3,7 +3,7 @@
 React Native counterpart of `@bmsuisse/ui`: same component names, props and texts where a phone allows it.
 Peers: `react >= 19`, `react-native >= 0.89`. No native modules, so it works in Expo Go and bare apps.
 
-Not in v1: the datagrid (`@bmsuisse/datagrid`); use a `FlatList` of `ResultCard`s on phones.
+Not in v1: the datagrid (`@bmsuisse/datagrid`); use a `FlatList` of `ResultCard`s on phones. Scope is phones only; desktop, iPad and Windows use the web packages.
 
 ```tsx
 import { BmsThemeProvider, BmsLocaleProvider, bmsBrand, Button, FormField, Input, Toaster } from "@bmsuisse/ui-native";

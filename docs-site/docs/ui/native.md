@@ -36,7 +36,7 @@ The phone counterpart of `@bmsuisse/ui`. Same component names, props and JSX sha
 | `Combobox` | single select with search; no `multiple`, no `TagCombobox` |
 | `FormModal` | a bottom sheet; Save first commits typed fields (`NumberInput`, `DateInput`, `TimeInput`, `PhoneInput`) |
 | `ResultList` | `FlatList`-based, windowed (10 initial rows) |
-| `@bmsuisse/datagrid` | not available; use `ResultList` + `ResultCard` |
+| `@bmsuisse/datagrid` | not available; use `ResultList` + `ResultCard`. Native targets are phones only; desktop, iPad and Windows keep the web grid (e.g. in a WebView shell) |
 
 ## Memory and responsiveness
 
