@@ -1,7 +1,7 @@
 import { ActivityIndicator, Pressable } from "react-native";
 import type { PressableProps, StyleProp, ViewStyle } from "react-native";
 import { useTheme } from "../theme/BmsThemeProvider";
-import { Text } from "./text";
+import { TextNode } from "./textNode";
 
 export type ButtonVariant = "default" | "secondary" | "outline" | "ghost" | "destructive" | "link";
 export type ButtonSize = "default" | "xs" | "sm" | "lg" | "icon";
@@ -13,7 +13,7 @@ export interface ButtonProps extends Omit<PressableProps, "children" | "style"> 
   size?: ButtonSize;
   /** Shows a spinner and ignores presses; the button keeps its size. */
   loading?: boolean;
-  /** A string is rendered as the label; anything else (icon + text) as is. */
+  /** Strings and numbers become the label (themed `Text`); elements, e.g. an icon, are rendered as is. */
   children: React.ReactNode;
   style?: StyleProp<ViewStyle>;
 }
@@ -70,20 +70,16 @@ export function Button({
       ]}
     >
       {loading ? <ActivityIndicator size="small" color={solid.fg} /> : null}
-      {typeof children === "string" ? (
-        <Text
-          style={{
-            color: solid.fg,
-            fontSize: size === "xs" || size === "sm" ? fontSize.xs : fontSize.sm,
-            fontWeight: "500",
-            textDecorationLine: variant === "link" ? "underline" : "none",
-          }}
-        >
-          {children}
-        </Text>
-      ) : (
-        children
-      )}
+      <TextNode
+        style={{
+          color: solid.fg,
+          fontSize: size === "xs" || size === "sm" ? fontSize.xs : fontSize.sm,
+          fontWeight: "500",
+          textDecorationLine: variant === "link" ? "underline" : "none",
+        }}
+      >
+        {children}
+      </TextNode>
     </Pressable>
   );
 }

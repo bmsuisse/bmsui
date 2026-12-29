@@ -1,5 +1,6 @@
 import { Modal, Pressable, ScrollView, StyleSheet, View } from "react-native";
 import type { ReactNode } from "react";
+import { useIntegratedI18n } from "../i18n/locale";
 import { useKeyboardOffset } from "../hooks/useKeyboardOffset";
 import { useTheme } from "../theme/BmsThemeProvider";
 import { Text } from "./text";
@@ -31,6 +32,7 @@ export function Dialog({
   testID = "dialog",
 }: DialogProps) {
   const { colors, radius, space } = useTheme();
+  const { t } = useIntegratedI18n();
   const keyboard = useKeyboardOffset();
   const close = () => {
     if (dismissable) onOpenChange(false);
@@ -51,6 +53,7 @@ export function Dialog({
         <View
           testID={testID}
           accessibilityViewIsModal
+          onAccessibilityEscape={close}
           style={{
             width: "100%",
             maxWidth: 420,
@@ -63,9 +66,24 @@ export function Dialog({
             backgroundColor: colors.popover,
           }}
         >
-          <Text variant="title" accessibilityRole="header">
-            {title}
-          </Text>
+          <View style={{ flexDirection: "row", alignItems: "center", gap: space.sm }}>
+            <Text variant="title" accessibilityRole="header" style={{ flex: 1 }}>
+              {title}
+            </Text>
+            {dismissable ? (
+              <Pressable
+                testID={`${testID}-close`}
+                accessibilityRole="button"
+                accessibilityLabel={t("common.close")}
+                hitSlop={space.sm}
+                onPress={close}
+              >
+                <Text variant="title" importantForAccessibility="no" accessibilityElementsHidden>
+                  ×
+                </Text>
+              </Pressable>
+            ) : null}
+          </View>
           {description ? <Text variant="muted">{description}</Text> : null}
           {children ? (
             <ScrollView keyboardShouldPersistTaps="handled" style={{ flexGrow: 0 }}>

@@ -20,9 +20,19 @@ describe("deriveStatusLabel / resolveStatusTone", () => {
     expect(resolveStatusTone("rejected")).toBe("error");
     expect(resolveStatusTone("whatever")).toBe("neutral");
   });
+
+  it.each(["constructor", "__proto__", "toString", "hasOwnProperty"])("treats the inherited name %s as unknown", (status) => {
+    expect(resolveStatusTone(status)).toBe("neutral");
+    expect(resolveStatusTone(status, undefined, { other: "error" })).toBe("neutral");
+  });
 });
 
 describe("StatusBadge", () => {
+  it("renders an inherited property name as a neutral badge instead of crashing", async () => {
+    await renderThemed(<StatusBadge status="constructor" />);
+    expect(screen.getByText("Constructor")).toBeTruthy();
+  });
+
   it("shows the derived label in the tone colour", async () => {
     await renderThemed(<StatusBadge status="in_review" testID="sb" />);
     expect(screen.getByText("In Review")).toHaveStyle({ color: "#92400e" });

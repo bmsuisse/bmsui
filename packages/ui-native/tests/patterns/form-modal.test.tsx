@@ -59,4 +59,31 @@ describe("FormModal", () => {
     await act(async () => resolve());
     expect(screen.getByRole("button", { name: "Save" })).toBeEnabled();
   });
+  describe("failing submit", () => {
+    const tick = () => act(async () => void (await new Promise((resolve) => setTimeout(resolve, 5))));
+
+    it("keeps the sheet open, shows the message, reports it and clears it on retry", async () => {
+      const onSubmitError = jest.fn();
+      const onSubmit = jest.fn().mockRejectedValueOnce(new Error("Server said no")).mockResolvedValueOnce(undefined);
+      const p = props({ onSubmit, onSubmitError });
+      await renderThemed(<FormModal {...p} />);
+      await fireEvent.press(screen.getByRole("button", { name: "Save" }));
+      await tick();
+      expect(screen.getByText("Server said no")).toBeTruthy();
+      expect(onSubmitError).toHaveBeenCalledWith(expect.objectContaining({ message: "Server said no" }));
+      expect(p.onOpenChange).not.toHaveBeenCalled();
+      expect(screen.getByRole("button", { name: "Save" })).toBeEnabled();
+      await fireEvent.press(screen.getByRole("button", { name: "Save" }));
+      await tick();
+      expect(screen.queryByText("Server said no")).toBeNull();
+      expect(onSubmit).toHaveBeenCalledTimes(2);
+    });
+
+    it("falls back to the unknown-error text for an empty rejection, without an error callback", async () => {
+      await renderThemed(<FormModal {...props({ onSubmit: () => Promise.reject(undefined) })} />);
+      await fireEvent.press(screen.getByRole("button", { name: "Save" }));
+      await tick();
+      expect(screen.getByText("Unknown error")).toBeTruthy();
+    });
+  });
 });

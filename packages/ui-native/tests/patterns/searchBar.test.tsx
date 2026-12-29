@@ -73,3 +73,15 @@ describe("SearchBar", () => {
     expect(screen.getByTestId("s")).toHaveStyle({ width: 120, flex: 1 });
   });
 });
+
+describe("SearchBar read-only", () => {
+  it.each([{ readOnly: true }, { editable: false }])("hides the clear button for %o", async (extra) => {
+    await renderThemed(<SearchBar testID="s" value="abc" onChange={() => {}} {...extra} />);
+    expect(screen.queryByTestId("s-clear")).toBeNull();
+  });
+
+  it("keeps the clear button when readOnly={false} overrides editable={false}", async () => {
+    await renderThemed(<SearchBar testID="s" value="abc" onChange={() => {}} editable={false} readOnly={false} />);
+    expect(screen.getByTestId("s-clear")).toBeTruthy();
+  });
+});

@@ -189,6 +189,20 @@ describe("Toaster", () => {
     expect(screen.getByText("T4")).toBeInTheDocument();
   });
 
+  it(`keeps at most ${MAX_TOASTS} when a leaving keyed toast is revived`, () => {
+    render(<Toaster />);
+    act(() => {
+      for (const key of ["A", "B", "C", "D"]) toast(key, { id: key });
+    });
+    act(() => {
+      toast("A again", { id: "A" });
+    });
+    act(() => vi.advanceTimersByTime(TOAST_EXIT_MS));
+    expect(screen.getAllByTestId("toast")).toHaveLength(MAX_TOASTS);
+    expect(screen.queryByText("B")).not.toBeInTheDocument();
+    expect(screen.getByText("A again")).toBeInTheDocument();
+  });
+
   it("toast.dismiss() without id clears all; returns ids", () => {
     render(<Toaster labels={{ region: "Meldungen" }} />);
     let id = 0;

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { Animated, Modal, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from "react-native";
+import { useIntegratedI18n } from "../i18n/locale";
 import { useKeyboardOffset } from "../hooks/useKeyboardOffset";
 import { useReducedMotion } from "../hooks/useReducedMotion";
 import { useTheme } from "../theme/BmsThemeProvider";
@@ -38,6 +39,7 @@ export function Sheet({
   testID = "sheet",
 }: SheetProps) {
   const { colors, radius, space } = useTheme();
+  const { t } = useIntegratedI18n();
   const keyboard = useKeyboardOffset();
   const reduced = useReducedMotion();
   const { height } = useWindowDimensions();
@@ -73,6 +75,7 @@ export function Sheet({
         <Animated.View
           testID={testID}
           accessibilityViewIsModal
+          onAccessibilityEscape={close}
           style={{
             maxHeight: "90%",
             gap: space.md,
@@ -87,9 +90,24 @@ export function Sheet({
             transform: [{ translateY: progress.interpolate({ inputRange: [0, 1], outputRange: [height, 0] }) }],
           }}
         >
-          <Text variant="title" accessibilityRole="header">
-            {title}
-          </Text>
+          <View style={{ flexDirection: "row", alignItems: "center", gap: space.sm }}>
+            <Text variant="title" accessibilityRole="header" style={{ flex: 1 }}>
+              {title}
+            </Text>
+            {dismissable ? (
+              <Pressable
+                testID={`${testID}-close`}
+                accessibilityRole="button"
+                accessibilityLabel={t("common.close")}
+                hitSlop={space.sm}
+                onPress={close}
+              >
+                <Text variant="title" importantForAccessibility="no" accessibilityElementsHidden>
+                  ×
+                </Text>
+              </Pressable>
+            ) : null}
+          </View>
           {description ? <Text variant="muted">{description}</Text> : null}
           {children ? (
             <ScrollView keyboardShouldPersistTaps="handled" style={{ flexGrow: 0 }}>

@@ -50,6 +50,17 @@ describe("toast store", () => {
     expect(getToasts().length).toBeLessThanOrEqual(3);
   });
 
+  it("keeps the visible maximum when a leaving keyed toast is revived", () => {
+    for (const key of ["A", "B", "C", "D"]) toast(key, { id: key });
+    // A was pushed out by D and is still playing its exit transition.
+    expect(getToasts().find((t) => t.key === "A")?.leaving).toBe(true);
+    toast("A again", { id: "A" });
+    const visible = getToasts().filter((t) => !t.leaving);
+    expect(visible.map((t) => t.key)).toEqual(["A", "C", "D"]);
+    jest.advanceTimersByTime(200);
+    expect(getToasts().map((t) => t.key)).toEqual(["A", "C", "D"]);
+  });
+
   it("dismisses by number, by key or all, and ignores unknown ids", () => {
     const a = toast("a");
     toast("b", { id: "kb" });

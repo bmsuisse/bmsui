@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { useFormCommit } from "./formCommit";
 import type { TextInputFocusEvent, TextInputSubmitEditingEvent } from "react-native";
 
 export interface TypedFieldOptions<E extends string> {
@@ -62,6 +63,8 @@ export function useTypedField<E extends string>({
     setError(problem);
     if (!problem) setText(accept(text));
   };
+
+  useFormCommit(commit);
 
   return {
     error,

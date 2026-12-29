@@ -7,6 +7,7 @@ import { Button } from "../primitives/button";
 import { Input } from "../primitives/input";
 import type { InputProps } from "../primitives/input";
 import { useTheme } from "../theme/BmsThemeProvider";
+import { useFormCommit } from "./formCommit";
 
 export interface NumberInputLabels {
   increment: string;
@@ -60,6 +61,7 @@ export function NumberInput({
   stepper = false,
   labels,
   editable = true,
+  readOnly,
   invalid,
   onFocus,
   onBlur,
@@ -112,14 +114,20 @@ export function NumberInput({
     emit(clampNumber(decimals != null ? roundTo(parsed, decimals) : parsed, min, max));
   };
 
+  useFormCommit(commit);
+
+  const isEditable = readOnly !== undefined ? !readOnly : editable !== false;
+  // What stepping starts from: the typed draft while it parses, else the committed value.
+  const draft = dirty.current ? (parseLocaleNumber(text, locale, formatOptions) ?? value) : value;
+
   const stepBy = (direction: 1 | -1) => {
-    const base = dirty.current ? (parseLocaleNumber(text, locale, formatOptions) ?? value) : value;
+    const base = draft;
     const next = base == null ? (direction > 0 ? (min ?? 0) : (max ?? 0)) : addPrecise(base, direction * step);
     emit(clampNumber(next, min, max));
   };
 
-  const atMax = max != null && value != null && value >= max;
-  const atMin = min != null && value != null && value <= min;
+  const atMax = max != null && draft != null && draft >= max;
+  const atMin = min != null && draft != null && draft <= min;
 
   return (
     <View style={{ flexDirection: "row", alignItems: "center", gap: space.sm }}>
@@ -129,7 +137,8 @@ export function NumberInput({
         autoCorrect={false}
         {...props}
         testID={testID}
-        editable={editable}
+        editable={isEditable}
+        readOnly={readOnly}
         invalid={typedInvalid || invalid}
         accessibilityValue={{ min, max, now: value ?? undefined, text: text || undefined }}
         value={text}
@@ -159,7 +168,7 @@ export function NumberInput({
             variant="outline"
             size="icon"
             accessibilityLabel={l.decrement}
-            disabled={!editable || atMin}
+            disabled={!isEditable || atMin}
             onPress={() => stepBy(-1)}
             testID={testID ? `${testID}-decrement` : undefined}
           >
@@ -169,7 +178,7 @@ export function NumberInput({
             variant="outline"
             size="icon"
             accessibilityLabel={l.increment}
-            disabled={!editable || atMax}
+            disabled={!isEditable || atMax}
             onPress={() => stepBy(1)}
             testID={testID ? `${testID}-increment` : undefined}
           >

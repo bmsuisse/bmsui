@@ -188,3 +188,37 @@ describe("NumberInput", () => {
     expect(field().props.value).toBe("5");
   });
 });
+
+describe("NumberInput draft stepping and read-only", () => {
+  it("enables the stepper by the typed draft before blur", async () => {
+    await renderThemed(<Harness initial={10} max={10} stepper />);
+    expect(screen.getByTestId("n-increment")).toBeDisabled();
+    await type("5");
+    expect(screen.getByTestId("n-increment")).toBeEnabled();
+    await fireEvent.changeText(field(), "10");
+    expect(screen.getByTestId("n-increment")).toBeDisabled();
+  });
+
+  it("disables the stepper at min by the draft", async () => {
+    await renderThemed(<Harness initial={5} min={0} stepper />);
+    await type("0");
+    expect(screen.getByTestId("n-decrement")).toBeDisabled();
+  });
+
+  it("falls back to the committed value while the draft is not a number", async () => {
+    await renderThemed(<Harness initial={10} max={10} stepper />);
+    await type("abc");
+    expect(screen.getByTestId("n-increment")).toBeDisabled();
+  });
+
+  it.each([{ readOnly: true }, { editable: false }])("blocks the stepper buttons for %o", async (extra) => {
+    await renderThemed(<Harness initial={5} stepper {...extra} />);
+    expect(screen.getByTestId("n-increment")).toBeDisabled();
+    expect(screen.getByTestId("n-decrement")).toBeDisabled();
+  });
+
+  it("lets readOnly={false} override editable={false}", async () => {
+    await renderThemed(<Harness initial={5} stepper editable={false} readOnly={false} />);
+    expect(screen.getByTestId("n-increment")).toBeEnabled();
+  });
+});

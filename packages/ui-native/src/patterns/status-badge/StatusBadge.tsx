@@ -47,7 +47,8 @@ export function resolveStatusTone(status: string, tone?: StatusTone, toneMap?: R
       if (candidate.toLowerCase() === key) return candidateTone;
     }
   }
-  return DEFAULT_TONE_MAP[key] ?? "neutral";
+  // Own keys only: `"constructor"` or `"__proto__"` must not resolve through Object.prototype.
+  return Object.prototype.hasOwnProperty.call(DEFAULT_TONE_MAP, key) ? (DEFAULT_TONE_MAP[key] as StatusTone) : "neutral";
 }
 
 export interface StatusBadgeProps extends Omit<ViewProps, "children"> {

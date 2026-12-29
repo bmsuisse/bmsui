@@ -29,6 +29,24 @@ describe("Sheet", () => {
     expect(screen.getByText("footer")).toBeTruthy();
   });
 
+  it("offers an accessible close button and handles the accessibility escape gesture", async () => {
+    const onOpenChange = jest.fn();
+    await renderThemed(<Sheet {...base} onOpenChange={onOpenChange} />);
+    expect(screen.getByRole("button", { name: "Close" })).toBeTruthy();
+    await fireEvent.press(screen.getByTestId("sheet-close"));
+    await fireEvent(screen.getByTestId("sheet"), "accessibilityEscape");
+    expect(onOpenChange).toHaveBeenCalledTimes(2);
+    expect(onOpenChange).toHaveBeenLastCalledWith(false);
+  });
+
+  it("has no close button and ignores the escape gesture when not dismissable", async () => {
+    const onOpenChange = jest.fn();
+    await renderThemed(<Sheet {...base} dismissable={false} onOpenChange={onOpenChange} />);
+    expect(screen.queryByTestId("sheet-close")).toBeNull();
+    await fireEvent(screen.getByTestId("sheet"), "accessibilityEscape");
+    expect(onOpenChange).not.toHaveBeenCalled();
+  });
+
   it("renders only the title without optional parts", async () => {
     await renderThemed(<Sheet {...base} />);
     expect(screen.getByText("Edit")).toBeTruthy();

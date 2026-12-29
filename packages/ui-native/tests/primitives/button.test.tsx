@@ -53,4 +53,28 @@ describe("Button", () => {
     expect(screen.getByText("icon")).toBeTruthy();
     expect(screen.getByRole("button")).toBeSelected();
   });
+
+  it("wraps mixed and numeric children in themed Text, keeping elements", async () => {
+    const count = 3;
+    await renderThemed(
+      <>
+        <Button testID="mixed">Save {count}</Button>
+        <Button testID="num">{42}</Button>
+        <Button testID="icon">
+          <RNText>icon</RNText>
+          Add
+          <>
+            {" "}
+            now
+          </>
+          {null}
+        </Button>
+      </>,
+    );
+    expect(screen.getByTestId("mixed")).toHaveTextContent("Save 3");
+    expect(screen.getByText("Save 3")).toBeTruthy();
+    expect(screen.getByText("42")).toBeTruthy();
+    expect(screen.getByText("icon")).toBeTruthy();
+    expect(screen.getByText("Add now")).toBeTruthy();
+  });
 });

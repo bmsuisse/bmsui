@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { normalizePhone } from "../lib/swissPhone";
 import { Input } from "../primitives/input";
+import { useFormCommit } from "./formCommit";
 import type { InputProps } from "../primitives/input";
 
 export interface PhoneInputProps extends Omit<InputProps, "value" | "defaultValue" | "onChange" | "onChangeText"> {
@@ -39,6 +40,7 @@ export function PhoneInput({
     const next = normalize(shown);
     if (next !== shown) set(next);
   };
+  useFormCommit(tidy);
 
   return (
     <Input

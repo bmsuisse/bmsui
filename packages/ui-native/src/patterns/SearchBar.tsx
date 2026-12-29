@@ -68,7 +68,8 @@ export function SearchBar({
   const { colors, tones, radius, space, fontSize } = useTheme();
   const clearLabel = clearLabelProp ?? t("searchBar.clear");
   const info = toErrorInfo(error, t("errorState.unknown"));
-  const showClear = onClear !== false && value.length > 0;
+  const isEditable = props.readOnly !== undefined ? !props.readOnly : props.editable !== false;
+  const showClear = onClear !== false && value.length > 0 && isEditable;
 
   return (
     <View>

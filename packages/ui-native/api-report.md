@@ -228,6 +228,7 @@ interface FormModalProps
   description?: string
   onOpenChange: (open: boolean) => void
   onSubmit: () => void | Promise<void>
+  onSubmitError?: (error: unknown) => void
   open: boolean
   submitDisabled?: boolean
   submitLabel?: string

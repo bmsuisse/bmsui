@@ -48,6 +48,24 @@ describe("Dialog", () => {
     expect(onOpenChange).not.toHaveBeenCalled();
   });
 
+  it("offers an accessible close button and handles the accessibility escape gesture", async () => {
+    const onOpenChange = jest.fn();
+    await renderThemed(<Dialog {...base} open onOpenChange={onOpenChange} />);
+    expect(screen.getByRole("button", { name: "Close" })).toBeTruthy();
+    await fireEvent.press(screen.getByTestId("dialog-close"));
+    expect(onOpenChange).toHaveBeenLastCalledWith(false);
+    await fireEvent(screen.getByTestId("dialog"), "accessibilityEscape");
+    expect(onOpenChange).toHaveBeenCalledTimes(2);
+  });
+
+  it("has no close button and ignores the escape gesture when not dismissable", async () => {
+    const onOpenChange = jest.fn();
+    await renderThemed(<Dialog {...base} open dismissable={false} onOpenChange={onOpenChange} />);
+    expect(screen.queryByTestId("dialog-close")).toBeNull();
+    await fireEvent(screen.getByTestId("dialog"), "accessibilityEscape");
+    expect(onOpenChange).not.toHaveBeenCalled();
+  });
+
   it("lifts above the keyboard", async () => {
     let show: (event: never) => void = () => {};
     jest.spyOn(Keyboard, "addListener").mockImplementation(((name: string, fn: (event: never) => void) => {
