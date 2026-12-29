@@ -1,6 +1,7 @@
 import { Modal, Pressable, StyleSheet, View } from "react-native";
 import type { ViewProps } from "react-native";
 import type { ReactNode } from "react";
+import { useReducedMotion } from "../hooks/useReducedMotion";
 import { useKeyboardOffset } from "../hooks/useKeyboardOffset";
 import { useTheme } from "../theme/BmsThemeProvider";
 import {
@@ -14,20 +15,20 @@ import {
   OverlayTitle,
   useOverlay,
 } from "./overlay";
-import type { OverlayActionProps, OverlayRootProps } from "./overlay";
+import type { OverlayActionProps, OverlayFamily, OverlayRootProps } from "./overlay";
 import { OverlayHeader } from "./overlayHeader";
 
 /** Root of a dialog: holds the open state (`open`/`onOpenChange`, or `defaultOpen`). Renders nothing itself. */
 export function Dialog(props: OverlayRootProps) {
-  return <OverlayRoot {...props} />;
+  return <OverlayRoot family="dialog" {...props} />;
 }
 
 export function DialogTrigger(props: OverlayActionProps) {
-  return <OverlayAction {...props} action={({ open, setOpen }) => setOpen(!open)} />;
+  return <OverlayAction family="dialog" {...props} action={({ open, setOpen }) => setOpen(!open)} />;
 }
 
 export function DialogClose(props: OverlayActionProps) {
-  return <OverlayAction {...props} action={({ setOpen }) => setOpen(false)} />;
+  return <OverlayAction family="dialog" {...props} action={({ setOpen }) => setOpen(false)} />;
 }
 
 export interface DialogContentProps extends ViewProps {
@@ -37,10 +38,13 @@ export interface DialogContentProps extends ViewProps {
   showCloseButton?: boolean;
   /** The backdrop is `${testID}-backdrop`, the modal `${testID}-modal`. @default "dialog" */
   testID?: string;
+  /** @internal Which overlay root provides the open state (`Popover` reuses this component). */
+  family?: OverlayFamily;
 }
 
 /** The centered modal of a `Dialog`, lifted above the keyboard. */
 export function DialogContent({
+  family = "dialog",
   dismissable = true,
   showCloseButton = true,
   testID = "dialog",
@@ -50,12 +54,13 @@ export function DialogContent({
 }: DialogContentProps) {
   const { colors, radius, space } = useTheme();
   const keyboard = useKeyboardOffset();
-  const { open, setOpen } = useOverlay();
+  const { open, setOpen } = useOverlay(family);
+  const reduced = useReducedMotion();
   const close = () => {
     if (dismissable) setOpen(false);
   };
   return (
-    <Modal testID={`${testID}-modal`} transparent animationType="fade" visible={open} onRequestClose={close} statusBarTranslucent>
+    <Modal testID={`${testID}-modal`} transparent animationType={reduced ? "none" : "fade"} visible={open} onRequestClose={close} statusBarTranslucent>
       <View
         style={{
           flex: 1,

@@ -2,6 +2,8 @@ import { fireEvent, render, screen } from "@testing-library/react-native";
 import { useState } from "react";
 import { Pressable, Text as RNText } from "react-native";
 import { Dialog, DialogClose, DialogContent, DialogTrigger } from "../../src/primitives/dialog";
+import { Button } from "../../src/primitives/button";
+import { Popover, PopoverContent } from "../../src/primitives/popover";
 import { OverlayAction, OverlayRoot, useOverlay } from "../../src/primitives/overlay";
 import { renderThemed } from "../utils";
 
@@ -43,7 +45,7 @@ describe("overlay state", () => {
 
   it("works without onOpenChange", async () => {
     function Probe() {
-      const { open, setOpen } = useOverlay();
+      const { open, setOpen } = useOverlay("dialog");
       return (
         <Pressable accessibilityRole="button" onPress={() => setOpen(!open)}>
           <RNText>{open ? "open" : "closed"}</RNText>
@@ -51,7 +53,7 @@ describe("overlay state", () => {
       );
     }
     await renderThemed(
-      <OverlayRoot>
+      <OverlayRoot family="dialog">
         <Probe />
       </OverlayRoot>,
     );
@@ -67,8 +69,8 @@ describe("OverlayAction", () => {
   it("wraps text in a themed button and calls onPress before the action", async () => {
     const onPress = jest.fn();
     await renderThemed(
-      <OverlayRoot>
-        <OverlayAction action={action} onPress={onPress}>
+      <OverlayRoot family="dialog">
+        <OverlayAction family="dialog" action={action} onPress={onPress}>
           Open {1}
         </OverlayAction>
       </OverlayRoot>,
@@ -81,8 +83,8 @@ describe("OverlayAction", () => {
   it("asChild puts the behaviour on the child and keeps its own onPress", async () => {
     const own = jest.fn();
     await renderThemed(
-      <OverlayRoot>
-        <OverlayAction asChild action={action}>
+      <OverlayRoot family="dialog">
+        <OverlayAction family="dialog" asChild action={action}>
           <Pressable accessibilityRole="button" onPress={own}>
             <RNText>Child</RNText>
           </Pressable>
@@ -96,13 +98,13 @@ describe("OverlayAction", () => {
 
   it("asChild works for a child without its own onPress and falls back to a wrapper for non-elements", async () => {
     await renderThemed(
-      <OverlayRoot>
-        <OverlayAction asChild action={action}>
+      <OverlayRoot family="dialog">
+        <OverlayAction family="dialog" asChild action={action}>
           <Pressable accessibilityRole="button">
             <RNText>Bare</RNText>
           </Pressable>
         </OverlayAction>
-        <OverlayAction asChild action={action}>
+        <OverlayAction family="dialog" asChild action={action}>
           Text only
         </OverlayAction>
       </OverlayRoot>,
@@ -132,5 +134,80 @@ describe("DialogTrigger toggling", () => {
     expect(screen.getByText("body")).toBeTruthy();
     await fireEvent.press(screen.getByRole("button", { name: "Toggle" }));
     expect(screen.queryByText("body")).toBeNull();
+  });
+});
+
+describe("overlay families and asChild", () => {
+  it("DialogClose inside a Popover still closes the dialog (separate contexts)", async () => {
+    const onOpenChange = jest.fn();
+    await renderThemed(
+      <Dialog open onOpenChange={onOpenChange}>
+        <DialogContent>
+          <Popover open>
+            <PopoverContent>
+              <DialogClose>Close dialog</DialogClose>
+            </PopoverContent>
+          </Popover>
+        </DialogContent>
+      </Dialog>,
+    );
+    await fireEvent.press(screen.getByRole("button", { name: "Close dialog" }));
+    expect(onOpenChange).toHaveBeenCalledWith(false);
+  });
+
+  it("a disabled DialogClose asChild does nothing and forwards testID and label", async () => {
+    const onOpenChange = jest.fn();
+    await renderThemed(
+      <Dialog open onOpenChange={onOpenChange}>
+        <DialogContent>
+          <DialogClose asChild testID="x" accessibilityLabel="Cancel it">
+            <Button disabled>Cancel</Button>
+          </DialogClose>
+        </DialogContent>
+      </Dialog>,
+    );
+    expect(screen.getByTestId("x")).toBeTruthy();
+    expect(screen.getByLabelText("Cancel it")).toBeTruthy();
+    await fireEvent.press(screen.getByTestId("x"));
+    expect(onOpenChange).not.toHaveBeenCalled();
+  });
+
+  it("a disabled wrapper disables an enabled asChild child", async () => {
+    const onOpenChange = jest.fn();
+    await renderThemed(
+      <Dialog open onOpenChange={onOpenChange}>
+        <DialogContent>
+          <DialogClose asChild disabled>
+            <Button>Cancel</Button>
+          </DialogClose>
+        </DialogContent>
+      </Dialog>,
+    );
+    await fireEvent.press(screen.getByRole("button", { name: "Cancel" }));
+    expect(onOpenChange).not.toHaveBeenCalled();
+  });
+});
+
+describe("asChild with a child that ignores `disabled`", () => {
+  it("still does nothing while disabled", async () => {
+    const onOpenChange = jest.fn();
+    function Raw({ onPress }: { onPress?: () => void; disabled?: boolean }) {
+      return (
+        <Pressable accessibilityRole="button" onPress={onPress}>
+          <RNText>raw</RNText>
+        </Pressable>
+      );
+    }
+    await renderThemed(
+      <Dialog open onOpenChange={onOpenChange}>
+        <DialogContent>
+          <DialogClose asChild disabled>
+            <Raw />
+          </DialogClose>
+        </DialogContent>
+      </Dialog>,
+    );
+    await fireEvent.press(screen.getByRole("button", { name: "raw" }));
+    expect(onOpenChange).not.toHaveBeenCalled();
   });
 });

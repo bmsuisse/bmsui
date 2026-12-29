@@ -11,14 +11,14 @@ import type { OverlayActionProps, OverlayRootProps } from "./overlay";
 
 /** Root of a popover: holds the open state (`open`/`onOpenChange`, or `defaultOpen`). */
 export function Popover(props: OverlayRootProps) {
-  return <OverlayRoot {...props} />;
+  return <OverlayRoot family="popover" {...props} />;
 }
 
 export function PopoverTrigger(props: OverlayActionProps) {
-  return <OverlayAction {...props} action={({ open, setOpen }) => setOpen(!open)} />;
+  return <OverlayAction family="popover" {...props} action={({ open, setOpen }) => setOpen(!open)} />;
 }
 
-export interface PopoverContentProps extends Omit<DialogContentProps, "showCloseButton"> {
+export interface PopoverContentProps extends Omit<DialogContentProps, "showCloseButton" | "family"> {
   /** Accepted for web compatibility; the card is always centered. */
   align?: "start" | "center" | "end";
   side?: "top" | "bottom" | "left" | "right";
@@ -38,6 +38,7 @@ export function PopoverContent({
   return (
     <DialogContent
       {...rest}
+      family="popover"
       testID={testID}
       showCloseButton={false}
       style={[{ maxWidth: 320, padding: space.md, gap: space.sm }, style]}

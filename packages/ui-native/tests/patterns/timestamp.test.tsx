@@ -1,5 +1,6 @@
 import { act, screen } from "@testing-library/react-native";
 import { BmsLocaleProvider } from "../../src/i18n/locale";
+import { BmsThemeProvider } from "../../src/theme/BmsThemeProvider";
 import { formatRelativeTime, relativeRefreshInterval } from "../../src/patterns/timestamp/formatRelativeTime";
 import { Timestamp } from "../../src/patterns/timestamp/Timestamp";
 import { renderThemed } from "../utils";
@@ -132,5 +133,27 @@ describe("Timestamp", () => {
     expect(screen.getByText("unbekannt")).toBeTruthy();
     await renderThemed(<Timestamp value={Number.NaN} style={{ margin: 1 }} />);
     expect(screen.getByText("—")).toBeTruthy();
+  });
+});
+
+describe("Timestamp reference time", () => {
+  beforeEach(() => {
+    jest.useFakeTimers({ now: NOW });
+  });
+  afterEach(() => {
+    jest.useRealTimers();
+  });
+
+  it("restarts from the current time when the value changes while not live", async () => {
+    const themed = (value: Date) => (
+      <BmsThemeProvider scheme="light">
+        <Timestamp value={value} live={false} />
+      </BmsThemeProvider>
+    );
+    const view = await renderThemed(<Timestamp value={new Date(NOW.getTime() - 5 * 60_000)} live={false} />);
+    expect(screen.getByText("vor 5 Min.")).toBeTruthy();
+    jest.setSystemTime(new Date(NOW.getTime() + 3600_000));
+    await view.rerender(themed(new Date(NOW.getTime() + 3600_000 - 2 * 60_000)));
+    expect(screen.getByText("vor 2 Min.")).toBeTruthy();
   });
 });

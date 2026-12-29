@@ -1,6 +1,6 @@
-import { fireEvent, screen, userEvent, within } from "@testing-library/react-native";
+import { act, fireEvent, screen, userEvent, within } from "@testing-library/react-native";
 import { useState } from "react";
-import { Text } from "react-native";
+import { AccessibilityInfo, Text } from "react-native";
 import { BmsLocaleProvider } from "../../src/i18n/locale";
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue, textOf } from "../../src/primitives/select";
 import type { SelectProps } from "../../src/primitives/select";
@@ -61,7 +61,7 @@ describe("Select (compound)", () => {
     expect(screen.getByRole("combobox")).toBeExpanded();
     expect(onOpenChange).toHaveBeenLastCalledWith(true);
     expect(screen.getAllByRole("radio")).toHaveLength(4);
-    expect(screen.getByRole("radio", { name: "Alpha" })).toBeSelected();
+    expect(screen.getByRole("radio", { name: "Alpha" })).toBeChecked();
     expect(screen.getByRole("radio", { name: "Beta" })).toBeDisabled();
     await fireEvent.press(screen.getByRole("radio", { name: "Gamma 1" }));
     expect(onValueChange).toHaveBeenCalledWith("c");
@@ -168,4 +168,60 @@ it("SelectContent defaults its testID and style", async () => {
     </Select>,
   );
   expect(screen.getByTestId("select-content")).toHaveStyle({ opacity: 0.9 });
+});
+
+describe("Select review fixes", () => {
+  afterEach(() => jest.restoreAllMocks());
+
+  it("a disabled SelectTrigger stays disabled inside an enabled Select", async () => {
+    await renderThemed(
+      <Select>
+        <SelectTrigger disabled testID="t">
+          <SelectValue placeholder="x" />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="a">Alpha</SelectItem>
+        </SelectContent>
+      </Select>,
+    );
+    await fireEvent.press(screen.getByRole("combobox"));
+    expect(screen.queryByRole("radio")).toBeNull();
+    expect(screen.getByRole("combobox")).toBeDisabled();
+  });
+
+  it("keeps the caller's SelectItem onPress and selects too", async () => {
+    const onPress = jest.fn();
+    const onValueChange = jest.fn();
+    await renderThemed(
+      <Select defaultOpen onValueChange={onValueChange}>
+        <SelectTrigger>
+          <SelectValue placeholder="x" />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="a" onPress={onPress}>
+            Alpha
+          </SelectItem>
+        </SelectContent>
+      </Select>,
+    );
+    await fireEvent.press(screen.getByRole("radio", { name: "Alpha" }));
+    expect(onPress).toHaveBeenCalledTimes(1);
+    expect(onValueChange).toHaveBeenCalledWith("a");
+  });
+
+  it("opens the list without animation under reduce motion", async () => {
+    jest.spyOn(AccessibilityInfo, "isReduceMotionEnabled").mockResolvedValue(true);
+    await renderThemed(
+      <Select defaultOpen>
+        <SelectTrigger>
+          <SelectValue placeholder="x" />
+        </SelectTrigger>
+        <SelectContent testID="rm">
+          <SelectItem value="a">Alpha</SelectItem>
+        </SelectContent>
+      </Select>,
+    );
+    await act(async () => {});
+    expect(screen.getByTestId("rm-modal").props.animationType).toBe("none");
+  });
 });

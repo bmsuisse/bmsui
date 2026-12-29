@@ -419,6 +419,7 @@ interface DateInputProps extends Omit<InputProps, "value" | "defaultValue" | "on
   value: string
 interface DialogContentProps extends ViewProps
   dismissable?: boolean
+  family?: OverlayFamily
   showCloseButton?: boolean
   testID?: string
 interface DialogPanelProps
@@ -434,7 +435,7 @@ interface DropdownMenuCheckboxItemProps extends RowBase
   checked?: boolean
   onCheckedChange?: (checked: boolean) => void
   onSelect?: (event: MenuSelectEvent) => void
-interface DropdownMenuContentProps extends Omit<SheetContentProps, "showCloseButton" | "side">
+interface DropdownMenuContentProps extends Omit<SheetContentProps, "showCloseButton" | "side" | "family">
   align?: "start" | "center" | "end"
   side?: "top" | "bottom" | "left" | "right"
   sideOffset?: number
@@ -578,7 +579,7 @@ interface PhoneInputProps extends Omit<InputProps, "value" | "defaultValue" | "o
 interface PopoverAnchorProps extends ViewProps
   asChild?: boolean
   children?: ReactNode
-interface PopoverContentProps extends Omit<DialogContentProps, "showCloseButton">
+interface PopoverContentProps extends Omit<DialogContentProps, "showCloseButton" | "family">
   align?: "start" | "center" | "end"
   side?: "top" | "bottom" | "left" | "right"
   sideOffset?: number
@@ -713,6 +714,7 @@ interface SeparatorProps extends ViewProps
 interface SheetContentProps extends ViewProps
   bottomInset?: number
   dismissable?: boolean
+  family?: OverlayFamily
   keyboardAware?: boolean
   showCloseButton?: boolean
   side?: "top" | "bottom" | "left" | "right"

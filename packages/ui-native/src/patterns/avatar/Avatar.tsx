@@ -88,7 +88,8 @@ export function Avatar({
     src,
     result: "loading",
   });
-  // A new `src` starts loading again.
+  // Every `src` change (also to nothing and back) starts a fresh load.
+  if (state.src !== src) setState({ src, result: "loading" });
   const result = state.src === src ? state.result : "loading";
   const dims = SIZE[size];
   const radius = shape === "circle" ? dims.box / 2 : theme.radius.md;

@@ -156,3 +156,20 @@ describe("Accordion details", () => {
     spy.mockRestore();
   });
 });
+
+describe("own disabled on AccordionTrigger", () => {
+  it("keeps an individually disabled trigger disabled in an enabled item", async () => {
+    await renderThemed(
+      <Accordion type="single" collapsible>
+        <AccordionItem value="a">
+          <AccordionTrigger disabled>Solo</AccordionTrigger>
+          <AccordionContent>
+            <Text>solo body</Text>
+          </AccordionContent>
+        </AccordionItem>
+      </Accordion>,
+    );
+    await fireEvent.press(screen.getByRole("button", { name: /Solo/ }));
+    expect(screen.queryByText("solo body")).toBeNull();
+  });
+});

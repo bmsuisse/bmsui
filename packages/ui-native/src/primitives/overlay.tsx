@@ -26,16 +26,30 @@ export interface OverlayState {
   setOpen: (open: boolean) => void;
 }
 
-const OverlayContext = createContext<OverlayState | null>(null);
+/** One context per family, so a `DialogClose` inside a `Popover` still closes the dialog. */
+export type OverlayFamily = "dialog" | "sheet" | "menu" | "popover";
 
-export function useOverlay(): OverlayState {
-  const state = useContext(OverlayContext);
+const CONTEXTS: Record<OverlayFamily, React.Context<OverlayState | null>> = {
+  dialog: createContext<OverlayState | null>(null),
+  sheet: createContext<OverlayState | null>(null),
+  menu: createContext<OverlayState | null>(null),
+  popover: createContext<OverlayState | null>(null),
+};
+
+export function useOverlay(family: OverlayFamily): OverlayState {
+  const state = useContext(CONTEXTS[family]);
   if (!state) throw new Error("Overlay parts (Trigger, Content, Close, …) must be rendered inside their root component.");
   return state;
 }
 
 /** Controlled (`open`) or uncontrolled (`defaultOpen`) open state, shared with the parts below. */
-export function OverlayRoot({ open, defaultOpen = false, onOpenChange, children }: OverlayRootProps) {
+export function OverlayRoot({
+  family,
+  open,
+  defaultOpen = false,
+  onOpenChange,
+  children,
+}: OverlayRootProps & { family: OverlayFamily }) {
   const [inner, setInner] = useState(defaultOpen);
   const controlled = open !== undefined;
   const current = controlled ? open : inner;
@@ -47,7 +61,8 @@ export function OverlayRoot({ open, defaultOpen = false, onOpenChange, children 
     [controlled, onOpenChange],
   );
   const value = useMemo(() => ({ open: current, setOpen }), [current, setOpen]);
-  return <OverlayContext.Provider value={value}>{children}</OverlayContext.Provider>;
+  const Context = CONTEXTS[family];
+  return <Context.Provider value={value}>{children}</Context.Provider>;
 }
 
 export interface OverlayActionProps extends Omit<PressableProps, "children"> {
@@ -56,30 +71,40 @@ export interface OverlayActionProps extends Omit<PressableProps, "children"> {
   children?: ReactNode;
 }
 
-/** Trigger and Close: a pressable that runs `action` with the open state. */
+/** Trigger and Close: a pressable that runs `action` with the open state. A disabled one does nothing, with or without `asChild`. */
 export function OverlayAction({
+  family,
   action,
   asChild = false,
   children,
   onPress,
   ...rest
-}: OverlayActionProps & { action: (state: OverlayState) => void }) {
-  const state = useOverlay();
-  const press = (event: GestureResponderEvent) => {
-    onPress?.(event);
-    action(state);
-  };
+}: OverlayActionProps & { family: OverlayFamily; action: (state: OverlayState) => void }) {
+  const state = useOverlay(family);
   if (asChild && isValidElement(children)) {
-    const child = children as ReactElement<{ onPress?: (event: GestureResponderEvent) => void }>;
+    const child = children as ReactElement<{ onPress?: (event: GestureResponderEvent) => void; disabled?: boolean }>;
+    const disabled = Boolean(rest.disabled) || Boolean(child.props.disabled);
     return cloneElement(child, {
+      ...(rest.testID !== undefined ? { testID: rest.testID } : {}),
+      ...(rest.accessibilityLabel !== undefined ? { accessibilityLabel: rest.accessibilityLabel } : {}),
+      disabled,
       onPress: (event: GestureResponderEvent) => {
+        if (disabled) return;
         child.props.onPress?.(event);
-        press(event);
+        onPress?.(event);
+        action(state);
       },
-    });
+    } as Partial<typeof child.props>);
   }
   return (
-    <Pressable accessibilityRole="button" {...rest} onPress={press}>
+    <Pressable
+      accessibilityRole="button"
+      {...rest}
+      onPress={(event) => {
+        onPress?.(event);
+        action(state);
+      }}
+    >
       <TextNode variant="label">{children}</TextNode>
     </Pressable>
   );

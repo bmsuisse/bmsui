@@ -16,22 +16,22 @@ import {
   OverlayTitle,
   useOverlay,
 } from "./overlay";
-import type { OverlayActionProps, OverlayRootProps } from "./overlay";
+import type { OverlayActionProps, OverlayFamily, OverlayRootProps } from "./overlay";
 import { OverlayHeader } from "./overlayHeader";
 
 const DURATION = 250;
 
 /** Root of a bottom sheet: holds the open state (`open`/`onOpenChange`, or `defaultOpen`). Renders nothing itself. */
 export function Sheet(props: OverlayRootProps) {
-  return <OverlayRoot {...props} />;
+  return <OverlayRoot family="sheet" {...props} />;
 }
 
 export function SheetTrigger(props: OverlayActionProps) {
-  return <OverlayAction {...props} action={({ open, setOpen }) => setOpen(!open)} />;
+  return <OverlayAction family="sheet" {...props} action={({ open, setOpen }) => setOpen(!open)} />;
 }
 
 export function SheetClose(props: OverlayActionProps) {
-  return <OverlayAction {...props} action={({ setOpen }) => setOpen(false)} />;
+  return <OverlayAction family="sheet" {...props} action={({ setOpen }) => setOpen(false)} />;
 }
 
 /** Web compatibility: a sheet always renders in its own modal layer, so there is nothing to portal. */
@@ -40,6 +40,8 @@ export function SheetPortal({ children }: { children?: ReactNode }) {
 }
 
 export interface SheetContentProps extends ViewProps {
+  /** @internal Which overlay root provides the open state (`DropdownMenu` reuses this component). */
+  family?: OverlayFamily;
   /** Accepted for web compatibility; the native sheet always slides up from the bottom. */
   side?: "top" | "bottom" | "left" | "right";
   /** Extra space under the sheet, e.g. the home-indicator inset from `react-native-safe-area-context`. @default 0 */
@@ -57,6 +59,7 @@ export interface SheetContentProps extends ViewProps {
 /** The bottom sheet of a `Sheet`: slides up (instantly with reduced motion), stays above the keyboard. */
 export function SheetContent({
   side: _side,
+  family = "sheet",
   bottomInset = 0,
   dismissable = true,
   showCloseButton = true,
@@ -70,7 +73,7 @@ export function SheetContent({
   const keyboard = useKeyboardOffset();
   const reduced = useReducedMotion();
   const { height } = useWindowDimensions();
-  const { open, setOpen } = useOverlay();
+  const { open, setOpen } = useOverlay(family);
   const [mounted, setMounted] = useState(open);
   const progress = useRef(new Animated.Value(open ? 1 : 0)).current;
 

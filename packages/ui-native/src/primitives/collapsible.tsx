@@ -45,8 +45,9 @@ export interface CollapsibleTriggerProps extends Omit<PressableProps, "children"
 }
 
 /** Toggles the enclosing `Collapsible`. Plain text children are wrapped in a themed `Text`. */
-export function CollapsibleTrigger({ children, style, onPress, ...props }: CollapsibleTriggerProps) {
-  const { open, setOpen, disabled } = useCollapsible();
+export function CollapsibleTrigger({ children, style, onPress, disabled: ownDisabled, ...props }: CollapsibleTriggerProps) {
+  const { open, setOpen, disabled: groupDisabled } = useCollapsible();
+  const disabled = groupDisabled || Boolean(ownDisabled);
   return (
     <Pressable
       accessibilityRole="button"

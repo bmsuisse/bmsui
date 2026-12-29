@@ -1,4 +1,4 @@
-import { createElement } from "react";
+import { createElement, isValidElement } from "react";
 import type { ComponentType, ReactNode } from "react";
 import type { Theme, ToneName } from "../theme/theme";
 
@@ -12,8 +12,15 @@ export interface NativeIconProps {
 /** A rendered node, or a component (the web API passes an SVG component) that gets `color` and `size`. */
 export type NativeIcon = ReactNode | ComponentType<NativeIconProps>;
 
+/** Function components, and the object types React makes with `memo` (has `type`) and `forwardRef` (has `render`). */
+function isIconComponent(icon: NativeIcon): icon is ComponentType<NativeIconProps> {
+  if (typeof icon === "function") return true;
+  if (typeof icon !== "object" || icon === null || isValidElement(icon) || Array.isArray(icon)) return false;
+  return "$$typeof" in icon && ("render" in icon || "type" in icon);
+}
+
 export function renderIcon(icon: NativeIcon, color: string, size: number, strokeWidth?: number): ReactNode {
-  return typeof icon === "function" ? createElement(icon, { color, size, strokeWidth }) : icon;
+  return isIconComponent(icon) ? createElement(icon, { color, size, strokeWidth }) : icon;
 }
 
 /** `color` with an alpha (0..1): hex `#rrggbb` gets two more digits, anything else is returned unchanged. */

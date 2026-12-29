@@ -1,5 +1,5 @@
 import { act, fireEvent, screen } from "@testing-library/react-native";
-import { Keyboard, Text as RNText } from "react-native";
+import { AccessibilityInfo, Keyboard, Text as RNText } from "react-native";
 import {
   Dialog,
   DialogBody,
@@ -96,5 +96,22 @@ describe("Dialog (compound)", () => {
     expect(screen.getByLabelText("Confirm")).toBeTruthy();
     await act(async () => show({ endCoordinates: { height: 300 } } as never));
     expect(screen.getByTestId("dialog")).toBeTruthy();
+  });
+});
+
+describe("DialogContent under reduce motion", () => {
+  afterEach(() => jest.restoreAllMocks());
+
+  it("opens without animation", async () => {
+    jest.spyOn(AccessibilityInfo, "isReduceMotionEnabled").mockResolvedValue(true);
+    await renderThemed(
+      <Dialog open onOpenChange={() => {}}>
+        <DialogContent testID="rm">
+          <RNText>body</RNText>
+        </DialogContent>
+      </Dialog>,
+    );
+    await act(async () => {});
+    expect(screen.getByTestId("rm-modal").props.animationType).toBe("none");
   });
 });

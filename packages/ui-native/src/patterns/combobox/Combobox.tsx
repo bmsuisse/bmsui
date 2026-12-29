@@ -4,6 +4,7 @@ import { FlatList, Modal, Pressable, View } from "react-native";
 import type { StyleProp, ViewStyle } from "react-native";
 import { useIntegratedI18n } from "../../i18n/locale";
 import { useKeyboardOffset } from "../../hooks/useKeyboardOffset";
+import { useReducedMotion } from "../../hooks/useReducedMotion";
 import { toErrorInfo } from "../../lib/errorState";
 import type { ErrorInput } from "../../lib/errorState";
 import { Text } from "../../primitives/text";
@@ -101,6 +102,7 @@ export function Combobox({
   testID,
 }: ComboboxProps) {
   const { t } = useIntegratedI18n();
+  const reduced = useReducedMotion();
   const { colors, tones, radius, space, fontSize, touchTarget } = useTheme();
   const keyboard = useKeyboardOffset();
   const [open, setOpen] = useState(false);
@@ -184,7 +186,7 @@ export function Combobox({
           </Pressable>
         ) : null}
       </View>
-      <Modal visible={open} transparent animationType="slide" onRequestClose={close}>
+      <Modal visible={open} transparent animationType={reduced ? "none" : "slide"} onRequestClose={close}>
         <View style={{ flex: 1, justifyContent: "flex-end", backgroundColor: colors.overlay }}>
           <Pressable
             accessibilityRole="button"
@@ -218,7 +220,8 @@ export function Combobox({
               </View>
             ) : null}
             <FlatList
-              data={rows}
+              // An error replaces the options: stale cached rows must not stay selectable.
+              data={info ? [] : rows}
               keyExtractor={(row) => row.key}
               extraData={value}
               keyboardShouldPersistTaps="handled"
@@ -254,8 +257,8 @@ export function Combobox({
                   <Pressable
                     accessibilityRole="radio"
                     accessibilityLabel={option.label}
-                    accessibilityState={{ selected: isSelected, disabled: Boolean(option.disabled) }}
-                    disabled={option.disabled}
+                    accessibilityState={{ checked: isSelected, disabled: Boolean(option.disabled) || inactive }}
+                    disabled={option.disabled || inactive}
                     onPress={() => {
                       onChange(option.value);
                       close();

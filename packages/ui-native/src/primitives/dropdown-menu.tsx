@@ -15,11 +15,11 @@ import { TextNode } from "./textNode";
 
 /** Root of a menu: holds the open state (`open`/`onOpenChange`, or `defaultOpen`). */
 export function DropdownMenu(props: OverlayRootProps) {
-  return <OverlayRoot {...props} />;
+  return <OverlayRoot family="menu" {...props} />;
 }
 
 export function DropdownMenuTrigger(props: OverlayActionProps) {
-  return <OverlayAction {...props} action={({ open, setOpen }) => setOpen(!open)} />;
+  return <OverlayAction family="menu" {...props} action={({ open, setOpen }) => setOpen(!open)} />;
 }
 
 /** Web compatibility: the menu always renders in its own modal layer. */
@@ -27,7 +27,7 @@ export function DropdownMenuPortal({ children }: { children?: ReactNode }) {
   return <>{children}</>;
 }
 
-export interface DropdownMenuContentProps extends Omit<SheetContentProps, "showCloseButton" | "side"> {
+export interface DropdownMenuContentProps extends Omit<SheetContentProps, "showCloseButton" | "side" | "family"> {
   /** Accepted for web compatibility; the list always fills the bottom sheet. */
   align?: "start" | "center" | "end";
   side?: "top" | "bottom" | "left" | "right";
@@ -44,7 +44,7 @@ export function DropdownMenuContent({
   ...rest
 }: DropdownMenuContentProps) {
   return (
-    <SheetContent accessibilityRole="menu" {...rest} side={side} testID={testID} showCloseButton={false}>
+    <SheetContent accessibilityRole="menu" {...rest} family="menu" side={side} testID={testID} showCloseButton={false}>
       <SheetBody>{children}</SheetBody>
     </SheetContent>
   );
@@ -68,7 +68,7 @@ function createSelectEvent(): MenuSelectEvent & { defaultPrevented: boolean } {
 
 /** Runs `onSelect`, then closes the menu unless the handler prevented it. */
 function useSelect(onSelect?: (event: MenuSelectEvent) => void): () => void {
-  const { setOpen } = useOverlay();
+  const { setOpen } = useOverlay("menu");
   return () => {
     const event = createSelectEvent();
     onSelect?.(event);

@@ -136,10 +136,11 @@ export interface AccordionTriggerProps extends Omit<PressableProps, "children" |
   style?: StyleProp<ViewStyle>;
 }
 
-export function AccordionTrigger({ children, description, icon, meta, style, onPress, ...props }: AccordionTriggerProps) {
+export function AccordionTrigger({ children, description, icon, meta, style, onPress, disabled: ownDisabled, ...props }: AccordionTriggerProps) {
   const { colors, space, fontSize, touchTarget } = useTheme();
   const accordion = useAccordion();
-  const { value, open, disabled } = useItem();
+  const { value, open, disabled: itemDisabled } = useItem();
+  const disabled = itemDisabled || Boolean(ownDisabled);
   return (
     <Pressable
       accessibilityRole="button"

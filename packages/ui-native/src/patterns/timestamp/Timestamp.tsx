@@ -56,7 +56,12 @@ export function Timestamp({
   const date = useMemo(() => toDate(value), [value]);
   const valid = !Number.isNaN(date.getTime());
   const relative = format === "relative";
-  const [now, setNow] = useState(() => new Date());
+  // The reference time restarts when the value or format changes, also while not `live`.
+  const clockKey = `${date.getTime()}|${format}`;
+  const [clock, setClock] = useState(() => ({ key: clockKey, now: new Date() }));
+  if (clock.key !== clockKey) setClock({ key: clockKey, now: new Date() });
+  const now = clock.key === clockKey ? clock.now : new Date();
+  const setNow = (current: Date): void => setClock((previous) => ({ ...previous, now: current }));
 
   useEffect(() => {
     if (!relative || !valid || !live) return;

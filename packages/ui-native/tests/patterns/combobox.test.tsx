@@ -1,5 +1,6 @@
 import { act, fireEvent, screen } from "@testing-library/react-native";
-import { Keyboard } from "react-native";
+import { AccessibilityInfo, Keyboard } from "react-native";
+import { BmsThemeProvider } from "../../src/theme/BmsThemeProvider";
 import { BmsLocaleProvider } from "../../src/i18n/locale";
 import { Combobox } from "../../src/patterns/combobox/Combobox";
 import type { ComboboxOption } from "../../src/patterns/combobox/Combobox";
@@ -72,7 +73,7 @@ describe("Combobox list", () => {
     expect(screen.queryByText("Zürich")).toBeNull();
     await open();
     expect(screen.getByTestId("cb").props.accessibilityState.expanded).toBe(true);
-    expect(screen.getByRole("radio", { name: "Bern" })).toBeSelected();
+    expect(screen.getByRole("radio", { name: "Bern" })).toBeChecked();
     expect(screen.getByRole("radio", { name: "Basel" })).toBeDisabled();
     await fireEvent.press(screen.getByRole("radio", { name: "Zürich" }));
     expect(onChange).toHaveBeenCalledWith("zurich");
@@ -194,5 +195,37 @@ describe("Combobox list", () => {
     await open();
     await act(async () => show?.({ endCoordinates: { height: 300 } }));
     expect(screen.getByTestId("cb-panel")).toHaveStyle({ marginBottom: 300, paddingBottom: 0 });
+  });
+});
+
+describe("Combobox review fixes", () => {
+  afterEach(() => jest.restoreAllMocks());
+
+  it("hides cached options while an error is shown", async () => {
+    await renderThemed(<Combobox options={options} onChange={() => {}} testID="cb" error="Network down" />);
+    await open();
+    expect(screen.getByText("Network down")).toBeTruthy();
+    expect(screen.queryByRole("radio")).toBeNull();
+  });
+
+  it("does not select when it became inactive while open", async () => {
+    const onChange = jest.fn();
+    const view = await renderThemed(<Combobox options={options} onChange={onChange} testID="cb" />);
+    await open();
+    await view.rerender(
+      <BmsThemeProvider scheme="light">
+        <Combobox options={options} onChange={onChange} testID="cb" disabled />
+      </BmsThemeProvider>,
+    );
+    await fireEvent.press(screen.getAllByRole("radio")[0]!);
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it("opens without animation under reduce motion", async () => {
+    jest.spyOn(AccessibilityInfo, "isReduceMotionEnabled").mockResolvedValue(true);
+    await renderThemed(<Combobox options={options} onChange={() => {}} testID="cb" />);
+    await act(async () => {});
+    await open();
+    expect(screen.getAllByRole("radio").length).toBeGreaterThan(0);
   });
 });

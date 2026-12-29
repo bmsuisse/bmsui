@@ -1,5 +1,5 @@
 import { fireEvent, screen } from "@testing-library/react-native";
-import { Text } from "react-native";
+import { Text, Text as RNText } from "react-native";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger, useCollapsible } from "../../src/primitives/collapsible";
 import type { CollapsibleProps } from "../../src/primitives/collapsible";
 import { renderThemed } from "../utils";
@@ -68,5 +68,20 @@ describe("Collapsible", () => {
     const spy = jest.spyOn(console, "error").mockImplementation(() => {});
     await expect(renderThemed(<Probe />)).rejects.toThrow("inside <Collapsible>");
     spy.mockRestore();
+  });
+});
+
+describe("own disabled on the trigger", () => {
+  it("keeps an individually disabled trigger disabled inside an enabled Collapsible", async () => {
+    await renderThemed(
+      <Collapsible>
+        <CollapsibleTrigger disabled>Toggle</CollapsibleTrigger>
+        <CollapsibleContent>
+          <RNText>body</RNText>
+        </CollapsibleContent>
+      </Collapsible>,
+    );
+    await fireEvent.press(screen.getByRole("button", { name: "Toggle" }));
+    expect(screen.queryByText("body")).toBeNull();
   });
 });

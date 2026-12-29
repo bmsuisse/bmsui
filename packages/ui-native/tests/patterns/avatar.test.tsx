@@ -134,3 +134,19 @@ describe("AvatarGroup", () => {
     expect(defaultAvatarGroupLabels.more(2)).toBe("2 more");
   });
 });
+
+describe("Avatar source reset", () => {
+  it("tries a failed URL again after the src was cleared and restored", async () => {
+    const themed = (src?: string) => (
+      <BmsThemeProvider scheme="light">
+        <Avatar name="Anna Muster" src={src} />
+      </BmsThemeProvider>
+    );
+    const view = await renderThemed(<Avatar name="Anna Muster" src="https://x/a.png" />);
+    await fireEvent(screen.getByTestId("avatar-image"), "error");
+    expect(screen.queryByTestId("avatar-image")).toBeNull();
+    await view.rerender(themed(undefined));
+    await view.rerender(themed("https://x/a.png"));
+    expect(screen.getByTestId("avatar-image")).toBeTruthy();
+  });
+});

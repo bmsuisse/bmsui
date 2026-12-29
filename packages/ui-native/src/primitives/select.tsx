@@ -3,6 +3,7 @@ import type { ReactElement, ReactNode } from "react";
 import { Modal, Pressable, ScrollView, View } from "react-native";
 import type { PressableProps, StyleProp, TextProps, ViewProps, ViewStyle } from "react-native";
 import { useControllable } from "../hooks/useControllable";
+import { useReducedMotion } from "../hooks/useReducedMotion";
 import { useIntegratedI18n } from "../i18n/locale";
 import { useTheme } from "../theme/BmsThemeProvider";
 import { Text } from "./text";
@@ -111,17 +112,18 @@ export interface SelectTriggerProps extends Omit<PressableProps, "style" | "chil
 }
 
 /** The pressable that opens the list; put a `SelectValue` inside. */
-export function SelectTrigger({ size = "default", children, style, onPress, ...props }: SelectTriggerProps) {
+export function SelectTrigger({ size = "default", children, style, onPress, disabled: ownDisabled, ...props }: SelectTriggerProps) {
   const { colors, radius, space, fontSize, touchTarget } = useTheme();
   const select = useSelect();
+  const disabled = select.disabled || Boolean(ownDisabled);
   return (
     <Pressable
       accessibilityRole="combobox"
       accessibilityLabel={select.accessibilityLabel}
       accessibilityHint={select.accessibilityHint}
       {...props}
-      accessibilityState={{ expanded: select.open, disabled: select.disabled }}
-      disabled={select.disabled}
+      accessibilityState={{ expanded: select.open, disabled }}
+      disabled={disabled}
       onPress={(event) => {
         select.setOpen(true);
         onPress?.(event);
@@ -183,9 +185,10 @@ export function SelectContent({ bottomInset = 0, children, style, testID = "sele
   const { colors, radius, space, fontSize, touchTarget } = useTheme();
   const { t } = useIntegratedI18n();
   const { open, setOpen } = useSelect();
+  const reduced = useReducedMotion();
   const close = () => setOpen(false);
   return (
-    <Modal testID={`${testID}-modal`} visible={open} transparent animationType="slide" onRequestClose={close}>
+    <Modal testID={`${testID}-modal`} visible={open} transparent animationType={reduced ? "none" : "slide"} onRequestClose={close}>
       <View style={{ flex: 1, justifyContent: "flex-end", backgroundColor: colors.overlay }}>
         <Pressable
           testID={`${testID}-backdrop`}
@@ -243,7 +246,7 @@ export interface SelectItemProps extends Omit<PressableProps, "children" | "styl
 }
 
 /** One option; pressing it selects its `value` and closes the list. */
-export function SelectItem({ value, disabled = false, textValue, children, ...props }: SelectItemProps) {
+export function SelectItem({ value, disabled = false, textValue, children, onPress, ...props }: SelectItemProps) {
   const { colors, space, touchTarget } = useTheme();
   const select = useSelect();
   const selected = select.value === value;
@@ -252,9 +255,12 @@ export function SelectItem({ value, disabled = false, textValue, children, ...pr
       accessibilityRole="radio"
       accessibilityLabel={textValue ?? textOf(children)}
       {...props}
-      accessibilityState={{ selected, disabled }}
+      accessibilityState={{ checked: selected, disabled }}
       disabled={disabled}
-      onPress={() => select.select(value)}
+      onPress={(event) => {
+        onPress?.(event);
+        select.select(value);
+      }}
       style={{
         minHeight: touchTarget,
         paddingHorizontal: space.lg,
