@@ -8,6 +8,7 @@ module.exports = {
   testMatch: ["<rootDir>/tests/**/*.test.{ts,tsx}"],
   setupFilesAfterEnv: ["<rootDir>/tests/setup.ts"],
   testTimeout: 30000,
+  reporters: process.env.GITHUB_ACTIONS ? ["default", "github-actions", "<rootDir>/tests/ciSummaryReporter.cjs"] : ["default"],
   transformIgnorePatterns: [`node_modules/(?!(${RN_STORE})|(${RN})[\\\\/])`],
   collectCoverageFrom: ["src/**/*.{ts,tsx}", "!src/index.ts"],
   coverageThreshold: {
