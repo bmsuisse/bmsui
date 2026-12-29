@@ -80,6 +80,12 @@ export function dismissToast(id?: number | string): void {
   }, TOAST_EXIT_MS);
 }
 
+/** Drops the oldest timed toast; sticky ones (`Infinity`) go only when nothing else can. */
+function makeRoom(active: ToastItem[]): void {
+  const victim = active.find((t) => t.duration !== Infinity) ?? active[0];
+  if (victim) dismissToast(victim.id);
+}
+
 function show(message: string, options: ToastOptions = {}): number {
   const id = nextId++;
   const tone = options.tone ?? "info";
@@ -97,14 +103,12 @@ function show(message: string, options: ToastOptions = {}): number {
   // A toast still playing its exit transition counts too, so a quick retry doesn't show a second one next to it.
   const same = options.id === undefined ? undefined : toasts.find((t) => t.key === options.id);
   if (same) {
+    // Reviving a toast that is leaving adds it back to the visible ones: make room like for a new toast.
+    if (same.leaving && active.length >= MAX_TOASTS) makeRoom(active);
     emit(toasts.map((t) => (t === same ? item : t)));
     return id;
   }
-  if (active.length >= MAX_TOASTS) {
-    // Make room by dropping the oldest timed toast; sticky ones (`Infinity`) go only when nothing else can.
-    const victim = active.find((t) => t.duration !== Infinity) ?? active[0];
-    if (victim) dismissToast(victim.id);
-  }
+  if (active.length >= MAX_TOASTS) makeRoom(active);
   emit([...toasts, item]);
   return id;
 }

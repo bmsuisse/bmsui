@@ -19,7 +19,7 @@ import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const PACKAGES = ["ui", "datagrid"] as const;
+const PACKAGES = ["ui", "datagrid", "ui-native"] as const;
 
 // typescript is a devDependency of the packages, not of the workspace root.
 const require = createRequire(join(ROOT, "packages/ui/package.json"));

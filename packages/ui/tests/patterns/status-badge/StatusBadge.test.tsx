@@ -82,4 +82,9 @@ describe("StatusBadge", () => {
     expect(badge.className).toContain("max-w-full");
     expect(badge.className).toContain("[overflow-wrap:anywhere]");
   });
+
+  it.each(["constructor", "__proto__", "toString"])("treats the inherited name %s as an unknown, neutral status", (status) => {
+    render(<StatusBadge status={status} label="Odd" />);
+    expect(screen.getByText("Odd").className).toContain("bg-muted");
+  });
 });
