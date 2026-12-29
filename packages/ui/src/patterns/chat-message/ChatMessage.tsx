@@ -113,8 +113,8 @@ export const ChatMessage = /* @__PURE__ */ forwardRef<HTMLElement, ChatMessagePr
         {avatarNode ? <div className="mt-0.5 shrink-0">{avatarNode}</div> : null}
         <div className={cn("flex min-w-0 max-w-full flex-1 flex-col gap-1", user ? "items-end" : "items-start")}>
           {(!user && name) || timeNode ? (
-            <div className="flex items-center gap-2 text-xs text-muted-foreground">
-              {!user && name ? <span className="font-medium text-foreground">{name}</span> : null}
+            <div className="flex min-w-0 max-w-full flex-wrap items-center gap-2 text-xs text-muted-foreground">
+              {!user && name ? <span className="min-w-0 font-medium text-foreground [overflow-wrap:anywhere]">{name}</span> : null}
               {timeNode ? <span className="tabular-nums">{timeNode}</span> : null}
             </div>
           ) : null}

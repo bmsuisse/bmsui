@@ -135,13 +135,13 @@ export function ReasonDialog({
       submitDisabled={!ready}
       className={className}
     >
-      <div className="grid gap-4">
+      <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4">
         <RadioGroup<string | null>
           value={reason}
           onValueChange={setReason}
           disabled={busy}
           aria-label={l.reason}
-          className="flex flex-wrap gap-2"
+          className="flex min-w-0 flex-wrap gap-2"
         >
           {reasons.map((option) => (
             <ReasonPill key={option.value} value={option.value} disabled={option.disabled}>

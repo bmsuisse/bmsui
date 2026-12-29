@@ -21,7 +21,8 @@ export const Single: Story = {
     const [value, setValue] = useState<string | null>(null);
     return (
       <div className="w-64 max-w-full">
-        <Combobox options={options} value={value} onChange={setValue} placeholder="Supplier" />
+        <label htmlFor="story-combobox-single" className="sr-only">Supplier</label>
+        <Combobox id="story-combobox-single" options={options} value={value} onChange={setValue} placeholder="Supplier" />
       </div>
     );
   },
@@ -43,7 +44,9 @@ export const LongLabelsFitContent: Story = {
     const [value, setValue] = useState<string | null>(null);
     return (
       <div className="w-64 max-w-full">
+        <label htmlFor="story-combobox-long" className="sr-only">Template customer</label>
         <Combobox
+          id="story-combobox-long"
           fitContent
           options={[
             { value: "1", label: "100234 Muster Holzbau und Innenausbau Aktiengesellschaft Zweigniederlassung Zuerich-Oerlikon" },

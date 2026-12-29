@@ -342,6 +342,7 @@ export function Combobox(props: ComboboxProps): ReactElement {
   // would just re-walk `visibleOptions` on every keystroke for a value
   // nothing then reads.
   const renderChunks = useMemo(() => (columns ? [] : buildRenderChunks(visibleOptions)), [visibleOptions, columns]);
+  const hasGroupCheckboxes = Boolean(props.multiple) && !columns && renderChunks.some((c) => c.kind === "group");
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
@@ -422,9 +423,9 @@ export function Combobox(props: ComboboxProps): ReactElement {
           <div
             ref={setListEl}
             id={listId}
-            role={hasError ? undefined : "listbox"}
+            role={hasError ? undefined : hasGroupCheckboxes ? "group" : "listbox"}
             aria-label={hasError ? undefined : placeholder}
-            aria-multiselectable={props.multiple && !hasError ? true : undefined}
+            aria-multiselectable={props.multiple && !hasError && !hasGroupCheckboxes ? true : undefined}
             className={cn("max-h-60 overflow-y-auto", !columns && "flex flex-col gap-0.5")}
           >
             {hasError ? (
@@ -450,6 +451,7 @@ export function Combobox(props: ComboboxProps): ReactElement {
                 selected={selectedSet}
                 groupStates={groupStates}
                 listId={listId}
+                listLabel={placeholder}
                 checkbox={Boolean(props.multiple)}
                 groupCheckbox={Boolean(props.multiple)}
                 hoverHighlight={!searchable}

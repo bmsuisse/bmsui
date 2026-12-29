@@ -93,10 +93,10 @@ export function GuidedChoice({
     <form
       aria-labelledby={titleId}
       onSubmit={submit}
-      className={cn("@container/guided-choice grid min-w-0 gap-3 text-sm", className)}
+      className={cn("@container/guided-choice grid min-w-0 grid-cols-[minmax(0,1fr)] gap-3 text-sm", className)}
       {...props}
     >
-      <h3 id={titleId} className="font-semibold [overflow-wrap:anywhere]">
+      <h3 id={titleId} className="min-w-0 font-semibold [overflow-wrap:anywhere]">
         {title}
       </h3>
       {question ? (
@@ -112,7 +112,7 @@ export function GuidedChoice({
           onKeyDown={(event) => {
             if (event.key === "Enter") event.currentTarget.closest("form")?.requestSubmit();
           }}
-          className="grid min-w-0 gap-2 @[40rem]/guided-choice:grid-cols-3"
+          className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-2 @[40rem]/guided-choice:grid-cols-3"
         >
           {options.map((option, index) => (
             <ChoiceCard

@@ -134,14 +134,14 @@ export const ProgressBar = ({
           aria-valuetext={valueText}
           aria-busy={indeterminate || undefined}
           data-state={indeterminate ? "indeterminate" : percent >= 100 ? "complete" : "loading"}
-          className={cn("relative w-full overflow-hidden rounded-[var(--radius-pill,9999px)] bg-foreground/10", HEIGHT[size])}
+          className={cn("relative w-full overflow-hidden rounded-[var(--radius-pill,9999px)] bg-foreground/10 forced-colors:border forced-colors:border-[CanvasText]", HEIGHT[size])}
         >
           {indeterminate ? (
-            <div ref={slider} className={cn("h-full w-2/5 rounded-[var(--radius-pill,9999px)] motion-reduce:opacity-60", FILL[resolvedTone])} />
+            <div ref={slider} className={cn("h-full w-2/5 rounded-[var(--radius-pill,9999px)] forced-colors:bg-[Highlight] motion-reduce:opacity-60", FILL[resolvedTone])} />
           ) : (
             <div
               className={cn(
-                "h-full rounded-[var(--radius-pill,9999px)] transition-[width,background-color] duration-300 ease-out motion-reduce:transition-none",
+                "h-full rounded-[var(--radius-pill,9999px)] transition-[width,background-color] duration-300 ease-out forced-colors:bg-[Highlight] motion-reduce:transition-none",
                 FILL[resolvedTone],
               )}
               style={{ width: `${percent}%` }}
@@ -153,7 +153,7 @@ export const ProgressBar = ({
             aria-hidden="true"
             data-testid="progress-marker"
             // The ring in the page color keeps the line visible where it crosses the fill.
-            className="pointer-events-none absolute -top-0.5 -bottom-0.5 w-0.5 -translate-x-1/2 rounded-full bg-foreground ring-1 ring-background"
+            className="pointer-events-none absolute -top-0.5 -bottom-0.5 w-0.5 -translate-x-1/2 rounded-full bg-foreground ring-1 ring-background forced-colors:bg-[CanvasText]"
             style={{ left: `${markerPercent}%` }}
           />
         ) : null}

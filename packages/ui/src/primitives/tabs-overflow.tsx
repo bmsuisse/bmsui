@@ -133,8 +133,8 @@ export function TabsOverflowMenu({
         disabled={hidden}
         className={buttonClassName}
       >
-        <I18nText k="tabs.more" />
-        <ChevronDownIcon className="size-4" aria-hidden="true" />
+        <span className="min-w-0 truncate"><I18nText k="tabs.more" /></span>
+        <ChevronDownIcon className="size-4 shrink-0" aria-hidden="true" />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
         {items.map((item) => (
@@ -142,7 +142,7 @@ export function TabsOverflowMenu({
             key={item.value}
             data-tab-menu-value={item.value}
             disabled={item.disabled}
-            className="max-w-full min-w-0 break-words [overflow-wrap:anywhere]"
+            className="max-w-full min-w-0 [overflow-wrap:anywhere]"
             onClick={() => onSelect(item.value)}
           >
             {item.content}

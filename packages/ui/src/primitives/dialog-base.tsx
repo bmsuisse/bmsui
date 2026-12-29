@@ -230,7 +230,7 @@ export const DialogTitle = /* @__PURE__ */ forwardRef<HTMLHeadingElement, Compon
     return (
       <DialogPrimitive.Title
         ref={ref}
-        className={cn("min-w-0 break-words text-lg font-semibold [overflow-wrap:anywhere]", className)}
+        className={cn("min-w-0 text-lg font-semibold [overflow-wrap:anywhere]", className)}
         {...props}
         {...slot(asChild, children)}
       />
@@ -245,7 +245,7 @@ export const DialogDescription = /* @__PURE__ */ forwardRef<
     return (
       <DialogPrimitive.Description
       ref={ref}
-      className={cn("min-w-0 break-words text-sm text-muted-foreground [overflow-wrap:anywhere]", className)}
+      className={cn("min-w-0 text-sm text-muted-foreground [overflow-wrap:anywhere]", className)}
       {...props}
       {...slot(asChild, children)}
     />
@@ -331,7 +331,7 @@ export const DialogBody = /* @__PURE__ */ forwardRef<HTMLDivElement, HTMLAttribu
         ref={setRefs}
         data-slot="dialog-body"
         className={cn(
-          "min-h-0 flex-1 overflow-y-auto px-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-1 empty:pb-3 empty:pt-0 [&:empty:has(+[data-slot=dialog-footer])]:hidden [&:has(+[data-slot=dialog-footer])]:pb-1",
+          "min-h-0 min-w-0 flex-1 overflow-y-auto px-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-1 [overflow-wrap:anywhere] empty:pb-3 empty:pt-0 [&:empty:has(+[data-slot=dialog-footer])]:hidden [&:has(+[data-slot=dialog-footer])]:pb-1",
           className,
         )}
         {...props}

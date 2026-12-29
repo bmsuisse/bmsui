@@ -39,9 +39,9 @@ function KpiProgress({
   className?: string;
 }): ReactElement {
   return (
-    <div className={cn("flex items-center gap-2", className)}>
-      <ProgressBar value={progress} size="sm" tone={PROGRESS_TONE[tone]} aria-label={ariaLabel} className="flex-1" />
-      {label ? <span className="shrink-0 text-[11px] font-semibold text-muted-foreground tabular-nums">{label}</span> : null}
+    <div className={cn("flex min-w-0 items-center gap-2", className)}>
+      <ProgressBar value={progress} size="sm" tone={PROGRESS_TONE[tone]} aria-label={ariaLabel} className="min-w-4 flex-1" />
+      {label ? <span className="min-w-0 max-w-full truncate text-[0.6875rem] font-semibold text-muted-foreground tabular-nums">{label}</span> : null}
     </div>
   );
 }
@@ -158,7 +158,7 @@ export function DonutChart({
       {(centerValue || centerLabel) && (
         <div className="absolute inset-0 flex flex-col items-center justify-center">
           {centerValue && <span className="text-base font-[weight:var(--kpi-value-weight,900)] tracking-tight text-foreground tabular-nums">{centerValue}</span>}
-          {centerLabel && <span className="text-[9px] font-medium text-muted-foreground uppercase">{centerLabel}</span>}
+          {centerLabel && <span className="text-[0.5625rem] font-medium text-muted-foreground uppercase">{centerLabel}</span>}
         </div>
       )}
     </div>
@@ -285,7 +285,7 @@ export const KpiCard = /* @__PURE__ */ memo(function KpiCard({
           hero && "col-span-2 flex-1 lg:col-span-1 lg:max-w-[340px] lg:min-w-[260px]",
         )}
       >
-        <p className="text-[11px] font-bold tracking-[0.14em] text-muted-foreground uppercase">{label}</p>
+        <p className="text-[0.6875rem] font-bold tracking-[0.14em] text-muted-foreground uppercase">{label}</p>
         <p className="flex items-center gap-1.5 text-xl font-bold text-muted-foreground">
           —
           <ExclamationTriangleIcon className="h-4 w-4 text-destructive" aria-hidden="true" />
@@ -314,10 +314,10 @@ export const KpiCard = /* @__PURE__ */ memo(function KpiCard({
           boxShadow: `0 2px 10px color-mix(in oklch, ${background ?? "var(--color-primary)"} 18%, transparent)`,
         }}
       >
-        <div className="relative flex items-start justify-between">
-          <p className="text-[11px] font-bold tracking-[0.14em] text-white uppercase">{label}</p>
+        <div className="relative flex items-start justify-between gap-2">
+          <p className="min-w-0 text-[0.6875rem] font-bold tracking-[0.14em] text-white uppercase">{label}</p>
           {Icon && (
-            <div className="flex h-6 w-6 items-center justify-center rounded-lg bg-white/15 ring-1 ring-white/20">
+            <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-white/15 ring-1 ring-white/20">
               <Icon className="h-3 w-3 text-white/90" aria-hidden="true" />
             </div>
           )}
@@ -327,7 +327,7 @@ export const KpiCard = /* @__PURE__ */ memo(function KpiCard({
           {loading ? (
             <div className="h-6 w-28 animate-pulse rounded-lg bg-white/15" />
           ) : (
-            <p className="min-w-0 break-words text-xl leading-tight font-black tracking-tight text-white tabular-nums sm:text-2xl md:text-[22px]">
+            <p className="min-w-0 text-xl leading-tight font-black tracking-tight text-white tabular-nums [overflow-wrap:anywhere] sm:text-2xl md:text-[1.375rem]">
               {value ?? "—"}
             </p>
           )}
@@ -338,27 +338,27 @@ export const KpiCard = /* @__PURE__ */ memo(function KpiCard({
             {badge && (
               <span
                 className={cn(
-                  "inline-flex items-center gap-1 rounded-[var(--radius-pill,9999px)] px-2.5 py-0.5 text-[11px] font-bold tabular-nums ring-1",
+                  "inline-flex items-center gap-1 rounded-[var(--radius-pill,9999px)] px-2.5 py-0.5 text-[0.6875rem] font-bold tabular-nums ring-1",
                   badge.positive ? "bg-black/10 text-white ring-white/40" : "bg-black/25 text-white ring-white/15",
                 )}
               >
                 {badge.text}
               </span>
             )}
-            {badgeLabel && <span className="text-[11px] text-white">{badgeLabel}</span>}
+            {badgeLabel && <span className="text-[0.6875rem] text-white">{badgeLabel}</span>}
           </div>
         )}
 
         {sub && !loading && (
-          <p className="relative -mt-1 text-[11px] font-medium text-white tabular-nums">{sub}</p>
+          <p className="relative -mt-1 text-[0.6875rem] font-medium text-white tabular-nums">{sub}</p>
         )}
 
         {progress != null && !loading && (
-          <div className="relative flex items-center gap-1.5">
-            <div className="h-1 flex-1 overflow-hidden rounded-[var(--radius-pill,9999px)] bg-white/20">
+          <div className="relative flex min-w-0 items-center gap-1.5">
+            <div className="h-1 min-w-4 flex-1 overflow-hidden rounded-[var(--radius-pill,9999px)] bg-white/20">
               <div className="h-1 rounded-[var(--radius-pill,9999px)] bg-white/85" style={{ width: `${Math.min(100, Math.max(0, progress))}%` }} />
             </div>
-            {progressLabel && <span className="shrink-0 text-[11px] font-semibold text-white tabular-nums">{progressLabel}</span>}
+            {progressLabel && <span className="min-w-0 max-w-full truncate text-[0.6875rem] font-semibold text-white tabular-nums">{progressLabel}</span>}
           </div>
         )}
 
@@ -406,7 +406,7 @@ export const KpiCard = /* @__PURE__ */ memo(function KpiCard({
         )}
       >
         <div className={cn(rowBetween, layout === "inline" && "order-2 min-w-0 flex-1")}>
-          <p className="min-w-0 text-[11px] font-[weight:var(--kpi-label-weight,700)] tracking-[var(--kpi-label-tracking,0.12em)] text-muted-foreground [text-transform:var(--kpi-label-transform,uppercase)]">{label}</p>
+          <p className="min-w-0 text-[0.6875rem] font-[weight:var(--kpi-label-weight,700)] tracking-[var(--kpi-label-tracking,0.12em)] text-muted-foreground [text-transform:var(--kpi-label-transform,uppercase)]">{label}</p>
           {iconSlot}
         </div>
 
@@ -417,7 +417,7 @@ export const KpiCard = /* @__PURE__ */ memo(function KpiCard({
             <>
               <p
                 className={cn(
-                  "min-w-0 max-w-full animate-in truncate text-[20px] leading-none font-[weight:var(--kpi-value-weight,900)] tracking-tight duration-200 fade-in-0 tabular-nums motion-reduce:animate-none md:[font-size:var(--kpi-value-size,16px)]",
+                  "min-w-0 max-w-full animate-in truncate text-[1.25rem] leading-none font-[weight:var(--kpi-value-weight,900)] tracking-tight duration-200 fade-in-0 tabular-nums motion-reduce:animate-none md:[font-size:var(--kpi-value-size,1rem)]",
                   value == null || valueTone === "default" ? "text-foreground" : TONE_TEXT[valueTone],
                 )}
               >
@@ -426,7 +426,7 @@ export const KpiCard = /* @__PURE__ */ memo(function KpiCard({
               {badge && (
                 <span
                   className={cn(
-                    "shrink-0 animate-in rounded-md px-1.5 py-0.5 text-[11px] font-bold duration-200 fade-in-0 tabular-nums motion-reduce:animate-none",
+                    "shrink-0 animate-in rounded-md px-1.5 py-0.5 text-[0.6875rem] font-bold duration-200 fade-in-0 tabular-nums motion-reduce:animate-none",
                     badge.positive
                       ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400"
                       : "bg-muted text-muted-foreground",
@@ -444,7 +444,7 @@ export const KpiCard = /* @__PURE__ */ memo(function KpiCard({
             {sub && (
               <p
                 className={cn(
-                  "text-[11px]",
+                  "text-[0.6875rem]",
                   subTone === "default" ? "text-muted-foreground" : cn("font-semibold", TONE_TEXT[subTone]),
                 )}
               >
@@ -478,7 +478,7 @@ export const KpiCard = /* @__PURE__ */ memo(function KpiCard({
       )}
     >
         <div className={rowBetween}>
-          <p className="min-w-0 text-[11px] font-[weight:var(--kpi-label-weight,700)] tracking-[var(--kpi-label-tracking,0.12em)] text-muted-foreground [text-transform:var(--kpi-label-transform,uppercase)]">{label}</p>
+          <p className="min-w-0 text-[0.6875rem] font-[weight:var(--kpi-label-weight,700)] tracking-[var(--kpi-label-tracking,0.12em)] text-muted-foreground [text-transform:var(--kpi-label-transform,uppercase)]">{label}</p>
           {Icon && (
             <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-xl bg-primary/8 dark:bg-ring/15 text-primary dark:text-ring">
               <Icon className="h-3.5 w-3.5" aria-hidden="true" />
@@ -500,7 +500,7 @@ export const KpiCard = /* @__PURE__ */ memo(function KpiCard({
             <DonutChart data={segments} centerValue={centerValue ?? String(total)} />
             <ul className="flex min-w-0 flex-1 flex-col gap-1.5">
               {segments.map((segment, i) => (
-                <li key={segment.label} className="flex items-center gap-2 text-[12px]">
+                <li key={segment.label} className="flex items-center gap-2 text-[0.75rem]">
                   <span
                     className="h-2 w-2 shrink-0 rounded-full"
                     style={{ backgroundColor: segment.color ?? DONUT_COLORS[i % DONUT_COLORS.length] }}
@@ -518,7 +518,7 @@ export const KpiCard = /* @__PURE__ */ memo(function KpiCard({
           <span className="mt-3 block text-2xl font-black text-muted-foreground/40">—</span>
         )}
 
-        {sub && !loading && <p className="mt-2.5 text-[11px] text-muted-foreground tabular-nums">{sub}</p>}
+        {sub && !loading && <p className="mt-2.5 text-[0.6875rem] text-muted-foreground tabular-nums">{sub}</p>}
       </div>
     );
   }
@@ -547,7 +547,7 @@ export const KpiCard = /* @__PURE__ */ memo(function KpiCard({
       )}
     >
       <div className={rowBetween}>
-        <p className="min-w-0 text-[11px] font-[weight:var(--kpi-label-weight,700)] tracking-[var(--kpi-label-tracking,0.12em)] text-muted-foreground [text-transform:var(--kpi-label-transform,uppercase)]">{label}</p>
+        <p className="min-w-0 text-[0.6875rem] font-[weight:var(--kpi-label-weight,700)] tracking-[var(--kpi-label-tracking,0.12em)] text-muted-foreground [text-transform:var(--kpi-label-transform,uppercase)]">{label}</p>
         {Icon && (
           <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-xl bg-primary/8 dark:bg-ring/15 text-primary dark:text-ring">
             <Icon className="h-3.5 w-3.5" aria-hidden="true" />
@@ -571,7 +571,7 @@ export const KpiCard = /* @__PURE__ */ memo(function KpiCard({
             {suffix && <span className="text-sm text-muted-foreground"> {suffix}</span>}
           </span>
         )}
-        {sub && !loading && <p className="mt-0.5 text-[11px] text-muted-foreground tabular-nums">{sub}</p>}
+        {sub && !loading && <p className="mt-0.5 text-[0.6875rem] text-muted-foreground tabular-nums">{sub}</p>}
       </div>
 
       {(badge || badgeLabel || sparkline) && !loading && (
@@ -580,7 +580,7 @@ export const KpiCard = /* @__PURE__ */ memo(function KpiCard({
             {badge && (
               <span
                 className={cn(
-                  "rounded-md px-1.5 py-0.5 text-[11px] font-semibold tabular-nums",
+                  "rounded-md px-1.5 py-0.5 text-[0.6875rem] font-semibold tabular-nums",
                   badge.positive
                     ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400"
                     : "bg-muted text-muted-foreground",
@@ -589,7 +589,7 @@ export const KpiCard = /* @__PURE__ */ memo(function KpiCard({
                 {badge.text}
               </span>
             )}
-            {badgeLabel && <span className="text-[11px] text-muted-foreground">{badgeLabel}</span>}
+            {badgeLabel && <span className="text-[0.6875rem] text-muted-foreground">{badgeLabel}</span>}
           </div>
           {sparkline && <Sparkline data={sparkline} color={sparklineColor} />}
         </div>

@@ -124,4 +124,28 @@ describe("Stepper", () => {
     expect(screen.getByTestId("step-1").querySelectorAll("span")).toHaveLength(1);
     expect(screen.getByText("later")).toBeInTheDocument();
   });
+
+  it("never calls scrollIntoView on mount (scrolls only its own horizontal container)", () => {
+    const scrollIntoView = vi.fn();
+    const original = Element.prototype.scrollIntoView;
+    Element.prototype.scrollIntoView = scrollIntoView;
+    try {
+      render(<Stepper step={3} maxStep={4} onNavigate={() => {}} steps={steps} />);
+      expect(scrollIntoView).not.toHaveBeenCalled();
+    } finally {
+      Element.prototype.scrollIntoView = original;
+    }
+  });
+
+  it("includes forced-colors border/background classes on step circles and connectors", () => {
+    render(<Stepper step={2} maxStep={3} onNavigate={() => {}} steps={steps} />);
+    const doneCircle = screen.getByTestId("step-1").firstElementChild!;
+    const activeCircle = screen.getByTestId("step-2").firstElementChild!;
+    const upcomingCircle = screen.getByTestId("step-3").firstElementChild!;
+    expect(doneCircle.className).toContain("forced-colors:border-[CanvasText]");
+    expect(activeCircle.className).toContain("forced-colors:border-[Highlight]");
+    expect(upcomingCircle.className).toContain("forced-colors:border-[GrayText]");
+    const connector = screen.getByTestId("step-1").nextElementSibling!;
+    expect(connector.className).toContain("forced-colors:bg-[Highlight]");
+  });
 });

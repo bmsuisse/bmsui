@@ -10,13 +10,13 @@ import { beforeAll, describe, expect, it } from "vitest";
  * Sizes are minified esbuild bundles including React (about 8 KB) and tailwind-merge 3 (about 30 KB).
  */
 const BUDGET_BYTES: Record<string, number> = {
-  Button: 60_000,
-  Badge: 42_500,
-  Input: 52_000,
-  Table: 51_500,
-  Tabs: 60_000,
-  Avatar: 54_500,
-  cn: 39_000,
+  Button: 55_000,
+  Badge: 40_000,
+  Input: 48_000,
+  Table: 48_000,
+  Tabs: 56_000,
+  Avatar: 51_000,
+  cn: 36_000,
 };
 
 const SKIP_EXIT_CODE = 3;

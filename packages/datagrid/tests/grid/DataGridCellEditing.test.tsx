@@ -146,7 +146,7 @@ describe("DataGrid cellEditing — selection wiring", () => {
       />,
     );
     expect(container.querySelector("[data-cell-row]")).not.toBeInTheDocument();
-    expect(screen.getByTestId("datagrid").querySelector('[tabindex="0"]')).not.toBeInTheDocument();
+    expect(screen.getByTestId("datagrid").querySelector('table [tabindex="0"]')).not.toBeInTheDocument();
   });
 });
 

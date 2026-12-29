@@ -25,6 +25,7 @@ export const Empty: Story = { args: { value: [] } };
 export const Grouped: Story = {
   args: {
     value: [],
+    placeholder: "Add a person...",
     groupLabels: { "team-a": "Team A", "team-b": "Team B" },
     options: [
       { value: "alice", label: "Alice", group: "team-a" },

@@ -10,7 +10,6 @@ import {
   SplitPane,
   SplitPanePanel,
   StatusBadge,
-  Table,
   TableBody,
   TableCell,
   TableHead,
@@ -68,6 +67,7 @@ export function PageHeaderDemo(): ReactElement {
         <PageHeader
           breadcrumbs={
             <Breadcrumbs
+              labels={{ nav: "Customer breadcrumb" }}
               items={[
                 { label: "Home", href: "#", icon: HomeIcon },
                 { label: "Customers", href: "#" },
@@ -127,6 +127,7 @@ export function PageHeaderDemo(): ReactElement {
       </div>
       <Breadcrumbs
         data-testid="demo-breadcrumbs-short"
+        labels={{ nav: "Settings breadcrumb" }}
         items={[{ label: "Settings", href: "#" }, { label: "Users", href: "#" }, { label: "Jane Doe" }]}
       />
     </div>
@@ -185,6 +186,7 @@ export function TablePageDemo(): ReactElement {
         meta={<TableResultCount shown={rows.length === ROWS.length ? 312 : rows.length} total={312} />}
         footer={
           <Pagination
+            labels={{ nav: "Offers pagination" }}
             page={page}
             onPageChange={setPage}
             totalItems={312}
@@ -197,7 +199,7 @@ export function TablePageDemo(): ReactElement {
           />
         }
       >
-        <Table>
+        <table className="w-full caption-bottom text-sm">
           <TableHeader>
             <TableRow className="border-border hover:bg-transparent [&>th]:h-9 [&>th]:text-xs [&>th]:text-muted-foreground">
               <TableHead>Offer</TableHead>
@@ -220,7 +222,7 @@ export function TablePageDemo(): ReactElement {
               </TableRow>
             ))}
           </TableBody>
-        </Table>
+        </table>
       </TablePage>
     </div>
   );
@@ -232,9 +234,9 @@ export function PaginationDemo(): ReactElement {
   const [c, setC] = useState(3);
   return (
     <div data-testid="demo-pagination" className="flex w-full flex-col gap-5">
-      <Pagination page={a} onPageChange={setA} pageCount={5} />
-      <Pagination page={b} onPageChange={setB} totalItems={312} pageSize={25} />
-      <Pagination page={c} onPageChange={setC} totalItems={312} pageSize={25} compact />
+      <Pagination labels={{ nav: "Page count pagination" }} page={a} onPageChange={setA} pageCount={5} />
+      <Pagination labels={{ nav: "Total items pagination" }} page={b} onPageChange={setB} totalItems={312} pageSize={25} />
+      <Pagination labels={{ nav: "Compact pagination" }} page={c} onPageChange={setC} totalItems={312} pageSize={25} compact />
     </div>
   );
 }

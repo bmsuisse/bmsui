@@ -21,9 +21,55 @@
  *     which always excludes the row — including for negated comparisons
  *     like `<> `/`NOT IN`/`NOT LIKE`, which is easy to get backwards.
  */
-import { parseISO } from "date-fns";
 import type { CompositeFilterDescriptor, FilterDescriptor } from "./types";
 import { fieldKey, isCompositeFilterDescriptor } from "./types";
+
+const ISO_DATE_RE =
+  /^(\d{4})(?:-(0[1-9]|1[0-2])(?:-(0[1-9]|[12]\d|3[01]))?|(0[1-9]|1[0-2])(0[1-9]|[12]\d|3[01])?)(?:[T ](\d{2}):?(\d{2})(?::?(\d{2})(?:[.,](\d+))?)?(Z|([+-])(\d{2})(?::?(\d{2}))?)?)?$/i;
+
+/**
+ * Minimal strict ISO 8601 parser matching the subset of `date-fns/parseISO`
+ * semantics needed here: date-only and timezone-less datetimes resolve in
+ * *local* time, while `Z` or `±HH(:mm)` offsets resolve in UTC. Returns `null`
+ * for malformed strings or calendar rollovers (e.g. `2024-02-30`).
+ */
+function parseIsoDateMs(value: string): number | null {
+  const m = ISO_DATE_RE.exec(value);
+  if (!m) return null;
+  const year = Number(m[1]);
+  const month = Number(m[2] ?? m[4]);
+  const day = m[3] || m[5] ? Number(m[3] ?? m[5]) : 1;
+  const check = new Date(0);
+  check.setUTCFullYear(year, month - 1, day);
+  if (check.getUTCFullYear() !== year || check.getUTCMonth() !== month - 1 || check.getUTCDate() !== day) {
+    return null;
+  }
+  const hasTime = m[6] !== undefined;
+  const hour = hasTime ? Number(m[6]) : 0;
+  const minute = hasTime ? Number(m[7]) : 0;
+  const second = m[8] ? Number(m[8]) : 0;
+  const ms = m[9] ? Number(m[9].slice(0, 3).padEnd(3, "0")) : 0;
+  if (hour === 24 ? minute !== 0 || second !== 0 || ms !== 0 : hour > 24 || minute > 59 || second > 59) {
+    return null;
+  }
+  if (m[10]) {
+    let offsetMs = 0;
+    if (m[11]) {
+      const oh = Number(m[12]);
+      const om = m[13] ? Number(m[13]) : 0;
+      if (oh > 23 || om > 59) return null;
+      offsetMs = (m[11] === "+" ? 1 : -1) * (oh * 60 + om) * 60_000;
+    }
+    const utc = new Date(0);
+    utc.setUTCFullYear(year, month - 1, day);
+    utc.setUTCHours(hour, minute, second, ms);
+    return utc.getTime() - offsetMs;
+  }
+  const local = new Date(0);
+  local.setFullYear(year, month - 1, day);
+  local.setHours(hour, minute, second, ms);
+  return Number.isNaN(local.getTime()) ? null : local.getTime();
+}
 
 /**
  * Resolves a (possibly pre-qualified/nested) field path against a row.
@@ -74,10 +120,7 @@ function isEmptyValue(value: unknown): boolean {
 function toEpochMs(value: unknown): number | null {
   if (value instanceof Date) return Number.isNaN(value.getTime()) ? null : value.getTime();
   if (typeof value === "number") return value;
-  if (typeof value === "string") {
-    const parsed = parseISO(value);
-    return Number.isNaN(parsed.getTime()) ? null : parsed.getTime();
-  }
+  if (typeof value === "string") return parseIsoDateMs(value);
   return null;
 }
 

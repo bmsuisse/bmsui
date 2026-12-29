@@ -44,9 +44,9 @@ import { useTreeState } from "./useTreeState";
 const HEAD_LINE = "shadow-[inset_0_-1px_0_0_var(--grid-header-border,var(--border))]";
 const FOOT_LINE = "shadow-[inset_0_1px_0_0_var(--grid-header-border,var(--border))]";
 
-const EMPTY_SELECTED_IDS: ReadonlySet<string> = new Set();
+const EMPTY_SELECTED_IDS: ReadonlySet<string> = /* @__PURE__ */ new Set();
 const UNCHECKED_STATE: RowSelectionState = { checked: false, indeterminate: false };
-const NO_IDS: ReadonlySet<string> = new Set();
+const NO_IDS: ReadonlySet<string> = /* @__PURE__ */ new Set();
 
 function sortDirToAriaSort(dir: "asc" | "desc" | undefined): "ascending" | "descending" | "none" {
   if (dir === "asc") return "ascending";
@@ -533,7 +533,9 @@ export function TreeDataGrid<TRow>({
         rowSpan={rowSpan}
         className={cn(`sticky top-0 z-20 ${GRID_HEADER_BG}`, HEAD_LINE, cellPad)}
         aria-label={t("grid.rowActions")}
-      />
+      >
+        <span className="sr-only">{t("grid.rowActions")}</span>
+      </th>
     );
   }
 

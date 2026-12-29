@@ -425,13 +425,15 @@ export function TagCombobox({
           <p role="status" className="py-2 text-center text-sm text-muted-foreground">
             {emptyMessage}
           </p>
-        ) : (
+        ) : (() => {
+          const hasGroupCheckboxes = !columns && renderChunks.some((c) => c.kind === "group");
+          return (
           <div
             ref={setListEl}
             id={listId}
-            role="listbox"
+            role={hasGroupCheckboxes ? "group" : "listbox"}
             aria-label={placeholder}
-            aria-multiselectable={true}
+            aria-multiselectable={!hasGroupCheckboxes || undefined}
             className={cn(
               "max-h-[min(15rem,calc(var(--available-height,15rem)-1.5rem))] overflow-y-auto",
               !columns && "flex flex-col gap-0.5",
@@ -454,6 +456,7 @@ export function TagCombobox({
                 selected={selectedSet}
                 groupStates={groupStates}
                 listId={listId}
+                listLabel={placeholder}
                 checkbox
                 groupCheckbox
                 hoverHighlight={false}
@@ -467,7 +470,8 @@ export function TagCombobox({
               />
             )}
           </div>
-        )}
+          );
+        })()}
       </PopoverContent>
     </Popover>
   );

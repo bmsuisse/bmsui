@@ -301,6 +301,7 @@ export function App(): ReactElement {
             </Button>
           </header>
 
+          <main className="flex flex-col gap-10">
           <Section title="Buttons">
             <>
               <Button>Default</Button>
@@ -516,7 +517,11 @@ export function App(): ReactElement {
                 </FormField>
               </FormModal>
 
-              <Button variant="outline" onClick={() => setTallModalOpen(true)}>
+              <Button
+                variant="outline"
+                className="h-auto min-h-9 max-w-full whitespace-normal py-2 text-left"
+                onClick={() => setTallModalOpen(true)}
+              >
                 Open tall modal (fixed header/footer, scrolling body)
               </Button>
               <Modal
@@ -536,7 +541,11 @@ export function App(): ReactElement {
                 </div>
               </Modal>
 
-              <Button variant="outline" onClick={() => setTallFormOpen(true)}>
+              <Button
+                variant="outline"
+                className="h-auto min-h-9 max-w-full whitespace-normal py-2 text-left"
+                onClick={() => setTallFormOpen(true)}
+              >
                 Open tall form (opaque footer over scrolled fields)
               </Button>
               <FormModal
@@ -596,7 +605,11 @@ export function App(): ReactElement {
               </ResponsivePanel>
 
               <div className="mt-3">
-                <Button variant="outline" onClick={() => setResizablePanelOpen(true)}>
+                <Button
+                  variant="outline"
+                  className="h-auto min-h-9 max-w-full whitespace-normal py-2 text-left"
+                  onClick={() => setResizablePanelOpen(true)}
+                >
                   Open resizable, draggable, locked-outside-click panel
                 </Button>
               </div>
@@ -753,7 +766,9 @@ export function App(): ReactElement {
 
           <Section title="Combobox (autocomplete)">
             <div className="w-64">
+              <label htmlFor="demo-country-combobox" className="sr-only">Select a country</label>
               <Combobox
+                id="demo-country-combobox"
                 options={[
                   { value: "ch", label: "Switzerland" },
                   { value: "de", label: "Germany" },
@@ -772,7 +787,9 @@ export function App(): ReactElement {
 
           <Section title="Combobox (grouped, multi-select)">
             <div className="w-64">
+              <label htmlFor="demo-team-combobox" className="sr-only">Select team members</label>
               <Combobox
+                id="demo-team-combobox"
                 multiple
                 options={[
                   { value: "alice", label: "Alice", group: "team-a" },
@@ -801,7 +818,9 @@ export function App(): ReactElement {
 
           <Section title="Combobox (grid columns)">
             <div className="w-64">
+              <label htmlFor="demo-employee-grid-combobox" className="sr-only">Select an employee</label>
               <Combobox
+                id="demo-employee-grid-combobox"
                 data-testid="employee-grid-combobox"
                 columns={[
                   { key: "label", header: "Name" },
@@ -824,7 +843,9 @@ export function App(): ReactElement {
 
           <Section title="Combobox (grid columns, long cells)">
             <div className="w-64">
+              <label htmlFor="demo-long-grid-combobox" className="sr-only">Select a template</label>
               <Combobox
+                id="demo-long-grid-combobox"
                 data-testid="long-grid-combobox"
                 columns={[
                   { key: "label", header: "Name" },
@@ -1189,7 +1210,7 @@ export function App(): ReactElement {
           <Section title="Select (grouped)">
             <div className="w-64">
               <Select value={country ?? undefined} onValueChange={setCountry}>
-                <SelectTrigger>
+                <SelectTrigger aria-label="Pick a country">
                   <SelectValue placeholder="Pick a country" />
                 </SelectTrigger>
                 <SelectContent>
@@ -1227,6 +1248,7 @@ export function App(): ReactElement {
           <Section title="SidebarNav (standalone) / useSidebarCollapsed / useMediaQuery">
             <SidebarNavDemo />
           </Section>
+          </main>
         </div>
       </div>
     </div>
@@ -1544,6 +1566,7 @@ function StepperDemo(): ReactElement {
   return (
     <div className="flex w-full flex-col gap-4">
       <Stepper
+        navLabel="Order steps (full)"
         step={step}
         maxStep={maxStep}
         onNavigate={setStep}
@@ -1559,6 +1582,7 @@ function StepperDemo(): ReactElement {
       </p>
       <Stepper
         className="max-w-md"
+        navLabel="Order steps (compact)"
         step={step}
         maxStep={maxStep}
         onNavigate={setStep}
@@ -1567,7 +1591,7 @@ function StepperDemo(): ReactElement {
       <p className="text-xs text-muted-foreground">
         Wider track (<code>minWidth=&quot;48rem&quot;</code>) in a narrow column: scrolls horizontally.
       </p>
-      <Stepper className="max-w-md" minWidth="48rem" step={step} maxStep={maxStep} onNavigate={setStep} steps={stepperSteps} />
+      <Stepper className="max-w-md" minWidth="48rem" navLabel="Order steps (scrollable)" step={step} maxStep={maxStep} onNavigate={setStep} steps={stepperSteps} />
       <div>
         <Button
           variant="outline"
@@ -1829,16 +1853,16 @@ function NumberInputDemo(): ReactElement {
   return (
     <div data-testid="demo-number-input" className="grid w-full max-w-3xl gap-4 sm:grid-cols-4">
       <DemoField label="Amount (2 decimals)" note={`value: ${amount ?? "null"} — try 1234,5`}>
-        <NumberInput value={amount} onValueChange={setAmount} decimals={2} />
+        <NumberInput value={amount} onValueChange={setAmount} decimals={2} aria-label="Amount (2 decimals)" />
       </DemoField>
       <DemoField label="Quantity (stepper, 0–10)" note={`value: ${qty ?? "null"}`}>
-        <NumberInput value={qty} onValueChange={setQty} min={0} max={10} stepper />
+        <NumberInput value={qty} onValueChange={setQty} min={0} max={10} stepper aria-label="Quantity (stepper, 0–10)" />
       </DemoField>
       <DemoField label="Discount (sm)" note={`value: ${pct ?? "null"}`}>
-        <NumberInput value={pct} onValueChange={setPct} size="sm" stepper step={0.5} placeholder="0.0" />
+        <NumberInput value={pct} onValueChange={setPct} size="sm" stepper step={0.5} placeholder="0.0" aria-label="Discount (sm)" />
       </DemoField>
       <DemoField label="Disabled">
-        <NumberInput value={42} onValueChange={() => {}} stepper disabled />
+        <NumberInput value={42} onValueChange={() => {}} stepper disabled aria-label="Disabled number" />
       </DemoField>
     </div>
   );
@@ -2116,13 +2140,13 @@ function InputGroupDemo(): ReactElement {
       <DemoField label="Units">
         <InputGroup>
           <InputGroupAddon>CHF</InputGroupAddon>
-          <InputGroupInput defaultValue="1'250.00" className="tabular-nums" />
+          <InputGroupInput defaultValue="1'250.00" aria-label="Monthly amount" className="tabular-nums" />
           <InputGroupAddon>/ month</InputGroupAddon>
         </InputGroup>
       </DemoField>
       <DemoField label="Trailing buttons">
         <InputGroup>
-          <InputGroupInput type={show ? "text" : "password"} defaultValue="hunter22" />
+          <InputGroupInput type={show ? "text" : "password"} defaultValue="hunter22" aria-label="Password" />
           <InputGroupButton aria-label={show ? "Hide password" : "Show password"} onClick={() => setShow((v) => !v)}>
             {show ? <EyeSlashIcon /> : <EyeIcon />}
           </InputGroupButton>

@@ -23,7 +23,7 @@ export const TextAddons: Story = {
   render: () => (
     <InputGroup>
       <InputGroupAddon>CHF</InputGroupAddon>
-      <InputGroupInput defaultValue="1'250.00" className="tabular-nums" />
+      <InputGroupInput defaultValue="1'250.00" aria-label="Monthly amount" className="tabular-nums" />
       <InputGroupAddon>/ month</InputGroupAddon>
     </InputGroup>
   ),
@@ -33,7 +33,7 @@ export const TrailingButton: Story = {
     const [show, setShow] = useState(false);
     return (
       <InputGroup>
-        <InputGroupInput type={show ? "text" : "password"} defaultValue="hunter22" />
+        <InputGroupInput type={show ? "text" : "password"} defaultValue="hunter22" aria-label="Password" />
         <InputGroupButton aria-label={show ? "Hide password" : "Show password"} onClick={() => setShow((v) => !v)}>
           {show ? <EyeSlashIcon /> : <EyeIcon />}
         </InputGroupButton>

@@ -127,7 +127,7 @@ export const Surfaces: Story = {
               <CardDescription>Tint and rim, no blur of their own.</CardDescription>
             </CardHeader>
             <CardContent className="flex flex-col gap-3">
-              <Input defaultValue="Acme AG" />
+              <Input defaultValue="Acme AG" aria-label="Customer name" />
               <Input placeholder="Disabled" disabled />
               <div className="flex flex-wrap gap-2">
                 <Button variant="outline" size="sm">Small outline</Button>

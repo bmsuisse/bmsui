@@ -36,7 +36,7 @@ describe("typography tokens", () => {
     expect(card).toHaveClass("flex-row");
     expect(screen.getByText("2").parentElement).toHaveClass("order-1");
     expect(screen.getByText("At risk").parentElement).toHaveClass("order-2");
-    expect(screen.getByText("2")).toHaveClass("md:[font-size:var(--kpi-value-size,16px)]");
+    expect(screen.getByText("2")).toHaveClass("md:[font-size:var(--kpi-value-size,1rem)]");
   });
 
   it("cn() treats a themed weight as a weight, so font-bold overrides it", () => {

@@ -11,7 +11,7 @@ export const Default: Story = {
     const [value, setValue] = useState<string>();
     return (
       <Select value={value} onValueChange={setValue}>
-        <SelectTrigger className="w-56"><SelectValue placeholder="Pick a fruit" /></SelectTrigger>
+        <SelectTrigger aria-label="Fruit" className="w-56"><SelectValue placeholder="Pick a fruit" /></SelectTrigger>
         <SelectContent>
           <SelectItem value="apple">Apple</SelectItem>
           <SelectItem value="pear">Pear</SelectItem>
@@ -24,7 +24,7 @@ export const Default: Story = {
 export const Grouped: Story = {
   render: () => (
     <Select defaultValue="pear">
-      <SelectTrigger className="w-56"><SelectValue /></SelectTrigger>
+      <SelectTrigger aria-label="Food" className="w-56"><SelectValue /></SelectTrigger>
       <SelectContent>
         <SelectGroup>
           <SelectItem value="apple">Apple</SelectItem>
@@ -41,7 +41,7 @@ export const Grouped: Story = {
 export const Disabled: Story = {
   render: () => (
     <Select disabled>
-      <SelectTrigger className="w-56"><SelectValue placeholder="Disabled" /></SelectTrigger>
+      <SelectTrigger aria-label="Disabled select" className="w-56"><SelectValue placeholder="Disabled" /></SelectTrigger>
       <SelectContent><SelectItem value="a">A</SelectItem></SelectContent>
     </Select>
   ),

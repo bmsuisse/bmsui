@@ -81,7 +81,7 @@ export const Banner = /* @__PURE__ */ forwardRef<HTMLDivElement, BannerProps>(
           <div
             data-tone={tone}
             className={cn(
-              "flex flex-wrap items-center justify-center gap-x-3 gap-y-1 border-b px-4 py-2 text-[13px] max-md:text-sm",
+              "flex flex-wrap items-center justify-center gap-x-3 gap-y-1 border-b px-4 py-2 text-[0.8125rem] max-md:text-sm",
               safeArea && "pt-[calc(env(safe-area-inset-top,0px)+0.5rem)]",
               animated && "transition-opacity duration-200 ease-out starting:opacity-0 motion-reduce:transition-none",
               TONE[tone],
@@ -94,7 +94,7 @@ export const Banner = /* @__PURE__ */ forwardRef<HTMLDivElement, BannerProps>(
                   {icon}
                 </span>
               ) : null}
-              <span className="min-w-0 break-words text-left font-medium leading-snug [overflow-wrap:anywhere]">{children}</span>
+              <span className="min-w-0 text-left font-medium leading-snug [overflow-wrap:anywhere]">{children}</span>
             </span>
             {actions || onDismiss ? (
               <div className="flex items-center gap-1">

@@ -89,7 +89,7 @@ export function VoiceTriggerRow({
         aria-label={recording ? labels.recording : labels.startAria}
         aria-pressed={recording}
         className={cn(
-          "bg-primary text-primary-foreground focus-visible:ring-primary flex h-12 w-12 shrink-0 items-center justify-center rounded-full shadow-md transition-all focus-visible:ring-2 focus-visible:outline-none motion-reduce:transition-none",
+          "bg-primary text-primary-foreground focus-visible:ring-primary flex h-12 w-12 shrink-0 items-center justify-center rounded-full shadow-md transition-[border-color,background-color,box-shadow,color] focus-visible:ring-2 focus-visible:outline-none motion-reduce:transition-none",
           recording
             ? "ring-primary/40 scale-110 animate-pulse ring-4 motion-reduce:scale-100 motion-reduce:animate-none"
             : "hover:scale-105 hover:shadow-lg motion-reduce:hover:scale-100",
@@ -104,7 +104,7 @@ export function VoiceTriggerRow({
           <MicrophoneIcon className="h-5 w-5 max-md:h-6 max-md:w-6" aria-hidden="true" />
         )}
       </button>
-      <p className="text-xs leading-relaxed max-md:text-sm">{statusText}</p>
+      <p className="min-w-0 [overflow-wrap:anywhere] text-xs leading-relaxed max-md:text-sm">{statusText}</p>
     </div>
   );
 }

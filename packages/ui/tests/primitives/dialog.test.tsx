@@ -272,7 +272,7 @@ describe("Dialog keeps the Radix API on Base UI", () => {
     expect(header.className).toContain("md:pr-12");
     expect(header.className).toContain("min-w-0");
     const title = screen.getByTestId("title");
-    expect(title.className).toContain("break-words");
+    expect(title.className).not.toContain("break-words");
     expect(title.className).toContain("[overflow-wrap:anywhere]");
   });
 });

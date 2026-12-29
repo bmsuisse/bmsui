@@ -66,7 +66,7 @@ export interface TabsProps extends Omit<ComponentPropsWithoutRef<"div">, "defaul
 }
 
 const listClass: Record<TabsVariant, string> = {
-  pill: "relative inline-flex h-9 w-fit max-w-full items-center justify-start overflow-x-auto rounded-lg bg-muted p-[3px] text-muted-foreground [&_[role=tab]]:relative [&[data-indicator]_[role=tab][data-state=active]]:bg-transparent [&[data-indicator]_[role=tab][data-state=active]]:shadow-none",
+  pill: "relative inline-flex h-9 w-fit min-w-0 max-w-full items-center justify-start overflow-x-auto rounded-lg bg-muted p-[3px] text-muted-foreground [&_[role=tab]]:relative [&[data-indicator]_[role=tab][data-state=active]]:bg-transparent [&[data-indicator]_[role=tab][data-state=active]]:shadow-none",
   // Scrolls sideways when the tabs do not fit; the scrollbar stays out of the way. `overflow-y-hidden`: the
   // triggers' `-mb-px` overshoots the row by a pixel, which would make it scroll vertically too. The `!`
   // keeps an app's own unlayered `* { scrollbar-width: thin }` / `::-webkit-scrollbar` rules (they beat every
@@ -81,16 +81,16 @@ const triggerClass: Record<TabsVariant, string> = {
   pill: "inline-flex h-[calc(100%-1px)] min-w-0 max-w-full flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-md border border-transparent px-2 py-1 text-sm font-medium text-foreground/60 transition-colors duration-150 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 data-[disabled]:pointer-events-none data-[disabled]:opacity-50 data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm motion-reduce:transition-none",
   // `-mb-px` lets the active underline sit on the list's hairline instead of above it.
   underline:
-    "-mb-px inline-flex min-w-0 max-w-full shrink-0 items-center gap-1.5 whitespace-nowrap border-b-2 border-transparent px-3 py-2.5 text-sm font-medium text-muted-foreground transition-colors duration-150 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 data-[disabled]:pointer-events-none data-[disabled]:opacity-50 data-[state=active]:border-primary data-[state=active]:text-foreground motion-reduce:transition-none max-md:min-h-11",
+    "-mb-px inline-flex min-w-0 max-w-full shrink-0 items-center gap-1.5 whitespace-nowrap border-b-2 border-transparent px-3 py-2.5 text-sm font-medium text-muted-foreground transition-colors duration-150 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 data-[disabled]:pointer-events-none data-[disabled]:opacity-50 data-[state=active]:border-primary data-[state=active]:text-foreground forced-colors:data-[state=inactive]:border-b-0 forced-colors:data-[state=active]:border-b-[Highlight] forced-colors:data-[state=active]:text-[Highlight] motion-reduce:transition-none max-md:min-h-11",
   chips:
     "inline-flex min-w-0 max-w-full shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-muted px-3.5 text-sm font-semibold text-muted-foreground transition-colors duration-150 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 data-[disabled]:pointer-events-none data-[disabled]:opacity-50 data-[state=active]:bg-foreground data-[state=active]:text-background motion-reduce:transition-none max-md:h-11 md:h-8 md:rounded-lg md:px-3 md:text-xs",
 };
 
 const countClass: Record<TabsVariant, string> = {
-  pill: "rounded-full bg-muted px-1.5 text-[11px] font-normal tabular-nums text-muted-foreground",
-  underline: "rounded-full bg-muted px-1.5 text-[11px] font-normal tabular-nums text-muted-foreground",
+  pill: "rounded-full bg-muted px-1.5 text-[0.6875rem] font-normal tabular-nums text-muted-foreground",
+  underline: "rounded-full bg-muted px-1.5 text-[0.6875rem] font-normal tabular-nums text-muted-foreground",
   chips:
-    "min-w-5 rounded-full bg-muted-foreground/20 px-1.5 py-0.5 text-center text-xs font-bold tabular-nums group-data-[state=active]/tab:bg-background/20 group-data-[state=active]/tab:text-background md:min-w-0 md:text-[10px]",
+    "min-w-5 rounded-full bg-muted-foreground/20 px-1.5 py-0.5 text-center text-xs font-bold tabular-nums group-data-[state=active]/tab:bg-background/20 group-data-[state=active]/tab:text-background md:min-w-0 md:text-[0.625rem]",
 };
 
 const toneClass: Record<TabsCountTone, string> = {
@@ -281,7 +281,7 @@ export const TabsList = /* @__PURE__ */ forwardRef<HTMLDivElement, TabsListProps
         buttonRef={moreRef}
         buttonClassName={cn(
           triggerClass[variant],
-          "group/more ml-1 shrink-0",
+          "group/more ml-1 min-w-0 max-w-[45%] shrink-0",
           !layout.hasOverflow && "invisible absolute right-0 top-0 pointer-events-none",
         )}
       />
@@ -344,7 +344,7 @@ export const TabsContent = /* @__PURE__ */ forwardRef<
       hidden={false}
       inert={false}
       data-state={tabState(ctx, value)}
-      className={cn("mt-2 flex-1 outline-none", className)}
+      className={cn("mt-2 flex-1 outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2", className)}
       {...props}
       {...slot(asChild, children)}
     />

@@ -107,23 +107,29 @@ export function Toolbar({
     );
   }, []);
 
-  // Roving tabindex: exactly one item is tabbable. Runs after every render since children can change.
-  useIsomorphicLayoutEffect(() => {
-    const list = ownItems();
-    const all = rootRef.current ? Array.from(rootRef.current.querySelectorAll<HTMLElement>(ITEM)) : [];
-    const active = activeRef.current && list.includes(activeRef.current) ? activeRef.current : list[0];
-    for (const el of all) el.tabIndex = el === active ? 0 : -1;
-  });
-
   // Overflow: visible slots are re-measured on every fit; hidden ones keep their last width.
   // When a ToolbarButton's label/icon or the item list changes, show everything and measure again.
   const count = items.length;
   const overflowable = items.map(canOverflow);
   const signature = items.map(itemSignature).join("\u0000");
+
+  // Roving tabindex: exactly one item is tabbable.
+  useIsomorphicLayoutEffect(() => {
+    const list = ownItems();
+    const all = rootRef.current ? Array.from(rootRef.current.querySelectorAll<HTMLElement>(ITEM)) : [];
+    const active = activeRef.current && list.includes(activeRef.current) ? activeRef.current : list[0];
+    for (const el of all) el.tabIndex = el === active ? 0 : -1;
+  }, [ownItems, signature, cutoff, count, useOverflow]);
+
+  const prevSignatureRef = useRef(signature);
+  const prevCountRef = useRef(count);
   useIsomorphicLayoutEffect(() => {
     if (!useOverflow) return;
+    if (prevSignatureRef.current === signature && prevCountRef.current === count) return;
+    prevSignatureRef.current = signature;
+    prevCountRef.current = count;
     widths.current = [];
-    setCutoff(count);
+    setCutoff((prev) => (prev === count ? prev : count));
     setMeasureKey((k) => k + 1);
   }, [signature, count, useOverflow]);
 
@@ -132,14 +138,26 @@ export function Toolbar({
   useIsomorphicLayoutEffect(() => {
     const root = rootRef.current;
     if (!useOverflow || !root) return undefined;
-    const fit = (): void => {
-      const slots = Array.from(root.querySelectorAll<HTMLElement>(":scope > [data-toolbar-slot]"));
+    // Cache style reads outside ResizeObserver ticks so resizes don't re-query computed styles.
+    let cachedMetrics: { gap: number; padX: number; more: number } | null = null;
+    const readMetrics = (): { gap: number; padX: number; more: number } => {
+      if (cachedMetrics) return cachedMetrics;
       const style = window.getComputedStyle(root);
       const gap = Number.parseFloat(style.columnGap) || 0;
-      const available = root.clientWidth - (Number.parseFloat(style.paddingLeft) || 0) - (Number.parseFloat(style.paddingRight) || 0);
+      const padX = (Number.parseFloat(style.paddingLeft) || 0) + (Number.parseFloat(style.paddingRight) || 0);
+      const rootFont =
+        typeof document !== "undefined" ? Number.parseFloat(getComputedStyle(document.documentElement).fontSize) : Number.NaN;
+      const more = 2 * (rootFont || 16);
+      cachedMetrics = { gap, padX, more };
+      return cachedMetrics;
+    };
+    const fit = (): void => {
+      const slots = Array.from(root.querySelectorAll<HTMLElement>(":scope > [data-toolbar-slot]"));
+      const { gap, padX, more } = readMetrics();
+      const available = root.clientWidth - padX;
       // Not laid out (display: none, detached, jsdom): don't cache zero widths, show everything.
       if (available <= 0 || slots.length !== count) {
-        setCutoff(count);
+        setCutoff((prev) => (prev === count ? prev : count));
         return;
       }
       const ws = widths.current.length === count ? widths.current : Array.from({ length: count }, () => undefined);
@@ -150,16 +168,13 @@ export function Toolbar({
       if (ws.some((w) => w === undefined)) {
         // A hidden slot was never measured: show all, then measure on the next pass.
         if (slots.some((slot) => slot.hasAttribute("data-toolbar-hidden"))) {
-          setCutoff(count);
+          setCutoff((prev) => (prev === count ? prev : count));
           setMeasureKey((k) => k + 1);
         }
         return;
       }
       const known = ws as number[];
       const flags = overflowableRef.current;
-      const rootFont =
-        typeof document !== "undefined" ? Number.parseFloat(getComputedStyle(document.documentElement).fontSize) : Number.NaN;
-      const more = 2 * (rootFont || 16);
       const widthFor = (c: number): number => {
         let total = 0;
         let n = 0;
@@ -178,7 +193,7 @@ export function Toolbar({
       };
       let c = count;
       while (c > 0 && widthFor(c) > available) c -= 1;
-      setCutoff(c);
+      setCutoff((prev) => (prev === c ? prev : c));
     };
     fit();
     if (typeof ResizeObserver === "undefined") return undefined;
@@ -254,7 +269,7 @@ export function Toolbar({
               key={isValidElement(child) && child.key != null ? child.key : i}
               data-toolbar-slot=""
               data-toolbar-hidden={isHidden(i) ? "" : undefined}
-              className={cn("flex shrink-0 items-center self-stretch", isHidden(i) && "hidden")}
+              className={cn("flex min-w-0 max-w-full shrink-0 items-center self-stretch", isHidden(i) && "hidden")}
             >
               {child}
             </div>
@@ -267,7 +282,7 @@ export function Toolbar({
             aria-label={l.more}
             title={l.more}
             data-testid="toolbar-more"
-            className={cn(toolbarButtonClass, "w-8 px-0")}
+            className={cn(toolbarButtonClass, "w-8 shrink-0 px-0")}
           >
             <EllipsisHorizontalIcon className="h-4 w-4" aria-hidden="true" />
           </DropdownMenuTrigger>
@@ -318,7 +333,7 @@ function itemSignature(child: ReturnType<typeof Children.toArray>[number]): stri
 }
 
 const toolbarButtonClass =
-  "inline-flex h-8 min-w-8 shrink-0 items-center justify-center gap-1.5 rounded-md px-2 text-sm font-medium text-muted-foreground transition-colors duration-150 ease-out hover:bg-foreground/[0.05] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-40 aria-pressed:bg-foreground/10 aria-pressed:text-foreground aria-pressed:hover:bg-foreground/[0.12] data-[state=open]:bg-foreground/[0.05] data-[state=open]:text-foreground dark:hover:bg-foreground/[0.08] dark:aria-pressed:bg-foreground/15 dark:data-[state=open]:bg-foreground/[0.08] [&_svg]:size-4 [&_svg]:shrink-0";
+  "inline-flex h-8 min-w-8 max-w-full shrink-0 items-center justify-center gap-1.5 rounded-md px-2 text-sm font-medium text-muted-foreground transition-colors duration-150 ease-out hover:bg-foreground/[0.05] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-40 aria-pressed:bg-foreground/10 aria-pressed:text-foreground aria-pressed:hover:bg-foreground/[0.12] data-[state=open]:bg-foreground/[0.05] data-[state=open]:text-foreground dark:hover:bg-foreground/[0.08] dark:aria-pressed:bg-foreground/15 dark:data-[state=open]:bg-foreground/[0.08] [&_svg]:size-4 [&_svg]:shrink-0";
 
 export interface ToolbarButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, "onClick" | "children"> {
   /** Accessible name, tooltip, and the text in the overflow menu. */
@@ -351,7 +366,7 @@ export const ToolbarButton = /* @__PURE__ */ forwardRef<HTMLButtonElement, Toolb
         {...props}
       >
         {Icon ? <Icon aria-hidden="true" /> : null}
-        {textVisible ? <span>{label}</span> : null}
+        {textVisible ? <span className="min-w-0 truncate">{label}</span> : null}
         {children}
       </button>
     );
