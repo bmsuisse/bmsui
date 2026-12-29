@@ -1,4 +1,4 @@
-import { fireEvent, screen } from "@testing-library/react-native";
+import { act, fireEvent, screen, userEvent } from "@testing-library/react-native";
 import { ConfirmDialog } from "../../src/patterns/ConfirmDialog";
 import type { ConfirmDialogProps } from "../../src/patterns/ConfirmDialog";
 import { BmsLocaleProvider } from "../../src/i18n/locale";
@@ -56,13 +56,12 @@ describe("ConfirmDialog", () => {
     let resolve: () => void = () => {};
     const p = props({ onConfirm: () => new Promise<void>((r) => (resolve = r)) });
     await renderThemed(<ConfirmDialog {...p} />);
-    await fireEvent.press(screen.getByRole("button", { name: "Confirm" }));
+    await userEvent.press(screen.getByRole("button", { name: "Confirm" }));
     expect(screen.getByRole("button", { name: "Confirm…" })).toBeDisabled();
     expect(screen.getByRole("button", { name: "Cancel" })).toBeDisabled();
     await fireEvent.press(screen.getByTestId("dialog-backdrop", { includeHiddenElements: true }));
     expect(p.onOpenChange).not.toHaveBeenCalled();
-    resolve();
-    await screen.findByRole("button", { name: "Confirm" });
+    await act(async () => resolve());
     expect(p.onOpenChange).toHaveBeenCalledWith(false);
   });
 

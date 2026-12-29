@@ -4,6 +4,8 @@ import { ResultCard, ResultList } from "../../src/patterns/result-card/ResultCar
 import { SegmentedControl } from "../../src/patterns/segmented-control/SegmentedControl";
 import { renderThemed } from "../utils";
 
+jest.setTimeout(30000); // the first render of a file pays for RN's lazy module loading
+
 const options = [
   { value: "day", label: "Day" },
   { value: "week", label: "Week", icon: <RNText>W</RNText> },

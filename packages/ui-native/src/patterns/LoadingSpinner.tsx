@@ -18,6 +18,7 @@ export function LoadingSpinner({ size = "default", label, style, testID }: Loadi
   return (
     <View
       testID={testID}
+      accessible
       accessibilityRole="progressbar"
       accessibilityLabel={label}
       accessibilityLiveRegion="polite"

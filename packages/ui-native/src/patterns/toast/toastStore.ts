@@ -103,6 +103,7 @@ function show(message: string, options: ToastOptions = {}): number {
   if (active.length >= MAX_TOASTS) {
     // Make room by dropping the oldest timed toast; sticky ones (`Infinity`) go only when nothing else can.
     const victim = active.find((t) => t.duration !== Infinity) ?? active[0];
+    /* istanbul ignore else -- `active` has MAX_TOASTS entries, so a victim always exists (native copy only) */
     if (victim) dismissToast(victim.id);
   }
   emit([...toasts, item]);

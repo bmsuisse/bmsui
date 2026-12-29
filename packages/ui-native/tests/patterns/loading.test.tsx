@@ -37,7 +37,7 @@ describe("LoadingState", () => {
   it("shows at once with delay 0, with the translated label and 3 skeleton lines", async () => {
     await renderThemed(<LoadingState delayMs={0} />);
     expect(screen.getByRole("progressbar", { name: "Loading…" })).toBeBusy();
-    expect(screen.getAllByTestId(/^skeleton/, { includeHiddenElements: true })).toHaveLength(0);
+    expect(screen.getByTestId("loading-state").children).toHaveLength(3);
   });
 
   it("renders the requested number of lines, the last one shorter", async () => {

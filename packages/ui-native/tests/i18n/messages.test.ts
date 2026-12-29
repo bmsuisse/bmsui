@@ -75,3 +75,9 @@ describe("createTranslate", () => {
     expect(createTranslate("en")("filterSheet.applyWithCount", { count: 1 })).toBe("Show 1 result");
   });
 });
+
+describe("formatMessage with an invalid language tag", () => {
+  it("falls back to English plural rules", () => {
+    expect(formatMessage({ one: "{count} item", other: "{count} items" }, "not a tag!", { count: 1 })).toBe("1 item");
+  });
+});

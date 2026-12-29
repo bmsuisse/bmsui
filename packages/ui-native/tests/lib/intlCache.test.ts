@@ -23,3 +23,10 @@ describe("intlCache", () => {
     expect(spy).toHaveBeenCalledTimes(1);
   });
 });
+
+it("clears the cache once it holds 100 entries", () => {
+  const first = getNumberFormat("de-CH", { maximumFractionDigits: 0 });
+  for (let i = 1; i <= 100; i++) getNumberFormat("de-CH", { minimumFractionDigits: 0, maximumFractionDigits: i % 20, minimumIntegerDigits: (i % 21) + 1 });
+  getNumberFormat("de-CH", { maximumFractionDigits: 1, useGrouping: false });
+  expect(getNumberFormat("de-CH", { maximumFractionDigits: 0 })).not.toBe(first);
+});

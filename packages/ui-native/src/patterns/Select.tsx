@@ -121,6 +121,7 @@ export function Select({
                 return (
                   <Pressable
                     accessibilityRole="radio"
+                    accessibilityLabel={item.label}
                     accessibilityState={{ selected: isSelected, disabled: Boolean(item.disabled) }}
                     disabled={item.disabled}
                     onPress={() => {

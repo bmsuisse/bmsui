@@ -38,6 +38,7 @@ export function LoadingState({
   return (
     <View
       testID={testID}
+      accessible
       accessibilityRole="progressbar"
       accessibilityLabel={label}
       accessibilityState={{ busy: true }}
@@ -84,6 +85,7 @@ export function RefreshBar({ active }: { active: boolean }) {
   return (
     <View
       testID="refresh-bar"
+      accessible
       accessibilityRole="progressbar"
       accessibilityLabel={t("loadingState.refreshing")}
       style={{ position: "absolute", top: 0, left: 0, right: 0, height: 2, zIndex: 30, backgroundColor: colors.muted }}

@@ -1,4 +1,4 @@
-import { fireEvent, screen } from "@testing-library/react-native";
+import { act, fireEvent, screen, userEvent } from "@testing-library/react-native";
 import { Text } from "react-native";
 import { FormModal } from "../../src/patterns/FormModal";
 import type { FormModalProps } from "../../src/patterns/FormModal";
@@ -53,11 +53,10 @@ describe("FormModal", () => {
     let resolve: () => void = () => {};
     const p = props({ onSubmit: () => new Promise<void>((r) => (resolve = r)) });
     await rerender(<FormModal {...p} />);
-    await fireEvent.press(screen.getByRole("button", { name: "Save" }));
+    await userEvent.press(screen.getByRole("button", { name: "Save" }));
     expect(screen.getByRole("button", { name: "Save…" })).toBeDisabled();
     expect(screen.getByRole("button", { name: "Cancel" })).toBeDisabled();
-    resolve();
-    await screen.findByRole("button", { name: "Save" });
+    await act(async () => resolve());
     expect(screen.getByRole("button", { name: "Save" })).toBeEnabled();
   });
 });

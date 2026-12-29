@@ -147,6 +147,10 @@ describe("NumberInput", () => {
       await renderThemed(<Harness stepper onValueChange={third} />);
       await fireEvent.press(screen.getByRole("button", { name: "Increase" }));
       expect(third).toHaveBeenLastCalledWith(0);
+      await fireEvent.changeText(field(), "");
+      await fireEvent(field(), "blur");
+      await fireEvent.press(screen.getByRole("button", { name: "Decrease" }));
+      expect(third).toHaveBeenLastCalledWith(0);
     });
 
     it("steps from the typed text, or the value when the text is no number", async () => {

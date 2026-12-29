@@ -1,5 +1,5 @@
 import { numberSymbols } from "../../src/lib/numberField";
-import { addPrecise, decimalPlaces, formatLocaleNumber, parseLocaleNumber, roundTo } from "../../src/lib/numberField";
+import { addPrecise, clampNumber, decimalPlaces, formatLocaleNumber, parseLocaleNumber, roundTo } from "../../src/lib/numberField";
 
 // ICU versions differ on the Swiss group mark (' vs ’).
 const G = numberSymbols("de-CH").group;
@@ -85,4 +85,25 @@ describe("review fixes: formatted displays, Swiss dash, rounding", () => {
     // Without accounting, parentheses stay formatting noise: no surprise sign flip.
     expect(parseLocaleNumber("(5)", "en-US")).toBeNull();
   });
+});
+
+describe("numeric helpers (edge cases)", () => {
+  it("roundTo and decimalPlaces pass non-finite values through", () => {
+    expect(roundTo(Infinity, 2)).toBe(Infinity);
+    expect(roundTo(Number.NaN, 2)).toBeNaN();
+    expect(decimalPlaces(Infinity)).toBe(0);
+  });
+
+  it("clampNumber respects either bound", () => {
+    expect(clampNumber(5, 1, 3)).toBe(3);
+    expect(clampNumber(-5, 1, 3)).toBe(1);
+    expect(clampNumber(2, 1, 3)).toBe(2);
+    expect(clampNumber(9)).toBe(9);
+    expect(clampNumber(9, undefined, 3)).toBe(3);
+  });
+});
+
+it("reads a trailing decimal separator as a whole number", () => {
+  expect(parseLocaleNumber("12.", "de-CH")).toBe(12);
+  expect(parseLocaleNumber("12,", "de-CH")).toBe(12);
 });

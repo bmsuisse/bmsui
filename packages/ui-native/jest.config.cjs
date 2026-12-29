@@ -7,7 +7,14 @@ module.exports = {
   preset: "@react-native/jest-preset",
   testMatch: ["<rootDir>/tests/**/*.test.{ts,tsx}"],
   setupFilesAfterEnv: ["<rootDir>/tests/setup.ts"],
+  testTimeout: 30000,
   transformIgnorePatterns: [`node_modules/(?!(${RN_STORE})|(${RN})[\\\\/])`],
   collectCoverageFrom: ["src/**/*.{ts,tsx}", "!src/index.ts"],
-  coverageThreshold: { global: { statements: 100, branches: 100, functions: 100, lines: 100 } },
+  coverageThreshold: {
+    global: { statements: 100, branches: 100, functions: 100, lines: 100 },
+    // Verbatim copies (tests/sync.test.ts): unreachable `?? ""`/default-argument fallbacks stay, since the copy may not diverge.
+    "./src/lib/dateField.ts": { statements: 100, lines: 100, functions: 100, branches: 87 },
+    "./src/lib/numberField.ts": { statements: 100, lines: 100, functions: 100, branches: 91 },
+    "./src/lib/swissPhone.ts": { statements: 100, lines: 100, functions: 100, branches: 91 },
+  },
 };

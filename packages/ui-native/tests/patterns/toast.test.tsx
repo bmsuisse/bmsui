@@ -1,13 +1,16 @@
 import { act, fireEvent, screen } from "@testing-library/react-native";
-import { AccessibilityInfo } from "react-native";
+import { AccessibilityInfo, Animated } from "react-native";
 import { Toaster, defaultToasterLabels } from "../../src/patterns/toast/Toaster";
 import { BmsLocaleProvider } from "../../src/i18n/locale";
 import { DEFAULT_TOAST_DURATION, MAX_TOASTS, dismissToast, getServerToasts, getToasts, resetToasts, toast } from "../../src/patterns/toast/toastStore";
 import { renderThemed } from "../utils";
 
+// The first render of a file pays for RN's lazy module loading.
+jest.setTimeout(30000);
+
 beforeEach(() => jest.useFakeTimers());
 afterEach(() => {
-  act(() => resetToasts());
+  resetToasts();
   jest.useRealTimers();
   jest.restoreAllMocks();
 });
@@ -24,10 +27,11 @@ describe("toast store", () => {
   });
 
   it("replaces a toast with the same id instead of stacking", () => {
+    toast("other");
     toast("first", { id: "k" });
     toast.warning("second", { id: "k" });
-    expect(getToasts()).toHaveLength(1);
-    expect(getToasts()[0]).toMatchObject({ message: "second", tone: "warning" });
+    expect(getToasts()).toHaveLength(2);
+    expect(getToasts()[1]).toMatchObject({ message: "second", tone: "warning" });
   });
 
   it("drops the oldest timed toast beyond the maximum, keeping sticky ones", () => {
@@ -64,7 +68,7 @@ describe("toast store", () => {
 
 describe("Toaster", () => {
   it("renders messages with description and tone-specific alert role", async () => {
-    await renderThemed(<Toaster />);
+    await renderThemed(<Toaster animated={false} />);
     await act(async () => {
       toast.error("Broken", { description: "Try again" });
       toast.success("Saved");
@@ -77,8 +81,20 @@ describe("Toaster", () => {
     expect(screen.getByLabelText(defaultToasterLabels.region)).toBeTruthy();
   });
 
-  it("dismisses on the close button after the exit animation", async () => {
+  it("fades toasts in and out when animated", async () => {
     await renderThemed(<Toaster />);
+    await act(async () => void toast("Fade"));
+    const timing = jest.spyOn(Animated, "timing");
+    await act(async () => void toast("Next"));
+    await act(async () => void jest.advanceTimersByTime(300));
+    await act(async () => void toast.dismiss());
+    await act(async () => void jest.advanceTimersByTime(300));
+    expect(timing.mock.calls.map(([, config]) => config.toValue)).toEqual(expect.arrayContaining([1, 0]));
+    expect(screen.queryByText("Fade")).toBeNull();
+  });
+
+  it("dismisses on the close button after the exit animation", async () => {
+    await renderThemed(<Toaster animated={false} />);
     await act(async () => void toast("Hello"));
     await fireEvent.press(screen.getByRole("button", { name: defaultToasterLabels.dismiss }));
     await act(async () => void jest.advanceTimersByTime(200));
@@ -86,7 +102,7 @@ describe("Toaster", () => {
   });
 
   it("auto-dismisses after the default duration and honours per-tone and numeric defaults", async () => {
-    await renderThemed(<Toaster duration={{ error: 1000 }} />);
+    await renderThemed(<Toaster animated={false} duration={{ error: 1000 }} />);
     await act(async () => {
       toast.error("E");
       toast.info("I");
@@ -99,7 +115,7 @@ describe("Toaster", () => {
   });
 
   it("uses a numeric default and an own duration, and never expires Infinity or 0", async () => {
-    await renderThemed(<Toaster duration={500} />);
+    await renderThemed(<Toaster animated={false} duration={500} />);
     await act(async () => {
       toast("num");
       toast("own", { duration: 2000 });
@@ -114,15 +130,16 @@ describe("Toaster", () => {
   });
 
   it("clears pending timers when unmounted", async () => {
-    const { unmount } = await renderThemed(<Toaster />);
+    const { unmount } = await renderThemed(<Toaster animated={false} />);
     await act(async () => void toast("bye"));
     await unmount();
-    expect(jest.getTimerCount()).toBe(0);
+    jest.advanceTimersByTime(60_000);
+    expect(getToasts()[0]!.leaving).toBe(false);
   });
 
   it("runs the action once and dismisses", async () => {
     const onClick = jest.fn();
-    await renderThemed(<Toaster />);
+    await renderThemed(<Toaster animated={false} />);
     await act(async () => void toast("Deleted", { action: { label: "Undo", onClick } }));
     await fireEvent.press(screen.getByRole("button", { name: "Undo" }));
     expect(onClick).toHaveBeenCalledTimes(1);
@@ -134,7 +151,7 @@ describe("Toaster", () => {
     await renderThemed(
       <BmsLocaleProvider locale="de">
         <Toaster position="top" inset={40} animated={false} />
-        <Toaster labels={{ region: "Meldungen" }} />
+        <Toaster animated={false} labels={{ region: "Meldungen" }} />
       </BmsLocaleProvider>,
       "dark",
     );
@@ -145,7 +162,7 @@ describe("Toaster", () => {
   });
 
   it("ignores presses on a leaving toast through pointer events", async () => {
-    await renderThemed(<Toaster />);
+    await renderThemed(<Toaster animated={false} />);
     await act(async () => void toast("Gone"));
     await act(async () => void toast.dismiss());
     expect(screen.getByTestId("toast").props.pointerEvents).toBe("none");
