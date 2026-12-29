@@ -4,7 +4,7 @@ import { toErrorInfo } from "../lib/errorState";
 import type { ErrorInfo } from "../lib/errorState";
 import { useIntegratedI18n } from "../i18n/locale";
 import { Button } from "../primitives/button";
-import { Sheet } from "../primitives/sheet";
+import { SheetPanel } from "../primitives/sheet";
 import { InlineError } from "./ErrorState";
 import { FormCommitContext, createFormCommitRegistry } from "./formCommit";
 
@@ -25,7 +25,7 @@ export interface FormModalProps {
   cancelLabel?: string;
   /** Disables submit on top of the automatic disable while `onSubmit` is pending. */
   submitDisabled?: boolean;
-  /** Extra space under the sheet, see `Sheet`. */
+  /** Extra space under the sheet, see `SheetPanel`. */
   bottomInset?: number;
   submitTestId?: string;
   cancelTestId?: string;
@@ -106,7 +106,7 @@ export function FormModal({
   };
 
   return (
-    <Sheet
+    <SheetPanel
       open={open}
       onOpenChange={onOpenChange}
       title={title}
@@ -126,6 +126,6 @@ export function FormModal({
     >
       <FormCommitContext.Provider value={registry}>{children}</FormCommitContext.Provider>
       {submitError ? <InlineError error={submitError} wrap testID="form-modal-error" /> : null}
-    </Sheet>
+    </SheetPanel>
   );
 }

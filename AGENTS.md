@@ -809,7 +809,7 @@ Before opening or publishing a PR, run an automated code review on your diff and
 ## ui-native sync (`packages/ui-native` mirrors `packages/ui`)
 
 Duplicated on purpose; no shared package.
-- **Verbatim copies** (`tests/sync.test.ts` fails on drift): `src/lib/{dateField,errorState,intlCache,numberField,swissPhone,timeField}.ts`, `src/i18n/*`. Edit the web file, then `cp` it over.
+- **Verbatim copies** (`tests/sync.test.ts` fails on drift): `src/lib/{dateField,errorState,intlCache,numberField,swissPhone,timeField}.ts`, `src/patterns/timestamp/formatRelativeTime.ts`, `src/i18n/*`. Edit the web file, then `cp` it over.
 - **Hand ports**: components, hooks, `patterns/toast/toastStore.ts` (logic equal to web; fix a bug in both) and theme tokens (`src/theme/theme.ts`, hex of the CSS tokens in `packages/ui`). Same name and props as web minus `className`/DOM props.
 - Change a web component, hook, token or text? Apply it to its native twin in the same PR, or say in the PR why not (web-only feature).
 - New web message key: it lands in the copied JSON via the copy; a native component may use it only through `t(key)`. Never add keys to the native copy alone.

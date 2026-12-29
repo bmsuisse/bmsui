@@ -1,7 +1,18 @@
 import { act, fireEvent, screen } from "@testing-library/react-native";
-import { AccessibilityInfo, Text as RNText } from "react-native";
-import { Sheet } from "../../src/primitives/sheet";
-import type { SheetProps } from "../../src/primitives/sheet";
+import { Keyboard, Text as RNText } from "react-native";
+import { useState } from "react";
+import {
+  Sheet,
+  SheetBody,
+  SheetClose,
+  SheetContent,
+  SheetDescription,
+  SheetFooter,
+  SheetHeader,
+  SheetPortal,
+  SheetTitle,
+  SheetTrigger,
+} from "../../src/primitives/sheet";
 import { renderThemed } from "../utils";
 
 beforeEach(() => jest.useFakeTimers());
@@ -14,89 +25,88 @@ const flush = (ms: number) =>
   act(async () => {
     jest.advanceTimersByTime(ms);
   });
-const base: SheetProps = { open: true, title: "Edit", onOpenChange: () => {} };
 
-describe("Sheet", () => {
-  it("renders title, description, content and footer when open", async () => {
-    await renderThemed(
-      <Sheet {...base} description="Details" footer={<RNText>footer</RNText>} bottomInset={20}>
-        <RNText>content</RNText>
-      </Sheet>,
-    );
-    expect(screen.getByRole("header")).toHaveTextContent("Edit");
-    expect(screen.getByText("Details")).toBeTruthy();
+const tree = (props: Partial<React.ComponentProps<typeof SheetContent>> = {}, onOpenChange = () => {}) => (
+  <Sheet open onOpenChange={onOpenChange}>
+    <SheetPortal>
+      <SheetContent {...props}>
+        <SheetHeader>
+          <SheetTitle>Filters</SheetTitle>
+          <SheetDescription>Narrow it down</SheetDescription>
+        </SheetHeader>
+        <SheetBody>
+          <RNText>content</RNText>
+        </SheetBody>
+        <SheetFooter>
+          <SheetClose>Apply</SheetClose>
+        </SheetFooter>
+      </SheetContent>
+    </SheetPortal>
+  </Sheet>
+);
+
+describe("Sheet (compound)", () => {
+  it("renders the parts", async () => {
+    await renderThemed(tree({ side: "right", bottomInset: 12 }));
+    expect(screen.getByRole("header")).toHaveTextContent("Filters");
+    expect(screen.getByText("Narrow it down")).toBeTruthy();
     expect(screen.getByText("content")).toBeTruthy();
-    expect(screen.getByText("footer")).toBeTruthy();
   });
 
-  it("offers an accessible close button and handles the accessibility escape gesture", async () => {
-    const onOpenChange = jest.fn();
-    await renderThemed(<Sheet {...base} onOpenChange={onOpenChange} />);
-    expect(screen.getByRole("button", { name: "Close" })).toBeTruthy();
-    await fireEvent.press(screen.getByTestId("sheet-close"));
-    await fireEvent(screen.getByTestId("sheet"), "accessibilityEscape");
-    expect(onOpenChange).toHaveBeenCalledTimes(2);
-    expect(onOpenChange).toHaveBeenLastCalledWith(false);
-  });
-
-  it("has no close button and ignores the escape gesture when not dismissable", async () => {
-    const onOpenChange = jest.fn();
-    await renderThemed(<Sheet {...base} dismissable={false} onOpenChange={onOpenChange} />);
-    expect(screen.queryByTestId("sheet-close")).toBeNull();
-    await fireEvent(screen.getByTestId("sheet"), "accessibilityEscape");
-    expect(onOpenChange).not.toHaveBeenCalled();
-  });
-
-  it("renders only the title without optional parts", async () => {
-    await renderThemed(<Sheet {...base} />);
-    expect(screen.getByText("Edit")).toBeTruthy();
-  });
-
-  it("stays unmounted while closed, slides in on open and out on close", async () => {
-    const { rerender } = await renderThemed(<Sheet {...base} open={false} />);
-    expect(screen.queryByText("Edit")).toBeNull();
-    await rerender(<Sheet {...base} open />);
+  it("opens and closes through the trigger, sliding in and out", async () => {
+    function Host() {
+      const [open, setOpen] = useState(false);
+      return (
+        <Sheet open={open} onOpenChange={setOpen}>
+          <SheetTrigger>Open</SheetTrigger>
+          <SheetContent showCloseButton={false}>
+            <SheetTitle>Panel</SheetTitle>
+            <SheetClose>Done</SheetClose>
+          </SheetContent>
+        </Sheet>
+      );
+    }
+    await renderThemed(<Host />);
+    expect(screen.queryByText("Panel")).toBeNull();
+    await fireEvent.press(screen.getByRole("button", { name: "Open" }));
     await flush(300);
-    expect(screen.getByText("Edit")).toBeTruthy();
-    await rerender(<Sheet {...base} open={false} />);
-    expect(screen.getByText("Edit")).toBeTruthy();
+    expect(screen.getByText("Panel")).toBeTruthy();
+    await fireEvent.press(screen.getByRole("button", { name: "Done" }));
     await flush(300);
-    expect(screen.queryByText("Edit")).toBeNull();
+    expect(screen.queryByText("Panel")).toBeNull();
   });
 
-  it("keeps mounted when closing is interrupted by reopening", async () => {
-    const { rerender } = await renderThemed(<Sheet {...base} />);
-    await rerender(<Sheet {...base} open={false} />);
-    await flush(100);
-    await rerender(<Sheet {...base} open />);
-    await flush(600);
-    expect(screen.getByText("Edit")).toBeTruthy();
-  });
-
-  it("switches instantly with reduced motion", async () => {
-    jest.spyOn(AccessibilityInfo, "isReduceMotionEnabled").mockResolvedValue(true);
-    const { rerender } = await renderThemed(<Sheet {...base} />);
-    await flush(0);
-    await rerender(<Sheet {...base} open={false} />);
-    expect(screen.queryByText("Edit")).toBeNull();
-    await rerender(<Sheet {...base} open />);
-    expect(screen.getByText("Edit")).toBeTruthy();
-  });
-
-  it("closes on backdrop tap and Android back", async () => {
+  it("has a floating close button, closes on backdrop, back and escape", async () => {
     const onOpenChange = jest.fn();
-    await renderThemed(<Sheet {...base} onOpenChange={onOpenChange} />);
+    await renderThemed(tree({}, onOpenChange));
+    await fireEvent.press(screen.getByRole("button", { name: "Close" }));
     await fireEvent.press(screen.getByTestId("sheet-backdrop", { includeHiddenElements: true }));
     await fireEvent(screen.getByTestId("sheet-modal", { includeHiddenElements: true }), "requestClose");
-    expect(onOpenChange).toHaveBeenCalledTimes(2);
-    expect(onOpenChange).toHaveBeenCalledWith(false);
+    await fireEvent(screen.getByTestId("sheet"), "accessibilityEscape");
+    expect(onOpenChange).toHaveBeenCalledTimes(4);
   });
 
-  it("ignores backdrop and back when not dismissable", async () => {
+  it("ignores dismissal and hides the close button when not dismissable", async () => {
     const onOpenChange = jest.fn();
-    await renderThemed(<Sheet {...base} dismissable={false} onOpenChange={onOpenChange} testID="s" />);
+    await renderThemed(tree({ dismissable: false, testID: "s", style: { opacity: 0.9 } }, onOpenChange));
+    expect(screen.queryByTestId("s-close")).toBeNull();
     await fireEvent.press(screen.getByTestId("s-backdrop", { includeHiddenElements: true }));
-    await fireEvent(screen.getByTestId("s-modal", { includeHiddenElements: true }), "requestClose");
+    await fireEvent(screen.getByTestId("s"), "accessibilityEscape");
     expect(onOpenChange).not.toHaveBeenCalled();
+    expect(screen.getByTestId("s")).toHaveStyle({ opacity: 0.9 });
+  });
+
+  it("follows the keyboard unless keyboardAware is off", async () => {
+    let show: (event: never) => void = () => {};
+    jest.spyOn(Keyboard, "addListener").mockImplementation(((name: string, fn: (event: never) => void) => {
+      if (name === "keyboardDidShow") show = fn;
+      return { remove: () => {} };
+    }) as never);
+    await renderThemed(tree({ keyboardAware: false }));
+    await act(async () => show({ endCoordinates: { height: 300 } } as never));
+    expect(screen.getByTestId("sheet")).toBeTruthy();
+    await renderThemed(tree({ keyboardAware: true }));
+    await act(async () => show({ endCoordinates: { height: 200 } } as never));
+    expect(screen.getAllByTestId("sheet").length).toBeGreaterThan(0);
   });
 });

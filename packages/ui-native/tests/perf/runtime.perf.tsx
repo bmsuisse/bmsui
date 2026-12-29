@@ -3,8 +3,8 @@ import { Profiler, memo, useState } from "react";
 import { AccessibilityInfo, FlatList, Keyboard, Pressable, Text, View } from "react-native";
 import { useKeyboardOffset } from "../../src/hooks/useKeyboardOffset";
 import { useReducedMotion } from "../../src/hooks/useReducedMotion";
-import { Dialog } from "../../src/primitives/dialog";
-import { Sheet } from "../../src/primitives/sheet";
+import { DialogPanel } from "../../src/primitives/dialog";
+import { SheetPanel } from "../../src/primitives/sheet";
 import { Skeleton } from "../../src/primitives/skeleton";
 import { ResultCard, ResultList } from "../../src/patterns/result-card/ResultCard";
 import { SearchBar } from "../../src/patterns/SearchBar";
@@ -36,12 +36,12 @@ describe("what stays mounted", () => {
     await render(
       themed(
         <>
-          <Dialog open={false} onOpenChange={() => {}} title="d">
+          <DialogPanel open={false} onOpenChange={() => {}} title="d">
             <Heavy />
-          </Dialog>
-          <Sheet open={false} onOpenChange={() => {}} title="s">
+          </DialogPanel>
+          <SheetPanel open={false} onOpenChange={() => {}} title="s">
             <Heavy />
-          </Sheet>
+          </SheetPanel>
         </>,
       ),
     );

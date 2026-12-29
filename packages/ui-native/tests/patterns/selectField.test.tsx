@@ -1,8 +1,8 @@
 import { fireEvent, screen, within } from "@testing-library/react-native";
 import { useState } from "react";
 import { BmsLocaleProvider } from "../../src/i18n/locale";
-import { Select } from "../../src/patterns/Select";
-import type { SelectProps } from "../../src/patterns/Select";
+import { SelectField } from "../../src/patterns/SelectField";
+import type { SelectFieldProps } from "../../src/patterns/SelectField";
 import { renderThemed } from "../utils";
 
 jest.setTimeout(20000); // cold Modal renders are slow when several suites run in parallel
@@ -13,10 +13,10 @@ const options = [
   { value: "c", label: "Gamma" },
 ];
 
-function Harness(props: Partial<SelectProps> & { initial?: string | null }) {
+function Harness(props: Partial<SelectFieldProps> & { initial?: string | null }) {
   const [value, setValue] = useState<string | null>(props.initial ?? null);
   return (
-    <Select
+    <SelectField
       testID="s"
       options={options}
       placeholder="Pick one"
@@ -30,7 +30,7 @@ function Harness(props: Partial<SelectProps> & { initial?: string | null }) {
   );
 }
 
-describe("Select", () => {
+describe("SelectField", () => {
   it("shows the placeholder, or the selected label", async () => {
     await renderThemed(<Harness />);
     expect(within(screen.getByTestId("s")).getByText("Pick one")).toBeTruthy();
@@ -41,7 +41,7 @@ describe("Select", () => {
   });
 
   it("defaults to an empty placeholder", async () => {
-    await renderThemed(<Select options={options} value="" onValueChange={() => {}} />);
+    await renderThemed(<SelectField options={options} value="" onValueChange={() => {}} />);
     expect(screen.getByRole("combobox")).toBeTruthy();
   });
 
@@ -90,7 +90,7 @@ describe("Select", () => {
   it("works without a test id, with a bottom inset and the locale's close label", async () => {
     await renderThemed(
       <BmsLocaleProvider locale="de-CH">
-        <Select options={options} value={null} onValueChange={() => {}} bottomInset={20} />
+        <SelectField options={options} value={null} onValueChange={() => {}} bottomInset={20} />
       </BmsLocaleProvider>,
     );
     await fireEvent.press(screen.getByRole("combobox"));
@@ -100,7 +100,7 @@ describe("Select", () => {
 
   it("is inert when disabled and shows the invalid state, a11y props and style", async () => {
     const { rerender } = await renderThemed(
-      <Select
+      <SelectField
         testID="s"
         options={options}
         value={null}
@@ -116,7 +116,7 @@ describe("Select", () => {
     expect(trigger.props.accessibilityHint).toBe("Choose");
     await fireEvent.press(trigger);
     expect(screen.queryByRole("radio")).toBeNull();
-    await rerender(<Select testID="s" options={options} value={null} onValueChange={() => {}} invalid />);
+    await rerender(<SelectField testID="s" options={options} value={null} onValueChange={() => {}} invalid />);
     expect(screen.getByTestId("s")).toHaveStyle({ borderColor: "#d8151e" });
   });
 });

@@ -7,15 +7,26 @@ Every public export with its kind and signature. Interfaces and object types
 list their own members one per line (inherited members come from the `extends`
 clause), so the diff of this file shows exactly what changed in the public API.
 
-## Components (46)
+## Components (115)
 
 ```text
+function Accordion(props: AccordionProps): react.JSX.Element
+function AccordionContent(props: AccordionContentProps): react.JSX.Element | null
+function AccordionItem(props: AccordionItemProps): react.JSX.Element
+function AccordionTrigger(props: AccordionTriggerProps): react.JSX.Element
 function AlertBox(props: AlertBoxProps): react.JSX.Element
 function AsyncBoundary(props: AsyncBoundaryProps): react.JSX.Element
+function Avatar(props: AvatarProps): react.JSX.Element
+function AvatarGroup(props: AvatarGroupProps): react.JSX.Element
 function Badge(props: BadgeProps): react.JSX.Element
+function Banner(props: BannerProps): react.JSX.Element
+function BannerAction(props: BannerActionProps): react.JSX.Element
 function BmsLocaleProvider(props: { locale: string; children: ReactNode }): ReactElement
 function BmsThemeProvider(props: BmsThemeProviderProps): ReactElement
+function BottomNavigation(props: BottomNavigationProps): react.JSX.Element
+function BottomNavigationAction(props: BottomNavigationActionProps): react.JSX.Element
 function Button(props: ButtonProps): react.JSX.Element
+function ButtonGroup<T extends string = string>(props: ButtonGroupProps<T>): react.JSX.Element
 function Card(props: ViewProps): react.JSX.Element
 function CardContent(props: ViewProps): react.JSX.Element
 function CardDescription(props: Omit<TextProps, "variant">): react.JSX.Element
@@ -23,11 +34,39 @@ function CardFooter(props: ViewProps): react.JSX.Element
 function CardHeader(props: ViewProps): react.JSX.Element
 function CardTitle(props: Omit<TextProps, "variant">): react.JSX.Element
 function Checkbox(props: CheckboxProps): react.JSX.Element
+function Chip(props: ChipProps): react.JSX.Element
+function Collapsible(props: CollapsibleProps): react.JSX.Element
+function CollapsibleContent(props: CollapsibleContentProps): react.JSX.Element | null
+function CollapsibleSection(props: CollapsibleSectionProps): ReactElement
+function CollapsibleTrigger(props: CollapsibleTriggerProps): react.JSX.Element
+function Combobox(props: ComboboxProps): react.JSX.Element
 function ConfirmDialog(props: ConfirmDialogProps): react.JSX.Element
 function DateInput(props: DateInputProps): react.JSX.Element
-function Dialog(props: DialogProps): react.JSX.Element
+function Dialog(props: OverlayRootProps): react.JSX.Element
+const DialogBody: (props: react_native.ScrollViewProps) => react.JSX.Element
+function DialogClose(props: OverlayActionProps): react.JSX.Element
+function DialogContent(props: DialogContentProps): react.JSX.Element
+const DialogDescription: (props: Omit<TextProps, "variant">) => react.JSX.Element
+const DialogFooter: (props: ViewProps) => react.JSX.Element
+const DialogHeader: (props: ViewProps) => react.JSX.Element
+function DialogPanel(props: DialogPanelProps): react.JSX.Element
+const DialogTitle: (props: Omit<TextProps, "variant">) => react.JSX.Element
+function DialogTrigger(props: OverlayActionProps): react.JSX.Element
+function DropdownMenu(props: OverlayRootProps): react.JSX.Element
+function DropdownMenuCheckboxItem(props: DropdownMenuCheckboxItemProps): react.JSX.Element
+function DropdownMenuContent(props: DropdownMenuContentProps): react.JSX.Element
+function DropdownMenuGroup(props: ViewProps): react.JSX.Element
+function DropdownMenuItem(props: DropdownMenuItemProps): react.JSX.Element
+function DropdownMenuLabel(props: Omit<TextProps, "variant">): react.JSX.Element
+function DropdownMenuPortal(props: { children?: ReactNode }): react.JSX.Element
+function DropdownMenuRadioGroup(props: DropdownMenuRadioGroupProps): react.JSX.Element
+function DropdownMenuRadioItem(props: DropdownMenuRadioItemProps): react.JSX.Element
+function DropdownMenuSeparator(props: ViewProps): react.JSX.Element
+function DropdownMenuShortcut(props: Omit<TextProps, "variant">): react.JSX.Element
+function DropdownMenuTrigger(props: OverlayActionProps): react.JSX.Element
 function EmptyState(props: EmptyStateProps): react.JSX.Element
 function ErrorState(props: ErrorStateProps): react.JSX.Element | null
+function Fab(props: FabProps): react.JSX.Element
 function FilteredEmptyState(props: FilteredEmptyStateProps): react.JSX.Element
 function FormField(props: FormFieldProps): react.JSX.Element
 function FormModal(props: FormModalProps): react.JSX.Element
@@ -37,9 +76,16 @@ function Label(props: Omit<TextProps, "variant">): react.JSX.Element
 function LoadingSpinner(props: LoadingSpinnerProps): react.JSX.Element
 function LoadingState(props: LoadingStateProps): react.JSX.Element
 function NumberInput(props: NumberInputProps): react.JSX.Element
+function PageHeader(props: PageHeaderProps): react.JSX.Element
 function PhoneInput(props: PhoneInputProps): react.JSX.Element
+function Popover(props: OverlayRootProps): react.JSX.Element
+function PopoverAnchor(props: PopoverAnchorProps): react.JSX.Element
+function PopoverContent(props: PopoverContentProps): react.JSX.Element
+function PopoverTrigger(props: OverlayActionProps): react.JSX.Element
+function ProgressBar(props: ProgressBarProps): react.JSX.Element
 function RadioGroup(props: RadioGroupProps): react.JSX.Element
 function RadioGroupItem(props: RadioGroupItemProps): react.JSX.Element
+function RadioList<T extends string = string>(props: RadioListProps<T>): react.JSX.Element
 function RefreshBar(props: { active: boolean }): react.JSX.Element | null
 const ResultCard: react.NamedExoticComponent<ResultCardProps>
 function ResultList<T>(props: ResultListProps<T>): react.JSX.Element
@@ -47,15 +93,38 @@ function ScoreBadge(props: ScoreBadgeProps): react.JSX.Element | null
 function SearchBar(props: SearchBarProps): react.JSX.Element
 function SegmentedControl<T extends string = string>(props: SegmentedControlProps<T>): react.JSX.Element
 function Select(props: SelectProps): react.JSX.Element
+function SelectContent(props: SelectContentProps): ReactElement
+function SelectField(props: SelectFieldProps): react.JSX.Element
+function SelectGroup(props: ViewProps): react.JSX.Element
+function SelectItem(props: SelectItemProps): react.JSX.Element
+function SelectTrigger(props: SelectTriggerProps): react.JSX.Element
+function SelectValue(props: SelectValueProps): react.JSX.Element
 function Separator(props: SeparatorProps): react.JSX.Element
-function Sheet(props: SheetProps): react.JSX.Element
+function Sheet(props: OverlayRootProps): react.JSX.Element
+const SheetBody: (props: react_native.ScrollViewProps) => react.JSX.Element
+function SheetClose(props: OverlayActionProps): react.JSX.Element
+function SheetContent(props: SheetContentProps): react.JSX.Element
+const SheetDescription: (props: Omit<TextProps, "variant">) => react.JSX.Element
+const SheetFooter: (props: ViewProps) => react.JSX.Element
+const SheetHeader: (props: ViewProps) => react.JSX.Element
+function SheetPanel(props: SheetPanelProps): react.JSX.Element
+function SheetPortal(props: { children?: ReactNode }): react.JSX.Element
+const SheetTitle: (props: Omit<TextProps, "variant">) => react.JSX.Element
+function SheetTrigger(props: OverlayActionProps): react.JSX.Element
 function Skeleton(props: SkeletonProps): react.JSX.Element
 function StatusBadge(props: StatusBadgeProps): react.JSX.Element
+function StatusDot(props: StatusDotProps): react.JSX.Element
 function Switch(props: SwitchProps): react.JSX.Element
+function Tabs(props: TabsProps): react.JSX.Element
+function TabsContent(props: TabsContentProps): react.JSX.Element | null
+function TabsList(props: ScrollViewProps): react.JSX.Element
+function TabsTrigger(props: TabsTriggerProps): react.JSX.Element
 function Text(props: TextProps): react.JSX.Element
 function Textarea(props: TextareaProps): react.JSX.Element
 function TimeInput(props: TimeInputProps): react.JSX.Element
+function Timestamp(props: TimestampProps): react.JSX.Element
 function Toaster(props: ToasterProps): react.JSX.Element
+function TrendDelta(props: TrendDeltaProps): react.JSX.Element
 ```
 
 ## Hooks (8)
@@ -71,9 +140,15 @@ function useReducedMotion(): boolean
 function useTheme(): Theme
 ```
 
-## Functions (16)
+## Functions (27)
 
 ```text
+function avatarColorIndex(name: string): number
+const avatarGroupLabelsFor: (props: IntegratedI18n) => AvatarGroupLabels
+const bannerLabelsFor: (props: IntegratedI18n) => BannerLabels
+const bottomNavigationLabelsFor: (props: IntegratedI18n) => BottomNavigationLabels
+const chipLabelsFor: (props: IntegratedI18n) => ChipLabels
+function clampPercent(value: number, max: number): number
 function createTheme(base: Theme, overrides?: DeepPartial<Theme>): Theme
 const dateInputLabelsFor: (props: IntegratedI18n) => DateInputLabels
 function deriveStatusLabel(status: string): string
@@ -81,7 +156,12 @@ function dismissToast(id?: number | string): void
 const errorStateLabelsFor: (props: IntegratedI18n) => ErrorStateLabels
 const filteredEmptyStateLabelsFor: (props: IntegratedI18n) => FilteredEmptyStateLabels
 function formatMessage(message: Message, tag: string, params?: MessageParams): string
+function formatRelativeTime(date: Date, now: Date, locale: string, style?: RelativeTimeStyle): string
+function getInitials(name: string): string
 const numberInputLabelsFor: (props: IntegratedI18n) => NumberInputLabels
+const pageHeaderLabelsFor: (props: IntegratedI18n) => PageHeaderLabels
+function relativeRefreshInterval(date: Date, now: Date): number
+function renderIcon(icon: NativeIcon, color: string, size: number, strokeWidth?: number): ReactNode
 function resetToasts(): void
 function resolveLanguage(tag: string | undefined): BmsLanguage
 function resolveScoreTone(percent: number, thresholds?: ScoreThreshold[]): StatusTone
@@ -92,25 +172,42 @@ const toast: typeof show & { info: (message: string, options?: ToneOptions) => n
 const toasterLabelsFor: (props: IntegratedI18n) => ToasterLabels
 ```
 
-## Constants (11)
+## Constants (17)
 
 ```text
+const BOTTOM_NAVIGATION_HEIGHT: 72
 const LANGUAGES: readonly ["de", "fr", "it", "en", "nl", "es"]
 const bmsBrand: Record<ColorScheme, DeepPartial<Theme>>
 const darkTheme: Theme
+const defaultAvatarGroupLabels: AvatarGroupLabels
+const defaultBannerLabels: BannerLabels
+const defaultBottomNavigationLabels: BottomNavigationLabels
+const defaultChipLabels: ChipLabels
 const defaultDateInputLabels: DateInputLabels
 const defaultErrorStateLabels: ErrorStateLabels
 const defaultFilteredEmptyStateLabels: FilteredEmptyStateLabels
 const defaultNumberInputLabels: NumberInputLabels
+const defaultPageHeaderLabels: PageHeaderLabels
 const defaultScoreThresholds: ScoreThreshold[]
 const defaultTimeInputLabels: TimeInputLabels
 const defaultToasterLabels: ToasterLabels
 const lightTheme: Theme
 ```
 
-## Interfaces (53)
+## Interfaces (105)
 
 ```text
+interface AccordionContentProps extends ViewProps
+  forceMount?: boolean
+interface AccordionItemProps extends ViewProps
+  disabled?: boolean
+  value: string
+interface AccordionTriggerProps extends Omit<PressableProps, "children" | "style">
+  children?: ReactNode
+  description?: ReactNode
+  icon?: ReactNode
+  meta?: ReactNode
+  style?: StyleProp<ViewStyle>
 interface AlertBoxProps extends ViewProps
   children: ReactNode
   icon?: ReactNode
@@ -126,14 +223,96 @@ interface AsyncBoundaryProps
   loadingContent?: ReactNode
   onRetry?: () => void
   retryProps?: RetryButtonProps
+interface AvatarGroupItem
+  id?: string
+  name: string
+  src?: string | null
+  status?: StatusTone
+interface AvatarGroupLabels
+  more: (count: number) => string
+interface AvatarGroupProps extends Omit<ViewProps, "children">
+  animated?: boolean
+  items: AvatarGroupItem[]
+  labels?: Partial<AvatarGroupLabels>
+  max?: number
+  shape?: AvatarProps["shape"]
+  size?: AvatarSize
+interface AvatarProps extends Omit<ViewProps, "children">
+  decorative?: boolean
+  fit?: "cover" | "contain"
+  initials?: string
+  name: string
+  shape?: "circle" | "square"
+  size?: AvatarSize
+  src?: string | null
+  status?: StatusTone
+  statusLabel?: string
 interface BadgeProps extends ViewProps
   children?: React.ReactNode
   variant?: BadgeVariant
+interface BannerActionProps extends Omit<PressableProps, "children" | "style">
+  children: ReactNode
+  style?: StyleProp<ViewStyle>
+interface BannerLabels
+  dismiss: string
+interface BannerProps extends Omit<ViewProps, "children" | "accessibilityRole">
+  actions?: ReactNode
+  animated?: boolean
+  children?: ReactNode
+  icon?: ReactNode
+  labels?: Partial<BannerLabels>
+  onDismiss?: () => void
+  open?: boolean
+  role?: "status" | "alert"
+  safeArea?: boolean
+  style?: StyleProp<ViewStyle>
+  tone?: BannerTone
+  topInset?: number
 interface BmsThemeProviderProps
   brand?: Record<ColorScheme, DeepPartial<Theme>>
   children: ReactNode
   scheme?: ColorScheme | "system"
   theme?: DeepPartial<Theme>
+interface BottomNavigationActionProps extends Omit<PressableProps, "children" | "style">
+  icon: NativeIcon
+  label: string
+  style?: StyleProp<ViewStyle>
+interface BottomNavigationItem
+  badge?: number | string | boolean
+  disabled?: boolean
+  icon: NativeIcon
+  id: string
+  label: string
+  onPress?: () => void
+  testID?: string
+interface BottomNavigationLabels
+  badge: (badge: number | string) => string
+  dot: string
+  overflow: (max: number) => string
+interface BottomNavigationProps extends Omit<ViewProps, "children" | "accessibilityRole" | "accessibilityLabel">
+  accessibilityLabel: string
+  action?: ReactNode
+  animated?: boolean
+  bottomInset?: number
+  defaultValue?: string | null
+  items: BottomNavigationItem[]
+  labels?: Partial<BottomNavigationLabels>
+  maxBadge?: number
+  onValueChange?: (id: string) => void
+  style?: StyleProp<ViewStyle>
+  value?: string | null
+interface ButtonGroupOption<T extends string = string>
+  icon?: NativeIcon
+  label: string
+  value: T
+interface ButtonGroupProps<T extends string = string>
+  accessibilityLabel?: string
+  disabled?: boolean
+  onValueChange: (value: T) => void
+  options: ButtonGroupOption<T>[]
+  size?: ButtonProps["size"]
+  testID?: string
+  value: T
 interface ButtonProps extends Omit<PressableProps, "children" | "style">
   children: React.ReactNode
   loading?: boolean
@@ -146,6 +325,73 @@ interface CheckboxProps extends Omit<PressableProps, "children" | "style" | "onP
   invalid?: boolean
   label?: ReactNode
   onCheckedChange?: (checked: boolean) => void
+interface ChipLabels
+  remove: string
+  removeItem?: (text: string) => string
+interface ChipProps
+  children: ReactNode
+  dashed?: boolean
+  disabled?: boolean
+  icon?: NativeIcon
+  labels?: Partial<ChipLabels>
+  onPress?: () => void
+  onRemove?: () => void
+  removeLabel?: string
+  selected?: boolean
+  size?: ChipSize
+  style?: StyleProp<ViewStyle>
+  testID?: string
+  tone?: ChipTone
+interface CollapsibleContentProps extends ViewProps
+  forceMount?: boolean
+interface CollapsibleProps extends ViewProps
+  defaultOpen?: boolean
+  disabled?: boolean
+  onOpenChange?: (open: boolean) => void
+  open?: boolean
+interface CollapsibleSectionProps
+  actions?: ReactNode
+  children: ReactNode
+  count?: number
+  defaultOpen?: boolean
+  description?: ReactNode
+  disabled?: boolean
+  onOpenChange?: (open: boolean) => void
+  open?: boolean
+  testID?: string
+  title: ReactNode
+  variant?: "plain" | "card"
+interface CollapsibleTriggerProps extends Omit<PressableProps, "children" | "style">
+  children?: ReactNode
+  style?: StyleProp<ViewStyle>
+interface ComboboxOption
+  data?: Record<string, ReactNode>
+  disabled?: boolean
+  group?: string
+  label: string
+  value: string
+interface ComboboxProps
+  accessibilityLabel?: string
+  bottomInset?: number
+  clearable?: boolean
+  disabled?: boolean
+  emptyMessage?: string
+  error?: ErrorInput
+  groupLabels?: Record<string, string>
+  loading?: boolean
+  loadingMessage?: string
+  multiple?: false
+  onChange: (value: string | null) => void
+  onRetry?: () => void
+  onSearchChange?: (search: string) => void
+  options: ComboboxOption[]
+  placeholder?: string
+  searchPlaceholder?: string
+  searchable?: boolean
+  selectedLabel?: string
+  style?: StyleProp<ViewStyle>
+  testID?: string
+  value?: string | null
 interface ConfirmDialogProps
   cancelLabel?: string
   cancelTestId?: string
@@ -171,7 +417,11 @@ interface DateInputProps extends Omit<InputProps, "value" | "defaultValue" | "on
   onValueChange: (iso: string) => void
   showError?: boolean
   value: string
-interface DialogProps
+interface DialogContentProps extends ViewProps
+  dismissable?: boolean
+  showCloseButton?: boolean
+  testID?: string
+interface DialogPanelProps
   children?: ReactNode
   description?: string
   dismissable?: boolean
@@ -180,6 +430,23 @@ interface DialogProps
   open: boolean
   testID?: string
   title: string
+interface DropdownMenuCheckboxItemProps extends RowBase
+  checked?: boolean
+  onCheckedChange?: (checked: boolean) => void
+  onSelect?: (event: MenuSelectEvent) => void
+interface DropdownMenuContentProps extends Omit<SheetContentProps, "showCloseButton" | "side">
+  align?: "start" | "center" | "end"
+  side?: "top" | "bottom" | "left" | "right"
+  sideOffset?: number
+interface DropdownMenuItemProps extends RowBase
+  onSelect?: (event: MenuSelectEvent) => void
+  variant?: "default" | "destructive"
+interface DropdownMenuRadioGroupProps extends ViewProps
+  onValueChange?: (value: string) => void
+  value?: string
+interface DropdownMenuRadioItemProps extends RowBase
+  onSelect?: (event: MenuSelectEvent) => void
+  value: string
 interface EmptyStateProps
   action?: ReactNode
   description?: ReactNode
@@ -205,6 +472,13 @@ interface ErrorStateProps
   style?: StyleProp<ViewStyle>
   testID?: string
   variant?: "block" | "compact"
+interface FabProps extends Omit<PressableProps, "children" | "style">
+  aboveBottomNavigation?: boolean
+  bottomInset?: number
+  extended?: boolean
+  icon: NativeIcon
+  label: string
+  style?: StyleProp<ViewStyle>
 interface FilteredEmptyStateLabels
   description: string
   reset: string
@@ -262,6 +536,13 @@ interface LoadingStateProps
   style?: StyleProp<ViewStyle>
   testID?: string
   variant?: "skeleton" | "spinner"
+interface MenuSelectEvent
+  readonly defaultPrevented: boolean
+  preventDefault: () => void
+interface NativeIconProps
+  color: string
+  size: number
+  strokeWidth?: number
 interface NumberInputLabels
   decrement: string
   increment: string
@@ -277,11 +558,40 @@ interface NumberInputProps extends Omit<InputProps, "value" | "defaultValue" | "
   step?: number
   stepper?: boolean
   value: number | null
+interface PageHeaderLabels
+  back: string
+interface PageHeaderProps extends Omit<ViewProps, "children">
+  actions?: ReactNode
+  animated?: boolean
+  badge?: PageHeaderBadge | ReactNode
+  description?: ReactNode
+  divider?: boolean
+  labels?: Partial<PageHeaderLabels>
+  onBack?: () => void
+  tabs?: ReactNode
+  title: ReactNode
 interface PhoneInputProps extends Omit<InputProps, "value" | "defaultValue" | "onChange" | "onChangeText">
   defaultValue?: string
   normalize?: (value: string) => string
   onValueChange?: (value: string) => void
   value?: string
+interface PopoverAnchorProps extends ViewProps
+  asChild?: boolean
+  children?: ReactNode
+interface PopoverContentProps extends Omit<DialogContentProps, "showCloseButton">
+  align?: "start" | "center" | "end"
+  side?: "top" | "bottom" | "left" | "right"
+  sideOffset?: number
+interface ProgressBarProps extends Omit<ViewProps, "children">
+  formatValue?: (value: number, max: number) => string
+  label?: ReactNode
+  marker?: number | null
+  markerLabel?: ReactNode
+  max?: number
+  showValue?: boolean
+  size?: "sm" | "md" | "lg"
+  tone?: ProgressTone
+  value?: number | null
 interface RadioGroupItemProps extends Omit<PressableProps, "children" | "style" | "onPress">
   label?: ReactNode
   value: string
@@ -289,6 +599,22 @@ interface RadioGroupProps extends ViewProps
   disabled?: boolean
   onValueChange?: (value: string) => void
   value?: string
+interface RadioListOption<T extends string = string>
+  description?: ReactNode
+  disabled?: boolean
+  label: ReactNode
+  value: T
+interface RadioListProps<T extends string = string>
+  accessibilityLabel?: string
+  disabled?: boolean
+  name?: string
+  onValueChange: (value: T) => void
+  options: RadioListOption<T>[]
+  orientation?: "vertical" | "horizontal"
+  required?: boolean
+  testID?: string
+  value: T | ""
+  variant?: "default" | "card"
 interface ResultCardProps
   description?: ReactNode
   disabled?: boolean
@@ -338,11 +664,10 @@ interface SegmentedControlProps<T extends string = string>
   size?: "sm" | "default"
   testID?: string
   value: T
-interface SelectOption
-  disabled?: boolean
-  label: string
-  value: string
-interface SelectProps
+interface SelectContentProps extends ViewProps
+  bottomInset?: number
+  children?: ReactNode
+interface SelectFieldProps
   accessibilityHint?: string
   accessibilityLabel?: string
   bottomInset?: number
@@ -354,10 +679,45 @@ interface SelectProps
   style?: StyleProp<ViewStyle>
   testID?: string
   value: string | null
+interface SelectItemProps extends Omit<PressableProps, "children" | "style">
+  children?: ReactNode
+  disabled?: boolean
+  textValue?: string
+  value: string
+interface SelectOption
+  disabled?: boolean
+  label: string
+  value: string
+interface SelectProps
+  accessibilityHint?: string
+  accessibilityLabel?: string
+  children?: ReactNode
+  defaultOpen?: boolean
+  defaultValue?: string
+  disabled?: boolean
+  invalid?: boolean
+  onOpenChange?: (open: boolean) => void
+  onValueChange?: (value: string) => void
+  open?: boolean
+  value?: string
+interface SelectTriggerProps extends Omit<PressableProps, "style" | "children">
+  children?: ReactNode
+  size?: "sm" | "default"
+  style?: StyleProp<ViewStyle>
+interface SelectValueProps extends Omit<TextProps$1, "children">
+  children?: ReactNode
+  placeholder?: ReactNode
 interface SeparatorProps extends ViewProps
   decorative?: boolean
   orientation?: "horizontal" | "vertical"
-interface SheetProps
+interface SheetContentProps extends ViewProps
+  bottomInset?: number
+  dismissable?: boolean
+  keyboardAware?: boolean
+  showCloseButton?: boolean
+  side?: "top" | "bottom" | "left" | "right"
+  testID?: string
+interface SheetPanelProps
   bottomInset?: number
   children?: ReactNode
   description?: string
@@ -377,10 +737,31 @@ interface StatusBadgeProps extends Omit<ViewProps, "children">
   tone?: StatusTone
   toneMap?: Record<string, StatusTone>
   uppercase?: boolean
+interface StatusDotProps extends Omit<ViewProps, "children">
+  hideLabel?: boolean
+  label?: ReactNode
+  pulse?: boolean
+  size?: "sm" | "md"
+  status?: string
+  tone?: StatusTone
+  toneMap?: Record<string, StatusTone>
 interface SwitchProps extends Omit<SwitchProps$1, "value" | "onValueChange">
   checked: boolean
   onCheckedChange?: (checked: boolean) => void
   size?: "sm" | "default"
+interface TabsContentProps extends ViewProps
+  value: string
+interface TabsProps extends ViewProps
+  defaultValue?: string
+  onValueChange?: (value: string) => void
+  value?: string
+  variant?: TabsVariant
+interface TabsTriggerProps extends Omit<PressableProps, "children" | "style">
+  children?: ReactNode
+  count?: number
+  countTone?: TabsCountTone
+  style?: StyleProp<ViewStyle>
+  value: string
 interface TextProps extends TextProps$1
   variant?: TextVariant
 interface TextareaProps extends InputProps
@@ -422,6 +803,15 @@ interface TimeInputProps extends Omit<InputProps, "value" | "defaultValue" | "on
   onValueChange: (time: string) => void
   showError?: boolean
   value: string
+interface TimestampProps extends Omit<TextProps, "children">
+  animated?: boolean
+  format?: TimestampFormat
+  invalidLabel?: string
+  live?: boolean
+  locale?: string
+  relativeStyle?: RelativeTimeStyle
+  tooltip?: boolean
+  value: Date | string | number
 interface ToastAction
   label: string
   onClick: () => void
@@ -444,26 +834,49 @@ interface ToneColors
   background: string
   border: string
   foreground: string
+interface TrendDeltaProps extends Omit<ViewProps, "children">
+  format?: (abs: number) => string
+  invert?: boolean
+  locale?: string
+  suffix?: ReactNode
+  value: number
 ```
 
-## Types (18)
+## Types (31)
 
 ```text
+type AccordionProps = Omit<ViewProps, "children"> & AccordionValueProps & {…}
+  animated?: boolean
+  children?: ReactNode
+  disabled?: boolean
+  variant?: AccordionVariant
+type AccordionVariant = "plain" | "card"
 type AlertBoxVariant = "error" | "warning" | "info" | "success"
+type AvatarSize = "xs" | "sm" | "md" | "lg" | "xl"
 type BadgeVariant = "default" | "secondary" | "destructive" | "outline" | "warning"
+type BannerTone = "neutral" | "info" | "warning" | "brand" | "danger"
 type BmsLanguage = (typeof LANGUAGES)[number]
 type ButtonSize = "default" | "xs" | "sm" | "lg" | "icon"
 type ButtonVariant = "default" | "secondary" | "outline" | "ghost" | "destructive" | "link"
+type ChipSize = "sm" | "md"
+type ChipTone = "neutral" | "primary"
 type ColorScheme = "light" | "dark"
 type DateInputError = "invalid" | "range" | "disabled"
 type DeepPartial<T> = { [K in keyof T]?: T[K] extends object ? DeepPartial<T[K]> : T[K] }
 type ErrorInput = ErrorInfo | Error | string | null | undefined | false
 type MessageKey = keyof typeof en
 type MessageParams = Record<string, string | number>
+type NativeIcon = ReactNode | ComponentType<NativeIconProps>
+type PageHeaderBadge = "alpha" | "beta" | "dev"
+type ProgressTone = "default" | "success" | "warning" | "error"
+type RelativeTimeStyle = "long" | "short" | "narrow"
 type RetryButtonProps = Omit<ButtonProps, "onPress" | "children">
 type StatusTone = ToneName
+type TabsCountTone = "danger" | "warning"
+type TabsVariant = "pill" | "underline" | "chips"
 type TextVariant = "body" | "muted" | "small" | "label" | "title"
 type TimeInputError = "invalid" | "range"
+type TimestampFormat = "relative" | "date" | "datetime" | "time"
 type ToastTone = "info" | "success" | "warning" | "error"
 type ToneName = "success" | "warning" | "error" | "info" | "neutral"
 type Translate = (key: MessageKey, params?: MessageParams) => string

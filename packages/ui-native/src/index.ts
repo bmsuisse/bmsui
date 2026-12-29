@@ -35,10 +35,57 @@ export type { CheckboxProps } from "./primitives/checkbox";
 export { Checkbox } from "./primitives/checkbox";
 export type { RadioGroupItemProps, RadioGroupProps } from "./primitives/radio-group";
 export { RadioGroup, RadioGroupItem } from "./primitives/radio-group";
-export type { DialogProps } from "./primitives/dialog";
-export { Dialog } from "./primitives/dialog";
-export type { SheetProps } from "./primitives/sheet";
-export { Sheet } from "./primitives/sheet";
+export type { DialogContentProps, DialogPanelProps } from "./primitives/dialog";
+export {
+  Dialog,
+  DialogBody,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogPanel,
+  DialogTitle,
+  DialogTrigger,
+} from "./primitives/dialog";
+export type { SheetContentProps, SheetPanelProps } from "./primitives/sheet";
+export {
+  Sheet,
+  SheetBody,
+  SheetClose,
+  SheetContent,
+  SheetDescription,
+  SheetFooter,
+  SheetHeader,
+  SheetPanel,
+  SheetPortal,
+  SheetTitle,
+  SheetTrigger,
+} from "./primitives/sheet";
+export type {
+  DropdownMenuCheckboxItemProps,
+  DropdownMenuContentProps,
+  DropdownMenuItemProps,
+  DropdownMenuRadioGroupProps,
+  DropdownMenuRadioItemProps,
+  MenuSelectEvent,
+} from "./primitives/dropdown-menu";
+export {
+  DropdownMenu,
+  DropdownMenuCheckboxItem,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuPortal,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuSeparator,
+  DropdownMenuShortcut,
+  DropdownMenuTrigger,
+} from "./primitives/dropdown-menu";
+export type { PopoverAnchorProps, PopoverContentProps } from "./primitives/popover";
+export { Popover, PopoverAnchor, PopoverContent, PopoverTrigger } from "./primitives/popover";
 
 // --- patterns ----------------------------------------------------------------
 export type { StatusBadgeProps, StatusTone } from "./patterns/status-badge/StatusBadge";
@@ -67,8 +114,8 @@ export type { PhoneInputProps } from "./patterns/PhoneInput";
 export { PhoneInput } from "./patterns/PhoneInput";
 export type { SearchBarProps } from "./patterns/SearchBar";
 export { SearchBar } from "./patterns/SearchBar";
-export type { SelectOption, SelectProps } from "./patterns/Select";
-export { Select } from "./patterns/Select";
+export type { SelectFieldProps, SelectOption } from "./patterns/SelectField";
+export { SelectField } from "./patterns/SelectField";
 export type { ConfirmDialogProps } from "./patterns/ConfirmDialog";
 export { ConfirmDialog } from "./patterns/ConfirmDialog";
 export type { FormModalProps } from "./patterns/FormModal";
@@ -96,3 +143,63 @@ export { useAnnounce } from "./hooks/useAnnounce";
 export { useDelayedFlag } from "./hooks/useDelayedFlag";
 export { useKeyboardOffset } from "./hooks/useKeyboardOffset";
 export { useReducedMotion } from "./hooks/useReducedMotion";
+
+// --- compound primitives (web JSX shapes) -------------------------------------
+export type { SelectContentProps, SelectItemProps, SelectProps, SelectTriggerProps, SelectValueProps } from "./primitives/select";
+export { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "./primitives/select";
+export type { TabsContentProps, TabsCountTone, TabsProps, TabsTriggerProps, TabsVariant } from "./primitives/tabs";
+export { Tabs, TabsContent, TabsList, TabsTrigger } from "./primitives/tabs";
+export type { CollapsibleContentProps, CollapsibleProps, CollapsibleTriggerProps } from "./primitives/collapsible";
+export { Collapsible, CollapsibleContent, CollapsibleTrigger } from "./primitives/collapsible";
+export type {
+  AccordionContentProps,
+  AccordionItemProps,
+  AccordionProps,
+  AccordionTriggerProps,
+  AccordionVariant,
+} from "./patterns/accordion/Accordion";
+export { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "./patterns/accordion/Accordion";
+export type { CollapsibleSectionProps } from "./patterns/collapsible-section/CollapsibleSection";
+export { CollapsibleSection } from "./patterns/collapsible-section/CollapsibleSection";
+
+// --- more patterns ------------------------------------------------------------
+export { Avatar, AvatarGroup, getInitials, avatarColorIndex, avatarGroupLabelsFor, defaultAvatarGroupLabels } from "./patterns/avatar/Avatar";
+export type { AvatarSize, AvatarProps, AvatarGroupItem, AvatarGroupLabels, AvatarGroupProps } from "./patterns/avatar/Avatar";
+export { Chip, chipLabelsFor, defaultChipLabels } from "./patterns/chip/Chip";
+export type { ChipProps, ChipLabels, ChipSize, ChipTone } from "./patterns/chip/Chip";
+export { Banner, BannerAction, bannerLabelsFor, defaultBannerLabels } from "./patterns/banner/Banner";
+export type { BannerProps, BannerActionProps, BannerLabels, BannerTone } from "./patterns/banner/Banner";
+export { StatusDot } from "./patterns/status-dot/StatusDot";
+export type { StatusDotProps } from "./patterns/status-dot/StatusDot";
+export { ProgressBar, clampPercent } from "./patterns/progress/ProgressBar";
+export type { ProgressBarProps, ProgressTone } from "./patterns/progress/ProgressBar";
+export { Fab, BOTTOM_NAVIGATION_HEIGHT } from "./patterns/fab/Fab";
+export type { FabProps } from "./patterns/fab/Fab";
+export { PageHeader, pageHeaderLabelsFor, defaultPageHeaderLabels } from "./patterns/page-header/PageHeader";
+export type { PageHeaderProps, PageHeaderLabels, PageHeaderBadge } from "./patterns/page-header/PageHeader";
+export {
+  BottomNavigation,
+  BottomNavigationAction,
+  bottomNavigationLabelsFor,
+  defaultBottomNavigationLabels,
+} from "./patterns/bottom-navigation/BottomNavigation";
+export type {
+  BottomNavigationProps,
+  BottomNavigationItem,
+  BottomNavigationLabels,
+  BottomNavigationActionProps,
+} from "./patterns/bottom-navigation/BottomNavigation";
+export { Timestamp } from "./patterns/timestamp/Timestamp";
+export type { TimestampProps, TimestampFormat } from "./patterns/timestamp/Timestamp";
+export { formatRelativeTime, relativeRefreshInterval } from "./patterns/timestamp/formatRelativeTime";
+export type { RelativeTimeStyle } from "./patterns/timestamp/formatRelativeTime";
+export { TrendDelta } from "./patterns/trend-delta/TrendDelta";
+export type { TrendDeltaProps } from "./patterns/trend-delta/TrendDelta";
+export { ButtonGroup } from "./patterns/button-group/ButtonGroup";
+export type { ButtonGroupProps, ButtonGroupOption } from "./patterns/button-group/ButtonGroup";
+export { RadioList } from "./patterns/radio-list/RadioList";
+export type { RadioListProps, RadioListOption } from "./patterns/radio-list/RadioList";
+export { Combobox } from "./patterns/combobox/Combobox";
+export type { ComboboxProps, ComboboxOption } from "./patterns/combobox/Combobox";
+export { renderIcon } from "./patterns/visual";
+export type { NativeIcon, NativeIconProps } from "./patterns/visual";

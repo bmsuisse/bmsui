@@ -1,40 +1,58 @@
-import { Modal, Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { Modal, Pressable, StyleSheet, View } from "react-native";
+import type { ViewProps } from "react-native";
 import type { ReactNode } from "react";
 import { useKeyboardOffset } from "../hooks/useKeyboardOffset";
 import { useTheme } from "../theme/BmsThemeProvider";
+import {
+  FloatingClose,
+  OverlayAction,
+  OverlayBody,
+  OverlayDescription,
+  OverlayFooter,
+  OverlayHeaderRow,
+  OverlayRoot,
+  OverlayTitle,
+  useOverlay,
+} from "./overlay";
+import type { OverlayActionProps, OverlayRootProps } from "./overlay";
 import { OverlayHeader } from "./overlayHeader";
-import { Text } from "./text";
 
-export interface DialogProps {
-  open: boolean;
-  /** Called with `false` on backdrop tap and Android back (unless `dismissable` is `false`). */
-  onOpenChange: (open: boolean) => void;
-  title: string;
-  description?: string;
-  children?: ReactNode;
-  /** Action row under the content, right-aligned. */
-  footer?: ReactNode;
+/** Root of a dialog: holds the open state (`open`/`onOpenChange`, or `defaultOpen`). Renders nothing itself. */
+export function Dialog(props: OverlayRootProps) {
+  return <OverlayRoot {...props} />;
+}
+
+export function DialogTrigger(props: OverlayActionProps) {
+  return <OverlayAction {...props} action={({ open, setOpen }) => setOpen(!open)} />;
+}
+
+export function DialogClose(props: OverlayActionProps) {
+  return <OverlayAction {...props} action={({ setOpen }) => setOpen(false)} />;
+}
+
+export interface DialogContentProps extends ViewProps {
   /** `false` ignores backdrop taps and Android back, e.g. while a request is pending. @default true */
   dismissable?: boolean;
-  /** The backdrop is `${testID}-backdrop`. @default "dialog" */
+  /** A floating close button (only while `dismissable`). @default true */
+  showCloseButton?: boolean;
+  /** The backdrop is `${testID}-backdrop`, the modal `${testID}-modal`. @default "dialog" */
   testID?: string;
 }
 
-/** Centered modal dialog, lifted above the keyboard. Fully controlled. */
-export function Dialog({
-  open,
-  onOpenChange,
-  title,
-  description,
-  children,
-  footer,
+/** The centered modal of a `Dialog`, lifted above the keyboard. */
+export function DialogContent({
   dismissable = true,
+  showCloseButton = true,
   testID = "dialog",
-}: DialogProps) {
+  style,
+  children,
+  ...rest
+}: DialogContentProps) {
   const { colors, radius, space } = useTheme();
   const keyboard = useKeyboardOffset();
+  const { open, setOpen } = useOverlay();
   const close = () => {
-    if (dismissable) onOpenChange(false);
+    if (dismissable) setOpen(false);
   };
   return (
     <Modal testID={`${testID}-modal`} transparent animationType="fade" visible={open} onRequestClose={close} statusBarTranslucent>
@@ -50,33 +68,73 @@ export function Dialog({
       >
         <Pressable testID={`${testID}-backdrop`} accessible={false} style={StyleSheet.absoluteFill} onPress={close} />
         <View
+          {...rest}
           testID={testID}
           accessibilityViewIsModal
           onAccessibilityEscape={close}
-          style={{
-            width: "100%",
-            maxWidth: 420,
-            maxHeight: "85%",
-            gap: space.md,
-            padding: space.lg,
-            borderRadius: radius.lg,
-            borderWidth: 1,
-            borderColor: colors.border,
-            backgroundColor: colors.popover,
-          }}
+          style={[
+            {
+              width: "100%",
+              maxWidth: 420,
+              maxHeight: "85%",
+              gap: space.md,
+              padding: space.lg,
+              borderRadius: radius.lg,
+              borderWidth: 1,
+              borderColor: colors.border,
+              backgroundColor: colors.popover,
+            },
+            style,
+          ]}
         >
-          <OverlayHeader title={title} dismissable={dismissable} onClose={close} testID={testID} />
-          {description ? <Text variant="muted">{description}</Text> : null}
-          {children ? (
-            <ScrollView keyboardShouldPersistTaps="handled" style={{ flexGrow: 0 }}>
-              {children}
-            </ScrollView>
-          ) : null}
-          {footer ? (
-            <View style={{ flexDirection: "row", justifyContent: "flex-end", gap: space.sm }}>{footer}</View>
-          ) : null}
+          {showCloseButton && dismissable ? <FloatingClose testID={testID} onPress={close} /> : null}
+          {children}
         </View>
       </View>
     </Modal>
+  );
+}
+
+export const DialogHeader = OverlayHeaderRow;
+export const DialogTitle = OverlayTitle;
+export const DialogDescription = OverlayDescription;
+export const DialogBody = OverlayBody;
+export const DialogFooter = OverlayFooter;
+
+export interface DialogPanelProps {
+  open: boolean;
+  /** Called with `false` on backdrop tap and Android back (unless `dismissable` is `false`). */
+  onOpenChange: (open: boolean) => void;
+  title: string;
+  description?: string;
+  children?: ReactNode;
+  /** Action row under the content, right-aligned. */
+  footer?: ReactNode;
+  /** `false` ignores backdrop taps and Android back, e.g. while a request is pending. @default true */
+  dismissable?: boolean;
+  /** The backdrop is `${testID}-backdrop`. @default "dialog" */
+  testID?: string;
+}
+
+/** A `Dialog` from props instead of parts: title, description, content and footer. Fully controlled. */
+export function DialogPanel({
+  open,
+  onOpenChange,
+  title,
+  description,
+  children,
+  footer,
+  dismissable = true,
+  testID = "dialog",
+}: DialogPanelProps) {
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent testID={testID} dismissable={dismissable} showCloseButton={false}>
+        <OverlayHeader title={title} dismissable={dismissable} onClose={() => onOpenChange(false)} testID={testID} />
+        {description ? <DialogDescription>{description}</DialogDescription> : null}
+        {children ? <DialogBody>{children}</DialogBody> : null}
+        {footer ? <DialogFooter>{footer}</DialogFooter> : null}
+      </DialogContent>
+    </Dialog>
   );
 }

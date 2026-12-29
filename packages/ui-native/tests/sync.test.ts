@@ -4,7 +4,7 @@ import { join } from "node:path";
 // Files copied verbatim from packages/ui (see AGENTS.md, "ui-native sync").
 const WEB = join(__dirname, "../../ui/src");
 const NATIVE = join(__dirname, "../src");
-const LIBS = ["dateField", "errorState", "intlCache", "numberField", "swissPhone", "timeField"].map((name) => `lib/${name}.ts`);
+const LIBS = ["dateField", "errorState", "intlCache", "numberField", "swissPhone", "timeField"].map((name) => `lib/${name}.ts`).concat("patterns/timestamp/formatRelativeTime.ts");
 
 /** Relative paths of every file below `root/dir`, sorted. */
 function filesUnder(root: string, dir: string): string[] {

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useIntegratedI18n } from "../i18n/locale";
 import { Button } from "../primitives/button";
-import { Dialog } from "../primitives/dialog";
+import { DialogPanel } from "../primitives/dialog";
 
 export interface ConfirmDialogProps {
   open: boolean;
@@ -51,7 +51,7 @@ export function ConfirmDialog({
   };
 
   return (
-    <Dialog
+    <DialogPanel
       open={open}
       onOpenChange={onOpenChange}
       title={title}

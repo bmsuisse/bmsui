@@ -11,7 +11,7 @@ export interface SelectOption {
   disabled?: boolean;
 }
 
-export interface SelectProps {
+export interface SelectFieldProps {
   options: SelectOption[];
   /** The selected option's `value`, or `""`/`null` for none. */
   value: string | null;
@@ -31,10 +31,10 @@ export interface SelectProps {
 }
 
 /**
- * Single-select picker: a trigger that opens a bottom list in a `Modal` (Android back and the backdrop close it).
+ * Options-based single-select picker (the `Select` compound API of the web package is in `primitives/select`): a trigger that opens a bottom list in a `Modal` (Android back and the backdrop close it).
  * Selecting an enabled option calls `onValueChange` and closes. No search in v1.
  */
-export function Select({
+export function SelectField({
   options,
   value,
   onValueChange,
@@ -46,7 +46,7 @@ export function Select({
   bottomInset = 0,
   style,
   testID,
-}: SelectProps) {
+}: SelectFieldProps) {
   const { t } = useIntegratedI18n();
   const { colors, radius, space, fontSize, touchTarget } = useTheme();
   const [open, setOpen] = useState(false);
